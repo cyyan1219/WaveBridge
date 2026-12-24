@@ -175,7 +175,7 @@ export class SourcePanel {
    */
   constructor({
     api, root, onTokenClick, onTokenAdd, onTokenDragStart, onFileChange, onToast, onTraceAdd,
-    getTraceContext, onTraceData,
+    getTraceContext, onTraceData, getTokenSignals,
   }) {
     this.api = api;
     this.root = root;
@@ -185,6 +185,8 @@ export class SourcePanel {
     this.onFileChange = onFileChange || (() => {});
     this.onToast = onToast || (() => {});
     this.onTraceAdd = onTraceAdd || null;
+    // v0.18.0: source token right-click → copy the waveform hierarchy path(s) of this signal.
+    this.getTokenSignals = typeof getTokenSignals === 'function' ? getTokenSignals : () => [];
 
     this.files = [];
     // v0.6: files are only opened on demand.  `files` is the list of available
@@ -237,7 +239,6 @@ export class SourcePanel {
     this.scrollEl = root.querySelector('#code-scroll');
     this.metaEl = root.querySelector('#source-meta');
     this.countEl = root.querySelector('#source-count');
-    this.copyBtn = root.querySelector('#btn-source-copy');
     this.ctxEl = root.querySelector('#src-context');
     this.filesBtn = root.querySelector('#btn-source-files');
     this.closeAllBtn = root.querySelector('#btn-source-close-all');
@@ -382,6 +383,14 @@ export class SourcePanel {
       this.traceToken(tok, span, { force: !!ev.shiftKey });
     });
 
+    // v0.18.0: right-click a signal token → 复制信号层级 (waveform path, e.g. tb.dut.q).
+    this.codeView.addEventListener('contextmenu', (ev) => {
+      const span = ev.target.closest && ev.target.closest('.tok');
+      if (!span || !span._token) return;
+      ev.preventDefault();
+      this._showTokenMenu(span._token, ev.clientX, ev.clientY);
+    });
+
     this.codeView.addEventListener('dragstart', (ev) => {
       const span = ev.target.closest && ev.target.closest('.tok');
       if (!span || !span._token) {
@@ -413,23 +422,6 @@ export class SourcePanel {
       }
     });
 
-    if (this.copyBtn) {
-      this.copyBtn.addEventListener('click', async () => {
-        const file = this.activeFile;
-        if (!file) return;
-        try {
-          await navigator.clipboard.writeText(file);
-          this._toastCopy(true, file);
-        } catch {
-          this._toastCopy(false, file);
-        }
-      });
-    }
-  }
-
-  _toastCopy(ok, file) {
-    const fn = this.onCopy;
-    if (typeof fn === 'function') fn(ok, file);
   }
 
   /* ========================================================================
@@ -1879,6 +1871,59 @@ export class SourcePanel {
     try { added = this.onTraceAdd(sig) === true; } catch { added = false; }
     this._refreshTraceAdded();
     return added;
+  }
+
+  /** v0.18.0: context menu for a source signal token — copy its hierarchy path(s). */
+  _showTokenMenu(tok, x, y) {
+    if (!tok) return;
+    let signals = [];
+    try { signals = this.getTokenSignals(tok) || []; } catch { signals = []; }
+    if (!signals.length) return;
+    const paths = signals.map((s) => s.path).filter(Boolean);
+    if (!paths.length) return;
+    const items = [{ header: `${tok.text}  ·  ${paths.length} 个信号层级` }];
+    if (paths.length === 1) {
+      items.push({
+        label: `复制信号层级：${paths[0]}`, icon: 'copy', cmd: 'copy-signal-path',
+        action: () => this._copySignalPaths([paths[0]]),
+      });
+    } else {
+      items.push({
+        label: `复制信号层级（全部 ${paths.length} 个）`, icon: 'copy', cmd: 'copy-signal-path',
+        action: () => this._copySignalPaths(paths),
+      });
+      items.push({
+        label: '选择信号层级…', icon: 'copy', cmd: 'copy-signal-path-one',
+        children: paths.slice(0, 16).map((p) => ({ label: p, action: () => this._copySignalPaths([p]) })),
+      });
+    }
+    showContextMenu({ x, y, items, label: '源码信号菜单' });
+  }
+
+  async _copySignalPaths(paths) {
+    const text = (paths || []).join('\n');
+    if (!text) return;
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch { /* fall back below */ }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch { ok = false; }
+    }
+    const msg = ok ? `已复制信号层级：${text}` : `复制失败，请手动复制：${text}`;
+    this.onToast(msg, ok ? 'success' : 'warn', { timeout: 1800, key: 'copy' });
   }
 
   async _copyTracePath(path) {

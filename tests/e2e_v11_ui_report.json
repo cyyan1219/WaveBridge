@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24 13:17:14",
-  "elapsed_s": 55.8,
+  "generated_at": "2026-12-24 17:26:35",
+  "elapsed_s": 55.9,
   "total": 95,
   "passed": 95,
   "failed": 0,
@@ -328,12 +328,12 @@
     {
       "name": "C12 v0.17 #help-modal is the concise guide: opens, still mentions 逻辑运算 / 搜索数值 / 信号追踪 / 时间偏移 / 模拟 / 终端 (PowerShell 措辞已并入「终端」), 10–24 list items, total text < 2200 chars (was > 6000)",
       "ok": true,
-      "detail": "{'open': True, 'len': 682, 'items': 21, 'has': {'logic': True, 'search': True, 'trace': True, 'term': False, 'offset': True, 'unit': True, 'mono': True}}"
+      "detail": "{'open': True, 'len': 687, 'items': 21, 'has': {'logic': True, 'search': True, 'trace': True, 'term': False, 'offset': True, 'unit': True, 'mono': True}}"
     },
     {
       "name": "D01 page has ≥ 5 [data-tip] elements (static + built-in defaults; actual count reported)",
       "ok": true,
-      "detail": "{'count': 32, 'ids': ['btn-side', 'btn-help', 'panel-title', 'btn-tree-expand', 'btn-tree-collapse', 'tree-search', 'split-tree', 'panel-title', 'btn-source-files', 'btn-source-close-all', 'btn-source-edit', 'btn-source-save', 'btn-source-cancel', 'btn-source-copy', 'split-main', 'dock-tab-wave', 'dock-tab-log', 'dock-tab-compile', 'dock-tab-trace', 'btn-dock-collapse', 'panel-title', 'time-unit-select', 'btn-zoom-out', 'btn-zoom-in', 'btn-fit', 'btn-clear-waves', 'split-labels', 'empty-art', 'empty-title', 'empty-suggest', 'empty-help', 'bb-help']}"
+      "detail": "{'count': 31, 'ids': ['btn-side', 'btn-help', 'panel-title', 'btn-tree-expand', 'btn-tree-collapse', 'tree-search', 'split-tree', 'panel-title', 'btn-source-files', 'btn-source-close-all', 'btn-source-edit', 'btn-source-save', 'btn-source-cancel', 'split-main', 'dock-tab-wave', 'dock-tab-log', 'dock-tab-compile', 'dock-tab-trace', 'btn-dock-collapse', 'panel-title', 'time-unit-select', 'btn-zoom-out', 'btn-zoom-in', 'btn-fit', 'btn-clear-waves', 'split-labels', 'empty-art', 'empty-title', 'empty-suggest', 'empty-help', 'bb-help']}"
     },
     {
       "name": "D02 built-in defaults filled dynamic controls: #btn-fit / #btn-zoom-in / #btn-zoom-out / #btn-clear-waves / #dock-tab-log / #btn-dock-collapse all have data-tip",
@@ -443,17 +443,17 @@
     {
       "name": "E01 screenshot 73-v11-theme-violet.png written (> 30KB, 1600×960): violet workbench with 3 wave rows, active source tab, selected tree + wave row, no toasts, no overflow",
       "ok": true,
-      "detail": "{'size': 110713, 'state': {'accent': '#a78bfa', 'bar': 'rgb(167, 139, 250)', 'rows': 3, 'src': True, 'treeSel': True, 'waveSel': True, 'toasts': 0, 'scrollW': 1600}}"
+      "detail": "{'size': 109993, 'state': {'accent': '#a78bfa', 'bar': 'rgb(167, 139, 250)', 'rows': 3, 'src': True, 'treeSel': True, 'waveSel': True, 'toasts': 0, 'scrollW': 1600}}"
     },
     {
       "name": "E02 screenshot 74-v11-submenu.png written: 视图 → 主色调 flyout visible, left == dropdown.right + 2 (±6), top ≈ item.top (±8), fully inside 1600×960",
       "ok": true,
-      "detail": "{'size': 109942, 'geo': {'dd': {'l': 126, 't': 29, 'r': 370, 'b': 253, 'w': 244, 'h': 224}, 'sub': {'l': 372, 't': 69, 'r': 616, 'b': 284, 'w': 244, 'h': 215}, 'row': {'l': 131, 't': 71, 'r': 365, 'b': 99, 'w': 234, 'h': 28}, 'position': 'fixed', 'place': 'right', 'labels': ['翠绿', '青蓝', '紫罗兰', '琥珀', '玫红', '冰青', '自定义颜色…'], 'items': 7, 'subs': 1, 'vw': 1600, 'vh': 960}}"
+      "detail": "{'size': 109211, 'geo': {'dd': {'l': 126, 't': 29, 'r': 370, 'b': 253, 'w': 244, 'h': 224}, 'sub': {'l': 372, 't': 69, 'r': 616, 'b': 284, 'w': 244, 'h': 215}, 'row': {'l': 131, 't': 71, 'r': 365, 'b': 99, 'w': 234, 'h': 28}, 'position': 'fixed', 'place': 'right', 'labels': ['翠绿', '青蓝', '紫罗兰', '琥珀', '玫红', '冰青', '自定义颜色…'], 'items': 7, 'subs': 1, 'vw': 1600, 'vh': 960}}"
     },
     {
       "name": "E03 screenshot 75-v11-tooltip.png written: #help-tip open under #btn-help, 2 lines, inside 1600×960, accent left tick",
       "ok": true,
-      "detail": "{'size': 114882, 'tip': {'open': True, 'vis': 'visible', 'opacity': '1', 'text': '快捷键与完整操作指南\\n点击或按 ? 打开；悬停界面元素约半秒也会显示用法提示。', 'role': 'tooltip', 'id': 'help-tip', 'w': 338.765625, 'h': 57.59375, 'l': 1253, 't': 32, 'r': 1591.765625, 'b': 89.59375, 'vw': 1600, 'vh': 960}}"
+      "detail": "{'size': 114170, 'tip': {'open': True, 'vis': 'visible', 'opacity': '1', 'text': '快捷键与完整操作指南\\n点击或按 ? 打开；悬停界面元素约半秒也会显示用法提示。', 'role': 'tooltip', 'id': 'help-tip', 'w': 338.765625, 'h': 57.59375, 'l': 1253, 't': 32, 'r': 1591.765625, 'b': 89.59375, 'vw': 1600, 'vh': 960}}"
     },
     {
       "name": "E04 screenshot 76-v11-emerald.png written: reset → emerald; full content (rows + source) violet-vs-emerald screenshot diff > 80,000 px (actual reported)",

@@ -1397,17 +1397,20 @@ def suite_counter(browser, R: Runner, base: str, opts):
     R.check("G23 v0.3: tree rows for signals are gone (no .tree-sig), so tree clicks can no longer jump to signal source",
             page.locator("#tree-root .tree-sig").count() == 0)
 
-    # copy path button
+    # v0.18.0: the source footer 复制路径 button is gone; copy-path lives in the hierarchy right-click menu
     try:
         ctx.grant_permissions(["clipboard-read", "clipboard-write"])
-        page.locator('.source-tab[data-file="rtl/counter.v"]').click(); page.wait_for_timeout(500)
+        R.check("G27 v0.18: the old source 复制路径 button is removed", page.locator("#btn-source-copy").count() == 0)
         clear_toasts(page)
-        page.locator("#btn-source-copy").click(); page.wait_for_timeout(350)
+        head = page.locator('#tree-root .tree-scope-head[data-path="tb.dut"]').first
+        head.click(button="right"); page.wait_for_timeout(400)
+        mi = page.locator(".context-menu .ctx-item").filter(has_text="复制路径").first
+        mi.click(); page.wait_for_timeout(400)
         clip = page.evaluate("navigator.clipboard.readText()")
-        R.check("G27 copy-path button copies the active relative path", clip == "rtl/counter.v", str(clip))
-        R.check("G28 copy-path success toast", any("已复制路径" in t for t in toasts(page)), " | ".join(toasts(page))[:100])
+        R.check("G28 v0.18: hierarchy right-click 复制路径 copies the instance path (tb.dut)", clip == "tb.dut", str(clip))
+        R.check("G28b copy-path success toast", any("已复制" in t for t in toasts(page)), " | ".join(toasts(page))[:100])
     except Exception as exc:  # clipboard permission not available on some hosts
-        R.check("G27 copy-path button copies the active relative path", False, f"clipboard exception: {exc}")
+        R.check("G28 v0.18: hierarchy right-click 复制路径 copies the instance path", False, f"clipboard exception: {exc}")
 
     # ================= H. hierarchy tree (v0.3: instances only) ==============
     print("\n--- H. hierarchy tree (instances only) ---------------------", flush=True)

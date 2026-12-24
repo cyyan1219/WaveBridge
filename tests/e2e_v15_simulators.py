@@ -96,15 +96,21 @@ def main() -> int:
         page.locator("#mb-sim").click()
         page.wait_for_timeout(300)
         sim_items = page.evaluate("() => Array.from(document.querySelectorAll('.menubar-dropdown .mb-item')).map(n => ({ label: (n.querySelector('.mb-label') || {}).textContent || '', shortcut: (n.querySelector('.mb-kbd') || {}).textContent || '', disabled: n.disabled }))")
-        check("A02 仿真 menu has exactly ONE item: 运行仿真 (F5) — the old 用 Icarus / 用 Verilator / 仿真环境 entries are gone",
-              len(sim_items) == 1 and sim_items[0]["label"] == "运行仿真" and sim_items[0]["shortcut"] == "F5", sim_items)
+        sim_seps = page.evaluate("() => Array.from(document.querySelectorAll('.menubar-dropdown .mb-sep')).length")
+        check("A02 v0.18: 仿真 menu has 运行仿真 (F5) + a separator line + 仿真器… (the old 用 Icarus / 用 Verilator / 仿真环境 entries stay gone)",
+              len(sim_items) == 2 and sim_items[0]["label"] == "运行仿真" and sim_items[0]["shortcut"] == "F5"
+              and sim_items[1]["label"] == "仿真器…" and sim_seps >= 1, sim_items)
         page.keyboard.press("Escape")
         page.wait_for_timeout(250)
 
         page.locator("#mb-settings").click()
         page.wait_for_timeout(300)
         set_items = page.evaluate("() => Array.from(document.querySelectorAll('.menubar-dropdown .mb-item')).map(n => (n.querySelector('.mb-label') || {}).textContent || '')")
-        check("A03 设置 menu lists 仿真器… (and 语言 since v0.16)", set_items[:1] == ["仿真器…"] and "语言" in set_items, set_items)
+        check("A03 v0.18: 设置 menu no longer lists 仿真器… (moved to 仿真) — it only has 语言", set_items == ["语言"], set_items)
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(200)
+        page.locator("#mb-sim").click()
+        page.wait_for_timeout(250)
         page.locator(".menubar-dropdown").get_by_text("仿真器…", exact=True).first.click()
         page.wait_for_selector("#sim-settings-modal.is-open", timeout=15000)   # first call probes tool versions (~2s)
         page.wait_for_timeout(400)
@@ -115,7 +121,7 @@ def main() -> int:
                 path: (c.querySelector('.sim-path-input') || {}).value || '', available: c.querySelector('.sim-state').classList.contains('is-ok') })),
                 radios: m.querySelectorAll('input[name=simsel]').length, auto: !!m.querySelector('#sim-radio-auto'), checked: (m.querySelector('input[name=simsel]:checked') || {}).value,
                 scan: !!m.querySelector('#sim-scan-btn'), save: !!m.querySelector('#sim-save-btn'), close: !!m.querySelector('#sim-settings-close') }; }""")
-        check("A04 设置 → 仿真器 opens a second-level modal with an 自动 option plus the 6 simulators: Icarus Verilog, Verilator, Vivado XSim, Cadence Incisive/Xcelium, Synopsys VCS, ModelSim/Questa",
+        check("A04 仿真 → 仿真器 opens a second-level modal with an 自动 option plus the 6 simulators: Icarus Verilog, Verilator, Vivado XSim, Cadence Incisive/Xcelium, Synopsys VCS, ModelSim/Questa",
               st and st["open"] and not st["hidden"] and st["auto"] and st["radios"] == 7
               and [c["id"] for c in st["cards"]] == ["iverilog", "verilator", "xsim", "irun", "vcs", "modelsim"]
               and all(c["name"] for c in st["cards"]) and st["scan"] and st["save"], st)
@@ -142,12 +148,12 @@ def main() -> int:
         # reopen → selection survives (settings are written to disk)
         page.locator("#sim-cancel-btn").click()
         page.wait_for_timeout(500)
-        page.locator("#mb-settings").click()
+        page.locator("#mb-sim").click()
         page.wait_for_timeout(300)
         page.locator(".menubar-dropdown").get_by_text("仿真器…", exact=True).first.click()
         page.wait_for_timeout(1200)
         re = page.evaluate("() => ({ checked: (document.querySelector('input[name=simsel]:checked') || {}).value, path: (document.getElementById('sim-path-xsim') || {}).value || '' })")
-        check("A08 closing and reopening 设置 → 仿真器 shows the saved choice (xsim checked, path refilled from disk)",
+        check("A08 closing and reopening 仿真 → 仿真器 shows the saved choice (xsim checked, path refilled from disk)",
               re["checked"] == "xsim" and "vivado" in re["path"].lower(), re)
 
         # scan

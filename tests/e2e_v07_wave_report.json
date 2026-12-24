@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24 13:08:39",
-  "elapsed_s": 72.7,
+  "generated_at": "2026-12-24 17:18:56",
+  "elapsed_s": 72.4,
   "total": 129,
   "passed": 129,
   "failed": 0,
@@ -33,7 +33,7 @@
     {
       "name": "A06 version chip is v0.12.0 / v0.13.0 / v0.14.0",
       "ok": true,
-      "detail": "v0.16.0"
+      "detail": "v0.17.1"
     },
     {
       "name": "A07 toolbar: #btn-logic is gone (v0.11 moved 逻辑运算 to the row right-click menu)",
@@ -648,7 +648,7 @@
     {
       "name": "L04 screenshots 42–45 written to docs/screenshots (non-trivial size)",
       "ok": true,
-      "detail": "[('42-logic-dialog.png', True, 129820), ('43-logic-result.png', True, 133658), ('44-value-search.png', True, 151452), ('45-contrast.png', True, 165496)]"
+      "detail": "[('42-logic-dialog.png', True, 129362), ('43-logic-result.png', True, 132801), ('44-value-search.png', True, 150504), ('45-contrast.png', True, 164634)]"
     }
   ],
   "console_errors": [],
@@ -826,7 +826,7 @@
       "color": "rgb(4, 21, 14)",
       "bg": "rgb(94, 230, 168)",
       "fontSize": "11px",
-      "text": "WaveBridge v0.16.0"
+      "text": "WaveBridge v0.17.1"
     },
     {
       "where": "main",

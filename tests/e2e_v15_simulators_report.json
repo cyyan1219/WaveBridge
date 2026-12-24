@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24 13:31:35",
+  "generated_at": "2026-12-24 17:26:11",
   "elapsed_s": 18.5,
   "url": "http://127.0.0.1:8765/",
   "viewport": {
@@ -16,17 +16,17 @@
       "detail": "[['mb-file', '文件'], ['mb-sim', '仿真'], ['mb-settings', '设置'], ['mb-view', '视图'], ['mb-help', '帮助']]"
     },
     {
-      "name": "A02 仿真 menu has exactly ONE item: 运行仿真 (F5) — the old 用 Icarus / 用 Verilator / 仿真环境 entries are gone",
+      "name": "A02 v0.18: 仿真 menu has 运行仿真 (F5) + a separator line + 仿真器… (the old 用 Icarus / 用 Verilator / 仿真环境 entries stay gone)",
       "ok": true,
-      "detail": "[{'label': '运行仿真', 'shortcut': 'F5', 'disabled': True}]"
+      "detail": "[{'label': '运行仿真', 'shortcut': 'F5', 'disabled': True}, {'label': '仿真器…', 'shortcut': '', 'disabled': False}]"
     },
     {
-      "name": "A03 设置 menu lists 仿真器… (and 语言 since v0.16)",
+      "name": "A03 v0.18: 设置 menu no longer lists 仿真器… (moved to 仿真) — it only has 语言",
       "ok": true,
-      "detail": "['仿真器…', '语言']"
+      "detail": "['语言']"
     },
     {
-      "name": "A04 设置 → 仿真器 opens a second-level modal with an 自动 option plus the 6 simulators: Icarus Verilog, Verilator, Vivado XSim, Cadence Incisive/Xcelium, Synopsys VCS, ModelSim/Questa",
+      "name": "A04 仿真 → 仿真器 opens a second-level modal with an 自动 option plus the 6 simulators: Icarus Verilog, Verilator, Vivado XSim, Cadence Incisive/Xcelium, Synopsys VCS, ModelSim/Questa",
       "ok": true,
       "detail": "{'open': True, 'hidden': False, 'cards': [{'id': 'iverilog', 'name': 'Icarus Verilog', 'state': '可用 · Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)', 'path': '', 'available': True}, {'id': 'verilator', 'name': 'Verilator', 'state': '未找到（缺 verilator）', 'path': '', 'available': False}, {'id': 'xsim', 'name': 'Vivado XSim', 'state': '可用 · Vivado Simulator v2024.2.0', 'path': '', 'available': True}, {'id': 'irun', 'name': 'Cadence Incisive / Xcelium', 'state': '未找到（缺 irun）', 'path': '', 'available': False}, {'id': 'vcs', 'name': 'Synopsys VCS', 'state': '未找到（缺 vcs）', 'path': '', 'available': False}, {'id': 'modelsim', 'name': 'ModelSim / Questa', 'state': '未找到（缺 vlib / vlog / vsim）', 'path': '', 'available': False}], 'radios': 7, 'auto': True, 'checked': 'auto', 'scan': True,"
     },
@@ -46,7 +46,7 @@
       "detail": "{'selected': 'xsim', 'path': 'D:\\\\program\\\\vivado\\\\Vivado\\\\2024.2\\\\bin', 'configured': True}"
     },
     {
-      "name": "A08 closing and reopening 设置 → 仿真器 shows the saved choice (xsim checked, path refilled from disk)",
+      "name": "A08 closing and reopening 仿真 → 仿真器 shows the saved choice (xsim checked, path refilled from disk)",
       "ok": true,
       "detail": "{'checked': 'xsim', 'path': 'D:\\\\program\\\\vivado\\\\Vivado\\\\2024.2\\\\bin'}"
     },
@@ -88,8 +88,8 @@
   ],
   "page_errors": [],
   "screenshots": [
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v27_shots\\107-v15-simulator-settings.png",
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v27_shots\\107b-v15-simulator-scan.png",
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v27_shots\\108-v15-opencode-dpr15-lineheight.png"
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v33_shots\\107-v15-simulator-settings.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v33_shots\\107b-v15-simulator-scan.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v33_shots\\108-v15-opencode-dpr15-lineheight.png"
   ]
 }

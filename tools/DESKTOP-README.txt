@@ -107,12 +107,12 @@ WaveBridge 是一个 Verilog / SystemVerilog 仿真 + 波形查看 + 源码联�
 · 能（零安装）：打开并浏览任何已有 WaveBridge run（run.json + sim.log + wave.vcd / wave.fst），
       看波形、源码联动、设计层级、日志/UVM 报告、导出 GTKWave；
       **用内置 Icarus Verilog 编译并仿真 Verilog-2001 / SV 子集项目**（任何带 wavebridge.json 或 .v/.sv 源文件的项目），
-      在菜单 仿真 → 运行仿真（F5）里一键运行（用哪个仿真器在 设置 → 仿真器… 里选，默认内置 Icarus）。
+      在菜单 仿真 → 运行仿真（F5）里一键运行（用哪个仿真器在 仿真 → 仿真器… 里选，默认内置 Icarus）。
       → 内置 Icarus 位于本目录 tools\iverilog\（约 28 MB，GPL-2.0，许可证与说明在 licenses\ 下），不需要系统 PATH。
 · 能（若本机已有）：Verilator / Verilator+UVM 项目，以及 Vivado XSim、Cadence irun/xrun、Synopsys VCS、
-      ModelSim/Questa 等专业仿真器 —— 在 设置 → 仿真器… 里选中并填写安装路径（或点「扫描已安装仿真器」）即可。
+      ModelSim/Questa 等专业仿真器 —— 在 仿真 → 仿真器… 里选中并填写安装路径（或点「扫描已安装仿真器」）即可。
       本机若装了 WSL2（内含 Verilator + UVM 库）或原生 Verilator，exe 会自动探测。没有对应仿真器时
-      「运行仿真」会提示去 设置 → 仿真器… 选/扫描，不影响内置 Icarus。
+      「运行仿真」会提示去 仿真 → 仿真器… 选/扫描，不影响内置 Icarus。
 · 本 exe 不包含：Verilator、GTKWave、UVM 库（体积/工具链原因，不随包分发；GTKWave 用于外部打开 .gtkw 与 FST 转换，
       但本包已带 fst2vcd/vcd2fst 辅助：tools\iverilog\gtkwave\bin）。
 · 本发行包**不带**示例工程 / 示例 run（examples/ 只在源码仓库本地调试用，不随包、不进 git）。
@@ -120,14 +120,14 @@ WaveBridge 是一个 Verilog / SystemVerilog 仿真 + 波形查看 + 源码联�
   或点「添加 RTL 文件…」手选 RTL 源码、「打开波形文件…」选 VCD/FST/GHW/FSDB、「打开 filelist…」选 .f，
   也可以先「新建空白项目…」再在 文件 → 项目设置… 里补充 RTL / top / 波形。
 
-四、从菜单运行仿真（v0.15.0：单一「运行仿真」按钮 + 设置 → 仿真器…）
+四、从菜单运行仿真（v0.18.0：运行仿真 + 分隔线 + 仿真器…）
 ----------------------------------------------------------------------
 顶层菜单是 文件 / 仿真 / 设置 / 视图 / 帮助。
 1. 打开一个已有 run / 项目（其所在项目即"当前项目"；欢迎页的最近项目同样适用）。
-2. 菜单 仿真 → **运行仿真 (F5)**：只保留这一个运行按钮。它用「设置 → 仿真器…」里选中的仿真器；
+2. 菜单 仿真 → **运行仿真 (F5)**：只保留这一个运行按钮（下面用分隔线隔开「仿真器…」设置）。它用「仿真 → 仿真器…」里选中的仿真器；
    设置为「自动（按项目配置）」时按项目 wavebridge.json 的 backend 决定（没写则 Icarus→Verilator），
    script 项目（UVM）走 run.sh。
-3. 菜单 设置 → 仿真器…（二级窗口）：
+3. 菜单 仿真 → 仿真器…（二级窗口）：
    · 自动（按项目配置） / Icarus Verilog / Verilator / Vivado XSim / Cadence Incisive·Xcelium (irun/xrun) /
      Synopsys VCS / ModelSim·Questa 六个候选，卡片上显示 可用/未找到 与版本；
    · 「安装路径」：填可执行文件、bin 目录或安装根目录均可（如 D:\program\vivado\Vivado\2024.2\bin）；

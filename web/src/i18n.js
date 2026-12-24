@@ -164,6 +164,14 @@ const _PATTERNS = [
   [/^⚠ 缺少这个 module 的源码（被实例化，但源码列表里没有它的 module 定义）$/, '⚠ Missing source for this module (instantiated, but no module definition in the source list)'],
   [/^1 tick = (\S+)；范围 0\.\.(\d+) ticks$/, '1 tick = $1; range 0..$2 ticks'],
   [/^(.+) 个源码模块不在当前 top 的实例层级内（仅源码行，可双击看源码 \/ 右键设为 top）$/, '$1 source modules are outside the current top hierarchy (source-only rows; double-click to view, right-click to set as top)'],
+  [/^复制信号层级：(.+)$/, 'Copy signal hierarchy: $1'],
+  [/^复制信号层级（全部 (\d+) 个）$/, 'Copy signal hierarchy (all $1)'],
+  [/^已复制信号层级：(.+)$/, 'Signal hierarchy copied: $1'],
+  [/^已复制源码路径：(.+)$/, 'Source path copied: $1'],
+  [/^已复制层级路径：(.+)$/, 'Hierarchy path copied: $1'],
+  [/^复制失败，请手动复制：(.+)$/, 'Copy failed, please copy manually: $1'],
+  [/^复制失败：(.+)$/, 'Copy failed: $1'],
+  [/^(.+)  ·  (\d+) 个信号层级$/, '$1 · $2 signal hierarchies'],
 ];
 
 /** Look up a rendered zh string → English (exact, pattern, or numbers as #). */

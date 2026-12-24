@@ -693,8 +693,43 @@ export class HierarchyTree {
       { separator: true },
       { label: '打开模块源码', icon: 'code', cmd: 'open-source', disabled: !hasSrc, action: () => this.openNode(node) },
       { label: '添加该层级全部信号', icon: 'plus', cmd: 'add-scope', action: () => this.addWholeScope(node) },
+      { separator: true },
+      // v0.18.0: copy-path moved here from the source panel footer button.
+      { label: '复制路径', icon: 'copy', cmd: 'copy-path', disabled: !node.path, action: () => this._copyPath(node.path, '层级路径') },
+      {
+        label: '复制源码路径', icon: 'copy', cmd: 'copy-src-path', disabled: !hasSrc,
+        action: () => this._copyPath(node.def.file, '源码路径'),
+      },
     ];
     showContextMenu({ x, y, items, label: '层级实例菜单' });
+  }
+
+  /** v0.18.0: copy a text to the clipboard (with a legacy fallback) and toast a notice. */
+  async _copyPath(text, what = '路径') {
+    const val = String(text == null ? '' : text);
+    if (!val) return;
+    let ok = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(val);
+        ok = true;
+      }
+    } catch { /* fall back below */ }
+    if (!ok) {
+      try {
+        const ta = el('textarea');
+        ta.value = val;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch { ok = false; }
+    }
+    if (typeof this.onNotice === 'function') {
+      this.onNotice(ok ? `已复制${what}：${val}` : `复制失败：${val}`, ok ? 'success' : 'warn');
+    }
   }
 
   openNode(node) {

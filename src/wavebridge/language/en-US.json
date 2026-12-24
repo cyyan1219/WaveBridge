@@ -342,7 +342,6 @@
     "ModelSim / Questa 附加参数": "ModelSim / Questa extra arguments",
     "不等于 NE（a != b，结果 1 bit）": "Not equal NE (a != b, 1-bit)",
     "以当前选中波形行 + 游标 A 做数据来源追踪": "Trace the data origin for the selected waveform row + cursor A",
-    "仿真器与界面语言：设置 → 仿真器… / 语言": "Simulators & language: Settings → Simulators… / Language",
     "大于等于 GE（无符号比较，结果 1 bit）": "Greater or equal GE (unsigned compare, 1-bit)",
     "小于等于 LE（无符号比较，结果 1 bit）": "Less or equal LE (unsigned compare, 1-bit)",
     "拖动调整终端宽度 · 双击恢复默认 (440)": "Drag to resize the terminal · double-click to reset (440)",
@@ -451,6 +450,17 @@
     "单击波形行 → 跳到 RTL 声明；双击信号名 → 按位展开 / 折叠（如 q[7]…q[0]），1-bit 行双击 = 跳转数据来源；位行可单独设 offset / 进制 / 隐藏 / 删除（删父行会级联删除其位行）；模拟波形行双击仍跳 RTL 声明": "Click a waveform row → RTL declaration; double-click a name → expand / collapse bits (q[7]…q[0]); 1-bit row double-click = data origin; bit rows can set offset / radix / hide / delete individually (deleting a parent row deletes its bit rows); analog rows still jump to the RTL declaration",
     "底部面板：波形 / 日志 / 编译 / 信号追踪（点标签切换，右侧 ▾ 收起）；终端侧边栏可运行命令或 AI CLI": "Bottom panel: Waveform / Log / Compile / Signal trace (click a tab to switch, ▾ on the right collapses); the terminal sidebar can run commands or AI CLIs",
     "手动": "Manual",
-    "手动项目": "Manual project"
+    "手动项目": "Manual project",
+    "复制源码路径": "Copy source path",
+    "复制信号层级": "Copy signal hierarchy",
+    "选择信号层级…": "Choose a signal hierarchy…",
+    "源码信号菜单": "Source signal menu",
+    "复制信号层级：": "Copy signal hierarchy: ",
+    "已复制源码路径：": "Source path copied: ",
+    "已复制层级路径：": "Hierarchy path copied: ",
+    "信号层级": "Signal hierarchy",
+    "层级路径": "Hierarchy path",
+    "源码路径": "Source path",
+    "仿真器与界面语言：仿真 → 仿真器… / 设置 → 语言": "Simulators & language: Simulate → Simulators… / Settings → Language"
   }
 }

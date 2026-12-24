@@ -333,6 +333,7 @@ def create_server(default_run_dir: Optional[str] = None):
         ),
         instructions=(
             "WaveBridge is a local RTL simulation + waveform analysis toolbox. Typical agent workflow:\n"
+            "0. ONE-CALL OPEN: `open_project(project_dir=..., run=True|False)` opens sources + top + waveform and starts the viewer, returning a URL.\n"
             "1. `list_runs` to see existing runs; or `run_project(project_dir=...)` to simulate.\n"
             "2. `get_run_info` for status/UVM counters; `get_log` / `search_log` for errors.\n"
             "3. `search_signals` or `get_hierarchy` to find signals; `get_signal_source` for RTL location.\n"
@@ -828,6 +829,97 @@ def create_server(default_run_dir: Optional[str] = None):
         return {"ok": True, "a": a, "b": b, "differences": diffs, "same_status": a.get("status") == b.get("status")}
 
     # ---------------------------------------------------------- viewer / env
+    @mcp.tool()
+    def open_project(
+        project_dir: str,
+        run: bool = False,
+        run_id: Optional[str] = None,
+        top: Optional[str] = None,
+        backend: Optional[str] = None,
+        wave: Optional[str] = None,
+        timeout_s: Optional[float] = None,
+        viewer: bool = True,
+        port: int = 0,
+    ) -> dict:
+        """One-click open a project: sources + top + waveform, and optionally launch the viewer.
+
+        This is the short path for an agent: call it once, get back the current run
+        (sources, top, waveform range/signal count) and a viewer URL.
+
+        project_dir: a project directory (with wavebridge.json, or with .v/.sv + testbench),
+                     or a path to a run directory / filelist / waveform / RTL file.
+        run=True runs a fresh simulation first; run=False (default) reuses the latest
+        run / existing waveform (or opens a manual project with the sources only).
+        viewer=True starts the local source-linked web viewer and returns its URL
+        (port=0 picks a free port; an existing viewer for the same run is reused).
+        """
+        from . import projects
+
+        pdir = os.path.abspath(project_dir)
+        if not os.path.isdir(pdir) and not os.path.exists(pdir):
+            for base in (workspace_root(), os.path.join(workspace_root(), "examples"), os.getcwd()):
+                cand = os.path.join(base, project_dir)
+                if os.path.exists(cand):
+                    pdir = os.path.abspath(cand)
+                    break
+        if not os.path.exists(pdir):
+            return {"ok": False, "error": f"project not found: {project_dir}",
+                    "hint": "call list_runs() to see existing runs, or pass an absolute project directory"}
+
+        try:
+            if run:
+                rr = _run_project_impl(pdir, top=top, backend=backend, wave=wave,
+                                       timeout=timeout_s, run_id=run_id, quiet=True)
+                rd = rr["run_dir"]
+                run_status = rr.get("status")
+            else:
+                from .projects import _UNSET
+                res = projects.open_target(
+                    pdir,
+                    top=(top if top else _UNSET),
+                    wave=(wave if wave else _UNSET),
+                )
+                if not res.get("ok"):
+                    return {"ok": False, "error": res.get("error") or "unable to open project"}
+                rd = res.get("run_dir")
+                if not rd:
+                    return {"ok": False, "error": "no run directory could be resolved for this project",
+                            "hint": "run the simulation first (run=True) or pass a run directory"}
+                run_status = (res.get("run") or {}).get("status")
+        except (RunError, ConfigError) as e:
+            return {"ok": False, "error": str(e), "hint": "Run `doctor()` to check available simulators."}
+        except Exception as e:  # keep the MCP server alive; report the reason
+            return {"ok": False, "error": f"{type(e).__name__}: {e}"}
+
+        with _LOCK:
+            _STATE["sessions"].pop(rd, None)
+            _STATE["current_run"] = rd
+        _save_state_file()
+        try:
+            s = _session(rd)
+            info = _run_brief(s)
+        except Exception as e:
+            return {"ok": False, "error": f"opened {rd} but could not read the session: {e}", "run_dir": rd}
+
+        out = {"ok": True, "run_dir": rd, "status": run_status, "info": info,
+               "sources": [x.get("path") for x in (s.run.get("sources") or [])],
+               "next": "search_signals / get_signal_source / get_source / get_wave_changes / sample_wave"}
+        if viewer:
+            from .server import serve_background
+            with _LOCK:
+                cur = _STATE.get("viewer")
+                if cur and cur.get("run_dir") == rd and not cur.get("closed"):
+                    out["viewer"] = {"url": cur["url"], "reused": True}
+                else:
+                    try:
+                        srv, url = serve_background(rd, port=port)
+                        _STATE["viewer"] = {"server": srv, "url": url, "run_dir": rd, "closed": False}
+                        out["viewer"] = {"url": url, "reused": False,
+                                         "hint": "Open the URL in a browser; the viewer already shows this project's sources and waveform."}
+                    except Exception as e:
+                        out["viewer"] = {"error": f"{type(e).__name__}: {e}"}
+        return out
+
     @mcp.tool()
     def launch_viewer(port: int = 0, run: Optional[str] = None) -> dict:
         """Start the WaveBridge web waveform viewer (source ↔ waveform drag & drop) in the background and return its URL.

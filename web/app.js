@@ -1495,14 +1495,14 @@ function setupMenubar() {
     },
     {
       id: 'sim', label: '仿真', items: [
-        // v0.15.0: ONE run button. Which simulator it uses is chosen in 设置 → 仿真器…
+        // v0.18.0: simulator settings moved here from 设置, separated from the run button by a line.
         { label: '运行仿真', shortcut: 'F5', icon: 'pulse', desktop: true, action: () => runCurrent('auto') },
+        { separator: true },
+        { label: '仿真器…', icon: 'terminal', action: () => openSimSettings({ api, toast }) },
       ],
     },
     {
       id: 'settings', label: '设置', items: [
-        { label: '仿真器…', icon: 'terminal', action: () => openSimSettings({ api, toast }) },
-        { separator: true },
         {
           label: '语言', icon: 'keyboard',
           children: (() => {
@@ -1963,11 +1963,9 @@ async function boot() {
     getTraceContext: (text) => traceContextFor(text),
     // v0.9: feed the 信号追踪 bottom sheet with the latest data-trace result
     onTraceData: (data, meta) => onTraceData(data, meta),
+    // v0.18.0: source token right-click → copy the signal's waveform hierarchy path
+    getTokenSignals: (tok) => signalsForTargets(tok.targets || []),
   });
-  source.onCopy = (ok, file) => {
-    if (ok) toast(`已复制路径：${file}`, 'success', { timeout: 1600, key: 'copy' });
-    else toast(`复制失败，请手动复制：${file}`, 'warn', { timeout: 2600, key: 'copy' });
-  };
   source.setFiles(sess.sources || []);
 
   // ---- misc UI -----------------------------------------------------------

@@ -217,8 +217,10 @@ def test_desktop_landing_is_a_hub_with_project_actions(monkeypatch, sandbox):
     assert app.initial_run is None
     html = app._landing_page()
     for needle in ("打开项目文件夹…", "打开 filelist (.f)…", "打开波形文件…", "添加 RTL 文件…", "新建空白项目…", "波形转换 (VCD ⇄ FSDB)…",
-                   "pick_project", "pick_filelist", "pick_wave", "pick_rtl", "new_project", "open_convert", "landing-projects", "landing-runs", "0.17.0", "0.17.1"):
+                   "pick_project", "pick_filelist", "pick_wave", "pick_rtl", "new_project", "open_convert", "landing-projects", "landing-runs"):
         assert needle in html, needle
+    from wavebridge import __version__ as wb_version
+    assert f"v{wb_version}" in html or wb_version in html, wb_version
     assert "最近项目" in html and "最近运行 (run)" in html
     # after creating a project it is listed on the hub
     projects.open_target(str(sandbox / "files.f"))

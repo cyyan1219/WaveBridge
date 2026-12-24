@@ -1,7 +1,7 @@
 {
   "url": "http://127.0.0.1:8765/",
   "uvm_url": "http://127.0.0.1:8768/",
-  "uvm_ran": true,
+  "uvm_ran": false,
   "results": [
     {
       "name": "boot: app ready",
@@ -1200,41 +1200,6 @@
     },
     {
       "name": "console: no console errors",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "uvm layout: count pill = 3 实例 · 85 信号 (instances only)",
-      "ok": true,
-      "detail": "3 实例 · 85 信号"
-    },
-    {
-      "name": "uvm hierarchy v0.3: instances only — tb_top, tb_top.dut (counter_dut), tb_top.vif; uvm_pkg / unnamedblk1 NOT shown",
-      "ok": true,
-      "detail": "[{\"path\": \"tb_top\", \"kind\": \"instance\", \"tag\": \"\"}, {\"path\": \"tb_top.dut\", \"kind\": \"instance\", \"tag\": \"\"}, {\"path\": \"tb_top.vif\", \"kind\": \"instance\", \"tag\": \"\"}]"
-    },
-    {
-      "name": "uvm hierarchy: double-click tb_top.dut opens rtl/counter_dut.sv:9 (module counter_dut) and flashes the module name",
-      "ok": true,
-      "detail": "rtl/counter_dut.sv:9 flash='counter_dut'"
-    },
-    {
-      "name": "uvm layout: waveform rows render with the UVM run (>= 4 rows, values loaded)",
-      "ok": true,
-      "detail": "5 rows"
-    },
-    {
-      "name": "uvm layout: log drawer shows the UVM summary (E0 F0 W2 I14) + verdict",
-      "ok": true,
-      "detail": "['UVM_ERROR=0', 'UVM_FATAL=0', 'UVM_WARNING=2', 'UVM_INFO=14']"
-    },
-    {
-      "name": "uvm console: no page errors",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "uvm console: no console errors",
       "ok": true,
       "detail": ""
     },

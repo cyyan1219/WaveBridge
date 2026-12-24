@@ -1,0 +1,101 @@
+{
+  "generated_at": "2026-12-24 17:26:35",
+  "elapsed_s": 13.6,
+  "url": "http://127.0.0.1:8765/",
+  "total": 18,
+  "passed": 18,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 仿真 menu has 运行仿真 + 仿真器… (and a separator line between them)",
+      "ok": true,
+      "detail": "['运行仿真', '仿真器…']"
+    },
+    {
+      "name": "A02 the separator sits between 运行仿真 and 仿真器… (not before/after the list)",
+      "ok": true,
+      "detail": "['mb-item', 'mb-sep', 'mb-item']"
+    },
+    {
+      "name": "A03 设置 menu no longer has 仿真器… — only 语言 remains",
+      "ok": true,
+      "detail": "['语言']"
+    },
+    {
+      "name": "A04 仿真 → 仿真器… opens the simulator settings modal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B01 the source-panel 复制路径 button (#btn-source-copy) is gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B02 no '复制路径' text remains inside #source-panel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C01 right-click a hierarchy instance → menu contains 复制路径 (and 复制源码路径)",
+      "ok": true,
+      "detail": "['tb.dut  ·  counter', '将 counter 设为 top 模块', '打开模块源码', '添加该层级全部信号', '复制路径', '复制源码路径']"
+    },
+    {
+      "name": "C02 复制路径 copies the instance hierarchy path tb.dut",
+      "ok": true,
+      "detail": "tb.dut"
+    },
+    {
+      "name": "C03 copy shows a success toast",
+      "ok": true,
+      "detail": "['已复制层级路径：tb.dut']"
+    },
+    {
+      "name": "C04 复制源码路径 copies the module source path (rtl/counter.v)",
+      "ok": true,
+      "detail": "rtl/counter.v"
+    },
+    {
+      "name": "D01 right-click a source signal token → menu offers 复制信号层级 <path>",
+      "ok": true,
+      "detail": "['q  ·  1 个信号层级', '复制信号层级：tb.q']"
+    },
+    {
+      "name": "D02 the menu shows the waveform hierarchy path (tb.q), not just the name",
+      "ok": true,
+      "detail": "['q  ·  1 个信号层级', '复制信号层级：tb.q']"
+    },
+    {
+      "name": "D03 复制信号层级 copies the waveform path tb.q",
+      "ok": true,
+      "detail": "tb.q"
+    },
+    {
+      "name": "D04 copy toast says 已复制信号层级",
+      "ok": true,
+      "detail": "['已复制信号层级：tb.q']"
+    },
+    {
+      "name": "D05 in rtl/counter.v the q token offers copy (single path or a chooser for multiple instances)",
+      "ok": true,
+      "detail": "['q  ·  2 个信号层级', '复制信号层级（全部 2 个）', '选择信号层级…']"
+    },
+    {
+      "name": "E01 English: 仿真 menu → Run simulation / Simulators…",
+      "ok": true,
+      "detail": "['Run simulation', 'Simulators…']"
+    },
+    {
+      "name": "E02 English hierarchy menu: Copy path / Copy source path are translated",
+      "ok": true,
+      "detail": "['tb.dut  ·  counter', '将 counter 设为 top 模块', '打开模块源码', '添加该层级全部信号', 'Copy path', 'Copy source path']"
+    },
+    {
+      "name": "F01 no page-level JS error occurred",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "page_errors": []
+}

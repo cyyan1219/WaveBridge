@@ -166,6 +166,20 @@ async def _scenario(tmp_path, results):
             lv2 = await call("launch_viewer", {})
             assert lv2["ok"] and lv2["reused"] is True and lv2["url"].rstrip("/") + "/" == url
 
+            # ---- v0.18.0: open_project — one-call open (run + viewer) ----
+            oj = await call("open_project", {"project_dir": str(proj), "run": True, "run_id": "mcp-open", "viewer": False})
+            assert oj["ok"] and oj["status"] == "passed", oj
+            assert oj["info"]["run_id"] == "mcp-open" and oj["info"]["wave"]["signal_count"] == 40
+            assert "rtl/counter.v" in oj["sources"] and "tb/tb.v" in oj["sources"]
+            opv = await call("open_project", {"project_dir": rd2, "run": False, "viewer": True})
+            assert opv["ok"] and opv["info"]["run_id"] == "mcp-e2e-2", opv
+            assert opv["viewer"]["url"].startswith("http://127.0.0.1:")
+            vurl = opv["viewer"]["url"].rstrip("/") + "/"
+            status, body = await asyncio.to_thread(_fetch, vurl + "api/session")
+            assert status == 200 and json.loads(body)["run"]["run_id"] == "mcp-e2e-2"
+            opbad = await call("open_project", {"project_dir": str(tmp_path / "no_such_project"), "viewer": False})
+            assert opbad["ok"] is False and "error" in opbad
+
             # back to the first run
             await call("open_run", {"run": rd})
             info2 = await call("get_run_info")
@@ -184,5 +198,6 @@ def test_mcp_stdio_end_to_end(tmp_path):
         "search_signals", "get_hierarchy", "get_signal_source", "get_source", "get_source_index",
         "get_wave_changes", "sample_wave", "get_value_at", "get_wave_stats", "get_edges",
         "find_first", "find_transitions", "dump_wave_table", "compare_runs", "launch_viewer", "doctor",
+        "open_project",
     }
     assert expected.issubset(set(results["tools"]))

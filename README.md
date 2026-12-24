@@ -23,18 +23,18 @@ WaveBridge 把「写 RTL → 编译仿真 → 看波形 → 回到源码」串�
 
 - **仿真编排**：`iverilog`、`verilator`（原生或 WSL）、`verilator-uvm`、`script`（项目自带 `run.sh`），
   以及 **Vivado XSim**、**Cadence irun/xrun**、**Synopsys VCS**、**ModelSim/Questa** 后端。
-- **仿真器设置**（桌面版「设置 → 仿真器…」）：选择默认仿真器、填写安装路径 / 额外参数、
+- **仿真器设置**（「仿真 → 仿真器…」）：选择默认仿真器、填写安装路径 / 额外参数、
   「扫描已安装仿真器」；保存在 `~/.wavebridge/simulators.json`，CLI 共用。`仿真` 菜单只有一个
   **运行仿真 (F5)** 按钮。
 - **波形查看**：VCD / FST / GHW（FSDB 需本机 Verdi 的 `fsdb2vcd` 转换）、多层次信号树、信号搜索、
   按位展开、模拟波形（折线 / 阶梯 / 点阵 / 柱状）、时间偏移、逻辑运算派生波形、数值搜索、
   游标 A/B、缩放平移、大波形磁盘索引（>24 MB 自动启用）。
-- **源码联动**：设计层级树（实例 / 模块徽标 → 打开源码；可设为 top；列出源码里但不在 top 内的「仅源码」模块）、
+- **源码联动**：设计层级树（实例 / 模块徽标 → 打开源码；可设为 top；列出源码里但不在 top 内的「仅源码」模块；右键层级实例可「复制路径 / 复制源码路径」）、
   源代码高亮 / 编辑 / 保存、信号 token 拖到波形、双击 token 追踪赋值来源（信号追踪）、波形行 ↔ 声明互跳。
 - **底部面板与终端**：日志 / 编译 / 信号追踪 sheet；右侧终端侧栏（PowerShell 或 bash，可拖拽调宽，
   交互终端基于 xterm.js + ConPTY/POSIX pty），可直接跑 `opencode` / `claude` / `vim` 等全屏程序。
 - **界面语言**：简体中文 / English 可切换；`language/` 目录放 `<code>.json` 即可新增语种（无需改代码）。
-- **AI MCP 工作台**：`wavebridge mcp` 提供 22 个工具（列 run、跑仿真、查日志、查信号 / 源码、采样波形等）。
+- **AI MCP 工作台**：`wavebridge mcp` 提供 23 个工具（`open_project` 一键打开项目/波形并启动查看器，以及列 run、跑仿真、查日志、查信号 / 源码、采样波形等）。
 - **桌面软件**：Windows 免安装 exe（内置 Icarus Verilog）或 `wavebridge desktop`（pywebview）；
   也可 `wavebridge view` 用浏览器访问（Linux / WSL 可用）。
 
@@ -103,7 +103,7 @@ wavebridge view examples\counter\runs\demo
 ```
 
 `run` 在 `<项目>/runs/<run_id>/` 生成 `run.json`、`sim.log`、`wave.vcd`（或 `wave.fst`）。
-`wavebridge doctor` 失败时先检查仿真器是否在 PATH，或在「设置 → 仿真器…」里填安装路径。
+`wavebridge doctor` 失败时先检查仿真器是否在 PATH，或在「仿真 → 仿真器…」里填安装路径。
 
 ### 2. 桌面软件
 
@@ -111,7 +111,7 @@ wavebridge view examples\counter\runs\demo
 或 `wavebridge open <项目> --exe` 直接打开。界面：左上设计层级、右上源码、下方波形；底部页签
 「波形 / 日志 / 编译 / 信号追踪」，右侧终端侧栏。
 
-- **仿真**：`仿真 → 运行仿真 (F5)` 用「设置 → 仿真器…」里选中的仿真器（默认「自动（按项目配置）」）。
+- **仿真**：`仿真 → 运行仿真 (F5)` 用「仿真 → 仿真器…」里选中的仿真器（默认「自动（按项目配置）」）。
 - **设置 → 语言**：切换中文 / English；新语种放进 `language/<code>.json` 即可出现在菜单里。
 - **项目设置**（`文件 → 项目设置…`，Ctrl+P）：改 top、增删 RTL、挂 filelist、换波形。
 - 快捷键：`?` 帮助、`/` 搜索层级、`F` 适应全部、`L` 日志、`T` 主色调、`Ctrl+S` 保存源码编辑、`Esc` 关闭。
@@ -136,11 +136,11 @@ wavebridge view examples\counter\runs\demo
 - `backend`：`auto | iverilog | verilator | verilator-uvm | script | xsim | irun | vcs | modelsim`；
   `script` 时由 `runner`（如 `run.sh`）负责整个流程，环境变量 `WAVEBRIDGE_RUN_DIR` 指向输出目录。
 - `wave`：`vcd`（默认）或 `fst`。`uvm: true` 会启用 UVM 日志解析与 `verilator-uvm` 后端。
-- 优先级：命令行 `--backend` > 「设置 → 仿真器…」选中的仿真器 > `wavebridge.json` 的 `backend` > 自动探测。
+- 优先级：命令行 `--backend` > 「仿真 → 仿真器…」选中的仿真器 > `wavebridge.json` 的 `backend` > 自动探测。
 
 ### 4. 仿真器路径与自动扫描
 
-桌面版 `设置 → 仿真器…` 可填 **Icarus Verilog / Verilator / Vivado XSim / Cadence irun(xrun) /
+桌面版 `仿真 → 仿真器…` 可填 **Icarus Verilog / Verilator / Vivado XSim / Cadence irun(xrun) /
 Synopsys VCS / ModelSim(Questa)** 的安装路径（可执行文件、`bin` 目录或安装根目录均可）与附加参数，
 并「扫描已安装仿真器」。设置保存在 `~/.wavebridge/simulators.json`：
 

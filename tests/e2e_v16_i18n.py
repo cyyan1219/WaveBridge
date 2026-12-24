@@ -129,7 +129,7 @@ def main() -> int:
         page.locator("#mb-settings").click()
         page.wait_for_timeout(350)
         items = page.evaluate("() => Array.from(document.querySelectorAll('.menubar-dropdown .mb-item')).map(n => (n.querySelector('.mb-label') || {}).textContent || '')")
-        check("C01 设置 menu now has 仿真器… and 语言", "仿真器…" in items and "语言" in items, items)
+        check("C01 v0.18: 设置 menu has 语言 (仿真器… moved to 仿真)", items == ["语言"], items)
         page.locator(".menubar-dropdown .mb-item").filter(has_text="语言").hover()
         page.wait_for_timeout(500)
         subs = page.evaluate("() => Array.from(document.querySelectorAll('.menubar-sub .mb-item')).map(n => (n.querySelector('.mb-label') || {}).textContent || '')")
@@ -146,9 +146,9 @@ def main() -> int:
         tabs = page.evaluate("() => Array.from(document.querySelectorAll('#dock-tabs .dock-tab-label')).map(n => n.textContent)")
         check("C04 dock tab labels are translated: Waveform / Log / Compile / Signal trace",
               tabs == ["Waveform", "Log", "Compile", "Signal trace"], tabs)
-        btns = page.evaluate("() => ['btn-tree-expand', 'btn-source-files', 'btn-source-edit', 'btn-source-copy', 'btn-fit', 'btn-clear-waves'].map(id => (document.getElementById(id) || {}).textContent || '')")
-        check("C05 toolbar buttons are translated: Expand / Files ▾ / Edit / Copy path / Fit / Clear",
-              btns == ["Expand", "Files ▾", "Edit", "Copy path", "Fit", "Clear"], btns)
+        btns = page.evaluate("() => ['btn-tree-expand', 'btn-source-files', 'btn-source-edit', 'btn-fit', 'btn-clear-waves'].map(id => (document.getElementById(id) || {}).textContent || '')")
+        check("C05 v0.18: toolbar buttons are translated: Expand / Files ▾ / Edit / Fit / Clear (the source Copy path button is gone — copy now lives in right-click menus)",
+              btns == ["Expand", "Files ▾", "Edit", "Fit", "Clear"] and page.locator('#btn-source-copy').count() == 0, btns)
 
         # menu items in English and not clipped
         page.locator("#mb-file").click()
@@ -230,7 +230,7 @@ def main() -> int:
         # 仿真 single button still there after i18n
         page.locator("#mb-sim").click(); page.wait_for_timeout(300)
         sims = page.evaluate("() => Array.from(document.querySelectorAll('.menubar-dropdown .mb-item .mb-label')).map(n => n.textContent)")
-        check("D04 仿真 menu still has exactly one item 运行仿真", sims == ["运行仿真"], sims)
+        check("D04 v0.18: 仿真 menu has 运行仿真 + 仿真器… (separated)", sims == ["运行仿真", "仿真器…"], sims)
         page.keyboard.press("Escape")
         check("D05 no page-level JS error occurred during language switching", page_errors == [], page_errors[:3])
 

@@ -714,7 +714,7 @@ def main() -> int:
                   {"code": rw.returncode, "run": {k: (wj.get("run") or {}).get(k) for k in ("top", "wave_file")}, "nsrc": len((wj.get("run") or {}).get("sources") or []), "err": rw.stderr[:200]})
             # desktop version + welcome hub (no auto-open) — only when the desktop module is importable
             dv = run_cli("--version")
-            check("J09 `wavebridge --version` prints v0.14.x", any(v in dv.stdout for v in ("0.14.0", "0.14.1", "0.14.2", "0.14.3", "0.14.4", "0.14.5", "0.14.6", "0.14.7", "0.14.8", "0.15.0", "0.16.0", "0.17.0", "0.17.1")), dv.stdout.strip())
+            check("J09 `wavebridge --version` prints v0.14.x", any(v in dv.stdout for v in ("0.14.0", "0.14.1", "0.14.2", "0.14.3", "0.14.4", "0.14.5", "0.14.6", "0.14.7", "0.14.8", "0.15.0", "0.16.0", "0.17.0", "0.17.1", "0.18.0")), dv.stdout.strip())
 
         finally:
             browser.close()
