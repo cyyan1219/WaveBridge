@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24 21:44:13",
-  "elapsed_s": 40.8,
+  "generated_at": "2026-12-24 22:30:04",
+  "elapsed_s": 55.2,
   "total": 42,
   "passed": 42,
   "failed": 0,
@@ -68,12 +68,12 @@
     {
       "name": "B02 boot (page loaded + app ready) for the 290 MB / 24.87M-change run is fast (< 6 s; previously the in-memory parse took ~52 s and ~3 GB RAM)",
       "ok": true,
-      "detail": "2.5s"
+      "detail": "3.1s"
     },
     {
       "name": "B03 six signals added and their first window is on screen in < 12 s (fit view of 30 ms; record actual)",
       "ok": true,
-      "detail": "0.88s"
+      "detail": "1.11s"
     },
     {
       "name": "B04 fit view is a decimated overview: every row's series.length ≤ 2×budget+2 while raw window changes are millions (loaded events ≪ raw changes)",
@@ -93,12 +93,12 @@
     {
       "name": "B07 /api/wave/store: sidecar exists for the 290.8 MB VCD (≈371 MB binary index), cache stays within the 48 MB budget after the fit load",
       "ok": true,
-      "detail": "{'storage': 'disk', 'cache': {'entries': 6, 'bytes': 4171143, 'budget_bytes': 50331648, 'hits': 0, 'misses': 6, 'slices': 6, 'decoded_events': 39943, 'last_window': {'id': '%', 'start': 0, 'end': 30011995000, 'events': 7994, 'raw': 1622402, 'decimated': True, 'cached': False}}}"
+      "detail": "{'storage': 'disk', 'cache': {'entries': 6, 'bytes': 4171143, 'budget_bytes': 50331648, 'hits': 1, 'misses': 6, 'slices': 6, 'decoded_events': 39943, 'last_window': {'id': '%', 'start': 0, 'end': 30011995000, 'events': 7994, 'raw': 1622402, 'decimated': True, 'cached': True}}}"
     },
     {
       "name": "B08 server process memory after loading the whole 30 ms fit view is modest (RSS < 900 MB; the old in-memory load peaked at ~2.9 GB)",
       "ok": true,
-      "detail": "{'rss_mb': 150.3, 'private_mb': 42.3, 'peak_mb': 150.3}"
+      "detail": "{'rss_mb': 150.3, 'private_mb': 42.4, 'peak_mb': 150.4}"
     },
     {
       "name": "B09 decimated fit view: the cursor value column is bit-exact — decVal == /api/wave/value for mem_addr/rvfi_insn/probe_addr @1.5e9, and the displayed hex shows the same low nibbles",
@@ -113,7 +113,7 @@
     {
       "name": "B11 exact zoom reload is fast (< 2 s) and loaded events drop to a few thousand (clk 1322, mem_addr 167, rvfi_insn 128, …)",
       "ok": true,
-      "detail": "{'s': 0.08, 'n': [1322, 167, 128, 167, 252, 333]}"
+      "detail": "{'s': 0.09, 'n': [1322, 167, 128, 167, 252, 333]}"
     },
     {
       "name": "B12 badge switches back to exact-window text (仅加载窗口, no is-decimated class) when the zoomed window is exact",
@@ -133,12 +133,12 @@
     {
       "name": "B15 Fit (whole 30 ms) reloads the decimated overview quickly (< 3 s) — no 413, no full materialisation",
       "ok": true,
-      "detail": "0.14s"
+      "detail": "0.13s"
     },
     {
       "name": "B16 server-side search over 24.87M changes: rvfi_insn = 0x0000006f → 1200 matches (all kept), 60 pages of 20, first @ 25005000, in < 15 s",
       "ok": true,
-      "detail": "{'total': 1200, 'n': 1200, 'server': True, 'page': 0, 'pages': 60, 'first': {'tick': 25005000, 'raw': '00000000000000000000000001101111'}, 'ticks': [25005000, 50015000, 75025000, 100035000], 's': 2.61}"
+      "detail": "{'total': 1200, 'n': 1200, 'server': True, 'page': 0, 'pages': 60, 'first': {'tick': 25005000, 'raw': '00000000000000000000000001101111'}, 'ticks': [25005000, 50015000, 75025000, 100035000], 's': 5.12}"
     },
     {
       "name": "B17 search dialog shows the paged result list: count 共 1200 处匹配, 20 rows on page 1, pager 第 1 / 60 页",
@@ -163,7 +163,7 @@
     {
       "name": "B21 after fit + zoom + pan + search + jumps the decode cache is still bounded by the 48 MB budget and the server RSS stays < 900 MB",
       "ok": true,
-      "detail": "{'cache': {'entries': 24, 'bytes': 9573924, 'budget_bytes': 50331648, 'hits': 6, 'misses': 24, 'slices': 24, 'decoded_events': 92225, 'last_window': {'id': '%', 'start': 0, 'end': 3939074344, 'events': 7885, 'raw': 212869, 'decimated': True, 'cached': False}}, 'mem': {'rss_mb': 165.5, 'private_mb': 51.5, 'peak_mb': 168.3}}"
+      "detail": "{'cache': {'entries': 24, 'bytes': 9573924, 'budget_bytes': 50331648, 'hits': 7, 'misses': 24, 'slices': 24, 'decoded_events': 92225, 'last_window': {'id': '%', 'start': 0, 'end': 3939074344, 'events': 7885, 'raw': 212869, 'decimated': True, 'cached': False}}, 'mem': {'rss_mb': 165.4, 'private_mb': 51.4, 'peak_mb': 168.3}}"
     },
     {
       "name": "C01 legacy exact fetch of clk over the full 30 ms is refused with 413 too_many_changes (6,002,400 > 500,000) — large windows must use decimate",
@@ -217,8 +217,8 @@
     }
   ],
   "metrics": {
-    "big_boot_s": 2.5,
-    "big_first_window_s": 0.88,
+    "big_boot_s": 3.1,
+    "big_first_window_s": 1.11,
     "fit_raw_total": 11124005,
     "fit_events_loaded": 39943,
     "store": {
@@ -233,7 +233,7 @@
       "entries": 6,
       "bytes": 4171143,
       "budget_bytes": 50331648,
-      "hits": 0,
+      "hits": 1,
       "misses": 6,
       "slices": 6,
       "decoded_events": 39943,
@@ -244,27 +244,27 @@
         "events": 7994,
         "raw": 1622402,
         "decimated": true,
-        "cached": false
+        "cached": true
       }
     },
     "server_mem": {
       "rss_mb": 150.3,
-      "private_mb": 42.3,
-      "peak_mb": 150.3
+      "private_mb": 42.4,
+      "peak_mb": 150.4
     },
-    "zoom_reload_s": 0.08,
-    "fit_reload_s": 0.14,
-    "search_6f_s": 2.61,
+    "zoom_reload_s": 0.09,
+    "fit_reload_s": 0.13,
+    "search_6f_s": 5.12,
     "server_mem_after": {
-      "rss_mb": 165.5,
-      "private_mb": 51.5,
+      "rss_mb": 165.4,
+      "private_mb": 51.4,
       "peak_mb": 168.3
     },
     "cache_after": {
       "entries": 24,
       "bytes": 9573924,
       "budget_bytes": 50331648,
-      "hits": 6,
+      "hits": 7,
       "misses": 24,
       "slices": 24,
       "decoded_events": 92225,

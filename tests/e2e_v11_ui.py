@@ -636,136 +636,64 @@ def main() -> int:
         page.wait_for_timeout(400)
 
         # =================================================================
-        # D. hover tips (#help-tip)
+        # D. native tooltips (v0.21.0: custom dark #help-tip layer removed)
         # =================================================================
-        print("\n--- D. hover tips (450ms, multi-line, clamp, Esc/scroll/click) ---", flush=True)
+        print("\n--- D. native tooltips (title only; no custom #help-tip layer) ---", flush=True)
         page.mouse.move(700, 500)
         page.wait_for_timeout(300)
-        tips = page.evaluate("""() => { const all = Array.from(document.querySelectorAll('[data-tip]')); return { count: all.length, ids: all.map(n => n.id || n.className || n.tagName).slice(0, 40),
-            builtin: { fit: !!document.querySelector('#btn-fit[data-tip]'), zin: !!document.querySelector('#btn-zoom-in[data-tip]'), zout: !!document.querySelector('#btn-zoom-out[data-tip]'), clear: !!document.querySelector('#btn-clear-waves[data-tip]'), dockLog: !!document.querySelector('#dock-tab-log[data-tip]'), collapse: !!document.querySelector('#btn-dock-collapse[data-tip]') },
-            helpTip: (document.querySelector('#btn-help').getAttribute('data-tip') || '') }; }""")
+        tips = page.evaluate("""() => { const all = Array.from(document.querySelectorAll('[data-tip]')); const noTitle = all.filter(n => !(n.getAttribute('title') || '').trim()); return { count: all.length, ids: all.map(n => n.id || n.className || n.tagName).slice(0, 40), noTitle: noTitle.length, noTitleNames: noTitle.slice(0, 8).map(n => n.id || n.className || n.tagName),
+            builtin: { fit: !!document.querySelector('#btn-fit[data-tip]'), zin: !!document.querySelector('#btn-zoom-in[data-tip]'), zout: !!document.querySelector('#btn-zoom-out[data-tip]'), dockLog: !!document.querySelector('#dock-tab-log[data-tip]'), collapse: !!document.querySelector('#btn-dock-collapse[data-tip]') },
+            fitTitle: document.querySelector('#btn-fit').getAttribute('title'), dockLogTitle: document.querySelector('#dock-tab-log').getAttribute('title'),
+            helpTipText: (document.querySelector('#btn-help').getAttribute('data-tip') || ''), helpTitle: (document.querySelector('#btn-help').getAttribute('title') || ''), helpDataTip: (document.querySelector('#btn-help').getAttribute('data-tip') || '') }; }""")
         R.check("D01 page has ≥ 5 [data-tip] elements (static + built-in defaults; actual count reported)", tips["count"] >= 5, {"count": tips["count"], "ids": tips["ids"]})
-        R.check("D02 built-in defaults filled dynamic controls: #btn-fit / #btn-zoom-in / #btn-zoom-out / #btn-clear-waves / #dock-tab-log / #btn-dock-collapse all have data-tip",
+        R.check("D02 built-in defaults filled dynamic controls: #btn-fit / #btn-zoom-in / #btn-zoom-out / #dock-tab-log / #btn-dock-collapse all have data-tip",
                 all(tips["builtin"].values()), tips["builtin"])
-        R.check("D03 existing data-tip is never overwritten: #btn-help tip starts with 「快捷键与完整操作指南」",
-                tips["helpTip"].startswith("快捷键与完整操作指南"), tips["helpTip"][:40])
-        page.evaluate("() => { const t = document.getElementById('help-tip'); if (t) { t.classList.remove('is-open'); t.style.left = '-9999px'; t.style.top = '-9999px'; } }")
-
-        # hover #btn-help: no tip before ~450ms, visible after
+        R.check("D03 v0.21.0: every [data-tip] element also has a non-empty native title (data-tip promoted where an element had no title) — the white browser tooltip covers all of them",
+                tips["noTitle"] == 0, tips["noTitleNames"])
+        R.check("D04 existing (short) titles are kept, not overwritten by data-tip: #btn-help title = 快捷键与帮助 (?) while data-tip stays 快捷键与完整操作指南…",
+                tips["helpTitle"] != "" and tips["helpTitle"] != tips["helpTipText"] and tips["helpTitle"].startswith("快捷键")
+                and tips["helpDataTip"].startswith("快捷键与完整操作指南"), (tips["helpTitle"], tips["helpDataTip"][:30]))
+        R.check("D05 promoted titles: #dock-tab-log title starts with 仿真日志 / UVM 报告; #btn-fit title = 适应全部范围 (F)",
+                tips["dockLogTitle"].startswith("仿真日志 / UVM 报告") and tips["fitTitle"] == "适应全部范围 (F)",
+                (tips["dockLogTitle"][:30], tips["fitTitle"]))
+        css = page.evaluate("() => !!document.querySelector('link[href*=\"helptip.css\"]')")
+        R.check("D06 the custom dark tooltip layer is gone: no #help-tip / .help-tip element, helptip.css never loaded",
+                page.locator("#help-tip").count() == 0 and page.locator(".help-tip").count() == 0 and css is False, css)
         page.hover("#btn-help")
-        page.wait_for_timeout(250)
-        early = tip_state(page)
-        R.check("D04 hover #btn-help: at 250ms the tip is NOT open yet (delayed ~450ms)",
-                early is None or not early["open"], early)
-        page.wait_for_timeout(560)
-        late = tip_state(page)
-        tr = target_rect(page, "#btn-help")
-        R.check("D05 after ~800ms #help-tip exists: role=tooltip, id=help-tip, .is-open, visible (opacity 1)",
-                late is not None and late["role"] == "tooltip" and late["id"] == "help-tip" and late["open"] and late["vis"] == "visible" and late["opacity"] == "1", late)
-        R.check("D06 tip text = #btn-help data-tip with both lines preserved (2 lines: 快捷键与完整操作指南 / 点击或按 ? 打开…)",
-                late is not None and "快捷键与完整操作指南" in late["text"] and "点击或按 ? 打开" in late["text"] and len([x for x in late["text"].split("\n") if x.strip()]) == 2, late["text"] if late else None)
-        R.check("D07 tip is positioned below the button and clamped inside the 1600×960 viewport (l ≥ 8, r ≤ 1592, t ≥ 8, b ≤ 952); width ≤ 380",
-                late is not None and tr is not None and late["l"] >= 8 and late["r"] <= 1592 and late["t"] >= 8 and late["b"] <= 952
-                and late["w"] <= 380.5 and (late["t"] >= tr["b"] - 1 or late["b"] <= tr["t"] + 1), {"tip": [late["l"], late["t"], late["r"], late["b"]] if late else None, "target": tr})
-        R.check("D08 tip sits just below the target (gap 4–14px) — preferred placement is bottom with an 8px gap",
-                late is not None and tr is not None and 4 <= (late["t"] - tr["b"]) <= 14, {"gap": (late["t"] - tr["b"]) if (late and tr) else None})
-
-        # v0.11 fix: the tip must be click-through (pointer-events:none) so it can never cover
-        # tree rows / menus / buttons; moving the pointer off the anchor therefore closes it.
-        midx, midy = (late["l"] + late["r"]) / 2, (late["t"] + late["b"]) / 2
-        pe = page.evaluate("() => { const t = document.getElementById('help-tip'); return t ? [getComputedStyle(t).pointerEvents, t.style.pointerEvents] : null; }")
-        R.check("D09 hover tip is click-through: pointer-events:none on #help-tip.is-open (inline + computed) so it never blocks rows / menus / buttons below it",
-                pe is not None and pe[0] == "none" and pe[1] == "none", pe)
-        hit = page.evaluate("([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.id || e.className || e.tagName) : null; }", [midx, midy])
-        R.check("D09b the element hit at the tip's centre is NOT #help-tip (it is the page content underneath)", hit != "help-tip", hit)
+        page.wait_for_timeout(900)
+        hv = page.evaluate("() => ({ tip: !!document.getElementById('help-tip'), css: !!document.querySelector('link[href*=\"helptip.css\"]'), count: document.querySelectorAll('.help-tip').length, open: (window.__wavebridgeHelpTips || {}).isOpen ? window.__wavebridgeHelpTips.isOpen() : null })")
+        R.check("D07 hovering #btn-help for ~900ms does NOT create any custom tooltip layer (#help-tip absent, .help-tip 0, isOpen() false) — only the native title tooltip remains",
+                hv["tip"] is False and hv["count"] == 0 and hv["open"] is False, hv)
         page.mouse.move(3, 3)
-        page.wait_for_timeout(520)
-        gone = tip_state(page)
-        R.check("D10 moving the pointer away hides the tip within the hide delay (after 520ms it is closed and visibility hidden)",
-                gone is not None and (not gone["open"]) and gone["vis"] == "hidden", gone)
-
-        # hover #btn-side → different content
-        page.hover("#btn-side")
-        page.wait_for_timeout(780)
-        side_tip = tip_state(page)
-        R.check("D11 hovering another target (#btn-side) updates the same single tip layer: text starts with 「终端 / AI 助手侧边栏」",
-                side_tip is not None and side_tip["open"] and side_tip["text"].startswith("终端 / AI 助手侧边栏") and page.locator("#help-tip").count() == 1, side_tip["text"] if side_tip else None)
-        R.check("D12 #btn-side tip is multi-line (≥ 2 lines) and clamped inside the viewport",
-                side_tip is not None and len([x for x in side_tip["text"].split("\n") if x.strip()]) >= 2
-                and side_tip["l"] >= 8 and side_tip["r"] <= 1592 and side_tip["t"] >= 8 and side_tip["b"] <= 952, [side_tip["l"], side_tip["t"], side_tip["r"], side_tip["b"]] if side_tip else None)
-
-        # Esc hides
-        page.keyboard.press("Escape")
-        page.wait_for_timeout(250)
-        esc = tip_state(page)
-        R.check("D13 Esc hides the open tip", esc is not None and (not esc["open"]) and esc["vis"] == "hidden", esc)
-
-        # multi-line panel title + scroll hides
-        page.mouse.move(700, 500)
-        page.wait_for_timeout(320)
-        page.hover(".wave-head .panel-title")
-        page.wait_for_timeout(800)
-        wt = tip_state(page)
-        R.check("D14 .wave-head .panel-title tip shows the multi-line wave usage guide (≥ 5 lines, mentions 双击 / 右键 / Ctrl+点击 / 游标)",
-                wt is not None and wt["open"] and len([x for x in wt["text"].split("\n") if x.strip()]) >= 5
-                and all(k in wt["text"] for k in ("双击", "右键", "Ctrl+点击", "游标")), {"lines": len(wt["text"].split("\n")) if wt else 0, "text": wt["text"][:80] if wt else None})
-        page.evaluate("() => window.dispatchEvent(new Event('scroll'))")
-        page.wait_for_timeout(280)
-        sc = tip_state(page)
-        R.check("D15 scroll hides the open tip immediately", sc is not None and (not sc["open"]), sc)
-
-        # source panel title sits low in the page → tip should flip above or clamp; never overflow
-        page.hover("#source-panel .panel-title")
-        page.wait_for_timeout(800)
-        srct = tip_state(page)
-        R.check("D16 long source-panel title tip (6 lines) stays fully inside the viewport and flips above/below as needed",
-                srct is not None and srct["open"] and srct["l"] >= 8 and srct["r"] <= 1592 and srct["t"] >= 8 and srct["b"] <= 952 and srct["w"] <= 380.5,
-                [srct["l"], srct["t"], srct["r"], srct["b"]] if srct else None)
-        page.mouse.move(700, 500)
-        page.wait_for_timeout(450)
-
-        # debug API
-        api = page.evaluate("""() => { const h = window.__wavebridgeHelpTips; return h ? { keys: Object.keys(h), showFor: typeof h.showFor, hide: typeof h.hide, isOpen: typeof h.isOpen } : null; }""")
-        R.check("D17 window.__wavebridgeHelpTips debug API exists: showFor(el) / hide() / isOpen()",
-                api is not None and api["showFor"] == "function" and api["hide"] == "function" and api["isOpen"] == "function", api)
-        page.evaluate("() => window.__wavebridgeHelpTips.showFor(document.getElementById('bb-help'))")
-        page.wait_for_timeout(180)
-        api_tip = tip_state(page)
-        R.check("D18 showFor(#bb-help) opens the tip immediately with the bottom-bar help text, clamped in viewport",
-                api_tip is not None and api_tip["open"] and "快捷键与完整操作指南" in api_tip["text"]
-                and api_tip["l"] >= 8 and api_tip["r"] <= 1592 and api_tip["t"] >= 8 and api_tip["b"] <= 952, api_tip)
-        page.evaluate("() => window.__wavebridgeHelpTips.hide()")
-        page.wait_for_timeout(150)
-        R.check("D19 hide() closes the tip (isOpen() === false)",
-                page.evaluate("() => window.__wavebridgeHelpTips.isOpen() === false && !document.getElementById('help-tip').classList.contains('is-open')"))
-
-        # clicking a button dismisses its own hover tip and must not leave it covering the new surface
-        page.mouse.move(700, 500)
         page.wait_for_timeout(300)
         page.hover("#btn-side")
-        page.wait_for_timeout(760)
-        before_click = tip_state(page)
+        page.wait_for_timeout(700)
+        side = page.evaluate("() => ({ tip: !!document.getElementById('help-tip'), t: (document.getElementById('btn-side').getAttribute('title') || '') })")
+        R.check("D08 hovering #btn-side also leaves no custom layer; its native title exists (终端 / AI 助手侧边栏…)",
+                side["tip"] is False and side["t"].startswith("终端"), side)
+        page.hover(".wave-head .panel-title")
+        page.wait_for_timeout(700)
+        wt = page.evaluate("() => { const n = document.querySelector('.wave-head .panel-title'); return { t: n.getAttribute('title') || '', tip: !!document.getElementById('help-tip') }; }")
+        R.check("D09 the wave panel title carries the multi-line usage guide as a native title (≥ 5 lines, mentions 双击 / 右键 / Ctrl+点击 / 游标), still no custom layer",
+                wt["t"].count("\n") >= 4 and all(k in wt["t"] for k in ("双击", "右键", "Ctrl+点击", "游标")) and wt["tip"] is False,
+                (wt["t"].count("\n"),))
+        apiw = page.evaluate("""() => { const h = window.__wavebridgeHelpTips; if (!h) return null;
+            const r = h.showFor(document.getElementById('btn-help'));
+            return { native: h.native, showFor: typeof h.showFor, hide: typeof h.hide, isOpen: typeof h.isOpen, ret: r,
+                     tip: !!document.getElementById('help-tip'), count: document.querySelectorAll('.help-tip').length, open: h.isOpen() }; }""")
+        R.check("D10 window.__wavebridgeHelpTips is a native-only shim: native=true, showFor() creates no layer (tip absent, isOpen false)",
+                apiw is not None and apiw["native"] is True and apiw["showFor"] == "function" and apiw["ret"] is False
+                and apiw["tip"] is False and apiw["count"] == 0 and apiw["open"] is False, apiw)
+        page.hover("#btn-side")
+        page.wait_for_timeout(600)
         page.click("#btn-side")
-        page.wait_for_timeout(420)
-        after_click = tip_state(page)
+        page.wait_for_timeout(500)
         side_open = page.evaluate("() => !document.getElementById('side-panel').hidden")
         chk = page.evaluate("""() => { const b = document.getElementById('term-stop'); const r = b ? b.getBoundingClientRect() : null; if (!r || !r.width) return null; const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e ? (e.id || e.className || e.tagName) : null; }""")
-        R.check("D20 hovering #btn-side shows its tip; clicking the button opens the terminal, dismisses the tip and the terminal header (#term-stop) is not covered by it",
-                before_click is not None and before_click["open"] and side_open and after_click is not None and (not after_click["open"]) and chk in ("term-stop", "term-head", "side-btn", "term-head-tools"),
-                {"before": before_click["open"] if before_click else None, "after": after_click["open"] if after_click else None, "hit": chk, "sideOpen": side_open})
+        R.check("D11 clicking #btn-side opens the terminal with nothing covering its header (no custom tip layer can cover it)",
+                side_open and chk in ("term-stop", "term-head", "side-btn", "term-head-tools"), {"hit": chk, "open": side_open})
         page.click("#btn-side")
-        page.wait_for_timeout(850)
-
-        # an open menu suppresses hover tips (regression guard added by lead)
-        page.click("#mb-view")
-        page.wait_for_timeout(300)
-        page.hover(".wave-head .panel-title")
-        page.wait_for_timeout(720)
-        guard = tip_state(page)
-        R.check("D21 while a menubar dropdown is open, hovering a [data-tip] target does not show a tip over the menu",
-                guard is None or not guard["open"], guard)
-        page.keyboard.press("Escape")
-        page.wait_for_timeout(250)
+        page.wait_for_timeout(800)
         page.mouse.move(700, 500)
         page.wait_for_timeout(300)
 
@@ -812,18 +740,19 @@ def main() -> int:
         page.keyboard.press("Escape")
         page.wait_for_timeout(320)
 
-        # 75: hover help button → tip visible
+        # 75: v0.21.0 — the custom dark layer is gone; hovering #btn-help leaves no #help-tip
+        # (the browser renders the native white title tooltip, which is not part of the DOM)
         page.mouse.move(2, 2)
         page.wait_for_timeout(300)
         page.hover("#btn-help")
         page.wait_for_timeout(850)
-        t75 = tip_state(page)
+        t75 = page.evaluate("() => ({ tip: !!document.getElementById('help-tip'), count: document.querySelectorAll('.help-tip').length, title: (document.getElementById('btn-help') || {}).getAttribute('title') || '' })")
         page.screenshot(path=os.path.join(SHOTS, "75-v11-tooltip.png"))
         R.shots.append("75-v11-tooltip.png")
         p75 = os.path.join(SHOTS, "75-v11-tooltip.png")
-        R.check("E03 screenshot 75-v11-tooltip.png written: #help-tip open under #btn-help, 2 lines, inside 1600×960, accent left tick",
-                os.path.isfile(p75) and os.path.getsize(p75) > 15000 and t75 is not None and t75["open"] and t75["l"] >= 8 and t75["r"] <= 1592 and t75["t"] >= 8 and t75["b"] <= 952
-                and "快捷键与完整操作指南" in t75["text"], {"size": os.path.getsize(p75) if os.path.isfile(p75) else 0, "tip": t75})
+        R.check("E03 screenshot 75-v11-tooltip.png written: no custom #help-tip layer; #btn-help keeps its native title 快捷键与帮助 (?)",
+                os.path.isfile(p75) and os.path.getsize(p75) > 15000 and t75["tip"] is False and t75["count"] == 0 and t75["title"] != "",
+                {"size": os.path.getsize(p75) if os.path.isfile(p75) else 0, "tip": t75})
         page.mouse.move(2, 2)
         page.wait_for_timeout(450)
 
