@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24 20:36:00",
-  "elapsed_s": 11.4,
+  "generated_at": "2026-12-24 21:30:12",
+  "elapsed_s": 10.9,
   "url": "http://127.0.0.1:8765/",
   "total": 21,
   "passed": 21,
@@ -42,9 +42,9 @@
       "detail": "['Waveform', 'Log', 'Compile', 'Signal trace']"
     },
     {
-      "name": "C05 v0.18: toolbar buttons are translated: Expand / Files ▾ / Edit / Fit / Clear (the source Copy path button is gone — copy now lives in right-click menus)",
+      "name": "C05 v0.20: toolbar text buttons translated (Files ▾ / Edit / Clear); Fit is a [100] icon with a translated aria-label; no copy-path button",
       "ok": true,
-      "detail": "['Expand', 'Files ▾', 'Edit', 'Fit', 'Clear']"
+      "detail": "{'btns': ['Files ▾', 'Edit', 'Clear'], 'aria': 'Fit all (F)'}"
     },
     {
       "name": "C06 File menu is in English: Open project folder… / Open project and run… / Project settings… / Open waveform file… / Exit",
@@ -114,8 +114,8 @@
   ],
   "page_errors": [],
   "screenshots": [
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v36_shots\\111-v16-english-menu.png",
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v36_shots\\114-v17-help-concise-en.png",
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v36_shots\\115-v17-help-concise-zh.png"
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v37_shots\\111-v16-english-menu.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v37_shots\\114-v17-help-concise-en.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v37_shots\\115-v17-help-concise-zh.png"
   ]
 }

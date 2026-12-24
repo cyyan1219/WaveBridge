@@ -1341,6 +1341,7 @@ async function boot() {
     showSheet, toggleWave, toggleSide, openSide, closeSide,
     refreshCompile: () => refreshCompile(true),
     trackSelectedRow, updateTrace, onLogClosed,
+    updateWaveBadge,
     term: { start: startTerm, stop: stopTerm, send: sendTermInput, window: openTermWindow,
             enterPty: enterPtyMode, leavePty: leavePtyMode },
     get selectedRow() { return selectedRow(); },

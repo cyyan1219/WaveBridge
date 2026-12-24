@@ -1,0 +1,91 @@
+{
+  "generated_at": "2026-12-24 21:55:23",
+  "elapsed_s": 11.5,
+  "url": "http://127.0.0.1:8765/",
+  "total": 16,
+  "passed": 16,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "1a the hierarchy panel no longer has 展开 / 折叠 buttons (no #btn-tree-expand / #btn-tree-collapse, no .panel-tools)",
+      "ok": true,
+      "detail": "{'exp': False, 'col': False, 'tools': -1, 'chevrons': 3, 'heads': 3}"
+    },
+    {
+      "name": "1b per-row chevrons are still there (expand/collapse still works row by row)",
+      "ok": true,
+      "detail": "{'exp': False, 'col': False, 'tools': -1, 'chevrons': 3, 'heads': 3}"
+    },
+    {
+      "name": "1c clicking the root chevron collapses (1 row) and expands again (all rows)",
+      "ok": true,
+      "detail": "(1, 3, 3)"
+    },
+    {
+      "name": "2a no menu item is clipped (no horizontal or vertical overflow anywhere in the 5 menus — nothing is truncated)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "2b items ending in … are intentional dialog triggers, not truncated text (打开项目文件夹… / 项目设置… / 仿真器… / 界面配置… 等 11 项，菜单全宽 234px 内文字未裁切)",
+      "ok": true,
+      "detail": "['打开项目文件夹…', '打开项目并运行…', '打开 filelist…', '项目设置…', '新建空白项目…', '波形转换 (VCD ⇄ FSDB)…', '打开 Run…', '打开波形文件…', '打开 RTL 文件…', '仿真器…', '界面配置…']"
+    },
+    {
+      "name": "2c the old tree 展开/折叠层级 item is gone from the 视图 menu",
+      "ok": true,
+      "detail": "['日志 / UVM 报告', '主色调', '界面配置…', 'Fit 全部范围', '时间单位', '重置面板布局']"
+    },
+    {
+      "name": "3a the wave toolbar 数组 button (#btn-array-panel / .arr-tool) is removed",
+      "ok": true,
+      "detail": "{'btn': False, 'arrTool': 0, 'tools': ['btn-zoom-out', 'btn-zoom-in', 'btn-fit', 'btn-clear-waves']}"
+    },
+    {
+      "name": "3b wave toolbar now = zoom-out, zoom-in, fit(100 icon), clear",
+      "ok": true,
+      "detail": "['btn-zoom-out', 'btn-zoom-in', 'btn-fit', 'btn-clear-waves']"
+    },
+    {
+      "name": "4a #wave-row-count is gone and the wave head no longer prints '波形' (the dock tab already says 波形)",
+      "ok": true,
+      "detail": "{'count': False, 'titleText': '', 'titleTexts': [], 'hasIcon': True, 'dockBadge': '0 行'}"
+    },
+    {
+      "name": "4b the accent wave icon remains in the wave head and the dock badge still shows the row count (0 行)",
+      "ok": true,
+      "detail": "{'count': False, 'titleText': '', 'titleTexts': [], 'hasIcon': True, 'dockBadge': '0 行'}"
+    },
+    {
+      "name": "4c after adding 3 signals the dock badge updates to '3 行' (synced on rows change, not only by the poll)",
+      "ok": true,
+      "detail": "3 行"
+    },
+    {
+      "name": "5a #btn-fit is now a [100] box icon: svg with rect + <text>100</text>, button text is '100' (not 'Fit'), not a text button",
+      "ok": true,
+      "detail": "{'hasSvg': True, 'textInSvg': '100', 'text': '100', 'cls': 'tool-btn', 'title': '适应全部范围 (F)', 'aria': '适应全部范围 (F)', 'w': 24, 'h': 22, 'rect': True}"
+    },
+    {
+      "name": "5b clicking the [100] icon still restores the full time range",
+      "ok": true,
+      "detail": "[36000, 104400]"
+    },
+    {
+      "name": "5c F shortcut still fits",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "5d English: Fit icon aria-label = 'Fit all (F)', text still 100 (not translated to gibberish)",
+      "ok": true,
+      "detail": "{'aria': 'Fit all (F)', 'text': '100', 'waveText': '', 'title': 'Fit all (F)'}"
+    },
+    {
+      "name": "6 no page-level JS error occurred",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "page_errors": []
+}

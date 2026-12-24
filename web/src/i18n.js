@@ -63,9 +63,9 @@ export function translateMenus(menus) {
 }
 
 const STATIC_IDS = [
-  'btn-tree-expand', 'btn-tree-collapse', 'btn-source-files', 'btn-source-close-all',
+  'btn-source-files', 'btn-source-close-all',
   'btn-source-edit', 'btn-source-save', 'btn-source-cancel', 'btn-source-empty-open',
-  'btn-source-copy', 'btn-fit', 'btn-clear-waves',
+  'btn-source-copy', 'btn-clear-waves',
 ];
 
 /**

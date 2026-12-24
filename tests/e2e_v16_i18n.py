@@ -146,9 +146,12 @@ def main() -> int:
         tabs = page.evaluate("() => Array.from(document.querySelectorAll('#dock-tabs .dock-tab-label')).map(n => n.textContent)")
         check("C04 dock tab labels are translated: Waveform / Log / Compile / Signal trace",
               tabs == ["Waveform", "Log", "Compile", "Signal trace"], tabs)
-        btns = page.evaluate("() => ['btn-tree-expand', 'btn-source-files', 'btn-source-edit', 'btn-fit', 'btn-clear-waves'].map(id => (document.getElementById(id) || {}).textContent || '')")
-        check("C05 v0.18: toolbar buttons are translated: Expand / Files ▾ / Edit / Fit / Clear (the source Copy path button is gone — copy now lives in right-click menus)",
-              btns == ["Expand", "Files ▾", "Edit", "Fit", "Clear"] and page.locator('#btn-source-copy').count() == 0, btns)
+        btns = page.evaluate("() => ['btn-source-files', 'btn-source-edit', 'btn-clear-waves'].map(id => (document.getElementById(id) || {}).textContent || '')")
+        fit_aria = page.evaluate("() => { const b = document.getElementById('btn-fit'); return b ? (b.getAttribute('aria-label') || '') : null; }")
+        check("C05 v0.20: toolbar text buttons translated (Files ▾ / Edit / Clear); Fit is a [100] icon with a translated aria-label; no copy-path button",
+              btns == ["Files ▾", "Edit", "Clear"] and page.locator('#btn-source-copy').count() == 0
+              and page.locator('#btn-tree-expand').count() == 0
+              and fit_aria == "Fit all (F)" and page.locator('#btn-fit').text_content().strip() == "100", {"btns": btns, "aria": fit_aria})
 
         # menu items in English and not clipped
         page.locator("#mb-file").click()

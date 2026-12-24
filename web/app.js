@@ -1307,8 +1307,6 @@ function setupTopButtons() {
     if (n) toast(`已清空 ${n} 个波形`, 'info', { timeout: 1800, key: 'clear' });
   });
   on('sb-delta-clear', () => wave && wave.clearSecondary());
-  on('btn-tree-expand', () => tree && tree.expandAll());
-  on('btn-tree-collapse', () => tree && tree.collapseAll());
 }
 
 /* ==========================================================================
@@ -1540,15 +1538,6 @@ function setupMenubar() {
         { label: 'Fit 全部范围', shortcut: 'F', icon: 'fit', action: () => { if (wave) wave.fit(); } },
         { label: '时间单位', icon: 'clock', children: unitChildren },
         { label: '重置面板布局', icon: 'refresh', action: () => { if (layout) { layout.reset(); toast('面板布局已重置', 'info', { timeout: 1600, key: 'layout' }); } } },
-        { separator: true },
-        {
-          label: '展开/折叠层级', icon: 'layers',
-          action: () => {
-            if (!tree) return;
-            const anyCollapsed = Array.from(tree.nodes.values()).some((n) => n.children && n.children.length && !tree.expanded.has(n.key));
-            if (anyCollapsed) tree.expandAll(); else tree.collapseAll();
-          },
-        },
       ],
     },
     {
@@ -1859,6 +1848,9 @@ async function boot() {
       api, root: $('#wave-panel'), toast,
       onRowsChanged: (reason) => {
         refreshAdded();
+        // v0.20.0: the wave-head '波形 N 行' label is gone; the dock-tab badge is the single
+        // visible row count — refresh it right away instead of waiting for the 400ms poll.
+        try { if (window.__wavebridgeShell && window.__wavebridgeShell.updateWaveBadge) window.__wavebridgeShell.updateWaveBadge(); } catch { /* ignore */ }
       },
       onRowSelect: (sig) => {
         if (!sig) return;

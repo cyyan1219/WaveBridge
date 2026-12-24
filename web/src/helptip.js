@@ -48,8 +48,6 @@ const BUILTIN_TIPS = [
   ['#btn-source-copy', '复制当前文件相对路径\n便于在终端 / 脚本里引用该文件。'],
   ['#btn-source-files', '打开任意源文件\n只打开选中的文件（不会自动打开全部）；package / interface 等没有实例层级的文件也在这里。'],
   ['#btn-source-close-all', '关闭全部源码标签页\n不会删除任何文件。'],
-  ['#btn-tree-expand', '展开全部层级\n展开当前树中的全部实例节点。'],
-  ['#btn-tree-collapse', '折叠全部层级\n只保留顶层节点。'],
   ['#dock-tab-wave', '波形视图\n单击行：跳到源码声明；双击行名：多 bit 展开 / 折叠位，1-bit 行跳到数据来源。Ctrl+点击行：多选后右键批量配置，或用「逻辑运算」。'],
   ['#dock-tab-log', '仿真日志 / UVM 报告\n显示完整日志（不限行数）；可按错误 / 警告过滤、子串搜索。'],
   ['#dock-tab-compile', '编译 / 构建日志与报错\n显示完整编译输出；点击带位置的告警可跳到源码行。'],

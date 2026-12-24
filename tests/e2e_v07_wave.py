@@ -311,7 +311,7 @@ def main() -> int:
         check("A04 GTKWave: page has no visible 'GTKWave' text", "gtkwave" not in body_txt.lower())
         check("A05 GTKWave: menubar has no GTKWave item", "gtkwave" not in (page.text_content("#menubar") or "").lower())
         ver = (page.text_content("#app-version") or "").strip()
-        check("A06 version chip is v0.12.0 / v0.13.0 / v0.14.0", ver in ("v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1"), ver)
+        check("A06 version chip is v0.12.0 / v0.13.0 / v0.14.0", ver in ("v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0"), ver)
         # v0.11: the toolbar 逻辑运算 button is gone; the entry lives in the row menu.
         logic_btn = page.evaluate(
             "() => { const b = document.querySelector('.wave-head #btn-logic'); return b ? { text: b.textContent.trim() } : null; }"
@@ -484,7 +484,7 @@ def main() -> int:
                 return { id: e.dataset.id, expr: e.dataset.expr, dataPath: e.dataset.path, badge: e.querySelector('.row-expr-badge') ? e.querySelector('.row-expr-badge').textContent : null,
                   badgeTitle: e.querySelector('.row-expr-badge') ? e.querySelector('.row-expr-badge').title : '', name: e.querySelector('.row-name').textContent,
                   title: e.title, val: e.querySelector('.row-val').textContent, scope: e.querySelector('.row-scope').textContent, width: e.querySelector('.row-width').textContent,
-                  inSignalById: w.signalById.has(r.id), ids: w.ids().includes(r.id), rowById: !!w.rowById(r.id), count: document.querySelector('#wave-row-count').textContent,
+                  inSignalById: w.signalById.has(r.id), ids: w.ids().includes(r.id), rowById: !!w.rowById(r.id), count: document.querySelector('#dock-wave-badge').textContent,
                   rows: w.rows.length, exprRows: document.querySelectorAll('.wave-row[data-expr="1"]').length }; }"""
         )
         check("C01 apply: 添加波形 adds one derived row (rows +1, modal closed)",
@@ -666,8 +666,8 @@ def main() -> int:
               series_at(page, "(q == 8'h04) && en", [0, 55000, 60000, 65000]))
         check("E06 reload: q & 8'h0F at 95000 → 00001000 (8 bit), ~en at 60000 → 0, q > 8'h07 at 95000 → 1",
               series_at(page, "q & 8'h0F", [95000]) == ["00001000"] and series_at(page, "~en", [60000]) == ["0"] and series_at(page, "q > 8'h07", [95000]) == ["1"])
-        check("E07 reload: DOM still shows 8 .row-expr-badge rows, row-val at cursor 0 = 0, #wave-row-count = 13 行",
-              page.locator(".wave-row[data-expr='1']").count() == 8 and page.text_content("#wave-row-count").strip() == "13 行", page.text_content("#wave-row-count"))
+        check("E07 reload: DOM still shows 8 .row-expr-badge rows, row-val at cursor 0 = 0, #dock-wave-badge = 13 行",
+              page.locator(".wave-row[data-expr='1']").count() == 8 and page.text_content("#dock-wave-badge").strip() == "13 行", page.text_content("#dock-wave-badge"))
 
         # =====================================================================
         # F. missing input → error state → re-add recovers

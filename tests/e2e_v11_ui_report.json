@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24 20:36:01",
-  "elapsed_s": 57.5,
+  "generated_at": "2026-12-24 21:39:01",
+  "elapsed_s": 56.7,
   "total": 95,
   "passed": 95,
   "failed": 0,
@@ -56,9 +56,9 @@
       "detail": "{'contrast': 8.94}"
     },
     {
-      "name": "A09-azure 预设 azure（青蓝）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 221,193 px / 14.40%）",
+      "name": "A09-azure 预设 azure（青蓝）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 223,582 px / 14.56%）",
       "ok": true,
-      "detail": "{'preset': 'azure', 'diff_px': 221193, 'pct': 14.4, 'contrast': 8.94}"
+      "detail": "{'preset': 'azure', 'diff_px': 223582, 'pct': 14.56, 'contrast': 8.94}"
     },
     {
       "name": "A07-violet 预设 violet（紫罗兰）：--accent #a78bfa，bottombar / dock active = rgb(167, 139, 250) + ink rgb(18, 10, 46)，menubar/panel-head 为同色 accent 洗色（.topbar 已移除）",
@@ -71,9 +71,9 @@
       "detail": "{'contrast': 6.96}"
     },
     {
-      "name": "A09-violet 预设 violet（紫罗兰）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 221,451 px / 14.42%）",
+      "name": "A09-violet 预设 violet（紫罗兰）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 223,836 px / 14.57%）",
       "ok": true,
-      "detail": "{'preset': 'violet', 'diff_px': 221451, 'pct': 14.42, 'contrast': 6.96}"
+      "detail": "{'preset': 'violet', 'diff_px': 223836, 'pct': 14.57, 'contrast': 6.96}"
     },
     {
       "name": "A07-amber 预设 amber（琥珀）：--accent #fbbf24，bottombar / dock active = rgb(251, 191, 36) + ink rgb(36, 22, 0)，menubar/panel-head 为同色 accent 洗色（.topbar 已移除）",
@@ -86,9 +86,9 @@
       "detail": "{'contrast': 10.57}"
     },
     {
-      "name": "A09-amber 预设 amber（琥珀）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 219,624 px / 14.30%）",
+      "name": "A09-amber 预设 amber（琥珀）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 221,983 px / 14.45%）",
       "ok": true,
-      "detail": "{'preset': 'amber', 'diff_px': 219624, 'pct': 14.3, 'contrast': 10.57}"
+      "detail": "{'preset': 'amber', 'diff_px': 221983, 'pct': 14.45, 'contrast': 10.57}"
     },
     {
       "name": "A07-rose 预设 rose（玫红）：--accent #fb7185，bottombar / dock active = rgb(251, 113, 133) + ink rgb(42, 7, 16)，menubar/panel-head 为同色 accent 洗色（.topbar 已移除）",
@@ -101,9 +101,9 @@
       "detail": "{'contrast': 6.87}"
     },
     {
-      "name": "A09-rose 预设 rose（玫红）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 219,564 px / 14.29%）",
+      "name": "A09-rose 预设 rose（玫红）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 221,932 px / 14.45%）",
       "ok": true,
-      "detail": "{'preset': 'rose', 'diff_px': 219564, 'pct': 14.29, 'contrast': 6.87}"
+      "detail": "{'preset': 'rose', 'diff_px': 221932, 'pct': 14.45, 'contrast': 6.87}"
     },
     {
       "name": "A07-ice 预设 ice（冰青）：--accent #7dd3fc，bottombar / dock active = rgb(125, 211, 252) + ink rgb(4, 32, 46)，menubar/panel-head 为同色 accent 洗色（.topbar 已移除）",
@@ -116,9 +116,9 @@
       "detail": "{'contrast': 10.07}"
     },
     {
-      "name": "A09-ice 预设 ice（冰青）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 221,307 px / 14.41%）",
+      "name": "A09-ice 预设 ice（冰青）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 223,697 px / 14.56%）",
       "ok": true,
-      "detail": "{'preset': 'ice', 'diff_px': 221307, 'pct': 14.41, 'contrast': 10.07}"
+      "detail": "{'preset': 'ice', 'diff_px': 223697, 'pct': 14.56, 'contrast': 10.07}"
     },
     {
       "name": "A10 reset() → emerald again (#5ee6a8), bottombar solid rgb(94,230,168), ink rgb(4,21,14)",
@@ -203,7 +203,7 @@
     {
       "name": "B08 hovering 时间单位: one flyout, left == dropdown.right + 2 (±6), top ≈ item.top (±8)",
       "ok": true,
-      "detail": "{'sub': {'l': 372, 't': 153, 'r': 616, 'b': 331, 'w': 244, 'h': 178}, 'row': {'l': 131, 't': 155, 'r': 365, 'b': 183, 'w': 234, 'h': 28}, 'dd': {'l': 126, 't': 29, 'r': 370, 'b': 253, 'w': 244, 'h': 224}}"
+      "detail": "{'sub': {'l': 372, 't': 153, 'r': 616, 'b': 331, 'w': 244, 'h': 178}, 'row': {'l': 131, 't': 155, 'r': 365, 'b': 183, 'w': 234, 'h': 28}, 'dd': {'l': 126, 't': 29, 'r': 370, 'b': 216, 'w': 244, 'h': 187}}"
     },
     {
       "name": "B09 时间单位 flyout lists the 6 units (自动 / ps / ns / us / ms / s) and stays inside the viewport",
@@ -233,7 +233,7 @@
     {
       "name": "B14 keyboard ArrowRight opens the 时间单位 flyout at the same geometry: left == dropdown.right + 2 (±6), top ≈ item.top (±8), inside viewport",
       "ok": true,
-      "detail": "{'sub': {'l': 372, 't': 153, 'r': 616, 'b': 331, 'w': 244, 'h': 178}, 'row': {'l': 131, 't': 155, 'r': 365, 'b': 183, 'w': 234, 'h': 28}, 'dd': {'l': 126, 't': 29, 'r': 370, 'b': 253, 'w': 244, 'h': 224}}"
+      "detail": "{'sub': {'l': 372, 't': 153, 'r': 616, 'b': 331, 'w': 244, 'h': 178}, 'row': {'l': 131, 't': 155, 'r': 365, 'b': 183, 'w': 234, 'h': 28}, 'dd': {'l': 126, 't': 29, 'r': 370, 'b': 216, 'w': 244, 'h': 187}}"
     },
     {
       "name": "B15 keyboard: focus moved into the flyout (activeElement inside .menubar-sub, first unit row active)",
@@ -263,7 +263,7 @@
     {
       "name": "B20 very narrow 420×800: flyout flips/clamps instead of sitting at the old offsetLeft-based position (sub.right ≤ 412, place != 'right' or left < dd.right)",
       "ok": true,
-      "detail": "{'place': 'left', 'sub': {'l': 168, 't': 69, 'r': 412, 'b': 284, 'w': 244, 'h': 215}, 'dd': {'l': -5, 't': 29, 'r': 239, 'b': 253, 'w': 244, 'h': 224}}"
+      "detail": "{'place': 'left', 'sub': {'l': 168, 't': 69, 'r': 412, 'b': 284, 'w': 244, 'h': 215}, 'dd': {'l': -5, 't': 29, 'r': 239, 'b': 216, 'w': 244, 'h': 187}}"
     },
     {
       "name": "B21 back to 1600×960: no menu residue and no page overflow (scrollWidth == 1600)",
@@ -333,7 +333,7 @@
     {
       "name": "D01 page has ≥ 5 [data-tip] elements (static + built-in defaults; actual count reported)",
       "ok": true,
-      "detail": "{'count': 31, 'ids': ['btn-side', 'btn-help', 'panel-title', 'btn-tree-expand', 'btn-tree-collapse', 'tree-search', 'split-tree', 'panel-title', 'btn-source-files', 'btn-source-close-all', 'btn-source-edit', 'btn-source-save', 'btn-source-cancel', 'split-main', 'dock-tab-wave', 'dock-tab-log', 'dock-tab-compile', 'dock-tab-trace', 'btn-dock-collapse', 'panel-title', 'time-unit-select', 'btn-zoom-out', 'btn-zoom-in', 'btn-fit', 'btn-clear-waves', 'split-labels', 'empty-art', 'empty-title', 'empty-suggest', 'empty-help', 'bb-help']}"
+      "detail": "{'count': 29, 'ids': ['btn-side', 'btn-help', 'panel-title', 'tree-search', 'split-tree', 'panel-title', 'btn-source-files', 'btn-source-close-all', 'btn-source-edit', 'btn-source-save', 'btn-source-cancel', 'split-main', 'dock-tab-wave', 'dock-tab-log', 'dock-tab-compile', 'dock-tab-trace', 'btn-dock-collapse', 'panel-title', 'time-unit-select', 'btn-zoom-out', 'btn-zoom-in', 'btn-fit', 'btn-clear-waves', 'split-labels', 'empty-art', 'empty-title', 'empty-suggest', 'empty-help', 'bb-help']}"
     },
     {
       "name": "D02 built-in defaults filled dynamic controls: #btn-fit / #btn-zoom-in / #btn-zoom-out / #btn-clear-waves / #dock-tab-log / #btn-dock-collapse all have data-tip",
@@ -443,22 +443,22 @@
     {
       "name": "E01 screenshot 73-v11-theme-violet.png written (> 30KB, 1600×960): violet workbench with 3 wave rows, active source tab, selected tree + wave row, no toasts, no overflow",
       "ok": true,
-      "detail": "{'size': 110701, 'state': {'accent': '#a78bfa', 'bar': 'rgb(167, 139, 250)', 'rows': 3, 'src': True, 'treeSel': True, 'waveSel': True, 'toasts': 0, 'scrollW': 1600}}"
+      "detail": "{'size': 108632, 'state': {'accent': '#a78bfa', 'bar': 'rgb(167, 139, 250)', 'rows': 3, 'src': True, 'treeSel': True, 'waveSel': True, 'toasts': 0, 'scrollW': 1600}}"
     },
     {
       "name": "E02 screenshot 74-v11-submenu.png written: 视图 → 主色调 flyout visible, left == dropdown.right + 2 (±6), top ≈ item.top (±8), fully inside 1600×960",
       "ok": true,
-      "detail": "{'size': 109681, 'geo': {'dd': {'l': 126, 't': 29, 'r': 370, 'b': 253, 'w': 244, 'h': 224}, 'sub': {'l': 372, 't': 69, 'r': 616, 'b': 284, 'w': 244, 'h': 215}, 'row': {'l': 131, 't': 71, 'r': 365, 'b': 99, 'w': 234, 'h': 28}, 'position': 'fixed', 'place': 'right', 'labels': ['翠绿', '青蓝', '紫罗兰', '琥珀', '玫红', '冰青', '自定义颜色…'], 'items': 7, 'subs': 1, 'vw': 1600, 'vh': 960}}"
+      "detail": "{'size': 107731, 'geo': {'dd': {'l': 126, 't': 29, 'r': 370, 'b': 216, 'w': 244, 'h': 187}, 'sub': {'l': 372, 't': 69, 'r': 616, 'b': 284, 'w': 244, 'h': 215}, 'row': {'l': 131, 't': 71, 'r': 365, 'b': 99, 'w': 234, 'h': 28}, 'position': 'fixed', 'place': 'right', 'labels': ['翠绿', '青蓝', '紫罗兰', '琥珀', '玫红', '冰青', '自定义颜色…'], 'items': 7, 'subs': 1, 'vw': 1600, 'vh': 960}}"
     },
     {
       "name": "E03 screenshot 75-v11-tooltip.png written: #help-tip open under #btn-help, 2 lines, inside 1600×960, accent left tick",
       "ok": true,
-      "detail": "{'size': 114691, 'tip': {'open': True, 'vis': 'visible', 'opacity': '1', 'text': '快捷键与完整操作指南\\n点击或按 ? 打开；悬停界面元素约半秒也会显示用法提示。', 'role': 'tooltip', 'id': 'help-tip', 'w': 338.765625, 'h': 57.59375, 'l': 1253, 't': 32, 'r': 1591.765625, 'b': 89.59375, 'vw': 1600, 'vh': 960}}"
+      "detail": "{'size': 112583, 'tip': {'open': True, 'vis': 'visible', 'opacity': '1', 'text': '快捷键与完整操作指南\\n点击或按 ? 打开；悬停界面元素约半秒也会显示用法提示。', 'role': 'tooltip', 'id': 'help-tip', 'w': 338.765625, 'h': 57.59375, 'l': 1253, 't': 32, 'r': 1591.765625, 'b': 89.59375, 'vw': 1600, 'vh': 960}}"
     },
     {
       "name": "E04 screenshot 76-v11-emerald.png written: reset → emerald; full content (rows + source) violet-vs-emerald screenshot diff > 80,000 px (actual reported)",
       "ok": true,
-      "detail": "{'diff_px': 312402, 'pct': 20.34}"
+      "detail": "{'diff_px': 314811, 'pct': 20.5}"
     },
     {
       "name": "E05 post-screenshot state: emerald restored, 3 rows still shown, no toasts, no page overflow",
@@ -492,32 +492,32 @@
       },
       {
         "preset": "azure",
-        "diff_px": 221193,
-        "pct": 14.4,
+        "diff_px": 223582,
+        "pct": 14.56,
         "contrast": 8.94
       },
       {
         "preset": "violet",
-        "diff_px": 221451,
-        "pct": 14.42,
+        "diff_px": 223836,
+        "pct": 14.57,
         "contrast": 6.96
       },
       {
         "preset": "amber",
-        "diff_px": 219624,
-        "pct": 14.3,
+        "diff_px": 221983,
+        "pct": 14.45,
         "contrast": 10.57
       },
       {
         "preset": "rose",
-        "diff_px": 219564,
-        "pct": 14.29,
+        "diff_px": 221932,
+        "pct": 14.45,
         "contrast": 6.87
       },
       {
         "preset": "ice",
-        "diff_px": 221307,
-        "pct": 14.41,
+        "diff_px": 223697,
+        "pct": 14.56,
         "contrast": 10.07
       }
     ],
@@ -530,32 +530,32 @@
       },
       {
         "preset": "azure",
-        "diff_px": 221193,
-        "pct": 14.4,
+        "diff_px": 223582,
+        "pct": 14.56,
         "contrast": 8.94
       },
       {
         "preset": "violet",
-        "diff_px": 221451,
-        "pct": 14.42,
+        "diff_px": 223836,
+        "pct": 14.57,
         "contrast": 6.96
       },
       {
         "preset": "amber",
-        "diff_px": 219624,
-        "pct": 14.3,
+        "diff_px": 221983,
+        "pct": 14.45,
         "contrast": 10.57
       },
       {
         "preset": "rose",
-        "diff_px": 219564,
-        "pct": 14.29,
+        "diff_px": 221932,
+        "pct": 14.45,
         "contrast": 6.87
       },
       {
         "preset": "ice",
-        "diff_px": 221307,
-        "pct": 14.41,
+        "diff_px": 223697,
+        "pct": 14.56,
         "contrast": 10.07
       }
     ],
@@ -564,9 +564,9 @@
         "l": 126,
         "t": 29,
         "r": 370,
-        "b": 253,
+        "b": 216,
         "w": 244,
-        "h": 224
+        "h": 187
       },
       "sub": {
         "l": 372,
@@ -605,9 +605,9 @@
         "l": 126,
         "t": 29,
         "r": 370,
-        "b": 253,
+        "b": 216,
         "w": 244,
-        "h": 224
+        "h": 187
       },
       "sub": {
         "l": 372,
@@ -645,9 +645,9 @@
         "l": 126,
         "t": 29,
         "r": 370,
-        "b": 253,
+        "b": 216,
         "w": 244,
-        "h": 224
+        "h": 187
       },
       "sub": {
         "l": 372,
@@ -685,9 +685,9 @@
         "l": 126,
         "t": 29,
         "r": 370,
-        "b": 253,
+        "b": 216,
         "w": 244,
-        "h": 224
+        "h": 187
       },
       "sub": {
         "l": 372,
@@ -726,9 +726,9 @@
         "l": 126,
         "t": 29,
         "r": 370,
-        "b": 253,
+        "b": 216,
         "w": 244,
-        "h": 224
+        "h": 187
       },
       "sub": {
         "l": 372,
@@ -766,9 +766,9 @@
         "l": -5,
         "t": 29,
         "r": 239,
-        "b": 253,
+        "b": 216,
         "w": 244,
-        "h": 224
+        "h": 187
       },
       "sub": {
         "l": 168,
@@ -802,7 +802,7 @@
       "vw": 420,
       "vh": 800
     },
-    "violet_vs_emerald_full_content_diff": 312402,
+    "violet_vs_emerald_full_content_diff": 314811,
     "page_errors": [],
     "console_errors": []
   },

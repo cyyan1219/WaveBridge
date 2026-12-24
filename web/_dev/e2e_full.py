@@ -603,7 +603,7 @@ def suite_counter(browser, R: Runner, base: str, opts):
     R.check("A10 empty suggestions present", page.locator("#empty-suggest .suggest-btn").count() >= 3,
             f"{page.locator('#empty-suggest .suggest-btn').count()} buttons")
     R.check("A11 empty title text", "还没有添加信号" in (page.text_content("#wave-empty .empty-title") or ""), page.text_content("#wave-empty .empty-title"))
-    R.check("A12 row count pill 0 行", (page.text_content("#wave-row-count") or "").strip() == "0 行", page.text_content("#wave-row-count"))
+    R.check("A12 row count pill 0 行", (page.text_content("#dock-wave-badge") or "").strip() == "0 行", page.text_content("#dock-wave-badge"))
     R.shot(page, "00-counter-empty-1600x960.png")
     R.check("A13 log error dot (bottom 日志 tab) hidden for PASS run", page.evaluate("document.querySelector('#dock-log-dot').hidden === true"))
     R.check("A14 uvm chip hidden for non-UVM run", page.evaluate("document.querySelector('#uvm-chip').hidden === true"))
@@ -887,7 +887,7 @@ def suite_counter(browser, R: Runner, base: str, opts):
     clear_toasts(page)
     page.locator("#btn-clear-waves").click()
     wait_rows(page, 0)
-    R.check("B38 clear button empties all rows", rows(page) == [] and page.evaluate("!document.querySelector('#wave-empty').classList.contains('is-hidden')") and "0 行" in (page.text_content("#wave-row-count") or ""))
+    R.check("B38 clear button empties all rows", rows(page) == [] and page.evaluate("!document.querySelector('#wave-empty').classList.contains('is-hidden')") and "0 行" in (page.text_content("#dock-wave-badge") or ""))
     R.check("B39 tree has-added markers cleared after clear", page.locator("#tree-root .tree-scope-head.has-added").count() == 0 and page.locator("#tree-root .tree-sig").count() == 0)
 
     # ================= C. row reorder drag & drop ===========================
@@ -1143,7 +1143,7 @@ def suite_counter(browser, R: Runner, base: str, opts):
     # clear -> empty state, suggestion buttons still work
     clear_toasts(page)
     page.locator("#btn-clear-waves").click(); page.wait_for_timeout(350)
-    R.check("E09 clear button empties rows and shows empty state again", rows(page) == [] and page.evaluate("!document.querySelector('#wave-empty').classList.contains('is-hidden')") and "0 行" in (page.text_content("#wave-row-count") or ""))
+    R.check("E09 clear button empties rows and shows empty state again", rows(page) == [] and page.evaluate("!document.querySelector('#wave-empty').classList.contains('is-hidden')") and "0 行" in (page.text_content("#dock-wave-badge") or ""))
     R.check("E10 empty state still offers suggestion chips", page.locator("#empty-suggest .suggest-btn").count() >= 3)
     R.check("E11 clear shows info toast", any("已清空" in t for t in toasts(page)), " | ".join(toasts(page))[:100])
     first_sug = page.locator("#empty-suggest .suggest-btn").first
@@ -1443,14 +1443,15 @@ def suite_counter(browser, R: Runner, base: str, opts):
     page.locator("#tree-search").press("Escape"); page.wait_for_timeout(300)
     R.check("H09 Esc in search clears query first (tree restored, input emptied)", page.input_value("#tree-search") == "" and heads() == ["tb", "tb.dut", "tb.u_small"])
 
-    # expand/collapse all
-    page.locator("#btn-tree-collapse").click(); page.wait_for_timeout(250)
+    # expand/collapse (v0.20.0: panel 展开/折叠 buttons removed; API still available)
+    R.check("H09b v0.20.0: tree panel 展开/折叠 buttons are gone", page.locator("#btn-tree-expand").count() == 0 and page.locator("#btn-tree-collapse").count() == 0 and page.locator("#tree-panel .panel-tools").count() == 0)
+    page.evaluate("() => window.__wavebridge.app.tree.collapseAll()"); page.wait_for_timeout(250)
     col_sc = page.locator("#tree-root .tree-scope-head").count()
-    R.check("H10 collapse-all shows only the root instance", col_sc == 1 and page.locator("#tree-root .tree-sig").count() == 0, f"{col_sc} heads")
+    R.check("H10 collapseAll() shows only the root instance", col_sc == 1 and page.locator("#tree-root .tree-sig").count() == 0, f"{col_sc} heads")
     R.check("H11 collapsed scope has aria-expanded=false", page.locator("#tree-root .tree-scope-head").first.get_attribute("aria-expanded") == "false")
-    page.locator("#btn-tree-expand").click(); page.wait_for_timeout(250)
+    page.evaluate("() => window.__wavebridge.app.tree.expandAll()"); page.wait_for_timeout(250)
     exp_sc = page.locator("#tree-root .tree-scope-head").count()
-    R.check("H12 expand-all reveals every instance head (3) and still no signal rows", exp_sc == 3 and page.locator("#tree-root .tree-sig").count() == 0, f"{exp_sc} heads")
+    R.check("H12 expandAll() reveals every instance head (3) and still no signal rows", exp_sc == 3 and page.locator("#tree-root .tree-sig").count() == 0, f"{exp_sc} heads")
     R.check("H13 all expanded scopes have aria-expanded=true", page.evaluate("() => Array.from(document.querySelectorAll('#tree-root .tree-scope-head')).every(n => n.getAttribute('aria-expanded') === 'true')"))
 
     # single instance toggle: click only selects; the chevron toggles (tb has children, tb.dut/tb.u_small are leaves)
@@ -1532,7 +1533,7 @@ def suite_counter(browser, R: Runner, base: str, opts):
     R.check("I11 second Esc (empty filter) closes the log sheet and returns to 波形", page.evaluate("document.querySelector('#log-drawer').hidden === true") and page.evaluate("document.querySelector('#log-drawer').classList.contains('is-open') === false") and page.evaluate("(document.querySelector('#wave-panel').getAttribute('data-sheet') || 'wave')") == "wave")
 
     # L key toggles the bottom log sheet
-    page.locator(".wave-head").click(position={"x": 40, "y": 20})
+    page.locator(".wave-head .panel-title").click()  # v0.20.0: the 波形 text is gone; click the title icon (neutral focus)
     page.keyboard.press("l"); page.wait_for_timeout(700)
     R.check("I12 L key opens the bottom 日志 sheet", page.evaluate("document.querySelector('#log-drawer').classList.contains('is-open') && document.querySelector('#log-drawer').classList.contains('is-docked')") and page.locator("#log-lines .log-line").count() == total_expected)
     page.keyboard.press("l"); page.wait_for_timeout(500)
@@ -1544,7 +1545,7 @@ def suite_counter(browser, R: Runner, base: str, opts):
     R.check("I14 clicking the 波形 tab closes the docked log and restores the wave body", page.evaluate("document.querySelector('#log-drawer').hidden === true") and page.evaluate("getComputedStyle(document.querySelector('#wave-body')).display") == "flex")
 
     # Esc on body closes the sheet
-    page.locator(".wave-head").click(position={"x": 40, "y": 20})
+    page.locator(".wave-head .panel-title").click()  # v0.20.0: the 波形 text is gone; click the title icon (neutral focus)
     page.locator("#dock-tab-log").click(); page.wait_for_timeout(600)
     page.keyboard.press("Escape"); page.wait_for_timeout(500)
     R.check("I15 Esc on the page closes the log sheet", page.evaluate("document.querySelector('#log-drawer').classList.contains('is-open') === false") and page.evaluate("document.querySelector('#log-drawer').hidden === true") and page.evaluate("(document.querySelector('#wave-panel').getAttribute('data-sheet') || 'wave')") == "wave")
@@ -1760,9 +1761,10 @@ def suite_counter(browser, R: Runner, base: str, opts):
         R.check(f"M {w}x{h}: menubar (with merged run meta + actions) / bottombar / wave-head / wave-status do not overflow",
                 m["topbarOver"] is None and m["menubarOver"]["sw"] <= w + 1 and m["menubarRight"]["r"] <= w + 0.5 and m["bottomOver"]["sw"] <= w + 1 and m["waveHead"]["sw"] <= m["waveHead"]["cw"] + 1 and m["waveStatus"]["sw"] <= m["waveStatus"]["cw"] + 1,
                 f"menubar {m['menubarOver']['sw']}/{w} right={m['menubarRight']['r']:.0f}, bottom {m['bottomOver']['sw']}/{w}, waveHead {m['waveHead']['sw']}/{m['waveHead']['cw']}, status {m['waveStatus']['sw']}/{m['waveStatus']['cw']}")
-        R.check(f"M {w}x{h}: tree panel header fits (tools inside the panel, no clipped +/- buttons)",
-                m["treeHead"]["sw"] <= m["treeHead"]["cw"] + 1 and m["treeHeadTools"]["r"] <= m["treeHeadRect"]["r"] + 0.5,
-                f"treeHead sw/cw={m['treeHead']['sw']}/{m['treeHead']['cw']} toolsRight={m['treeHeadTools']['r']:.0f} panelRight={m['treeHeadRect']['r']:.0f}")
+        R.check(f"M {w}x{h}: tree panel header fits (v0.20.0: panel 展开/折叠 tools removed — nothing to clip)",
+                m["treeHead"]["sw"] <= m["treeHead"]["cw"] + 1
+                and (m["treeHeadTools"] is None or m["treeHeadTools"]["r"] <= m["treeHeadRect"]["r"] + 0.5),
+                f"treeHead sw/cw={m['treeHead']['sw']}/{m['treeHead']['cw']} tools={m['treeHeadTools']} panelRight={m['treeHeadRect']['r']:.0f}")
         R.check(f"M {w}x{h}: waveform labels intact, plot and canvas have usable width",
                 m["lblSW"] <= m["lblCW"] + 1 and m["rowRightOver"] == 0 and m["plot"]["w"] >= 150 and m["canvas"]["w"] >= 150 and m["labelsRect"]["h"] >= 180
                 and m["treeRoot"]["sw"] <= m["treeRoot"]["cw"] + 1,
@@ -1895,8 +1897,8 @@ def suite_counter(browser, R: Runner, base: str, opts):
             and (page.text_content("#tree-count") or "").strip() == f"3 实例 · {n_total} 信号")
 
     # ---- splitters: vertical drag ------------------------------------------
-    page.locator("#btn-tree-collapse").click(); page.wait_for_timeout(200)
-    page.locator("#btn-tree-expand").click(); page.wait_for_timeout(300)
+    page.evaluate("() => window.__wavebridge.app.tree.collapseAll()"); page.wait_for_timeout(200)
+    page.evaluate("() => window.__wavebridge.app.tree.expandAll()"); page.wait_for_timeout(300)
     R.check("R12a precondition: all 3 instance heads visible before splitter drags (no signal rows)", page.locator("#tree-root .tree-scope-head").count() == 3 and page.locator("#tree-root .tree-sig").count() == 0)
     r0 = layout_metrics(page)
     R.check("R12 horizontal splitter is a 6-8px full-width handle; vertical splitter is a 6-8px handle as tall as the top row",
@@ -2831,8 +2833,8 @@ def suite_sv(browser, R: Runner, base: str, opts):
     R.check("S10 tree search 'sif' finds the tb.sif interface instance (signals are not searched)", sif_heads == ["tb", "tb.sif"], ", ".join(sif_heads))
     page.locator("#tree-search").fill(""); page.wait_for_timeout(350)
 
-    page.locator("#btn-tree-expand").click(); page.wait_for_timeout(250)
-    R.check("S11 expand-all shows all 3 instance heads (no signal rows)", page.locator("#tree-root .tree-scope-head").count() == 3 and page.locator("#tree-root .tree-sig").count() == 0, str(page.locator("#tree-root .tree-scope-head").count()))
+    page.evaluate("() => window.__wavebridge.app.tree.expandAll()"); page.wait_for_timeout(250)
+    R.check("S11 expandAll() shows all 3 instance heads (no signal rows)", page.locator("#tree-root .tree-scope-head").count() == 3 and page.locator("#tree-root .tree-sig").count() == 0, str(page.locator("#tree-root .tree-scope-head").count()))
 
     # + on tb.sif adds every signal under the interface instance
     sif_sigs = [s for s in sigs if s["scope"] == "tb.sif" or s["scope"].startswith("tb.sif.")]
@@ -3192,7 +3194,7 @@ def suite_fail(browser, R: Runner, base: str, opts):
     # close and verify topbar still shows FAIL; reopen via L
     page.locator("#log-close").click(); page.wait_for_timeout(450)
     R.check("F27 close button closes the log sheet on the fail run", page.evaluate("document.querySelector('#log-drawer').hidden === true") and page.evaluate("(document.querySelector('#wave-panel').getAttribute('data-sheet') || 'wave')") == "wave")
-    page.locator(".wave-head").click(position={"x": 40, "y": 20})
+    page.locator(".wave-head .panel-title").click()  # v0.20.0: the 波形 text is gone; click the title icon (neutral focus)
     page.keyboard.press("l"); page.wait_for_timeout(700)
     R.check("F28 L reopens the docked log sheet on the fail run", page.evaluate("document.querySelector('#log-drawer').classList.contains('is-open') && document.querySelector('#log-drawer').classList.contains('is-docked')") and page.locator("#log-lines .log-line").count() == 102)
     page.keyboard.press("Escape"); page.wait_for_timeout(500)

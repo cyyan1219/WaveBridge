@@ -228,7 +228,7 @@ def main() -> int:
 
         # v0.10: 顶栏 Log 按钮与浮层日志抽屉已移除 —— 日志只由底部「日志」sheet 承担
         R.check("C08 v0.10: top-bar #btn-log removed; no overlay log entry left (#drawer-scrim hidden; #log-drawer never overlay-opens)", page.locator("#btn-log").count() == 0 and page.evaluate("document.querySelector('#drawer-scrim').hidden === true") and page.evaluate("document.querySelector('#log-drawer').classList.contains('is-docked') === false"))
-        page.locator(".wave-head").click(position={"x": 40, "y": 20}); page.wait_for_timeout(250)
+        page.locator(".wave-head .panel-title").click()  # v0.20.0: the 波形 text is gone; click the title icon (neutral focus); page.wait_for_timeout(250)
         page.keyboard.press("l"); page.wait_for_timeout(900)
         lk = page.evaluate("""() => { const d = document.querySelector('#log-drawer'); return { open: d.classList.contains('is-open'), docked: d.classList.contains('is-docked'), hidden: d.hidden, parent: d.parentElement.id, sheet: document.querySelector('#wave-panel').getAttribute('data-sheet'), lines: document.querySelectorAll('#log-lines .log-line').length }; }""")
         R.check("C09 L key opens the bottom 日志 sheet (docked inside #wave-panel, 13 lines)", lk["open"] and lk["docked"] and lk["hidden"] is False and lk["parent"] == "wave-panel" and lk["sheet"] == "log" and lk["lines"] == 13, json.dumps(lk))
@@ -464,7 +464,7 @@ def main() -> int:
         help = page.text_content("#help-modal") or ""
         R.check("H03 v0.17 concise help documents the bottom panel tabs (波形/日志/编译/信号追踪), the terminal sidebar, and T 主色调", all(k in help for k in ["编译", "信号追踪", "终端", "主色调"]), "missing: " + ",".join(k for k in ["编译", "信号追踪", "终端", "主色调"] if k not in help))
         page.keyboard.press("Escape"); page.wait_for_timeout(350)
-        R.check("H04 version chip is v0.14.x", (page.text_content("#app-version") or "").strip() in ("v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1"), page.text_content("#app-version"))
+        R.check("H04 version chip is v0.14.x", (page.text_content("#app-version") or "").strip() in ("v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0"), page.text_content("#app-version"))
         # sidebar open state persists across reload; v0.10: an open sidebar auto-starts a terminal
         page.locator("#btn-side").click(); page.wait_for_timeout(500)
         page.reload(wait_until="domcontentloaded"); wait_ready(page)

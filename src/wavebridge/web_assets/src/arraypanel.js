@@ -478,7 +478,8 @@ async function boot() {
     await new Promise((r) => setTimeout(r, 100));
   }
   state.arrays = await fetchArrays();
-  addToolButton();
+  // v0.20.0: the wave-toolbar 数组 button was removed (not needed);
+  // the panel stays reachable through window.__wavebridgeArrays.open().
   buildPanel();
   poll();
   window.__wavebridgeArrays = {

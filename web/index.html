@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c1118'/%3E%3Cpath d='M4 17h5l3-9 6 17 3-8h7' fill='none' stroke='%235ee6a8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/style.css">
   <style>/* v0.11: the long usage hints are CSS-hidden; a run without waveform data still shows its message */ #wave-empty.no-wave .empty-sub { display: block !important; } #wave-empty.no-wave .empty-help-btn { display: none !important; }</style>
-  <!-- v0.19.1: portless desktop transport bridge (no-op in a browser) -->
+  <!-- v0.20.0: portless desktop transport bridge (no-op in a browser) -->
   <script src="/src/desktop-bridge.js"></script>
 </head>
 <body>
@@ -46,10 +46,6 @@
           <span class="panel-ico" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 2.1l5.7 3L8 8.1l-5.7-3z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M2.3 8L8 11l5.7-3M2.3 10.7L8 13.7l5.7-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
           <span>层级</span>
           <span class="count-pill" id="tree-count" title="实例数 · 信号数"></span>
-        </div>
-        <div class="panel-tools">
-          <button class="mini-btn" id="btn-tree-expand" type="button" title="展开全部层级">展开</button>
-          <button class="mini-btn" id="btn-tree-collapse" type="button" title="折叠全部层级">折叠</button>
         </div>
       </div>
       <div class="tree-search">
@@ -112,8 +108,6 @@
       <div class="wave-head">
         <div class="panel-title" data-tip="波形&#10;· 单击行：跳到源码声明&#10;· 双击行名：多 bit 展开 / 折叠位；1-bit 行跳到数据来源&#10;· 把行名拖到左侧「源码」面板：跳到该信号在源码中的声明&#10;· Ctrl+点击行：多选 → 右键批量设置进制 / 符号 / 模拟 / 偏移 / 隐藏 / 移除，或「逻辑运算」&#10;· 右键行：搜索数值、逻辑运算、进制、模拟、偏移…&#10;· 滚轮滚动 · Ctrl+滚轮缩放 · 拖拽平移 · 左键 A 游标 · 中键 B 游标&#10;· 大波形（>24MB）：取自磁盘索引，只加载可见时间窗口；视图变化多时自动抽稀（状态栏有提示）">
           <span class="panel-ico" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M1.3 8h2.5l1.7-5 3.4 10 1.7-5h4.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span>波形</span>
-          <span class="count-pill" id="wave-row-count">0 行</span>
         </div>
         <label class="time-unit" for="time-unit-select" title="显示时间单位（仅换算显示，不改变内部 tick、缩放与游标计算）">
           <span class="tu-k">时间单位</span>
@@ -129,7 +123,7 @@
         <div class="wave-tools">
           <button class="tool-btn" id="btn-zoom-out" type="button" title="缩小 (Ctrl+滚轮下 / -)" aria-label="缩小"><svg viewBox="0 0 16 16" width="15" height="15"><circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.2 10.2l3.4 3.4M5.1 7h3.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
           <button class="tool-btn" id="btn-zoom-in" type="button" title="放大 (-)" aria-label="放大"><svg viewBox="0 0 16 16" width="15" height="15"><circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.2 10.2l3.4 3.4M7 5.1v3.8M5.1 7h3.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
-          <button class="tool-btn tool-btn-text" id="btn-fit" type="button" title="适应全部范围 (F)">Fit</button>
+          <button class="tool-btn" id="btn-fit" type="button" title="适应全部范围 (F)" aria-label="适应全部范围 (F)"><svg viewBox="0 0 18 16" width="17" height="15" aria-hidden="true"><rect x="1.6" y="2.2" width="14.8" height="11.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="9" y="10.9" text-anchor="middle" font-size="6.7" font-weight="700" letter-spacing="-0.25" font-family="Segoe UI, Arial, sans-serif" fill="currentColor">100</text></svg></button>
           <button class="tool-btn tool-btn-text" id="btn-clear-waves" type="button" title="清空全部波形行">清空</button>
         </div>
       </div>
@@ -186,7 +180,7 @@
     <span class="bb-right">
       <span class="bb-engine" id="index-engine" title="源码索引引擎">index: —</span>
       <span class="bb-sep">·</span>
-      <span class="bb-brand">WaveBridge <span id="app-version">v0.19.1</span></span>
+      <span class="bb-brand">WaveBridge <span id="app-version">v0.20.0</span></span>
     </span>
   </footer>
 </div>

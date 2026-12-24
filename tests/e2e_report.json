@@ -84,9 +84,9 @@
       "detail": ""
     },
     {
-      "name": "menubar: 视图 menu lists 日志 / Fit / 时间单位 / 重置面板布局 / 展开折叠层级",
+      "name": "menubar: 视图 menu lists 日志 / Fit / 时间单位 / 重置面板布局 (v0.20.0: 展开/折叠层级 removed)",
       "ok": true,
-      "detail": "['日志 / UVM 报告', '主色调', '界面配置…', 'Fit 全部范围', '时间单位', '重置面板布局', '展开/折叠层级']"
+      "detail": "['日志 / UVM 报告', '主色调', '界面配置…', 'Fit 全部范围', '时间单位', '重置面板布局']"
     },
     {
       "name": "menubar: 视图 → 时间单位 submenu has 自动 / ps / ns / us / ms / s with current (自动) checked",
@@ -564,12 +564,17 @@
       "detail": ""
     },
     {
-      "name": "hierarchy v0.3: collapse-all leaves only the root instance head",
+      "name": "hierarchy v0.20.0: panel-level 展开/折叠 buttons removed (per-row chevron still toggles)",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "hierarchy v0.3: collapseAll() leaves only the root instance head",
       "ok": true,
       "detail": "1 heads"
     },
     {
-      "name": "hierarchy v0.3: expand-all reveals all 3 instance heads (still no signal rows)",
+      "name": "hierarchy v0.3: expandAll() reveals all 3 instance heads (still no signal rows)",
       "ok": true,
       "detail": "3 heads"
     },

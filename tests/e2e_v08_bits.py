@@ -429,8 +429,8 @@ def main() -> int:
         check("A01 boot: app ready (aria-busy=false), empty wave (rows 0, '0 行')",
               page.get_attribute("#app", "aria-busy") == "false"
               and page.evaluate("() => window.__wavebridge.app.wave.rows.length") == 0
-              and "0 行" in (page.text_content("#wave-row-count") or ""),
-              page.text_content("#wave-row-count"))
+              and "0 行" in (page.text_content("#dock-wave-badge") or ""),
+              page.text_content("#dock-wave-badge"))
 
         page.click("#btn-help")
         page.wait_for_timeout(500)
@@ -510,10 +510,10 @@ def main() -> int:
               and all("has-bits" not in r["cls"] and r["btn"] is None for r in dom_bits),
               [(r["scope"], r["width"], r["h"]) for r in dom_bits[:2]])
         check("B05 row count pill '10 行'; bit rows in wave.ids()/rowById, NOT in signalById; data-path tb.dut.q[k]",
-              (page.text_content("#wave-row-count") or "").strip() == "10 行"
+              (page.text_content("#dock-wave-badge") or "").strip() == "10 行"
               and page.evaluate("(ids) => { const w = window.__wavebridge.app.wave; return ids.every(id => w.ids().includes(id) && !!w.rowById(id) && !w.signalById.has(id)); }", bit_ids)
               and all(r["path"] == "tb.dut.q[" + r["bit"] + "]" for r in dom_bits),
-              page.text_content("#wave-row-count"))
+              page.text_content("#dock-wave-badge"))
         src_ok = page.evaluate(
             """() => { const w = window.__wavebridge.app.wave; const p = w.rowById('2'); const src = JSON.stringify(p.sig.src || null);
                 return w.rows.filter(r => r.isBit).map(r => JSON.stringify(r.sig.src || null) === src && r.parentRef && r.parentRef.id === '2' && r.parentRef.path === 'tb.dut.q' && r.parentRef.name === 'q'); }"""
@@ -1384,9 +1384,9 @@ def main() -> int:
         k10b = row_val(page, "expr:2")
         check("K10 restored derived value pills: expr:1 @95000 = 1, expr:2 @0 = 1; row count pill '11 行'; 11 DOM rows",
               k10a["text"] == "1" and k10b["text"] == "1"
-              and (page.text_content("#wave-row-count") or "").strip() == "11 行"
+              and (page.text_content("#dock-wave-badge") or "").strip() == "11 行"
               and len(dom_rows(page)) == 11,
-              (k10a["text"], k10b["text"], page.text_content("#wave-row-count")))
+              (k10a["text"], k10b["text"], page.text_content("#dock-wave-badge")))
 
         # =====================================================================
         # L. rowAtClientY / heights / clear
@@ -1451,7 +1451,7 @@ def main() -> int:
         page.wait_for_timeout(600)
         mc = row_meta(page)
         check("L07 清除所有信号 clears everything including bit rows and derived rows (rows 0, '0 行', no .is-bit-row, expandedBits [], empty state shown, toast 已清空)",
-              before_clear == 12 and len(mc) == 0 and (page.text_content("#wave-row-count") or "").strip() == "0 行"
+              before_clear == 12 and len(mc) == 0 and (page.text_content("#dock-wave-badge") or "").strip() == "0 行"
               and page.locator("#wave-labels .is-bit-row").count() == 0
               and page.evaluate("() => window.__wavebridge.app.wave.expandedBits()") == []
               and page.evaluate("() => !document.querySelector('#wave-empty').classList.contains('is-hidden')")

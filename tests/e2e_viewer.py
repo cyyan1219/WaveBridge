@@ -288,9 +288,9 @@ def main() -> int:
         page.locator("#mb-view").click()
         page.wait_for_timeout(180)
         view_labels = page.evaluate("() => Array.from(document.querySelectorAll('.menubar-dropdown > .mb-item')).map(n => n.querySelector('.mb-label').textContent)")
-        check("menubar: 视图 menu lists 日志 / Fit / 时间单位 / 重置面板布局 / 展开折叠层级",
+        check("menubar: 视图 menu lists 日志 / Fit / 时间单位 / 重置面板布局 (v0.20.0: 展开/折叠层级 removed)",
               "日志 / UVM 报告" in view_labels and "Fit 全部范围" in view_labels and "时间单位" in view_labels
-              and "重置面板布局" in view_labels and "展开/折叠层级" in view_labels
+              and "重置面板布局" in view_labels and "展开/折叠层级" not in view_labels
               and page.locator(".menubar-dropdown .mb-item:not([disabled])").count() >= 5, str(view_labels))
         # v0.10: 视图 now has two submenus (主色调 first, then 时间单位) — hover the
         # 时间单位 one explicitly.
@@ -1011,18 +1011,22 @@ def main() -> int:
         check("hierarchy search v0.3: Esc clears the query and restores all instance heads",
               page.input_value("#tree-search") == "" and tree_heads() == ["tb", "tb.dut", "tb.u_small"] and page.locator("#tree-root .tree-sig").count() == 0)
 
-        # ---- expand / collapse all ----
-        page.locator("#btn-tree-collapse").click()
+        # ---- v0.20.0: the panel-level 展开/折叠 buttons are gone; the tree API still works ----
+        check("hierarchy v0.20.0: panel-level 展开/折叠 buttons removed (per-row chevron still toggles)",
+              page.locator("#btn-tree-expand").count() == 0 and page.locator("#btn-tree-collapse").count() == 0
+              and page.locator("#tree-panel .panel-tools").count() == 0,
+              page.locator("#tree-panel .panel-tools").count())
+        page.evaluate("() => window.__wavebridge.app.tree.collapseAll()")
         page.wait_for_timeout(280)
         col_heads = page.locator("#tree-root .tree-scope-head").count()
-        check("hierarchy v0.3: collapse-all leaves only the root instance head",
+        check("hierarchy v0.3: collapseAll() leaves only the root instance head",
               col_heads == 1 and page.locator("#tree-root .tree-scope-head").first.get_attribute("aria-expanded") == "false",
               f"{col_heads} heads")
-        page.locator("#btn-tree-expand").click()
+        page.evaluate("() => window.__wavebridge.app.tree.expandAll()")
         page.wait_for_timeout(280)
         exp_heads = page.locator("#tree-root .tree-scope-head").count()
         all_open = page.evaluate("() => Array.from(document.querySelectorAll('#tree-root .tree-scope-head')).every(h => h.getAttribute('aria-expanded') === 'true')")
-        check("hierarchy v0.3: expand-all reveals all 3 instance heads (still no signal rows)",
+        check("hierarchy v0.3: expandAll() reveals all 3 instance heads (still no signal rows)",
               exp_heads == n_inst and all_open and page.locator("#tree-root .tree-sig").count() == 0,
               f"{exp_heads} heads")
 
