@@ -1,0 +1,1027 @@
+{
+  "generated_at": "2026-12-24 13:08:39",
+  "elapsed_s": 72.7,
+  "total": 129,
+  "passed": 129,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 boot: app ready (aria-busy=false)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A02 GTKWave: #btn-gtkwave does not exist",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A03 GTKWave: menubar text has no 'GTKWave' (v0.13: the old .topbar is gone; run meta + actions now live in #menubar)",
+      "ok": true,
+      "detail": "     文件仿真设置视图帮助项目                counter         /         demo         PASS                                timescale1ps"
+    },
+    {
+      "name": "A04 GTKWave: page has no visible 'GTKWave' text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A05 GTKWave: menubar has no GTKWave item",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A06 version chip is v0.12.0 / v0.13.0 / v0.14.0",
+      "ok": true,
+      "detail": "v0.16.0"
+    },
+    {
+      "name": "A07 toolbar: #btn-logic is gone (v0.11 moved 逻辑运算 to the row right-click menu)",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "A08 help modal opens and contains no GTKWave reference",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A09 help modal documents 逻辑运算 + 搜索数值",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A10 help modal closes with Esc",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B01 add 5 real signals via addSignalByPath (no double-click dependency)",
+      "ok": true,
+      "detail": "['tb.dut.q', 'tb.u_small.q', 'tb.en', 'tb.dut.rst_n', 'tb.dut.load_value']"
+    },
+    {
+      "name": "B02 logic dialog opens via openLogicDialog() (#logic-modal visible, role=dialog aria-modal=true)",
+      "ok": true,
+      "detail": "信号逻辑运算"
+    },
+    {
+      "name": "B03 dialog description lists the supported operators and literals",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B04 input list = the 5 current wave rows (checkbox + colour dot + name(path) + width)",
+      "ok": true,
+      "detail": "['q(tb.dut.q)8 bit', 'q(tb.u_small.q)4 bit', 'en(tb.en)1 bit', 'rst_n(tb.dut.rst_n)1 bit', 'load_value(tb.dut.load_value)8 bit']"
+    },
+    {
+      "name": "B05 no signal selected by default (no row selected) → hint + disabled apply",
+      "ok": true,
+      "detail": "（尚未勾选信号）"
+    },
+    {
+      "name": "B06 logic dialog does NOT list derived rows (all rows are real inputs)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B07 取消 closes the dialog",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B08 row menu: 搜索数值… and 逻辑运算 present before 进制; row-logic label is exactly 逻辑运算",
+      "ok": true,
+      "detail": "(['jump-src', 'copy-path', 'row-search', 'row-logic', 'row-radix', 'row-sign', 'row-analog', 'row-analog-opts'], '逻辑运算')"
+    },
+    {
+      "name": "B09 row menu → dialog preselects that row (only tb.dut.q checked)",
+      "ok": true,
+      "detail": "['tb.dut.q']"
+    },
+    {
+      "name": "B10 single selected signal uses its name as alias: 可用信号：q（tb.dut.q）",
+      "ok": true,
+      "detail": "可用信号：q（tb.dut.q）"
+    },
+    {
+      "name": "B11 duplicate signal name q → dedup aliases dut_q / u_small_q shown in 可用信号 + on the checkbox items",
+      "ok": true,
+      "detail": "可用信号：dut_q（tb.dut.q）u_small_q（tb.u_small.q） | {'text': 'q(tb.dut.q)8 bit= dut_q', 'alias': '= dut_q'} | {'text': 'q(tb.u_small.q)4 bit= u_small_q', 'alias': '= u_small_q'}"
+    },
+    {
+      "name": "B12 openLogicDialog() with no preset preselects the currently selected row",
+      "ok": true,
+      "detail": "['tb.dut.q']"
+    },
+    {
+      "name": "B13 operator shortcut buttons: all 17 ( & | ^ ~ ! && || == != > < >= <= ( ) 0 1 ) with titles",
+      "ok": true,
+      "detail": "['&', '|', '^', '~', '!', '&&', '||', '==', '!=', '>', '<', '>=', '<=', '(', ')', '0', '1']"
+    },
+    {
+      "name": "B14 operator buttons insert at the caret (q + & → 'q&'; q & en + ( at 1 → 'q( & en')",
+      "ok": true,
+      "detail": "('q&', 'q( & en')"
+    },
+    {
+      "name": "B15 validation: unknown signal → 未知信号 \"foo\", red error visible, apply disabled",
+      "ok": true,
+      "detail": "{'err': '未知信号 \"foo\"', 'hidden': False, 'disabled': True, 'prev': '输入公式后实时预览结果位宽', 'ok': False}"
+    },
+    {
+      "name": "B16 validation: missing right paren → 缺少右括号, apply disabled",
+      "ok": true,
+      "detail": "{'err': '缺少右括号', 'hidden': False, 'disabled': True}"
+    },
+    {
+      "name": "B17 validation: incomplete expression → 表达式不完整, apply disabled",
+      "ok": true,
+      "detail": "{'err': '表达式不完整', 'hidden': False, 'disabled': True}"
+    },
+    {
+      "name": "B18 validation: unknown character → 无法识别的字符, apply disabled",
+      "ok": true,
+      "detail": "{'err': '无法识别的字符 \"@\"（位置 3）', 'hidden': False, 'disabled': True}"
+    },
+    {
+      "name": "B19 live preview: (q == 8'h04) && en → 结果位宽：1 bit, error hidden, apply enabled",
+      "ok": true,
+      "detail": "结果位宽：1 bit · 游标处示例：0"
+    },
+    {
+      "name": "B20 alias strip lists both selected inputs with their paths",
+      "ok": true,
+      "detail": "可用信号：q（tb.dut.q）en（tb.en）"
+    },
+    {
+      "name": "B21 backdrop click closes the logic dialog",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C01 apply: 添加波形 adds one derived row (rows +1, modal closed)",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "name": "C02 derived row DOM: .wave-row[data-expr=1], .row-expr-badge=逻辑, data-id expr:N, not in signalById, in wave.ids()/rowById",
+      "ok": true,
+      "detail": "{'id': 'expr:1', 'badge': '逻辑', 'inSignalById': False, 'ids': True, 'rowById': True}"
+    },
+    {
+      "name": "C03 derived row: name ƒ … (≤40 chars formula), full formula in title + badge title, scope expr · 派生, width 1b",
+      "ok": true,
+      "detail": "(\"ƒ (q == 8'h04) && en\", 'expr · 派生', '1b')"
+    },
+    {
+      "name": "C04 row.expr metadata: text / inputs aliases [q, en] → paths [tb.dut.q, tb.en] / width 1 / sig.direction derived",
+      "ok": true,
+      "detail": "{'id': 'expr:1', 'text': \"(q == 8'h04) && en\", 'width': 1, 'name': \"ƒ (q == 8'h04) && en\", 'alias': ['q', 'en'], 'paths': ['tb.dut.q', 'tb.en'], 'n': 3, 'err': None, 'loading': False}"
+    },
+    {
+      "name": "C05 toast: 已添加派生波形：ƒ (q == 8'h04) && en  [1 bit]",
+      "ok": true,
+      "detail": "已添加派生波形：ƒ (q == 8'h04) && en  [1 bit]"
+    },
+    {
+      "name": "C06 derived series: starts at wave.start, fixed-width raw strings, non-empty",
+      "ok": true,
+      "detail": "[[0, '0'], [55000, '1'], [65000, '0']]"
+    },
+    {
+      "name": "C07 evaluation at real ticks: 0→0, 55000→1, 60000→1, 65000→0, 95000→0, 110000→0 (q==4 only while en=1)",
+      "ok": true,
+      "detail": "['0', '1', '1', '0', '0', '0']"
+    },
+    {
+      "name": "C08 row value column follows cursor A (60000 → 1, 65000 → 0)",
+      "ok": true,
+      "detail": "('1', '0')"
+    },
+    {
+      "name": "C09 width rule: q & 8'h0F → preview 结果位宽：8 bit (max width of sized operands), apply enabled",
+      "ok": true,
+      "detail": "结果位宽：8 bit · 游标处示例：8'h05"
+    },
+    {
+      "name": "C10 q & 8'h0F: width 8, values 0→00, 55000→04, 95000→08, 110000→0e (q=0xfe at 110000)",
+      "ok": true,
+      "detail": "['00000000', '00000100', '00001000', '00001110']"
+    },
+    {
+      "name": "C11 q & 8'h0F value pill at 95000 ps is 8'h08 (formatCursorValue hex, same as real signals)",
+      "ok": true,
+      "detail": "8'h08"
+    },
+    {
+      "name": "C12 ~en: preview 1 bit; bitwise NOT width unchanged, 0→1, 60000→0, 151000→1",
+      "ok": true,
+      "detail": "('结果位宽：1 bit · 游标处示例：0', ['1', '0', '1'])"
+    },
+    {
+      "name": "C13 q != 8'h00: 1 bit; 0→0, 55000→1, 125000→0 (q=0 only at 0 and 125000)",
+      "ok": true,
+      "detail": "['0', '1', '1', '0']"
+    },
+    {
+      "name": "C14 !en: logical NOT → 1 bit, identical to ~en on a 1-bit signal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C15 q | 8'hF0: 8 bit; 0→f0, 55000→f4, 95000→f8 (OR sets the high nibble)",
+      "ok": true,
+      "detail": "['11110000', '11110100', '11111000']"
+    },
+    {
+      "name": "C16 q > 8'h07: unsigned compare → 1 bit; 60000→0 (q=4), 95000→1 (q=8), 115000→1 (0xff), 125000→0",
+      "ok": true,
+      "detail": "['0', '1', '1', '0']"
+    },
+    {
+      "name": "C17 precedence + parens: (q & 8'h0F) == 8'h08 → 1 bit; 1 only at 95000 (q=8); 0 at 105000 (0xfe & 0x0f = 0x0e)",
+      "ok": true,
+      "detail": "['1', '0']"
+    },
+    {
+      "name": "C18 8 derived rows are listed with stable expr:N ids and no error",
+      "ok": true,
+      "detail": "['expr:1', 'expr:2', 'expr:3', 'expr:4', 'expr:5', 'expr:6', 'expr:7', 'expr:8']"
+    },
+    {
+      "name": "C19 result widths recorded on each row: compare/logic 1 bit, bitwise max operand width",
+      "ok": true,
+      "detail": "{\"(q == 8'h04) && en\": 1, \"q & 8'h0F\": 8, '~en': 1, \"q != 8'h00\": 1, '!en': 1, \"q | 8'hF0\": 8, \"q > 8'h07\": 1, \"(q & 8'h0F) == 8'h08\": 1}"
+    },
+    {
+      "name": "C20 derived display name = 'ƒ ' + formula, bounded (≤ 42 chars incl. prefix)",
+      "ok": true,
+      "detail": "{'name': \"ƒ (q & 8'h0F) == 8'h08\", 'len': 22}"
+    },
+    {
+      "name": "D01 derived row can be hidden/shown (is-hidden-row toggles; series untouched)",
+      "ok": true,
+      "detail": "{'a': True, 'b': False, 'series': 3}"
+    },
+    {
+      "name": "D02 hiding an input row does not change derived results (still computed from its series)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D03 derived multi-bit row supports analog rendering (72px is-analog; toggled back to 36px); 1-bit derived rejects analog",
+      "ok": true,
+      "detail": "{'ok8': True, 'ok1': False, 'analog': True, 'h': 72, 'cls': True, 'hAfterOff': 36}"
+    },
+    {
+      "name": "D04 derived 8-bit row menu: 逻辑运算 disabled with hint, 搜索数值 enabled, 跳转源码 disabled (no src), analog enabled",
+      "ok": true,
+      "detail": "{'logic': {'disabled': True, 'hint': '派生信号不能作为输入', 'title': '派生波形由公式计算得到，不能再作为逻辑运算的输入信号'}, 'search': {'disabled': False, 'hint': '', 'title': \"在当前信号中搜索某个数值（0x1F、8'h1F、31、x、z…）出现的位置，点击结果跳转定位\"}, 'jump': {'disabled': True, 'hint': '', 'title': ''}, 'remove': {'disabled': False, 'hint': '', 'title': ''}, 'analog': {'disabled': False, 'hint': '', 'title': '显示为模拟波形（仅多 bit；按当前进制解释数值，signed 为补码）'}}"
+    },
+    {
+      "name": "D05 clicking a derived row → toast 派生信号没有源码位置, no source tab opened",
+      "ok": true,
+      "detail": "{'toast': '派生信号没有源码位置', 'files': [], 'active': None, 'cursor': 60000}"
+    },
+    {
+      "name": "D06 derived row participates in reorder (swapRows) and returns to its position",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "D07 derived row heights (v0.13): 1-bit 36px, 8-bit 36px (DOM matches rowHeight)",
+      "ok": true,
+      "detail": "[[\"(q == 8'h04) && en\", 36, 36], [\"q & 8'h0F\", 36, 36], ['~en', 36, 36], [\"q != 8'h00\", 36, 36], ['!en', 36, 36], [\"q | 8'hF0\", 36, 36], [\"q > 8'h07\", 36, 36], [\"(q & 8'h0F) == 8'h08\", 36, 36]]"
+    },
+    {
+      "name": "E01 localStorage view state persists 8 derived rows with expr {text, inputs[{id,alias,path}], width} and NO series",
+      "ok": true,
+      "detail": "[(\"(q == 8'h04) && en\", 1), (\"q & 8'h0F\", 8), ('~en', 1)]"
+    },
+    {
+      "name": "E02 persisted derived row keeps id/colour/hidden/radix/analog/offset and formula",
+      "ok": true,
+      "detail": "expr:1"
+    },
+    {
+      "name": "E03 reload: all 5 input rows + 8 derived rows restored (13 rows), in original order",
+      "ok": true,
+      "detail": "(13, 8)"
+    },
+    {
+      "name": "E04 reload: derived ids preserved (expr:1 … expr:8), each row has expr.inputs aliases/paths/width",
+      "ok": true,
+      "detail": "['expr:1', 'expr:2', 'expr:3', 'expr:4', 'expr:5', 'expr:6', 'expr:7', 'expr:8']"
+    },
+    {
+      "name": "E05 reload: recomputed values still correct — (q == 8'h04) && en at [0,55000,60000,65000] = 0,1,1,0",
+      "ok": true,
+      "detail": "['0', '1', '1', '0']"
+    },
+    {
+      "name": "E06 reload: q & 8'h0F at 95000 → 00001000 (8 bit), ~en at 60000 → 0, q > 8'h07 at 95000 → 1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E07 reload: DOM still shows 8 .row-expr-badge rows, row-val at cursor 0 = 0, #wave-row-count = 13 行",
+      "ok": true,
+      "detail": "13 行"
+    },
+    {
+      "name": "F01 removing input tb.en → the 3 derived rows that use en get error '输入信号已移除…', series=null, loading=false",
+      "ok": true,
+      "detail": "[\"(q == 8'h04) && en\", '~en', '!en']"
+    },
+    {
+      "name": "F02 the 5 derived rows not using en keep working",
+      "ok": true,
+      "detail": "[\"q & 8'h0F\", \"q != 8'h00\", \"q | 8'hF0\", \"q > 8'h07\", \"(q & 8'h0F) == 8'h08\"]"
+    },
+    {
+      "name": "F03 error rows are grey/marked: .has-error on 3 rows, value column shows —",
+      "ok": true,
+      "detail": "(3, '—')"
+    },
+    {
+      "name": "F04 re-adding tb.en auto-recovers all derived rows (no error, series recomputed)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "G01 row menu → 搜索数值… opens #search-modal titled 在 q 中搜索数值 with path/width/radix subtitle",
+      "ok": true,
+      "detail": "('在 q 中搜索数值', 'tb.dut.q · 8 bit · 当前进制 HEX')"
+    },
+    {
+      "name": "G02 prefill = current cursor value in the row radix: at 60000 ps q=8'h04 → '8'h04'; auto search finds the 1 match at 55000 ps",
+      "ok": true,
+      "detail": "(\"8'h04\", '共 1 处匹配', [{'idx': 0, 'tick': 55000, 'time': '55000 ps', 'val': \"8'h04\", 'cur': False}])"
+    },
+    {
+      "name": "G03 result row shows ordinal, formatted time (current time unit) and value",
+      "ok": true,
+      "detail": "{'idx': 0, 'tick': 55000, 'time': '55000 ps', 'val': \"8'h04\", 'cur': False}"
+    },
+    {
+      "name": "G04 Esc closes the search modal and clears match marks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G05 search 8'h08 → 共 1 处匹配 at 95000 ps (value 8'h08)",
+      "ok": true,
+      "detail": "('共 1 处匹配', [{'idx': 0, 'tick': 95000, 'time': '95000 ps', 'val': \"8'h08\", 'cur': False}])"
+    },
+    {
+      "name": "G06 clicking the result jumps: cursor A = 95000, view centred on it (inside view, span < full), current row highlighted, count shows 当前 1 / 1",
+      "ok": true,
+      "detail": "共 1 处匹配 · 当前 1 / 1"
+    },
+    {
+      "name": "G07 match marks recorded for the row: _searchMarks.ticks == [95000], index 0",
+      "ok": true,
+      "detail": "{'ticks': [95000], 'index': 0}"
+    },
+    {
+      "name": "G08 literal 0x08 → 1 match at 95000 ps",
+      "ok": true,
+      "detail": "('共 1 处匹配', [{'idx': 0, 'tick': 95000, 'time': '95000 ps', 'val': \"8'h08\", 'cur': False}], '')"
+    },
+    {
+      "name": "G08 literal 8 → 1 match at 95000 ps",
+      "ok": true,
+      "detail": "('共 1 处匹配', [{'idx': 0, 'tick': 95000, 'time': '95000 ps', 'val': \"8'h08\", 'cur': False}], '')"
+    },
+    {
+      "name": "G08 literal 8'b00001000 → 1 match at 95000 ps",
+      "ok": true,
+      "detail": "('共 1 处匹配', [{'idx': 0, 'tick': 95000, 'time': '95000 ps', 'val': \"8'h08\", 'cur': False}], '')"
+    },
+    {
+      "name": "G08 literal 8'd8 → 1 match at 95000 ps",
+      "ok": true,
+      "detail": "('共 1 处匹配', [{'idx': 0, 'tick': 95000, 'time': '95000 ps', 'val': \"8'h08\", 'cur': False}], '')"
+    },
+    {
+      "name": "G08 literal 0b1000 → 1 match at 95000 ps",
+      "ok": true,
+      "detail": "('共 1 处匹配', [{'idx': 0, 'tick': 95000, 'time': '95000 ps', 'val': \"8'h08\", 'cur': False}], '')"
+    },
+    {
+      "name": "G08 literal 0o10 → 1 match at 95000 ps",
+      "ok": true,
+      "detail": "('共 1 处匹配', [{'idx': 0, 'tick': 95000, 'time': '95000 ps', 'val': \"8'h08\", 'cur': False}], '')"
+    },
+    {
+      "name": "G09 UNSIGNED 8-bit row + '-1' → error mentions 超出 8 bit 范围, count —, prev/next disabled, 0 results",
+      "ok": true,
+      "detail": "('数值超出 8 bit 范围（负数仅在 SIGNED 有符号进制下按补码匹配）', '—')"
+    },
+    {
+      "name": "G10 0x1FF > 8 bit → 数值超出 8 bit 范围 error",
+      "ok": true,
+      "detail": "数值超出 8 bit 范围"
+    },
+    {
+      "name": "G11 unparsable 'zz' → 无法解析数值 \"zz\" error, count —, no results",
+      "ok": true,
+      "detail": "无法解析数值 \"zz\"（支持 0x1F、0b1010、8'h1F、31、-1、x、z）"
+    },
+    {
+      "name": "G12 no match → 没有找到匹配 (is-empty), no results, prev/next disabled, marks cleared",
+      "ok": true,
+      "detail": "没有找到匹配"
+    },
+    {
+      "name": "G13 8'h00 → 共 2 处匹配 at 0 ps and 125000 ps; no current index before jumping",
+      "ok": true,
+      "detail": "[{'idx': 0, 'tick': 0, 'time': '0 ps', 'val': \"8'h00\", 'cur': False}, {'idx': 1, 'tick': 125000, 'time': '125000 ps', 'val': \"8'h00\", 'cur': False}]"
+    },
+    {
+      "name": "G14 下一处 / 上一处 cycle through matches: next → 0, next → 125000, next wraps → 0, prev → 125000",
+      "ok": true,
+      "detail": "(0, 125000, 0, 125000)"
+    },
+    {
+      "name": "G15 count tracks the current ordinal (1 / 2 ↔ 2 / 2) and marks.index follows",
+      "ok": true,
+      "detail": "('共 2 处匹配 · 当前 1 / 2', '共 2 处匹配 · 当前 2 / 2')"
+    },
+    {
+      "name": "G16 close button closes modal and clears marks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G17 SIGNED radix: prefill at 60000 ps is '4' (q=4), subtitle shows 当前进制 SIGNED, auto-search finds the 1 match",
+      "ok": true,
+      "detail": "('4', 'tb.dut.q · 8 bit · 当前进制 SIGNED')"
+    },
+    {
+      "name": "G18 SIGNED row: '-1' → matches the 0xFF segment at 115000 ps (two's complement); result value shown as -1",
+      "ok": true,
+      "detail": "('共 1 处匹配', [{'idx': 0, 'tick': 115000, 'time': '115000 ps', 'val': '-1', 'cur': False}], '')"
+    },
+    {
+      "name": "G19 clicking the -1 match jumps cursor A to 115000 ps and marks [115000]",
+      "ok": true,
+      "detail": "(115000, {'ticks': [115000], 'index': 0})"
+    },
+    {
+      "name": "G20 row offset +5000: search matches at DISPLAY tick 100000 ps (95000 + 5000)",
+      "ok": true,
+      "detail": "[{'idx': 0, 'tick': 100000, 'time': '100000 ps', 'val': \"8'h08\", 'cur': False}]"
+    },
+    {
+      "name": "G21 offset jump sets cursor A = 100000 and view contains it",
+      "ok": true,
+      "detail": "(100000, {'ticks': [100000], 'index': 0})"
+    },
+    {
+      "name": "G22 opening search on another row (tb.en) resets title/prefill: 在 en 中搜索数值, prefill '1' (cursor 100000, en=1) → 1 match",
+      "ok": true,
+      "detail": "('在 en 中搜索数值', '1', '共 1 处匹配', [{'idx': 0, 'tick': 20000, 'time': '20000 ps', 'val': '1', 'cur': False}])"
+    },
+    {
+      "name": "H01 primary text contrast ≥ 7:1: .row-name / .row-val / .panel-title / .code-line .lc / .ctx-item",
+      "ok": true,
+      "detail": "{'.row-name': 9.28, '.row-val': 11.1, '.panel-title': 8.23, '.code-line .lc': 11.25, '.ctx-item': 9.54}"
+    },
+    {
+      "name": "H02 secondary text contrast ≥ 4.5:1: row-scope/width/l2, source-meta, bottombar, status, syntax comment, tabs… (v0.11 hidden hints skipped: .panel-hint, .tree-foot .hint-text, .sb-hint)",
+      "ok": true,
+      "detail": "{'.row-scope': 6.71, '.row-width': 6.71, '.row-l2': 5.07, '.source-meta': 6.15, '.bottombar': 11.94, '.sb-k': 5.65, '.colh-sub': 6.15, '.colh-val': 10.38, '.code-line .ln': 4.52, '.syn-comment': 5, '.cur-k': 6.15, '.ts-k': 7.01, '.bb-engine': 11.94, '.bb-brand': 11.94, '.source-tab': 10.48}"
+    },
+    {
+      "name": "H02b 日志 sheet text contrast ≥ 4.5:1 (.log-text / .log-n / .log-meta / .chk)",
+      "ok": true,
+      "detail": "{'.log-text': 10.38, '.log-n': 6.15, '.log-meta': 6.15, '.chk': 10.38, '.log-line.is-error .log-text': None, '.log-line.is-warn .log-text': None}"
+    },
+    {
+      "name": "H03 help modal text: list items / title ≥ 7:1, note / section headings ≥ 4.5:1",
+      "ok": true,
+      "detail": "{'.help-list li': 9.54, '.help-note': 6.15, '.help-col h4': 5.65, '.modal-title': 12.38}"
+    },
+    {
+      "name": "H04 logic dialog: labels/desc/signal names/input/ops ≥ 7:1, path/width/preview/hint ≥ 4.5:1",
+      "ok": true,
+      "detail": "{'.logic-desc': 9.54, '.logic-sec-title': 9.54, '.logic-sig-name': 10.83, '.logic-sig-path': 4.94, '.logic-sig-width': 4.94, '.logic-alias-name': 8.52, '.logic-alias-path': 6.15, '.logic-label': 9.54, '.logic-input': 8.92, '.logic-op': 10.22, '.logic-preview': 8.13, '.logic-hint': 5.65}"
+    },
+    {
+      "name": "I01 no horizontal overflow: document / menubar (with the merged run meta + actions) / bottombar fit 1600px after font bumps",
+      "ok": true,
+      "detail": "(1600, 0, 0, 1594)"
+    },
+    {
+      "name": "I02 .row-name / .row-val do not overflow their boxes (13 rows incl. 8 derived)",
+      "ok": true,
+      "detail": "([], [])"
+    },
+    {
+      "name": "I03 wave panel fits inside the 960px viewport",
+      "ok": true,
+      "detail": "(938, 960)"
+    },
+    {
+      "name": "J01 time unit: select ns → cursor readout 60 ns, view in ns, wave.timeUnit=ns",
+      "ok": true,
+      "detail": "{'sb': '60 ns', 'view': '0 ns – 171 ns  ·  Fit', 'unit': 'ns', 'sel': 'ns'}"
+    },
+    {
+      "name": "J02 left click on the ruler/canvas sets cursor A (data-cursor matches wave.cursor, inside view)",
+      "ok": true,
+      "detail": "{'c': 85000, 'data': '85000', 'view': {'t0': 0, 't1': 171000}}"
+    },
+    {
+      "name": "J03 Ctrl+wheel zooms in (view span shrinks)",
+      "ok": true,
+      "detail": "({'span': 171000, 't0': 0}, {'span': 122200.5510945458, 't0': 24617.04993368256})"
+    },
+    {
+      "name": "J04 Shift+wheel pans horizontally (t0 moves, span preserved)",
+      "ok": true,
+      "detail": "({'span': 122200.5510945458, 't0': 24617.04993368256}, {'span': 122200.55109454581, 't0': 15936.66351023416})"
+    },
+    {
+      "name": "J05 Fit button restores the full view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "J06 row context menu → 进制 submenu opens on hover with HEX/BIN/ASCII and HEX checked",
+      "ok": true,
+      "detail": "{'items': ['row-radix-hex', 'row-radix-bin', 'row-radix-ascii'], 'checked': ['row-radix-hex']}"
+    },
+    {
+      "name": "J07 analog toggle via row menu: tb.dut.q → is-analog 72px → back to digital 36px",
+      "ok": true,
+      "detail": "({'analog': True, 'h': 72, 'cls': True, 'domH': 72}, {'analog': False, 'h': 36})"
+    },
+    {
+      "name": "J08 drag & drop from source token q_next adds a waveform row (HTML5 DragEvent; no double-click dependency)",
+      "ok": true,
+      "detail": "(13, 14, ['tb.en'], None)"
+    },
+    {
+      "name": "J09 derived rows unaffected by adding an unrelated signal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "K01 xz_demo loaded: tb.data_x (with x) / tb.tri_bus (with z) series present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "K02 ~data_x: width 8; unknown segments → xxxxxxxx at 0 and 52000; 12000 → 10100101 (NOT 01011010); 92000 → 00111100",
+      "ok": true,
+      "detail": "(\"结果位宽：8 bit · 游标处示例：8'hxx\", ['xxxxxxxx', '10100101', 'xxxxxxxx', '00111100'])"
+    },
+    {
+      "name": "K03 data_x & 8'h0F: whole byte x → xxxxxxxx at 0; at 12000 → 00001010; at 92000 → 00000011",
+      "ok": true,
+      "detail": "['xxxxxxxx', '00001010', '00000011']"
+    },
+    {
+      "name": "K04 comparison with unknown: data_x == 8'h5A → x at 0 (x), 1 at 12000, x at 52000, 0 at 92000",
+      "ok": true,
+      "detail": "['x', '1', 'x', '0']"
+    },
+    {
+      "name": "K05 xz cursor 12000: ~data_x value pill = 8'ha5, data_x == 8'h5A = 1",
+      "ok": true,
+      "detail": "{'~data_x': {'text': \"8'ha5\", 'cls': 'row-val'}, \"data_x & 8'h0F\": {'text': \"8'h0a\", 'cls': 'row-val'}, \"data_x == 8'h5A\": {'text': '1', 'cls': 'row-val is-high'}}"
+    },
+    {
+      "name": "K06 xz cursor 0: values show x (8'hxx / 'x') with .is-unknown red styling",
+      "ok": true,
+      "detail": "{'~data_x': {'text': \"8'hxx\", 'cls': 'row-val is-unknown'}, \"data_x & 8'h0F\": {'text': \"8'hxx\", 'cls': 'row-val is-unknown'}, \"data_x == 8'h5A\": {'text': 'x', 'cls': 'row-val is-unknown'}}"
+    },
+    {
+      "name": "K07 search 'x' in tb.data_x → 共 2 处匹配 at 0 ps and 52000 ps (segments containing x)",
+      "ok": true,
+      "detail": "('共 2 处匹配', [{'idx': 0, 'tick': 0, 'time': '0 ps', 'val': \"8'hxx\", 'cur': False}, {'idx': 1, 'tick': 52000, 'time': '52000 ps', 'val': \"8'hxx\", 'cur': False}], '')"
+    },
+    {
+      "name": "K08 x-search prev/next: next → cursor 0 (mark index 0), next → cursor 52000 (view centred)",
+      "ok": true,
+      "detail": "(0, {'ticks': [0, 52000], 'index': 0}, 52000, {'ticks': [0, 52000], 'index': 1}, {'t0': 30750, 't1': 73250})"
+    },
+    {
+      "name": "K09 search 8'hxx → masked unknown pattern matches both all-x segments (2 matches)",
+      "ok": true,
+      "detail": "('共 2 处匹配', [{'idx': 0, 'tick': 0, 'time': '0 ps', 'val': \"8'hxx\", 'cur': False}, {'idx': 1, 'tick': 52000, 'time': '52000 ps', 'val': \"8'hxx\", 'cur': False}], '')"
+    },
+    {
+      "name": "K10 search 'z' in tb.tri_bus → 共 4 处匹配 at 0 / 42000 / 72000 / 320000 ps",
+      "ok": true,
+      "detail": "('共 4 处匹配', [{'idx': 0, 'tick': 0, 'time': '0 ps', 'val': \"8'hzz\", 'cur': False}, {'idx': 1, 'tick': 42000, 'time': '42000 ps', 'val': \"8'hzz\", 'cur': False}, {'idx': 2, 'tick': 72000, 'time': '72000 ps', 'val': \"8'hzz\", 'cur': False}, {'idx': 3, 'tick': 320000, 'time': '320000 ps', 'val': \"8'hzz\", 'cur': False}], '')"
+    },
+    {
+      "name": "K11 上一处 from no selection jumps to the last match (320000 ps), marks index 3, cursor A = 320000",
+      "ok": true,
+      "detail": "(320000, {'ticks': [0, 42000, 72000, 320000], 'index': 3}, '共 4 处匹配 · 当前 4 / 4')"
+    },
+    {
+      "name": "K12 xz page: no page errors; derived/search use no eval/new Function",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "L01 main page: no pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "L02 main page: no unexpected console errors (known pending /api/arrays 404 recorded separately: 0)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "L03 xz page: no unexpected console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "L04 screenshots 42–45 written to docs/screenshots (non-trivial size)",
+      "ok": true,
+      "detail": "[('42-logic-dialog.png', True, 129820), ('43-logic-result.png', True, 133658), ('44-value-search.png', True, 151452), ('45-contrast.png', True, 165496)]"
+    }
+  ],
+  "console_errors": [],
+  "known_pending_console": [],
+  "page_errors": [],
+  "xz_console_errors": [],
+  "xz_page_errors": [],
+  "contrast": [
+    {
+      "where": "main",
+      "selector": ".row-name",
+      "ratio": 9.28,
+      "color": "rgb(212, 212, 212)",
+      "bg": "rgb(35, 47, 51)",
+      "fontSize": "11.5px",
+      "text": "q"
+    },
+    {
+      "where": "main",
+      "selector": ".row-val",
+      "ratio": 11.1,
+      "color": "rgb(231, 231, 231)",
+      "bg": "rgb(45, 45, 48)",
+      "fontSize": "11.5px",
+      "text": "8'h08"
+    },
+    {
+      "where": "main",
+      "selector": ".panel-title",
+      "ratio": 8.23,
+      "color": "rgb(212, 212, 212)",
+      "bg": "rgb(43, 56, 51)",
+      "fontSize": "11.5px",
+      "text": "层级 top: tb3 实例 · 40 信号"
+    },
+    {
+      "where": "main",
+      "selector": ".code-line .lc",
+      "ratio": 11.25,
+      "color": "rgb(212, 212, 212)",
+      "bg": "rgb(30, 30, 30)",
+      "fontSize": "12px",
+      "text": "// -------------------------------------"
+    },
+    {
+      "where": "main",
+      "selector": ".ctx-item",
+      "ratio": 9.54,
+      "color": "rgb(204, 204, 204)",
+      "bg": "rgb(37, 37, 38)",
+      "fontSize": "12px",
+      "text": "跳转源码声明"
+    },
+    {
+      "where": "main",
+      "selector": ".row-scope",
+      "ratio": 6.71,
+      "color": "rgb(181, 181, 181)",
+      "bg": "rgb(35, 47, 51)",
+      "fontSize": "9.5px",
+      "text": "tb.dut"
+    },
+    {
+      "where": "main",
+      "selector": ".row-width",
+      "ratio": 6.71,
+      "color": "rgb(181, 181, 181)",
+      "bg": "rgb(35, 47, 51)",
+      "fontSize": "9.5px",
+      "text": "8b"
+    },
+    {
+      "where": "main",
+      "selector": ".row-l2",
+      "ratio": 5.07,
+      "color": "rgb(157, 157, 157)",
+      "bg": "rgb(35, 47, 51)",
+      "fontSize": "9.5px",
+      "text": "tb.dut8b"
+    },
+    {
+      "where": "main",
+      "selector": ".source-meta",
+      "ratio": 6.15,
+      "color": "rgb(157, 157, 157)",
+      "bg": "rgb(30, 30, 30)",
+      "fontSize": "11px",
+      "text": "rtl/counter.vVerilog39 个可联动 token"
+    },
+    {
+      "where": "main",
+      "selector": ".bottombar",
+      "ratio": 11.94,
+      "color": "rgb(4, 21, 14)",
+      "bg": "rgb(94, 230, 168)",
+      "fontSize": "11px",
+      "text": "? 快捷键与帮助 index: pyslang · WaveBridge v0."
+    },
+    {
+      "where": "main",
+      "selector": ".sb-k",
+      "ratio": 5.65,
+      "color": "rgb(157, 157, 157)",
+      "bg": "rgb(37, 37, 38)",
+      "fontSize": "9.5px",
+      "text": "游标 A"
+    },
+    {
+      "where": "main",
+      "selector": ".colh-sub",
+      "ratio": 6.15,
+      "color": "rgb(157, 157, 157)",
+      "bg": "rgb(30, 30, 30)",
+      "fontSize": "10px",
+      "text": "名称 · 层次 · 位宽"
+    },
+    {
+      "where": "main",
+      "selector": ".colh-val",
+      "ratio": 10.38,
+      "color": "rgb(204, 204, 204)",
+      "bg": "rgb(30, 30, 30)",
+      "fontSize": "11px",
+      "text": "@ A 100000 ps"
+    },
+    {
+      "where": "main",
+      "selector": ".code-line .ln",
+      "ratio": 4.52,
+      "color": "rgb(133, 133, 133)",
+      "bg": "rgb(30, 30, 30)",
+      "fontSize": "10.5px",
+      "text": "1"
+    },
+    {
+      "where": "main",
+      "selector": ".syn-comment",
+      "ratio": 5,
+      "color": "rgb(106, 153, 85)",
+      "bg": "rgb(30, 30, 30)",
+      "fontSize": "12px",
+      "text": "// -------------------------------------"
+    },
+    {
+      "where": "main",
+      "selector": ".cur-k",
+      "ratio": 6.15,
+      "color": "rgb(157, 157, 157)",
+      "bg": "rgb(30, 30, 30)",
+      "fontSize": "9.5px",
+      "text": "A"
+    },
+    {
+      "where": "main",
+      "selector": ".ts-k",
+      "ratio": 7.01,
+      "color": "rgb(181, 181, 181)",
+      "bg": "rgb(34, 44, 40)",
+      "fontSize": "9.5px",
+      "text": "timescale"
+    },
+    {
+      "where": "main",
+      "selector": ".bb-engine",
+      "ratio": 11.94,
+      "color": "rgb(4, 21, 14)",
+      "bg": "rgb(94, 230, 168)",
+      "fontSize": "10px",
+      "text": "index: pyslang"
+    },
+    {
+      "where": "main",
+      "selector": ".bb-brand",
+      "ratio": 11.94,
+      "color": "rgb(4, 21, 14)",
+      "bg": "rgb(94, 230, 168)",
+      "fontSize": "11px",
+      "text": "WaveBridge v0.16.0"
+    },
+    {
+      "where": "main",
+      "selector": ".source-tab",
+      "ratio": 10.48,
+      "color": "rgb(255, 255, 255)",
+      "bg": "rgb(46, 68, 59)",
+      "fontSize": "12px",
+      "text": "counter.vV"
+    },
+    {
+      "where": "log",
+      "selector": ".log-text",
+      "ratio": 10.38,
+      "color": "rgb(204, 204, 204)",
+      "bg": "rgb(30, 30, 30)",
+      "fontSize": "11.5px",
+      "text": "==== WaveBridge compile (iverilog) ===="
+    },
+    {
+      "where": "log",
+      "selector": ".log-n",
+      "ratio": 6.15,
+      "color": "rgb(157, 157, 157)",
+      "bg": "rgb(30, 30, 30)",
+      "fontSize": "10.5px",
+      "text": "1"
+    },
+    {
+      "where": "log",
+      "selector": ".log-meta",
+      "ratio": 6.15,
+      "color": "rgb(157, 157, 157)",
+      "bg": "rgb(30, 30, 30)",
+      "fontSize": "10.5px",
+      "text": "13 行错误 警告"
+    },
+    {
+      "where": "log",
+      "selector": ".chk",
+      "ratio": 10.38,
+      "color": "rgb(204, 204, 204)",
+      "bg": "rgb(30, 30, 30)",
+      "fontSize": "11px",
+      "text": "仅错误/警告"
+    },
+    {
+      "where": "help",
+      "selector": ".help-list li",
+      "ratio": 9.54,
+      "color": "rgb(204, 204, 204)",
+      "bg": "rgb(37, 37, 38)",
+      "fontSize": "12px",
+      "text": "聚焦层级搜索/"
+    },
+    {
+      "where": "help",
+      "selector": ".help-note",
+      "ratio": 6.15,
+      "color": "rgb(157, 157, 157)",
+      "bg": "rgb(30, 30, 30)",
+      "fontSize": "11.5px",
+      "text": "Esc 或点击空白处关闭。"
+    },
+    {
+      "where": "help",
+      "selector": ".help-col h4",
+      "ratio": 5.65,
+      "color": "rgb(157, 157, 157)",
+      "bg": "rgb(37, 37, 38)",
+      "fontSize": "11px",
+      "text": "快捷键"
+    },
+    {
+      "where": "help",
+      "selector": ".modal-title",
+      "ratio": 12.38,
+      "color": "rgb(231, 231, 231)",
+      "bg": "rgb(37, 37, 38)",
+      "fontSize": "13px",
+      "text": "快捷键与操作指南"
+    },
+    {
+      "where": "logic",
+      "selector": ".logic-desc",
+      "ratio": 9.54,
+      "color": "rgb(204, 204, 204)",
+      "bg": "rgb(37, 37, 38)",
+      "fontSize": "12px",
+      "text": "选择一个或多个当前波形中的信号，编写逻辑公式，把运算结果作为新的派生波形加入波形"
+    },
+    {
+      "where": "logic",
+      "selector": ".logic-sec-title",
+      "ratio": 9.54,
+      "color": "rgb(204, 204, 204)",
+      "bg": "rgb(37, 37, 38)",
+      "fontSize": "11.5px",
+      "text": "输入信号（当前波形）"
+    },
+    {
+      "where": "logic",
+      "selector": ".logic-sig-name",
+      "ratio": 10.83,
+      "color": "rgb(231, 231, 231)",
+      "bg": "rgb(36, 50, 44)",
+      "fontSize": "12px",
+      "text": "q"
+    },
+    {
+      "where": "logic",
+      "selector": ".logic-sig-path",
+      "ratio": 4.94,
+      "color": "rgb(157, 157, 157)",
+      "bg": "rgb(36, 50, 44)",
+      "fontSize": "11px",
+      "text": "(tb.dut.q)"
+    },
+    {
+      "where": "logic",
+      "selector": ".logic-sig-width",
+      "ratio": 4.94,
+      "color": "rgb(157, 157, 157)",
+      "bg": "rgb(36, 50, 44)",
+      "fontSize": "10.5px",
+      "text": "8 bit"
+    },
+    {
+      "where": "logic",
+      "selector": ".logic-alias-name",
+      "ratio": 8.52,
+      "color": "rgb(94, 230, 168)",
+      "bg": "rgb(36, 50, 44)",
+      "fontSize": "12px",
+      "text": "q"
+    },
+    {
+      "where": "logic",
+      "selector": ".logic-alias-path",
+      "ratio": 6.15,
+      "color": "rgb(157, 157, 157)",
+      "bg": "rgb(30, 30, 30)",
+      "fontSize": "11px",
+      "text": "（tb.dut.q）"
+    },
+    {
+      "where": "logic",
+      "selector": ".logic-label",
+      "ratio": 9.54,
+      "color": "rgb(204, 204, 204)",
+      "bg": "rgb(37, 37, 38)",
+      "fontSize": "11.5px",
+      "text": "逻辑表达式"
+    },
+    {
+      "where": "logic",
+      "selector": ".logic-input",
+      "ratio": 8.92,
+      "color": "rgb(231, 231, 231)",
+      "bg": "rgb(60, 60, 60)",
+      "fontSize": "14px",
+      "text": ""
+    },
+    {
+      "where": "logic",
+      "selector": ".logic-op",
+      "ratio": 10.22,
+      "color": "rgb(231, 231, 231)",
+      "bg": "rgb(51, 51, 51)",
+      "fontSize": "11.5px",
+      "text": "&"
+    },
+    {
+      "where": "logic",
+      "selector": ".logic-preview",
+      "ratio": 8.13,
+      "color": "rgb(181, 181, 181)",
+      "bg": "rgb(30, 30, 30)",
+      "fontSize": "12px",
+      "text": "输入公式后实时预览结果位宽"
+    },
+    {
+      "where": "logic",
+      "selector": ".logic-hint",
+      "ratio": 5.65,
+      "color": "rgb(157, 157, 157)",
+      "bg": "rgb(37, 37, 38)",
+      "fontSize": "11px",
+      "text": "优先级（由高到低）：! ~（一元）→ 比较 == != > < >= <= → "
+    }
+  ],
+  "screenshots": [
+    "42-logic-dialog.png",
+    "43-logic-result.png",
+    "44-value-search.png",
+    "45-contrast.png"
+  ]
+}

@@ -1,0 +1,286 @@
+{
+  "generated_at": "2026-12-24 13:32:34",
+  "elapsed_s": 58.1,
+  "url": "http://127.0.0.1:8765/",
+  "win_url": "http://127.0.0.1:8791/",
+  "viewport": {
+    "width": 1600,
+    "height": 960
+  },
+  "total": 40,
+  "passed": 40,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 v0.13: the old 36px brand row is gone — no .topbar, no .brand* elements, no 'RTL simulation · waveform · source workbench' tagline",
+      "ok": true,
+      "detail": "{'topbar': 0, 'brand': 0, 'tagline': False}"
+    },
+    {
+      "name": "A02 v0.13: #menubar stays 26px and the workbench starts right below it (gained the 36px row): #workbench top == 26, .bottombar bottom == 960",
+      "ok": true,
+      "detail": "({'l': 0, 'r': 1600, 't': 0, 'b': 26, 'w': 1600, 'h': 26}, 26, {'l': 0, 'r': 1600, 't': 938, 'b': 960, 'w': 1600, 'h': 22})"
+    },
+    {
+      "name": "A03 v0.13: run meta (project › run · PASS badge) sits INSIDE #menubar at the right, after the 4 menus, vertically inside the 26px bar",
+      "ok": true,
+      "detail": "{'right': {'l': 1219, 'r': 1594, 't': 0, 'b': 25, 'w': 375, 'h': 25}, 'tops': [{'id': 'mb-file', 'r': 46}, {'id': 'mb-sim', 'r': 86}, {'id': 'mb-settings', 'r': 126}, {'id': 'mb-view', 'r': 166}, {'id': 'mb-help', 'r': 206}], 'runMeta': {'l': 1276, 'r': 1438, 't': 0, 'b': 25, 'w': 162, 'h': 25}, 'proj': 'counter', 'badge': 'PASS'}"
+    },
+    {
+      "name": "A04 v0.13: timescale chip + #btn-side + #btn-help are merged into the same right cluster, inside the menubar height and viewport",
+      "ok": true,
+      "detail": "{'chip': {'l': 1444, 'r': 1540, 't': 3, 'b': 23, 'w': 96, 'h': 20}, 'side': {'l': 1544, 'r': 1568, 't': 2, 'b': 24, 'w': 24, 'h': 22}, 'help': {'l': 1570, 'r': 1594, 't': 2, 'b': 24, 'w': 24, 'h': 22}}"
+    },
+    {
+      "name": "A05 menu dropdown still opens under 视图 at the left of the bar, and does not overlap the right-hand run cluster",
+      "ok": true,
+      "detail": "{'n': 1, 'l': 126, 't': 29, 'w': 244, 'mrL': 1219}"
+    },
+    {
+      "name": "A06 clicking the run meta (inside #menubar but outside the menus) closes the open dropdown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A07 keyboard ←/→ still moves between the 5 top-level menus",
+      "ok": true,
+      "detail": "mb-sim"
+    },
+    {
+      "name": "A08 #btn-side (now in the menubar) still opens the sidebar and auto-starts the terminal",
+      "ok": true,
+      "detail": "{'open': True, 'termAlive': True}"
+    },
+    {
+      "name": "A09 narrow window 1100px: no horizontal overflow, right cluster still inside the viewport (#btn-help visible), timescale chip hidden by the media query",
+      "ok": true,
+      "detail": "{'sw': 1100, 'vw': 1100, 'barSW': 1100, 'barCW': 1100, 'rightR': 1094, 'helpR': 1094, 'chip': 'none', 'runId': 'block'}"
+    },
+    {
+      "name": "B01 8791 is the forced-window viewer (windowed=true, storage=disk, 0 rows at start)",
+      "ok": true,
+      "detail": "{'windowed': True, 'storage': 'disk', 'raf': 0}"
+    },
+    {
+      "name": "B02 REGRESSION (v0.12 stuck '正在加载波形…'): two signals added back-to-back with zero gap — BOTH rows get their window series, none left loading/winLoading, request no longer in flight",
+      "ok": true,
+      "detail": "[('tb.clk', 35, False, False, None), ('tb.check.expected', 2, False, False, None), ('busy', False), ('again', False)]"
+    },
+    {
+      "name": "B03 the canvas has drawn waveform pixels WITHOUT any click/pointer/keyboard interaction (first paint after add)",
+      "ok": true,
+      "detail": "{'nonbg': 38134, 'cw': 1267, 'ch': 405, 'rows': 2}"
+    },
+    {
+      "name": "B04 after a programmatic zoom the window reloads for both rows and pixels remain (no click needed)",
+      "ok": true,
+      "detail": "({'nonbg': 36614, 'cw': 1267, 'ch': 405, 'rows': 2}, [('tb.clk', 35), ('tb.check.expected', 2)])"
+    },
+    {
+      "name": "B05 adding three more signals in one synchronous loop: all 5 rows end up loaded (none stuck in winLoading)",
+      "ok": true,
+      "detail": "[('tb.clk', 35, False, False), ('tb.check.expected', 2, False, False), ('tb.dut.q', 14, False, False), ('tb.en', 3, False, False), ('tb.rst_n', 2, False, False)]"
+    },
+    {
+      "name": "B06 watchdog self-heal: a row left waiting with no request in flight is retried within ~2.5s and reloads without any pointer interaction",
+      "ok": true,
+      "detail": "{'injected': {'busy': False, 'wl': True, 'n': None}, 'after': {'p': 'tb.clk', 'n': 35, 'loading': False, 'wl': False, 'err': None, 'hasWin': True}, 'px': {'nonbg': 77640, 'cw': 1267, 'ch': 405, 'rows': 5}}"
+    },
+    {
+      "name": "C01 1-bit tb.clk row is 36px tall in the DOM and rowHeight(row)/rowHeight(sig) both return 36 (v0.12: 26px)",
+      "ok": true,
+      "detail": "{'tb.clk': {'h': 36, 'rh': 36, 'rhSig': 36, 'isBit': False, 'top': 0}, 'tb.dut.q': {'h': 36, 'rh': 36, 'rhSig': 36, 'isBit': False, 'top': 36}}"
+    },
+    {
+      "name": "C02 the 8-bit tb.dut.q row next to it is still 36px (both kinds share one height now), 1-bit row sits at y=0 and q at y=36",
+      "ok": true,
+      "detail": "{'clk': {'h': 36, 'rh': 36, 'rhSig': 36, 'isBit': False, 'top': 0}, 'q': {'h': 36, 'rh': 36, 'rhSig': 36, 'isBit': False, 'top': 36}}"
+    },
+    {
+      "name": "C03 1-bit waveform levels: high and low lines are ~22px apart (y = 7 and y = 29 in the 36px row) — same vertical extent as the 22px bus box",
+      "ok": true,
+      "detail": "{'cols': 244, 'meanMin': 6.5, 'meanMax': 28.5, 'sep': 22, 'spanMin': 5, 'spanMax': 35, 'extent': 31, 'bodyTop': 5, 'bodyBottom': 30, 'bodyExtent': 26, 'medThick': 4, 'bg': [16, 20, 28]}"
+    },
+    {
+      "name": "C04 multi-bit bus box body spans the same ~22px band (rows 6..29 = 24px incl. 2px border lines; the centres of its top/bottom edges are ~22px apart) as the 1-bit high/low lines",
+      "ok": true,
+      "detail": "{'clk_sep': 22, 'q_body': [6, 29, 24]}"
+    },
+    {
+      "name": "C05 1-bit strokes are thicker: median non-background thickness per column ≥ 3px (v0.12 lineWidth 1.9 → 2px)",
+      "ok": true,
+      "detail": "{'clk_median_px': 4, 'q_median_px': 24}"
+    },
+    {
+      "name": "D01 opening the sidebar still auto-starts the ordinary line-mode PowerShell; header now has the 交互终端 toggle and #term-pty is hidden",
+      "ok": true,
+      "detail": "{'mode': 'line', 'id': 'tdeb548320d', 'alive': True, 'toggle': '交互终端', 'ptyHost': True}"
+    },
+    {
+      "name": "D02 clicking 交互终端 switches to ConPTY mode: mode=pty, ptyId set + alive, xterm mounted and visible (#term-pty shown, #term-out/#term-input-row hidden), toggle now says 普通终端",
+      "ok": true,
+      "detail": "{'mode': 'pty', 'ptyId': 't8a5f93030a', 'alive': True, 'cols': 90, 'rows': 49, 'hostHidden': False, 'hostW': 679, 'hostH': 882, 'outHidden': True, 'inputHidden': True, 'toggle': '普通终端', 'sideW': 680}"
+    },
+    {
+      "name": "D03 the interactive terminal is a real TTY with room: sidebar widened (~660-700px) and xterm sized to ≥ 70 cols × ≥ 18 rows (pseudoconsole has the same size)",
+      "ok": true,
+      "detail": "{'cols': 90, 'rows': 49, 'sideW': 680}"
+    },
+    {
+      "name": "D03b v0.14.8: #term-pty FILLS the sidebar (its height == .side-body height, 49 rows at 960px viewport — before it was 24 rows / 432px because .term-pty had no flex and xterm sized the box itself), the line-mode input row is really hidden, and the PTY's cols/rows equal xterm's (started with the real grid, no 100x28 mismatch → opencode no longer 错行)",
+      "ok": true,
+      "detail": "{'pty': {'w': 679, 'h': 882}, 'body': {'w': 679, 'h': 882}, 'xterm': {'w': 667, 'h': 876}, 'cols': 90, 'rows': 49, 'ptyCols': 90, 'ptyRows': 49, 'inputHidden': True, 'inputH': {'w': 0, 'h': 0}}"
+    },
+    {
+      "name": "D03c v0.14.8: the sidebar has a drag handle (#side-resizer) on its left edge: dragging it 80px left widens the sidebar by 80 (state.sideW + DOM + localStorage), the sidebar still spans the same width, and xterm refits (cols change → PTY resized to the same cols) while the PTY still fills the body",
+      "ok": true,
+      "detail": "{'rz': {'on': True, 'x': 920, 'y': 234, 'w': 9}, 'before': {'w': 680, 'cols': 90}, 'after': {'w': 760, 'cols': 101, 'ptyCols': 101, 'side': 760, 'ptyH': 882, 'bodyH': 882, 'ls': 760}}"
+    },
+    {
+      "name": "D04 PowerShell's own prompt (PS …\\examples\\counter>) is rendered by xterm.js (ANSI cursor/colour escapes are interpreted, not shown raw)",
+      "ok": true,
+      "detail": "PS D:\\dsh\\verilog仿真器\\examples\\counter>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "name": "D05 keystrokes typed into xterm run in PowerShell: 'Write-Output pty-e2e-123' is echoed and its output appears in the terminal buffer",
+      "ok": true,
+      "detail": "PS D:\\dsh\\verilog仿真器\\examples\\counter> Write-Output pty-e2e-123\npty-e2e-123\nPS D:\\dsh\\verilog仿真器\\examples\\counter> \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "name": "D06 'opencode --version' typed into the interactive terminal prints 1.17.18 (the npm shim resolves inside the ConPTY PowerShell) and returns to the PS prompt",
+      "ok": true,
+      "detail": "PS D:\\dsh\\verilog仿真器\\examples\\counter> Write-Output pty-e2e-123\npty-e2e-123\nPS D:\\dsh\\verilog仿真器\\examples\\counter> opencode --version\n1.17.18\nPS D:\\dsh\\verilog仿真器\\examples\\counter> \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "name": "D07 REGRESSION (PowerShell cannot start opencode): the full-screen opencode TUI now renders inside the sidebar (alternate-screen box-drawing UI, 'Ask anything…' input, model/build bars, footer)",
+      "ok": true,
+      "detail": "{'markers': ['Ask anything', 'ctrl+p commands', 'tab agents', 'Build'], 'tail': '                                                                                \\n  D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter:master                                   1.17.18  \\n                                                                                          \\n'}"
+    },
+    {
+      "name": "D08 Esc then Ctrl+C leaves the TUI: either the same session is back at the PS prompt and runs 'Write-Output after-tui-ok', or (opencode tearing down the ConPTY on exit) the 会话已结束 bar + 重新启动 gives a fresh working pty that runs the command",
+      "ok": true,
+      "detail": "{'back': False, 'recovered': True, 'state': {'mode': 'pty', 'ptyAlive': True, 'ptyId': 't6d7bb503c6'}, 'tail': 'PS D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter> Write-Output after-tui-ok\\nafter-tui-ok\\nPS D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter> \\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n'}"
+    },
+    {
+      "name": "D09 普通终端 switches back to line mode: pty closed, #term-out/#term-input-row shown again, the original line session survives, sidebar width restored",
+      "ok": true,
+      "detail": "{'mode': 'line', 'ptyId': None, 'id': 'tdeb548320d', 'alive': True, 'outHidden': False, 'inputHidden': False, 'hostHidden': True, 'toggle': '交互终端', 'sideW': 440}"
+    },
+    {
+      "name": "D10 typing 'opencode --version' in the plain line-mode input auto-hands off to the interactive terminal, runs it there, and prints 1.17.18",
+      "ok": true,
+      "detail": "{'d3': {'mode': 'pty', 'ptyId': 'tc248cadbea', 'alive': True, 'cols': 90}, 'tail': 'PS D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter> opencode --version\\n1.17.18\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n'}"
+    },
+    {
+      "name": "D11 停止 ends both the pty session and the line session (ptyId/id cleared, alive=false)",
+      "ok": true,
+      "detail": "{'ptyId': None, 'ptyAlive': False, 'id': None, 'alive': False}"
+    },
+    {
+      "name": "E01 POST /api/term/start {mode:'pty'} → ok, mode='pty', id, cwd, shell",
+      "ok": true,
+      "detail": "{'ok': True, 'mode': 'pty', 'id': 't9ae6d0f971', 'cwd': 'D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter', 'error': None}"
+    },
+    {
+      "name": "E02 the pty session starts a real PowerShell and returns its prompt through /api/term/output (text + base64 chunks, alive=true, mode=pty)",
+      "ok": true,
+      "detail": "{'text': '\\x1b[?9001h\\x1b[?1004h\\x1b[?9001h\\x1b[?1004h\\x1b[?25l\\x1b[2J\\x1b[m\\x1b[HPS D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter>\\x1b[1C\\x1b]0;C:\\\\WINDOWS\\\\System32\\\\Window', 'b64len': 200}"
+    },
+    {
+      "name": "E03 raw input (raw=true, '\\r' Enter) is written to the pty as-is and the command output streams back",
+      "ok": true,
+      "detail": "\u001b[?25l\u001b[?25l\u001b[93mWrite-Output \u001b[37mapi-pty-ok\r\n\u001b[?25h\u001b[mapi-pty-ok\r\nPS D:\\dsh\\verilog仿真器\\examples\\counter> "
+    },
+    {
+      "name": "E04 POST /api/term/resize resizes the pseudoconsole (ok=true, cols=80, rows=20)",
+      "ok": true,
+      "detail": "{'ok': True, 'cols': 80, 'rows': 20}"
+    },
+    {
+      "name": "E05 POST /api/term/start without mode stays line-mode (backward compatible: mode='line', shell=powershell)",
+      "ok": true,
+      "detail": "{'ok': True, 'mode': 'line', 'shell': 'powershell.exe', 'id': 't3cb281aade'}"
+    },
+    {
+      "name": "E06 line-mode session still executes commands (line-still-ok in output)",
+      "ok": true,
+      "detail": "line-still-ok\r\n"
+    },
+    {
+      "name": "E07 POST /api/term/stop ends the pty session: stop returns alive=false and the session is dropped from the manager (a later /api/term/output reports 未知终端会话)",
+      "ok": true,
+      "detail": "{'stop': {'ok': True, 'alive': False}, 'out': {'ok': False, 'error': '未知终端会话'}, 'oe': {'alive': None, 'exit': None}}"
+    }
+  ],
+  "info": {
+    "url": "http://127.0.0.1:8765/",
+    "win_url": "http://127.0.0.1:8791/",
+    "clk_band": {
+      "cols": 244,
+      "meanMin": 6.5,
+      "meanMax": 28.5,
+      "sep": 22,
+      "spanMin": 5,
+      "spanMax": 35,
+      "extent": 31,
+      "bodyTop": 5,
+      "bodyBottom": 30,
+      "bodyExtent": 26,
+      "medThick": 4,
+      "bg": [
+        16,
+        20,
+        28
+      ]
+    },
+    "q_band": {
+      "cols": 244,
+      "meanMin": 17,
+      "meanMax": 18.2,
+      "sep": 1.1999999999999993,
+      "spanMin": 6,
+      "spanMax": 35,
+      "extent": 30,
+      "bodyTop": 6,
+      "bodyBottom": 29,
+      "bodyExtent": 24,
+      "medThick": 24,
+      "bg": [
+        16,
+        20,
+        28
+      ]
+    }
+  },
+  "console_errors": [],
+  "known_pending_console": [],
+  "page_errors": [],
+  "screenshots": [
+    "91-v13-menubar-merged.png",
+    "93-v13-first-paint.png",
+    "92-v13-single-bit-thick.png",
+    "94-v13-pty-opencode.png"
+  ],
+  "shot_info": [
+    [
+      "91-v13-menubar-merged.png",
+      true,
+      61002
+    ],
+    [
+      "93-v13-first-paint.png",
+      true,
+      83039
+    ],
+    [
+      "92-v13-single-bit-thick.png",
+      true,
+      89481
+    ],
+    [
+      "94-v13-pty-opencode.png",
+      true,
+      85534
+    ]
+  ]
+}

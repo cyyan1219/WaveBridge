@@ -1,0 +1,68 @@
+﻿{
+  "schema": 1,
+  "run_id": "qa-reg-1122-counter",
+  "project": "counter",
+  "project_dir": "D:\\dsh\\verilog仿真器\\examples\\counter",
+  "run_dir": "D:\\dsh\\verilog仿真器\\examples\\counter\\runs\\qa-reg-1122-counter",
+  "top": "tb",
+  "backend": "iverilog",
+  "via": "native",
+  "waveform": "vcd",
+  "wave_file": "wave.vcd",
+  "wave_error": null,
+  "log_file": "sim.log",
+  "sources": [
+    {
+      "path": "rtl/counter.v",
+      "language": "verilog"
+    },
+    {
+      "path": "tb/tb.v",
+      "language": "verilog"
+    }
+  ],
+  "uvm": {
+    "is_uvm": false,
+    "tests": [],
+    "errors": 0,
+    "fatals": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "exit_code": 0,
+  "status": "passed",
+  "summary": "PASS",
+  "error": null,
+  "command": [
+    "D:\\program\\iverilog\\bin\\iverilog.exe",
+    "-g2012",
+    "-o",
+    "D:\\dsh\\verilog仿真器\\examples\\counter\\runs\\qa-reg-1122-counter\\sim.vvp",
+    "-s",
+    "tb",
+    "D:\\dsh\\verilog仿真器\\examples\\counter\\rtl/counter.v",
+    "D:\\dsh\\verilog仿真器\\examples\\counter\\tb/tb.v",
+    "&&",
+    "D:\\program\\iverilog\\bin\\vvp.exe",
+    "D:\\dsh\\verilog仿真器\\examples\\counter\\runs\\qa-reg-1122-counter\\sim.vvp"
+  ],
+  "compile_command": [
+    "D:\\program\\iverilog\\bin\\iverilog.exe",
+    "-g2012",
+    "-o",
+    "D:\\dsh\\verilog仿真器\\examples\\counter\\runs\\qa-reg-1122-counter\\sim.vvp",
+    "-s",
+    "tb",
+    "D:\\dsh\\verilog仿真器\\examples\\counter\\rtl/counter.v",
+    "D:\\dsh\\verilog仿真器\\examples\\counter\\tb/tb.v"
+  ],
+  "run_command": [
+    "D:\\program\\iverilog\\bin\\vvp.exe",
+    "D:\\dsh\\verilog仿真器\\examples\\counter\\runs\\qa-reg-1122-counter\\sim.vvp"
+  ],
+  "uvm_home": null,
+  "started_at": "2026-12-22T11:29:12+08:00",
+  "finished_at": "2026-12-22T11:29:12+08:00",
+  "duration_s": 0.793,
+  "wavebridge_version": "0.1.0"
+}

@@ -1,0 +1,371 @@
+/* WaveBridge viewer — v0.10 shell styles: VS Code-style bottom panel tabs,
+   compile / trace sheets, docked log, collapsible dock and the plain
+   right-hand PowerShell terminal. Flat surfaces only: #1e1e1e editor,
+   #252526 panel, #2d2d30 strips, #3c3c3c borders, accent = var(--accent). */
+
+/* ------------------------------ layout: 4th column ----------------------- */
+.workbench {
+  --side-w: 0px;
+  grid-template-columns:
+    clamp(200px, var(--tree-w), calc(100% - 360px - var(--split) - var(--side-w)))
+    var(--split)
+    minmax(360px, 1fr)
+    var(--side-w);
+}
+.tree-panel { grid-column: 1; grid-row: 1; }
+#split-tree { grid-column: 2; grid-row: 1; }
+.source-panel { grid-column: 3; grid-row: 1; }
+#split-main { grid-column: 1 / 4; grid-row: 2; }
+.wave-panel { grid-column: 1 / 4; grid-row: 3; }
+#side-panel { grid-column: 4; grid-row: 1 / -1; }
+
+/* ------------------------------ dock tabs -------------------------------- */
+.dock-tabs {
+  flex: none;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 30px;
+  padding: 0 4px 0 2px;
+  /* v0.11 accent skin: the strip is washed with the active theme colour and
+     the selected tab is a solid accent pill (ink text keeps WCAG AA/AAA). */
+  background: rgba(var(--accent-rgb, 94, 230, 168), 0.10);
+  border-bottom: 1px solid rgba(var(--accent-rgb, 94, 230, 168), 0.30);
+  user-select: none;
+  gap: 8px;
+}
+.dock-tabs-left { display: flex; align-items: stretch; gap: 0; height: 100%; min-width: 0; }
+.dock-tab {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 100%; padding: 0 10px;
+  border: 0; border-radius: 0;
+  background: transparent; color: #9d9d9d;
+  font-family: var(--ui, sans-serif); font-size: 12px; font-weight: 500;
+  cursor: pointer; white-space: nowrap;
+  transition: background 0.1s, color 0.1s;
+}
+.dock-tab:hover { color: #e7e7e7; background: #2a2d2e; }
+.dock-tab.is-active {
+  color: var(--accent-ink, #04150e);
+  background: var(--accent, #5ee6a8);
+  box-shadow: none;
+  font-weight: 600;
+}
+.dock-tab.is-active:hover { color: var(--accent-ink, #04150e); background: var(--accent, #5ee6a8); }
+.dock-tab.is-active::after { display: none; }
+.dock-tab-ic { display: inline-flex; align-items: center; color: inherit; opacity: 0.85; }
+.dock-tab-ic svg { width: 12px; height: 12px; }
+.dock-tab.is-active .dock-tab-ic { opacity: 1; }
+.dock-badge {
+  font-family: var(--mono, monospace); font-size: 9.5px; font-weight: 500;
+  padding: 0 4px; border-radius: 2px;
+  color: #b5b5b5; background: #3c3c3c;
+}
+.dock-tab.is-active .dock-badge { color: var(--accent-ink, #04150e); background: rgba(0, 0, 0, 0.16); }
+.dock-badge.is-error { color: #f48771; background: rgba(244, 135, 113, 0.14); }
+.dock-badge.is-warn { color: #e2a24a; background: rgba(226, 162, 74, 0.14); }
+.dock-badge[hidden] { display: none; }
+.dock-dot { width: 6px; height: 6px; border-radius: 50%; background: #f48771; box-shadow: none; }
+.dock-dot[hidden] { display: none; }
+.dock-tabs-right { display: flex; align-items: center; gap: 6px; flex: none; }
+.dock-info { font-family: var(--mono, monospace); font-size: 10.5px; color: #9d9d9d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 420px; }
+.dock-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; padding: 0;
+  border: 0; border-radius: 2px;
+  background: transparent; color: #cccccc; cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+.dock-icon-btn:hover { background: #3c3c3c; color: #ffffff; }
+.dock-icon-btn:focus-visible { outline: 1px solid var(--accent, #5ee6a8); outline-offset: 1px; }
+
+/* ------------------------------ sheet panes ------------------------------- */
+.sheet-pane { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #1e1e1e; }
+.sheet-pane[hidden] { display: none !important; }
+#wave-panel[data-sheet="compile"] > .wave-head,
+#wave-panel[data-sheet="compile"] > .wave-body,
+#wave-panel[data-sheet="compile"] > .wave-status,
+#wave-panel[data-sheet="trace"] > .wave-head,
+#wave-panel[data-sheet="trace"] > .wave-body,
+#wave-panel[data-sheet="trace"] > .wave-status { display: none; }
+#wave-panel.is-sheet-log > .wave-head,
+#wave-panel.is-sheet-log > .wave-body,
+#wave-panel.is-sheet-log > .wave-status,
+#wave-panel.is-sheet-log > .sheet-pane { display: none; }
+#wave-panel.is-sheet-log > #log-drawer.is-docked { display: flex; }
+
+.sheet-head {
+  flex: none; display: flex; align-items: center; gap: 8px;
+  height: 32px; padding: 0 8px;
+  background: #252526;
+  border-bottom: 1px solid #2d2d30;
+  white-space: nowrap; overflow: hidden; user-select: none;
+}
+.sheet-ico { color: var(--accent, #5ee6a8); font-size: 12px; opacity: 0.9; }
+.sheet-title { font-size: 12px; font-weight: 600; color: #cccccc; letter-spacing: 0.2px; }
+.sheet-chip { font-family: var(--mono, monospace); font-size: 9.5px; font-weight: 600; letter-spacing: 0.3px; padding: 1px 5px; border-radius: 2px; color: #cccccc; background: #3c3c3c; }
+.sheet-chip.is-pass { color: #89d185; background: rgba(137, 209, 133, 0.12); }
+.sheet-chip.is-fail { color: #f48771; background: rgba(244, 135, 113, 0.14); }
+.sheet-chip:empty { display: none; }
+.sheet-select {
+  height: 24px; max-width: 220px; padding: 0 6px;
+  background: #3c3c3c; color: #e7e7e7; border: 1px solid #3c3c3c; border-radius: 2px;
+  font-family: var(--mono, monospace); font-size: 11px;
+}
+.sheet-select:focus-visible { outline: 1px solid var(--accent, #5ee6a8); outline-offset: 0; }
+.sheet-select[hidden] { display: none; }
+.sheet-meta { font-family: var(--mono, monospace); font-size: 10.5px; color: #9d9d9d; overflow: hidden; text-overflow: ellipsis; }
+.sheet-spacer { flex: 1; }
+.sheet-body { flex: 1 1 auto; min-height: 0; overflow: auto; position: relative; background: #1e1e1e; }
+.sheet-empty { padding: 20px; color: #cccccc; font-size: 12px; line-height: 1.75; }
+.sheet-empty[hidden] { display: none; }
+.sheet-empty-title { font-size: 13px; font-weight: 600; color: #e7e7e7; margin-bottom: 6px; }
+.sheet-empty-sub { color: #9d9d9d; font-size: 11.5px; margin-top: 4px; max-width: 860px; }
+.sheet-empty-sub code, .sheet-empty code { font-family: var(--mono, monospace); color: #e7e7e7; background: #2d2d30; padding: 1px 4px; border-radius: 2px; }
+
+/* compile lines */
+.compile-body { overflow: auto; }
+.compile-lines { font-family: var(--mono, monospace); font-size: 11.5px; line-height: 1.6; padding: 4px 0 14px; }
+.compile-line { display: flex; gap: 10px; padding: 0 12px 0 0; border-left: 2px solid transparent; white-space: pre-wrap; word-break: break-word; }
+.compile-line:hover { background: rgba(255, 255, 255, 0.04); }
+.compile-line.is-link { cursor: pointer; }
+.compile-n { flex: none; width: 52px; text-align: right; color: #9d9d9d; user-select: none; font-size: 10.5px; }
+.compile-text { flex: 1 1 auto; color: #cccccc; min-width: 0; }
+.compile-line.is-error { border-left-color: #f48771; background: rgba(244, 135, 113, 0.075); }
+.compile-line.is-error .compile-text { color: #f48771; }
+.compile-line.is-error .compile-n { color: #f48771; }
+.compile-line.is-warn { border-left-color: #e2a24a; background: rgba(226, 162, 74, 0.055); }
+.compile-line.is-warn .compile-text { color: #e7c07a; }
+.compile-line.is-warn .compile-n { color: #e2a24a; }
+.compile-more { padding: 10px 16px; color: #9d9d9d; font-size: 11px; }
+
+/* trace-origin sheet */
+.trace-sheet-list { padding: 8px 10px 16px; display: flex; flex-direction: column; gap: 6px; }
+.tsheet-summary { font-size: 12px; color: #cccccc; line-height: 1.7; padding: 7px 9px; background: #252526; border: 1px solid #3c3c3c; border-radius: 2px; }
+.tsheet-summary code, .tsrc-loc code, .tsheet-trans code, .tsheet-group-head code { font-family: var(--mono, monospace); color: #e7e7e7; }
+.tsheet-ok { color: var(--accent, #5ee6a8); font-weight: 600; }
+.tsheet-warn { color: #e2a24a; font-weight: 600; }
+.tsheet-reason { color: #9d9d9d; }
+.tsheet-goto { margin-left: 8px; height: 21px; }
+.tsheet-trans { font-size: 11.5px; color: #cccccc; line-height: 1.9; padding: 2px 4px; }
+.tsheet-k { color: #9d9d9d; font-size: 10.5px; }
+.tsheet-val { font-family: var(--mono, monospace); color: #e7e7e7; background: #2d2d30; padding: 0 5px; border-radius: 2px; }
+.tsheet-new { color: var(--accent, #5ee6a8); font-weight: 600; }
+.tsheet-arrow { color: var(--accent, #5ee6a8); margin: 0 2px; }
+.tsheet-multi { font-size: 11.5px; color: #e7c07a; padding: 2px 4px; }
+.tsheet-group { display: flex; flex-direction: column; gap: 5px; }
+.tsheet-group-head { font-size: 11.5px; color: #cccccc; padding: 2px 4px 3px; display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+.tsheet-count { color: #9d9d9d; font-family: var(--mono, monospace); font-size: 10px; }
+.tsheet-empty-group .tsheet-group-head { color: #9d9d9d; }
+.tsrc {
+  display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left;
+  padding: 6px 9px; border: 1px solid #3c3c3c; border-left: 3px solid #4a4a4a; border-radius: 2px;
+  background: #252526; color: #cccccc; cursor: pointer; font: inherit;
+  transition: background 0.1s, border-color 0.1s;
+}
+.tsrc:hover { background: #2a2d2e; border-color: #4a4a4a; }
+.tsrc.is-match { border-left-color: var(--accent, #5ee6a8); background: rgba(var(--accent-rgb, 94, 230, 168), 0.055); }
+.tsrc.is-best { border-color: rgba(var(--accent-rgb, 94, 230, 168), 0.5); box-shadow: none; }
+.tsrc.is-inactive { opacity: 0.82; }
+.tsrc-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 11.5px; }
+.tsrc-badge { font-family: var(--mono, monospace); font-size: 9.5px; font-weight: 600; letter-spacing: 0.2px; padding: 1px 5px; border-radius: 2px; color: #b5b5b5; background: #3c3c3c; }
+.tsrc-badge.is-match { color: var(--accent-ink, #04150e); background: var(--accent, #5ee6a8); }
+.tsrc-loc code { font-size: 11px; color: #e7e7e7; }
+.tsrc-op { font-family: var(--mono, monospace); font-size: 11px; font-weight: 600; color: #9cdcfe; background: #2d2d30; border: 1px solid #3c3c3c; border-radius: 2px; padding: 0 5px; }
+.tsrc-rhs { font-family: var(--mono, monospace); font-size: 10.5px; color: #9d9d9d; margin-left: auto; }
+.tsrc-stmt { font-family: var(--mono, monospace); font-size: 12px; color: #e7e7e7; }
+.tsrc-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline; font-size: 10.5px; color: #9d9d9d; }
+.tsrc-block { font-family: var(--mono, monospace); font-size: 10px; color: #b5b5b5; background: #2d2d30; border: 1px solid #3c3c3c; border-radius: 2px; padding: 0 5px; }
+.tsrc-cond { font-family: var(--mono, monospace); font-size: 10px; padding: 0 5px; border-radius: 2px; }
+.tsrc-cond code { color: #e7e7e7; }
+.tsrc-cond.ok { color: #89d185; background: rgba(137, 209, 133, 0.10); }
+.tsrc-cond.no { color: #f48771; background: rgba(244, 135, 113, 0.10); }
+.tsrc-cond.unk { color: #e2a24a; background: rgba(226, 162, 74, 0.10); }
+.tsrc-reasons { font-size: 10.5px; color: #9d9d9d; }
+.tsrc.is-match .tsrc-reasons { color: #b5b5b5; }
+
+/* ---------------------------- docked log drawer --------------------------- */
+#log-drawer.is-docked {
+  position: relative;
+  top: auto; right: auto; bottom: auto; left: auto;
+  width: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  z-index: auto;
+  border-left: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: none;
+  background: #1e1e1e;
+}
+#log-drawer.is-docked .drawer-head { height: 32px; background: #252526; border-bottom: 1px solid #2d2d30; }
+#log-drawer.is-docked .drawer-ico { color: var(--accent, #5ee6a8); }
+#log-drawer.is-docked .drawer-title { font-size: 12px; }
+
+/* ------------------------- collapsed bottom dock -------------------------- */
+.workbench.is-wave-collapsed {
+  grid-template-rows: minmax(150px, 1fr) 0px 30px !important;
+}
+.workbench.is-wave-collapsed #split-main { display: none; }
+.workbench.is-wave-collapsed .wave-panel { overflow: hidden; }
+.workbench.is-wave-collapsed .wave-panel > :not(#dock-tabs) { display: none !important; }
+.workbench.is-wave-collapsed .dock-tabs { border-bottom-color: transparent; }
+.workbench.is-wave-collapsed .dock-tab.is-active { background: var(--accent, #5ee6a8); color: var(--accent-ink, #04150e); }
+.workbench.is-wave-collapsed .wave-panel.is-dock-collapsed > .dock-tabs { border-bottom-color: transparent; }
+.workbench.is-wave-collapsed .dock-info { display: inline; }
+
+/* ------------------------------ side panel -------------------------------- */
+.side-panel {
+  display: flex; flex-direction: column;
+  min-width: 0; min-height: 0; height: 100%;
+  background: #1e1e1e;
+  border: 0;
+  border-left: 1px solid #3c3c3c;
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow: none;
+}
+.side-panel[hidden] { display: none; }
+.side-head {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  height: 30px; padding: 0 4px 0 10px;
+  background: #252526;
+  border-bottom: 1px solid #2d2d30;
+  user-select: none;
+}
+.side-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.side-dot { width: 8px; height: 8px; border-radius: 50%; background: #6e7681; flex: none; }
+.side-dot.is-ok { background: #3fb950; box-shadow: none; }
+.side-dot.is-err { background: #f48771; }
+.side-name { font-size: 12px; font-weight: 600; color: #cccccc; letter-spacing: 0.2px; }
+.side-sub { font-size: 11px; color: #9d9d9d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-tools { display: flex; align-items: center; gap: 2px; flex: none; }
+.side-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #1e1e1e; }
+
+/* status text lives in the header only (no footer bar) */
+.term-status { font-family: var(--ui, sans-serif); font-size: 10.5px; color: #9d9d9d; margin-left: 4px; white-space: nowrap; }
+.term-status.ok { color: #9d9d9d; }
+.term-status.err { color: #f48771; }
+
+.side-btn {
+  height: 22px; padding: 0 7px;
+  background: transparent; border: 1px solid transparent; border-radius: 2px;
+  color: #cccccc; font-size: 11px; cursor: pointer; white-space: nowrap;
+}
+.side-btn:hover { background: #3c3c3c; color: #ffffff; }
+.side-btn[hidden] { display: none; }
+#side-close { width: 24px; height: 24px; border-radius: 2px; color: #cccccc; }
+#side-close:hover { background: #3c3c3c; color: #ffffff; }
+
+.term-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; background: #1e1e1e; }
+.term-main[hidden] { display: none; }
+.term-out {
+  flex: 1 1 auto; min-height: 0; overflow: auto;
+  padding: 8px 12px 6px;
+  font-family: var(--mono, ui-monospace, monospace); font-size: 12.5px; line-height: 1.5;
+  color: #cccccc; background: #1e1e1e;
+  white-space: pre-wrap; word-break: break-word;
+  tab-size: 4;
+  outline: none;
+}
+.term-out .term-sys { color: #9d9d9d; }
+.term-out .term-echo { color: #ffffff; }
+.term-out .term-echo-p { color: #569cd6; }
+.term-out .term-err { color: #f48771; }
+
+/* v0.9 start card / footer are gone; #term-start is only a one-line retry bar */
+.term-start {
+  flex: none; display: flex; align-items: center; gap: 8px;
+  padding: 4px 12px 0;
+  background: #1e1e1e;
+  color: #f48771;
+  font-family: var(--ui, sans-serif); font-size: 12px; line-height: 1.5;
+  text-align: left;
+}
+.term-start[hidden] { display: none; }
+/* v0.14.8: .term-input-row has display:flex → the hidden attribute was ignored,
+   so the line-mode prompt stayed visible under the PTY (xterm) in pty mode */
+.term-input-row[hidden] { display: none; }
+.term-start-msg { color: #f48771; }
+.term-retry { height: 22px; padding: 0 8px; background: #3c3c3c; color: #e7e7e7; }
+
+.term-input-row {
+  flex: none; display: flex; align-items: flex-start; gap: 6px;
+  padding: 4px 12px 10px;
+  background: #1e1e1e;
+  border-top: 0;
+}
+.term-prompt {
+  font-family: var(--mono, ui-monospace, monospace); font-size: 12.5px; line-height: 1.5;
+  color: #569cd6; flex: none; white-space: nowrap;
+  user-select: none; -webkit-user-select: none;
+}
+.term-prompt .term-cwd { color: #569cd6; }
+.term-prompt.is-off { color: #6e7681; }
+.term-input-row.is-off .term-cwd { color: #6e7681; }
+.term-input {
+  flex: 1 1 auto; min-width: 0; height: 19px; padding: 0; margin: 0;
+  background: transparent; color: #ffffff;
+  border: 0; border-radius: 0;
+  font-family: var(--mono, ui-monospace, monospace); font-size: 12.5px; line-height: 19px;
+  outline: none; caret-color: #ffffff;
+}
+.term-input:focus { border: 0; outline: none; box-shadow: none; }
+.term-input::placeholder { color: #8a8a8a; }
+
+#btn-side.is-active {
+  color: var(--accent-ink, #04150e);
+  background: var(--accent, #5ee6a8);
+  border-color: transparent;
+}
+#btn-side.is-active:hover { color: var(--accent-ink, #04150e); background: var(--accent, #5ee6a8); filter: brightness(1.06); }
+
+@media (max-width: 1100px) {
+  .workbench { --side-w: 0px !important; }
+  #side-panel { display: none !important; }
+}
+
+
+/* v0.14.8: the PTY (xterm) container must fill the whole sidebar.
+   Without flex it was sized by xterm's own rows (e.g. 24 rows = 432px) and
+   FitAddon could never grow → opencode filled only half of the terminal. */
+.term-pty {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  padding: 4px 6px 2px;
+  background: #1e1e1e;
+}
+.term-pty[hidden] { display: none; }
+.term-pty .xterm { height: 100%; }
+.term-pty .xterm-viewport { background: #1e1e1e !important; }
+
+/* v0.14.8: sidebar resize handle (drag the left edge of the terminal panel) */
+#side-resizer {
+  display: none;
+  position: absolute;
+  top: 8px;
+  bottom: 6px;
+  right: calc(var(--side-w, 0px) - 4px);
+  width: 9px;
+  z-index: 14;
+  cursor: col-resize;
+  touch-action: none;
+}
+#side-resizer.is-on { display: block; }
+#side-resizer::before {
+  content: "";
+  position: absolute;
+  left: 4px; top: 0; bottom: 0;
+  width: 1px;
+  background: #2f3a45;
+  transition: background 0.12s, box-shadow 0.12s;
+}
+#side-resizer:hover::before,
+#side-resizer:focus-visible::before,
+#side-resizer.is-dragging::before {
+  background: var(--accent, #5ee6a8);
+  box-shadow: 0 0 6px rgba(var(--accent-rgb, 94, 230, 168), 0.6);
+  width: 2px;
+}
+#side-resizer:focus-visible { outline: none; }

@@ -1,0 +1,528 @@
+{
+  "generated_at": "2026-12-24 13:30:01",
+  "elapsed_s": 54.7,
+  "total": 102,
+  "passed": 102,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 boot: app ready (aria-busy=false), no #btn-logic in the toolbar",
+      "ok": true,
+      "detail": "btn-logic count=0"
+    },
+    {
+      "name": "A02 #btn-logic is gone from the whole document (v0.11 moved 逻辑运算 to the row menu)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A03 add 4 real signals via addSignalByPath (q, en, load_value, q_next)",
+      "ok": true,
+      "detail": "['tb.dut.q', 'tb.en', 'tb.dut.load_value', 'tb.dut.q_next']"
+    },
+    {
+      "name": "A04 row menu (single): row-logic label is exactly 逻辑运算 and enabled; no multi header",
+      "ok": true,
+      "detail": "('逻辑运算', [])"
+    },
+    {
+      "name": "A05 row menu (single): no 全部信号 / all-* / 跟随全部信号默认进制 entries remain",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "A06 row menu (single): common items intact in order (搜索数值 / 逻辑运算 / 进制 / 有符号·无符号 / 模拟显示 / 时间偏移 / 隐藏 / 移除 / 清除所有)",
+      "ok": true,
+      "detail": "['jump-src', 'copy-path', 'row-search', 'row-logic', 'row-radix', 'row-sign', 'row-analog', 'row-analog-opts', 'row-bits-expand', 'row-offset', 'move-up', 'move-down', 'toggle-hidden', 'remove-row', 'clear-all']"
+    },
+    {
+      "name": "A07 single-row remove-row label is 移除信号 (unchanged)",
+      "ok": true,
+      "detail": "('移除信号', '隐藏信号')"
+    },
+    {
+      "name": "A08 canvas blank-area menu: no 全部信号 / all-* entries; Fit / 缩放 / 隐藏所有 / 显示所有 / 清除所有 intact",
+      "ok": true,
+      "detail": "(['set-cursor-a', 'set-cursor-b', 'clear-b', 'reset-cursors', 'fit', 'zoom-in', 'zoom-out', 'hide-all', 'show-all', 'clear-all'], [])"
+    },
+    {
+      "name": "B01 Ctrl+click q (from no selection): selectedIds=[q], primary=q, .is-selected on q only",
+      "ok": true,
+      "detail": "(['2'], '2')"
+    },
+    {
+      "name": "B02 Ctrl+click is additive and does not schedule activation: no timer / pending row, no source jump/tab change",
+      "ok": true,
+      "detail": "(0, None, {'active': None, 'tabs': 0})"
+    },
+    {
+      "name": "B03 Ctrl+click en: selectedIds={q,en}, primary=en; q .is-multi-selected + data-multi=1, en .is-selected (not multi)",
+      "ok": true,
+      "detail": "(['2', '*'], '*', 'wave-row is-multi-selected', 'wave-row is-selected')"
+    },
+    {
+      "name": "B04 multi-select ctrl+click still does not jump to source (source active file / tab count unchanged, timer cleared)",
+      "ok": true,
+      "detail": "(0, None)"
+    },
+    {
+      "name": "B05 Ctrl+click load_value: 3 selected {q,en,load_value}, primary=load_value; exactly 2 .is-multi-selected rows",
+      "ok": true,
+      "detail": "(['2', '*', '/'], '/', ['tb.dut.q', 'tb.en'])"
+    },
+    {
+      "name": "B06 Ctrl+click an already-selected row toggles it off (size 3 → 2): load_value removed, primary falls back to en",
+      "ok": true,
+      "detail": "(['2', '*'], '*')"
+    },
+    {
+      "name": "B07 Ctrl+click en again removes it (size 2 → 1): only q stays primary/.is-selected, no .is-multi-selected left",
+      "ok": true,
+      "detail": "(['2'], '2')"
+    },
+    {
+      "name": "B08 plain click q_next collapses the selection to that one row (selectedIds=[q_next], primary=q_next, no multi)",
+      "ok": true,
+      "detail": "(['3'], '3')"
+    },
+    {
+      "name": "B09 Ctrl+click q while q_next had a pending single-click activation: selection={q_next,q}, primary=q, timer cancelled",
+      "ok": true,
+      "detail": "(['3', '2'], '2', 0, None)"
+    },
+    {
+      "name": "B10 Ctrl+click load_value → 3 selected again {q_next,q,load_value}, primary=load_value",
+      "ok": true,
+      "detail": "['3', '2', '/']"
+    },
+    {
+      "name": "B11 right-click an already-selected row keeps the 3-row selection; clicked row q becomes primary",
+      "ok": true,
+      "detail": "(['3', '2', '/'], '2')"
+    },
+    {
+      "name": "B12 multi menu header: 已选 3 行 — 以下配置同时生效（右键主行：tb.dut.q）",
+      "ok": true,
+      "detail": "['已选 3 行 — 以下配置同时生效（右键主行：tb.dut.q）']"
+    },
+    {
+      "name": "B13 multi menu labels: 移除 3 个信号 / 隐藏信号 / 逻辑运算 enabled; no 全部信号 / all-* / follow-default",
+      "ok": true,
+      "detail": "('移除 3 个信号', [])"
+    },
+    {
+      "name": "B14 right-click a row outside the selection collapses to that one row (selectedIds=[en], no multi header)",
+      "ok": true,
+      "detail": "(['*'], '*', [])"
+    },
+    {
+      "name": "B15 right-click the PLOT of a selected row keeps the selection (still 2 rows, plot row becomes primary) and opens the multi menu",
+      "ok": true,
+      "detail": "(['2', '3'], '3', ['已选 2 行 — 以下配置同时生效（右键主行：tb.dut.q_next）'])"
+    },
+    {
+      "name": "C01 select q then Ctrl+click q_next: {q, q_next}, primary=q_next (both 8-bit rows)",
+      "ok": true,
+      "detail": "(['2', '3'], '3')"
+    },
+    {
+      "name": "C02 right-click q (selected): primary switches to q, selection still 2 rows; header 已选 2 行",
+      "ok": true,
+      "detail": "('2', ['已选 2 行 — 以下配置同时生效（右键主行：tb.dut.q）'])"
+    },
+    {
+      "name": "C03 _targetIds(q) returns both selected row ids; _targetIds(en) returns just ['*']",
+      "ok": true,
+      "detail": "['2', '3']"
+    },
+    {
+      "name": "C04 进制 submenu offers HEX/BIN/ASCII; HEX is checked before (both rows follow the default hex), BIN is not",
+      "ok": true,
+      "detail": "{'row-radix-hex': ('true', False), 'row-radix-bin': ('false', False), 'row-radix-ascii': ('false', False)}"
+    },
+    {
+      "name": "C05 batch 进制 ▸ BIN: BOTH q and q_next radix='bin' (values 8'b…), unselected en/load_value radix stay null",
+      "ok": true,
+      "detail": "[('tb.dut.q', 'bin'), ('tb.en', None), ('tb.dut.load_value', None), ('tb.dut.q_next', 'bin')]"
+    },
+    {
+      "name": "C06 batch BIN reflected in the value column for both rows: 8'b00000000 at cursor 0, unselected rows unchanged (8'h00)",
+      "ok": true,
+      "detail": "(\"8'b00000000\", \"8'b00000000\", '0', \"8'h00\")"
+    },
+    {
+      "name": "C07 reopening 进制 on the multi-selection: BIN is checked (every target is bin), HEX not checked",
+      "ok": true,
+      "detail": "{'row-radix-hex': 'false', 'row-radix-bin': 'true', 'row-radix-ascii': 'false'}"
+    },
+    {
+      "name": "C08 有符号 / 无符号 submenu offers UNSIGNED + SIGNED, both unchecked before",
+      "ok": true,
+      "detail": "{'row-sign-dec': 'false', 'row-sign-signed': 'false'}"
+    },
+    {
+      "name": "C09 batch 有符号: both q and q_next radix='signed'; unselected en/load_value stay null",
+      "ok": true,
+      "detail": "[('tb.dut.q', 'signed'), ('tb.en', None), ('tb.dut.load_value', None), ('tb.dut.q_next', 'signed')]"
+    },
+    {
+      "name": "C10 batch SIGNED value: q at 115000 ps (0xFF) renders -1 while unselected load_value still shows hex",
+      "ok": true,
+      "detail": "('-1', \"8'hfe\")"
+    },
+    {
+      "name": "C11 reopening 有符号 / 无符号: SIGNED checked for the multi-selection",
+      "ok": true,
+      "detail": "{'row-sign-dec': 'false', 'row-sign-signed': 'true'}"
+    },
+    {
+      "name": "C12 batch 无符号 (UNSIGNED): both rows radix='dec'; q at 115000 ps shows 255",
+      "ok": true,
+      "detail": "[('dec', 'dec'), '255']"
+    },
+    {
+      "name": "C13 analog toggle on a multi-selection of two digital 8-bit rows: label 显示为模拟波形, unchecked, enabled",
+      "ok": true,
+      "detail": "('显示为模拟波形', 'false')"
+    },
+    {
+      "name": "C14 batch 显示为模拟波形: BOTH q and q_next analog=true, analogH=72, analogMode='line'; unselected rows stay digital",
+      "ok": true,
+      "detail": "[('tb.dut.q', True, 72), ('tb.en', False, None), ('tb.dut.load_value', False, None), ('tb.dut.q_next', True, 72)]"
+    },
+    {
+      "name": "C15 batch analog DOM: both rows are 72px tall with .is-analog / .is-analog-line; unselected rows keep 36px (v0.13: 1-bit = 36 too)",
+      "ok": true,
+      "detail": "(72, 72, 36, 36)"
+    },
+    {
+      "name": "C16 reopening on the analog multi-selection: label 切回数字波形, checked, 模拟显示 submenu enabled",
+      "ok": true,
+      "detail": "('切回数字波形', 'true')"
+    },
+    {
+      "name": "C17 模拟显示 submenu: toggle checked, 样式 / 高度 enabled for analog targets",
+      "ok": true,
+      "detail": "{'row-analog-opts-toggle': ('true', False), 'row-analog-style': (None, False), 'row-analog-height': (None, False)}"
+    },
+    {
+      "name": "C18 样式 submenu lists all 5 modes, enabled, 折线（line） checked for both",
+      "ok": true,
+      "detail": "{'row-analog-mode-line': ('true', False), 'row-analog-mode-step': ('false', False), 'row-analog-mode-dots': ('false', False), 'row-analog-mode-line-dots': ('false', False), 'row-analog-mode-bars': ('false', False)}"
+    },
+    {
+      "name": "C19 batch 模拟样式 ▸ 阶梯: BOTH rows analogMode='step', DOM .is-analog-step; unselected load_value still 'line'",
+      "ok": true,
+      "detail": "('step', 'step', 'line')"
+    },
+    {
+      "name": "C20 reopening 模拟显示 ▸ 样式: only 阶梯（step） checked for the multi-selection",
+      "ok": true,
+      "detail": "{'row-analog-mode-line': 'false', 'row-analog-mode-step': 'true', 'row-analog-mode-dots': 'false', 'row-analog-mode-line-dots': 'false', 'row-analog-mode-bars': 'false'}"
+    },
+    {
+      "name": "C21 高度 submenu lists 48/72/96/128, enabled, 72 px checked for both",
+      "ok": true,
+      "detail": "{'row-analog-height': (None, False), 'row-analog-height-48': ('false', False), 'row-analog-height-72': ('true', False), 'row-analog-height-96': ('false', False), 'row-analog-height-128': ('false', False)}"
+    },
+    {
+      "name": "C22 batch 模拟高度 ▸ 48: BOTH rows analogH=48 and DOM height 48px; unselected rows unchanged",
+      "ok": true,
+      "detail": "(48, 48, None)"
+    },
+    {
+      "name": "C23 batch 模拟高度 ▸ 96: BOTH rows analogH=96 and DOM height 96px",
+      "ok": true,
+      "detail": "(96, 96)"
+    },
+    {
+      "name": "C24 时间偏移 submenu on multi-selection: header mentions 已选 2 行 + 主行偏移; step/half/custom/reset items present, reset disabled at 0",
+      "ok": true,
+      "detail": "(['已选 2 行 · 主行偏移：无偏移'], ['row-offset-left-step', 'row-offset-right-step', 'row-offset-left-half', 'row-offset-right-half', 'row-offset-custom', 'row-offset-reset'])"
+    },
+    {
+      "name": "C25 batch 右移（延后）: BOTH q and q_next offset == offsetStep (8550); unselected rows stay at 0",
+      "ok": true,
+      "detail": "[('tb.dut.q', 8550), ('tb.en', 0), ('tb.dut.load_value', 0), ('tb.dut.q_next', 8550)]"
+    },
+    {
+      "name": "C26 offset DOM badges appear on both selected rows",
+      "ok": true,
+      "detail": "('+8550 ps', '+8550 ps')"
+    },
+    {
+      "name": "C27 after offset: 重置偏移 (0) is enabled in the multi-selection offset submenu",
+      "ok": true,
+      "detail": "{'cmd': 'row-offset-reset', 'label': '重置偏移 (0)', 'disabled': False, 'checked': None, 'hint': None}"
+    },
+    {
+      "name": "C28 batch 重置偏移 (0): BOTH offsets back to 0, badges gone",
+      "ok": true,
+      "detail": "[('tb.dut.q', 0), ('tb.en', 0), ('tb.dut.load_value', 0), ('tb.dut.q_next', 0)]"
+    },
+    {
+      "name": "C29 自定义偏移… stays primary-only: opens #offset-modal for q (not for q_next)",
+      "ok": true,
+      "detail": "{'open': True, 'id': '2', 'targetPath': 'tb.dut.q'}"
+    },
+    {
+      "name": "C30 closing the custom-offset dialog leaves both offsets at 0 and the selection intact",
+      "ok": true,
+      "detail": "[(0, 0), ['2', '3']]"
+    },
+    {
+      "name": "C31 multi hide label 隐藏信号 when any target is visible; enabled",
+      "ok": true,
+      "detail": "{'cmd': 'toggle-hidden', 'label': '隐藏信号', 'hint': None, 'disabled': False, 'checked': None}"
+    },
+    {
+      "name": "C32 batch 隐藏信号: BOTH q and q_next hidden=true + DOM .is-hidden-row; unselected en/load_value stay visible",
+      "ok": true,
+      "detail": "[('tb.dut.q', True), ('tb.en', False), ('tb.dut.load_value', False), ('tb.dut.q_next', True)]"
+    },
+    {
+      "name": "C33 reopening on the hidden multi-selection: label becomes 显示信号",
+      "ok": true,
+      "detail": "{'cmd': 'toggle-hidden', 'label': '显示信号', 'hint': None, 'disabled': False, 'checked': None}"
+    },
+    {
+      "name": "C34 batch 显示信号: BOTH rows hidden=false, no .is-hidden-row left",
+      "ok": true,
+      "detail": "[('tb.dut.q', False), ('tb.en', False), ('tb.dut.load_value', False), ('tb.dut.q_next', False)]"
+    },
+    {
+      "name": "D01 multi-selection row menu: 逻辑运算 enabled, label exactly 逻辑运算; header 已选 2 行",
+      "ok": true,
+      "detail": "({'cmd': 'row-logic', 'label': '逻辑运算', 'hint': None, 'disabled': False, 'checked': None}, ['已选 2 行 — 以下配置同时生效（右键主行：tb.dut.q）'])"
+    },
+    {
+      "name": "D02 row menu ▸ 逻辑运算 opens #logic-modal and pre-checks BOTH selected non-derived rows (q + en), in row order",
+      "ok": true,
+      "detail": "({'open': True, 'title': '信号逻辑运算'}, ['tb.dut.q', 'tb.en'])"
+    },
+    {
+      "name": "D03 formula q & en (from the pre-checked selection) validates: 结果位宽：8 bit, apply enabled",
+      "ok": true,
+      "detail": "(\"结果位宽：8 bit · 游标处示例：8'h00\", False)"
+    },
+    {
+      "name": "D04 apply from the row menu creates the derived row ƒ q & en (8 bit, inputs tb.dut.q + tb.en, series computed)",
+      "ok": true,
+      "detail": "({'id': 'expr:1', 'text': 'q & en', 'width': 8, 'name': 'ƒ q & en', 'paths': ['tb.dut.q', 'tb.en'], 'n': 13, 'err': None}, ['tb.dut.q', 'tb.en', 'tb.dut.load_value', 'tb.dut.q_next', 'expr:1'])"
+    },
+    {
+      "name": "D05 derived row DOM exists with .row-expr-badge and data-expr=1 (ƒ q & en)",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "D06 single-selected q → row menu ▸ 逻辑运算 pre-checks only tb.dut.q",
+      "ok": true,
+      "detail": "['tb.dut.q']"
+    },
+    {
+      "name": "D07 derived row menu: 逻辑运算 disabled with hint 派生信号不能作为输入; 搜索数值 still enabled",
+      "ok": true,
+      "detail": "({'cmd': 'row-logic', 'label': '逻辑运算', 'hint': '派生信号不能作为输入', 'disabled': True, 'checked': None}, False)"
+    },
+    {
+      "name": "D08 Ctrl+click also multi-selects a derived row (2 selected: q + derived); header counts both",
+      "ok": true,
+      "detail": "(['2', 'expr:1'], 'expr:1')"
+    },
+    {
+      "name": "D09 multi-selection q + derived → 逻辑运算 pre-checks ONLY the non-derived row q (derived rows are never logic inputs)",
+      "ok": true,
+      "detail": "(['tb.dut.q'], ['已选 2 行 — 以下配置同时生效（右键主行：tb.dut.q）'])"
+    },
+    {
+      "name": "D10 single-selected en → menu ▸ 逻辑运算 pre-checks only tb.en; applying ~en adds the 1-bit derived row (2 derived rows)",
+      "ok": true,
+      "detail": "(['tb.en'], {'id': 'expr:2', 'text': '~en', 'width': 1, 'name': 'ƒ ~en', 'paths': ['tb.en'], 'n': 3, 'err': None})"
+    },
+    {
+      "name": "E01 search 8'h00 in q → 共 2 处匹配, 2 results at 0 / 125000 ps, pager visible with 第 1 / 1 页",
+      "ok": true,
+      "detail": "('共 2 处匹配', [(0, '01'), (125000, '02')], {'exists': True, 'hidden': False, 'info': '第 1 / 1 页', 'prevDisabled': True, 'nextDisabled': True, 'size': '每页 20 处'})"
+    },
+    {
+      "name": "E02 single-page pager: 上一页/下一页 both disabled, 每页 20 处, _search.page=0, pageSize=20, total kept=2",
+      "ok": true,
+      "detail": "({'exists': True, 'hidden': False, 'info': '第 1 / 1 页', 'prevDisabled': True, 'nextDisabled': True, 'size': '每页 20 处'}, {'page': 0, 'pageSize': 20, 'index': -1, 'n': 2, 'total': 2, 'ticks': [0, 125000]})"
+    },
+    {
+      "name": "E03 no match 8'h7F: 没有找到匹配, no results, pager hidden, prev/next (match) disabled, marks cleared",
+      "ok": true,
+      "detail": "('没有找到匹配', {'exists': True, 'hidden': True, 'info': '第 1 / 1 页', 'prevDisabled': True, 'nextDisabled': True, 'size': '每页 20 处'}, {'page': 0, 'pageSize': 20, 'index': -1, 'n': 0, 'total': 0, 'ticks': []})"
+    },
+    {
+      "name": "E04 Esc closes the search: modal hidden, marks null, pager hidden (#search-pager[hidden])",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "E05 xz_demo: tb.clk added and its series loaded (1-bit clock)",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "E06 search '1' in tb.clk → 共 34 处匹配 (ALL kept in the model), page 1 shows exactly 20 .search-result rows",
+      "ok": true,
+      "detail": "('共 34 处匹配', 20, (34, 0))"
+    },
+    {
+      "name": "E07 page 1 result rows: data-index 0..19, ordinals 01..20 (global index), no .search-result-note / no 2000-row window",
+      "ok": true,
+      "detail": "({'idx': 0, 'tick': 5000, 'sidx': '01', 'cur': False}, {'idx': 19, 'tick': 195000, 'sidx': '20', 'cur': False})"
+    },
+    {
+      "name": "E08 pager on page 1: 第 1 / 2 页, 上一页 disabled, 下一页 enabled, 每页 20 处; no current result before jumping",
+      "ok": true,
+      "detail": "{'exists': True, 'hidden': False, 'info': '第 1 / 2 页', 'prevDisabled': True, 'nextDisabled': False, 'size': '每页 20 处'}"
+    },
+    {
+      "name": "E09 下一页 flips to page 2: 14 results, data-index 20..33, first ordinal 21; 第 2 / 2 页, 上一页 enabled, 下一页 disabled",
+      "ok": true,
+      "detail": "([20, 21, 22], {'exists': True, 'hidden': False, 'info': '第 2 / 2 页', 'prevDisabled': False, 'nextDisabled': True, 'size': '每页 20 处'})"
+    },
+    {
+      "name": "E10 page flip does NOT move the cursor or pick a match (_search.index stays -1, cursor unchanged)",
+      "ok": true,
+      "detail": "(0, 0, -1)"
+    },
+    {
+      "name": "E11 上一页 returns to page 1: 20 results with data-index 0..19, 第 1 / 2 页, 上一页 disabled again",
+      "ok": true,
+      "detail": "(20, {'exists': True, 'hidden': False, 'info': '第 1 / 2 页', 'prevDisabled': True, 'nextDisabled': False, 'size': '每页 20 处'})"
+    },
+    {
+      "name": "E12 上一页 on page 1 is a no-op (still 20 results, page 0, no error)",
+      "ok": true,
+      "detail": "{'page': 0, 'n': 20}"
+    },
+    {
+      "name": "E13 clicking the 20th result (data-index 19) jumps cursor A to matches[19].tick; index=19, page 1, .is-current index 19",
+      "ok": true,
+      "detail": "(195000, 195000, {'page': 0, 'pageSize': 20, 'index': 19, 'n': 34, 'total': 34, 'ticks': [5000, 15000, 25000, 35000, 45000, 55000, 65000, 75000, 85000, 95000, 105000, 115000, 125000, 135000, 145000, 155000, 165000, 175000, 185000, 195000, 205000, 215000, 225000, 235000, 245000, 255000, 265000, 275000, 285000, 295000, 305000, 315000, 325000, 335000]}, [19])"
+    },
+    {
+      "name": "E14 下一处 from index 19 crosses the page boundary: index=20, page 2, cursor A = matches[20].tick, .is-current=20 shown on page 2",
+      "ok": true,
+      "detail": "(20, 1, [20], '第 2 / 2 页')"
+    },
+    {
+      "name": "E15 count tracks the global ordinal across pages: 共 34 处匹配 · 当前 21 / 34",
+      "ok": true,
+      "detail": "共 34 处匹配 · 当前 21 / 34"
+    },
+    {
+      "name": "E16 下一处 again stays on page 2: index=21, cursor = matches[21].tick, current 22 / 34, .is-current=21",
+      "ok": true,
+      "detail": "(21, [21], '共 34 处匹配 · 当前 22 / 34')"
+    },
+    {
+      "name": "E17 上一处 from index 20 → 19 automatically flips back to page 1; index=19, page 1, .is-current=19 visible",
+      "ok": true,
+      "detail": "(20, 1, 19, 0, [19])"
+    },
+    {
+      "name": "E18 search '0' in tb.clk → 共 35 处匹配, 20 results, page reset to 1 / 2, index=-1 (query change resets current)",
+      "ok": true,
+      "detail": "('共 35 处匹配', (35, 0, -1))"
+    },
+    {
+      "name": "E19 back to '1' → 34 matches, page 1 / 2, 20 rows, no current (index -1)",
+      "ok": true,
+      "detail": "('共 34 处匹配', (0, -1))"
+    },
+    {
+      "name": "E20 上一处 with no current match jumps to the last match (index 33): page 2, 第 2 / 2 页, cursor = matches[33].tick, .is-current=33",
+      "ok": true,
+      "detail": "(33, 1, [33], '共 34 处匹配 · 当前 34 / 34')"
+    },
+    {
+      "name": "E21 下一处 from the last match wraps to index 0 and back to page 1 (第 1 / 2 页, .is-current=0)",
+      "ok": true,
+      "detail": "(0, 0, [0])"
+    },
+    {
+      "name": "E22 empty match on tb.clk ('x') → 没有找到匹配, 0 results, #search-pager hidden, match prev/next disabled",
+      "ok": true,
+      "detail": "('没有找到匹配', {'exists': True, 'hidden': True, 'info': '第 1 / 1 页', 'prevDisabled': True, 'nextDisabled': True, 'size': '每页 20 处'}, 0)"
+    },
+    {
+      "name": "E23 invalid value 'zz' → parse error shown, count —, no results, pager hidden",
+      "ok": true,
+      "detail": "('无法解析数值 \"zz\"（支持 0x1F、0b1010、8\\'h1F、31、-1、x、z）', '—', {'exists': True, 'hidden': True, 'info': '第 1 / 1 页', 'prevDisabled': True, 'nextDisabled': True, 'size': '每页 20 处'})"
+    },
+    {
+      "name": "E24 Esc: modal hidden, marks cleared, pager hidden; reopening search starts on page 1 again",
+      "ok": true,
+      "detail": "{'hidden': True}"
+    },
+    {
+      "name": "E25 reopening search on tb.clk resets to page 1 / 2 with 20 results and prev disabled",
+      "ok": true,
+      "detail": "({'exists': True, 'hidden': False, 'info': '第 1 / 2 页', 'prevDisabled': True, 'nextDisabled': False, 'size': '每页 20 处'}, 20)"
+    },
+    {
+      "name": "F01 multi-selection remove label is 移除 2 个信号 (with 已选 2 行 header); other labels keep the single-row wording",
+      "ok": true,
+      "detail": "('移除 2 个信号', ['已选 2 行 — 以下配置同时生效（右键主行：tb.dut.q）'])"
+    },
+    {
+      "name": "F02 batch 移除 2 个信号 removes exactly q and q_next from the model and the DOM",
+      "ok": true,
+      "detail": "(['tb.en', 'tb.dut.load_value', 'expr:1', 'expr:2'], ['tb.en', 'tb.dut.load_value', 'expr:1', 'expr:2'])"
+    },
+    {
+      "name": "F03 unselected rows are untouched by the batch remove: en + load_value remain, both derived rows remain",
+      "ok": true,
+      "detail": "['tb.en', 'tb.dut.load_value', 'expr:1', 'expr:2']"
+    },
+    {
+      "name": "F04 selection is cleared after removing the selection: selectedIds empty, selectedId null, no .is-selected / .is-multi-selected DOM classes",
+      "ok": true,
+      "detail": "([], None)"
+    },
+    {
+      "name": "F05 after removing q: q & en degrades to the missing-input error state (输入信号已移除), while ~en (independent of q) stays error-free",
+      "ok": true,
+      "detail": "[{'text': 'q & en', 'err': '输入信号已移除：q（tb.dut.q）'}, {'text': '~en', 'err': None}]"
+    },
+    {
+      "name": "G01 main page: no pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "G02 main page: no unexpected console errors (only known /api/arrays 404 recorded separately: 0)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "G03 xz page: no pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "G04 xz page: no unexpected console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "G05 screenshots 71-wave-multiselect.png + 72-search-pages.png written (non-trivial size)",
+      "ok": true,
+      "detail": "[('71-wave-multiselect.png', True, 113929), ('72-search-pages.png', True, 116525)]"
+    }
+  ],
+  "console_errors": [],
+  "known_pending_console": [],
+  "page_errors": [],
+  "xz_console_errors": [],
+  "xz_page_errors": [],
+  "screenshots": [
+    "71-wave-multiselect.png",
+    "72-search-pages.png"
+  ]
+}

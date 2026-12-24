@@ -1,0 +1,36 @@
+WaveBridge
+Copyright 2026 WaveBridge contributors
+
+This product is licensed under the MIT License (see LICENSE).
+
+WaveBridge bundles the following third-party source code, unmodified:
+
+  * xterm.js 6.0.0 and @xterm/addon-fit 0.11.0 — MIT — https://github.com/xtermjs/xterm.js
+    Files: web/src/vendor/xterm/ (also copied to src/wavebridge/web_assets/src/vendor/xterm/).
+    The license texts (LICENSE-xterm.txt, LICENSE-addon-fit.txt) sit next to the files.
+
+WaveBridge otherwise invokes or depends on separately installed third-party
+software, which remains under its own license:
+
+  * Verilator — LGPL-3.0-only OR Artistic-2.0 — https://github.com/verilator/verilator
+  * Icarus Verilog — GPL-2.0 — https://github.com/steveicarus/iverilog
+  * GTKWave (gtkwave, fst2vcd, vcd2fst) — GPL-2.0 — https://github.com/gtkwave/gtkwave
+  * slang / pyslang (optional Python dependency) — MIT — https://github.com/MikePopoloski/slang
+  * the Python MCP SDK (optional Python dependency) — MIT — https://github.com/modelcontextprotocol/python-sdk
+  * Universal Verification Methodology (UVM) reference implementation, if supplied
+    by the user — Apache-2.0, with notices from Accellera and other contributors —
+    https://github.com/accellera-official/uvm-core
+  * Playwright (test-only) — Apache-2.0 — https://github.com/microsoft/playwright-python
+  * Surfer (interaction design reference only; no code included) — EUPL-1.2 —
+    https://gitlab.com/surfer-project/surfer
+  * wave-mcp (architecture reference only; no code included) — Apache-2.0 —
+    https://github.com/Tencent/wave-mcp
+
+The Windows desktop package (WaveBridge-v*-windows-x64.zip) additionally bundles
+unmodified Icarus Verilog 12.0 binaries under tools/iverilog/ (GPL-2.0). The
+GPL-2.0 text and the corresponding-source information are in licenses/
+(see licenses/README.md). Verilator, GTKWave and the UVM library are not
+bundled.
+
+No endorsement by the above projects or their authors is implied.
+See THIRD_PARTY.md and docs/02-open-source-research.md for details.

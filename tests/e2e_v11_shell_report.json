@@ -1,0 +1,141 @@
+{
+  "generated_at": "2026-12-24 13:13:11",
+  "elapsed_s": 28.9,
+  "total": 26,
+  "passed": 26,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 #btn-logic is gone from the top bar / wave head; #btn-log / #btn-theme gone too; #btn-side + #btn-help remain",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A02 bottom bar is no longer a wall of shortcut hints: .bb-left holds only the help button #bb-help; no .bb-item / kbd list remains in it",
+      "ok": true,
+      "detail": "{\"items\": 0, \"leftKids\": [\"bb-help\"], \"help\": \"? 快捷键与帮助\", \"kbdInLeft\": 0, \"txt\": \"? 快捷键与帮助\"}"
+    },
+    {
+      "name": "A03 clicking the bottom-bar help button opens the full help dialog (#help-modal visible)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A04 v0.17 concise help still covers the key operations (逻辑运算 / 搜索数值 / 信号追踪 / 终端 / 编辑 / 主色调)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B01 modaldrag.js loaded (window.__wavebridgeModalDrag + drag cursor style on .modal-head)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B02 help dialog can be dragged by its header (moved by about -120,+40; position: fixed)",
+      "ok": true,
+      "detail": "(390,202) -> (270,243)"
+    },
+    {
+      "name": "B03 the dragged position is remembered when the dialog is reopened",
+      "ok": true,
+      "detail": "(270,243) vs (270,243)"
+    },
+    {
+      "name": "B04 double-click on the header resets the dialog to its default centred position",
+      "ok": true,
+      "detail": "(390,202) vs (390,202)"
+    },
+    {
+      "name": "B05 dragging beyond the viewport is clamped: the dialog stays inside 1600×960 (right/bottom edges visible, header still on screen)",
+      "ok": true,
+      "detail": "{\"x\": 772, \"y\": 397, \"w\": 820, \"h\": 555, \"right\": 1592, \"bottom\": 952}"
+    },
+    {
+      "name": "B06 clicking the × button in a dragged header still closes the dialog (header buttons never start a drag)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B07 row right-click menu has 逻辑运算 (row-logic) — the only logic entry now",
+      "ok": true,
+      "detail": "逻辑运算"
+    },
+    {
+      "name": "B08 logic dialog can be dragged by its header (moved about +90,-60) so it no longer covers the signals",
+      "ok": true,
+      "detail": "(300,252) -> (390,192)"
+    },
+    {
+      "name": "B09 after dragging, the logic dialog is still fully usable (expression input + preview validate: 8 bit)",
+      "ok": true,
+      "detail": "结果位宽：8 bit · 游标处示例：8'h00"
+    },
+    {
+      "name": "B10 logic dialog remembers its dragged position across reopen",
+      "ok": true,
+      "detail": "(390,192) vs (390,192)"
+    },
+    {
+      "name": "B11 value-search dialog can be dragged by its header",
+      "ok": true,
+      "detail": "(480,270) -> (340,300)"
+    },
+    {
+      "name": "B12 theme dialog can be dragged by its header",
+      "ok": true,
+      "detail": "(500,244) -> (560,294)"
+    },
+    {
+      "name": "B13 trace (全部出处) dialog can be dragged by its header",
+      "ok": true,
+      "detail": "(390,165) -> (470,125)"
+    },
+    {
+      "name": "C01 API: /api/log?all=1 returns every line (1213 = 13 original + 1200 appended) while tail=800 is capped at 800",
+      "ok": true,
+      "detail": "all=1213 tail800=800"
+    },
+    {
+      "name": "C02 日志 sheet renders ALL 1213 lines (the old 800-line tail / 50000 cap is gone); count shows '1213 行'",
+      "ok": true,
+      "detail": "lines=1213 count=1213 行"
+    },
+    {
+      "name": "C03 the log is complete: first line is the original compile command and the last line is APPENDED log line 01200",
+      "ok": true,
+      "detail": "('==== WaveBridge compile (iverilog) ====', 'APPENDED log line 01200: info message payload for ')"
+    },
+    {
+      "name": "C04 searching the log finds a line near the very beginning (line 42 is beyond the old 800-line tail): grep APPENDED 00042 → 1 row",
+      "ok": true,
+      "detail": "rows=1"
+    },
+    {
+      "name": "D01 no-wave run: #wave-empty.no-wave is set and the explanatory .empty-sub message is visible again (not hidden by the hint cleanup)",
+      "ok": true,
+      "detail": "{\"cls\": \"wave-empty no-wave\", \"subDisplay\": \"block\", \"subText\": \"本次运行没有产生波形（testbench 中是否调用了 $dumpfile/$dumpvars？）\", \"title\": \"本次运行没有可用的波形\", \"hintDisplay\": \"none\"}"
+    },
+    {
+      "name": "D02 no-wave run: title says 本次运行没有可用的波形; the drag hint / 如何添加信号 button are hidden; normal hint texts stay hidden",
+      "ok": true,
+      "detail": "('本次运行没有可用的波形', 'none')"
+    },
+    {
+      "name": "E01 zero pageerrors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "E02 zero unexpected console errors (favicon/404 resource lines ignored)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "E03 screenshots 77/78 written",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "page_errors": [],
+  "console_errors": []
+}

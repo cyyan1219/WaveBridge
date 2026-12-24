@@ -1,0 +1,404 @@
+{
+  "generated_at": "2026-12-24 13:10:00",
+  "elapsed_s": 52.3,
+  "total": 77,
+  "passed": 77,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 dock has 4 sheet tabs in order 波形/日志/编译/信号追踪",
+      "ok": true,
+      "detail": "[{\"id\": \"dock-tab-wave\", \"label\": \"波形\", \"active\": true, \"sel\": \"true\"}, {\"id\": \"dock-tab-log\", \"label\": \"日志\", \"active\": false, \"sel\": \"false\"}, {\"id\": \"dock-tab-compile\", \"label\": \"编译\", \"active\": false, \"sel\": \"false\"}, {\"id\": \"dock-tab-trace\", \"label\": \"信号追踪\", \"active\": false, \"sel\": \"false\"}]"
+    },
+    {
+      "name": "A02 波形 tab is active by default (aria-selected=true)",
+      "ok": true,
+      "detail": "[{\"id\": \"dock-tab-wave\", \"label\": \"波形\", \"active\": true, \"sel\": \"true\"}]"
+    },
+    {
+      "name": "A03 top bar has the terminal sidebar button #btn-side + #btn-help; v0.10 removed #btn-log and #btn-theme",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A04 #side-panel and #side-panel hidden by default; #sheet-compile/#sheet-trace hidden; #sheet-trace exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A05 wave badge shows row count from the restored view",
+      "ok": true,
+      "detail": "1 行"
+    },
+    {
+      "name": "A06 window.__wavebridgeShell bridge + shell.state exposed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A07 collapsed state class absent at boot; #btn-dock-collapse aria-expanded=true",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B01 collapse: wave panel shrinks to a thin strip (<= 44px), from ~480px",
+      "ok": true,
+      "detail": "522 → 30"
+    },
+    {
+      "name": "B02 collapse: workbench gets .is-wave-collapsed, panel .is-dock-collapsed, splitter hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B03 collapse: dock tabs remain visible; aria-expanded=false; info line shows 波形 N 行 · 游标 A",
+      "ok": true,
+      "detail": "波形 1 行 · 游标 A 0 ps"
+    },
+    {
+      "name": "B04 collapse: the top row (tree/source) grows to fill the freed height (>= 600px at 960h)",
+      "ok": true,
+      "detail": "tree-panel h=882"
+    },
+    {
+      "name": "B05 collapse: wave rows are hidden (panel > :not(#dock-tabs) display none)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B06 collapse: page has no horizontal overflow (scrollWidth == 1600) and no page errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "B07 persistence: after reload the dock is still collapsed (localStorage wavebridge.shell.v1)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B08 clicking a sheet tab while collapsed expands the dock again (height > 300, class removed)",
+      "ok": true,
+      "detail": "522"
+    },
+    {
+      "name": "B09 expanded again: wave rows visible and same row height as before (36px for 8-bit q)",
+      "ok": true,
+      "detail": "row=36"
+    },
+    {
+      "name": "B10 the ▾/▴ button toggles collapse and expand (second click restores height > 300)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C01 日志 sheet: the same #log-drawer is docked inside #wave-panel (.is-docked, .is-open, not hidden)",
+      "ok": true,
+      "detail": "{\"open\": true, \"docked\": true, \"parent\": \"wave-panel\", \"hidden\": false}"
+    },
+    {
+      "name": "C02 日志 sheet: no scrim overlay; drawer fills the wave-panel body (height > 300 and within panel)",
+      "ok": true,
+      "detail": "d={'x': 0, 'y': 446, 'width': 1600, 'height': 492, 'top': 446, 'right': 1600, 'bottom': 938, 'left': 0} p={'x': 0, 'y': 416, 'width': 1600, 'height': 522, 'top': 416, 'right': 1600, 'bottom': 938, 'left': 0}"
+    },
+    {
+      "name": "C03 日志 sheet: sim.log lines are rendered (13 lines on counter) + path/count/uvm summary intact",
+      "ok": true,
+      "detail": "lines=13"
+    },
+    {
+      "name": "C04 日志 sheet: wave body / head / status are hidden behind the sheet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C05b grep in docked log filters + highlights",
+      "ok": true,
+      "detail": "g=6 count=显示 6 / 13 行"
+    },
+    {
+      "name": "C06 switching to another sheet closes the docked log (hidden, .is-open/.is-docked removed, moved back to <body>)",
+      "ok": true,
+      "detail": "{\"hidden\": true, \"open\": false, \"docked\": false, \"parent\": \"BODY\", \"dockedFn\": false}"
+    },
+    {
+      "name": "C07 switching back to 波形 sheet hides the compile pane and restores the wave canvas/status",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C07b wave sheet restored: wave-body visible, compile pane hidden, canvas has non-zero size",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C08 v0.10: top-bar #btn-log removed; no overlay log entry left (#drawer-scrim hidden; #log-drawer never overlay-opens)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C09 L key opens the bottom 日志 sheet (docked inside #wave-panel, 13 lines)",
+      "ok": true,
+      "detail": "{\"open\": true, \"docked\": true, \"hidden\": false, \"parent\": \"wave-panel\", \"sheet\": \"log\", \"lines\": 13}"
+    },
+    {
+      "name": "C10 L key again closes the 日志 sheet and returns to 波形 (drawer hidden, sheet=wave)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C11 Esc closes the docked 日志 sheet (back to 波形)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D01 counter (Icarus) compile sheet: empty state explains no compile.log is saved + points to sim.log / examples",
+      "ok": true,
+      "detail": "本次 run 没有保存编译日志\n本次 run 没有保存编译日志（Icarus 后端通常不写 compile.log；Verilator / 脚本后端会写 compile.log）\n命令：D:\\program\\iverilog\\bin\\ive"
+    },
+    {
+      "name": "D02 counter: compile badge hidden (no compile.log); tab still clickable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D03 picorv32: compile badge shows 35 警 (warnings) and is not hidden",
+      "ok": true,
+      "detail": "35 警"
+    },
+    {
+      "name": "D04 picorv32 compile sheet: 195 lines, 34 warning rows with .is-warn, 0 errors, link rows present",
+      "ok": true,
+      "detail": "{\"lines\": 195, \"warn\": 34, \"err\": 0, \"links\": 34}"
+    },
+    {
+      "name": "D05 compile meta shows file/lines/counts and status chip shows run: passed",
+      "ok": true,
+      "detail": "compile.log · 195 行 · 0 错误 / 35 警告 | run: passed"
+    },
+    {
+      "name": "D06 first compile line is the Verilator WIDTHTRUNC warning with the source path",
+      "ok": true,
+      "detail": "%Warning-WIDTHTRUNC: /mnt/d/dsh/verilog仿真器/examples/picorv32_uvm/tb/picorv32_uvm_pkg.sv:621:7: Logical operator IF expec"
+    },
+    {
+      "name": "D07 clicking a compile warning row opens its source file and activates the reported line (picorv32_uvm_pkg.sv:621)",
+      "ok": true,
+      "detail": "{\"file\": \"tb/picorv32_uvm_pkg.sv\", \"line\": 621, \"tabs\": [\"tb/picorv32_uvm_pkg.sv\"]}"
+    },
+    {
+      "name": "D08 compile sheet still open while the source jumped; no page errors on picorv32",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "E01 信号追踪 sheet before any trace: empty-state guide explains how to trace + no cards",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E02 trace badge hidden before any data trace",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E03 traceDataAt(q @ 25000) auto-jumps the source panel to rtl/counter.v line 45 (q <= q_next;)",
+      "ok": true,
+      "detail": "{\"file\": \"rtl/counter.v\", \"line\": 45, \"flash\": null}"
+    },
+    {
+      "name": "E04 信号追踪 sheet lists origins grouped by signal: tb.dut.q + tb.u_small.q (2 candidates each) and tb.q with no assignment",
+      "ok": true,
+      "detail": "[\"tb.dut.q 8 bit 过渡 00000000 → 00000001 @ 25000 ps 1 匹配 / 2 候选\", \"tb.u_small.q 4 bit 过渡 0000 → 0001 @ 25000 ps 1 匹配 / 2 候选\", \"tb.q 8 bit · 没有找到该信号的赋值语句\"]"
+    },
+    {
+      "name": "E05 best origin is rtl/counter.v:45 (match + is-best + ★ 最佳来源); the 42 q<=START candidate is listed as non-matching (未生效, RHS 0 ≠ 1)",
+      "ok": true,
+      "detail": "[{\"file\": \"rtl/counter.v\", \"line\": 45, \"match\": true, \"best\": true, \"badge\": \"★ 最佳来源\", \"reasons\": \"RHS 求值 = 1，与游标处新值一致 · 分支条件成立\"}]"
+    },
+    {
+      "name": "E06 summary says auto-jumped + reason; transition line shows 00 → 01 @ 25000 ps and 游标 A = 25000 ps",
+      "ok": true,
+      "detail": "✓ 已自动跳转到最佳来源 rtl/counter.v:45 — RHS 求值 = 1，与游标处新值一致 再次跳转 || 游标处 tb.dut.q 00000000 → 00000001 @ 25000 ps"
+    },
+    {
+      "name": "E07 trace badge shows candidate count (4) and has a title",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "name": "E08 candidate card for line 42 is clickable with a title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E09 clicking the 42 candidate jumps the source to line 42 (q <= START, reset branch)",
+      "ok": true,
+      "detail": "{\"line\": 42, \"text\": \"42            q    <= START;\"}"
+    },
+    {
+      "name": "F01 double-click q token with q row selected + cursor 25000 auto-jumps to line 45 (the assignment that produced 0→1)",
+      "ok": true,
+      "detail": "{\"line\": 45, \"mode\": \"data\"}"
+    },
+    {
+      "name": "F02 multiple origins → NO #trace-modal; bottom 「信号追踪」 sheet auto-shows (data-sheet=trace) with the 4 candidate .tsrc cards (best 45 + alternatives) and 已自动跳转到最佳来源",
+      "ok": true,
+      "detail": "{\"modalOpen\": false, \"dataCards\": 0, \"sheetCards\": 4, \"sheetShown\": true, \"dataSheet\": \"trace\"}"
+    },
+    {
+      "name": "F03 no trace modal was opened; switching the dock back to 波形 hides the sheet but keeps the jump (line 45), trace record and badge (4 candidates)",
+      "ok": true,
+      "detail": "{\"dataSheet\": \"wave\", \"sheetHidden\": true, \"modalHidden\": true, \"line\": 45, \"badge\": \"4\"}"
+    },
+    {
+      "name": "F04 Shift+double-click q forces the v0.7 全部出处 modal (26 occurrences, mode occ)",
+      "ok": true,
+      "detail": "{\"open\": true, \"occ\": 26, \"mode\": \"occ\", \"txt\": \"代码追踪 · q\\nrtl/counter.v:16 中的\\n“q”\\n共 26 处出处；另有 3 个波形信号\\n点击任一出处跳转到源码行（可跨文件）；点击右侧信号添加\"}"
+    },
+    {
+      "name": "F05 with NO waveform rows (no cursor context) double-click q falls back to the old 全部出处 modal (26 occurrences)",
+      "ok": true,
+      "detail": "{\"open\": true, \"occ\": 26, \"mode\": \"occ\"}"
+    },
+    {
+      "name": "G01 #btn-side opens the right sidebar (visible, 440px wide, right-aligned inside workbench, button is-active/aria-pressed)",
+      "ok": true,
+      "detail": "{\"hidden\": false, \"w\": 440, \"left\": 1160, \"top\": 26, \"bottom\": 938, \"right\": 1600, \"waveW\": 1160, \"active\": true, \"pressed\": \"true\", \"mainHidden\": false}"
+    },
+    {
+      "name": "G02 sidebar takes its own grid column: wave panel shrinks (1592 → ~1144) without overlap; #term-main visible immediately",
+      "ok": true,
+      "detail": "1600 → 1160"
+    },
+    {
+      "name": "G03 opening the sidebar auto-starts a real PowerShell session (no click needed): id set, alive, powershell.exe, cwd = …\\examples\\counter",
+      "ok": true,
+      "detail": "{\"id\": \"t6913d04fd6\", \"alive\": true, \"cwd\": \"D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter\", \"shell\": \"powershell.exe\"}"
+    },
+    {
+      "name": "G04 plain terminal look: no big start card / '启动 PowerShell' button visible; #term-start hidden (only a one-line retry bar when needed); prompt shows PS + short cwd; 停止 button visible while running",
+      "ok": true,
+      "detail": "{\"startHidden\": true, \"prompt\": \"PS …\\\\examples\\\\counter>\", \"stopHidden\": false, \"dot\": \"side-dot is-ok\"}"
+    },
+    {
+      "name": "G05 terminal shows the starting line / is a plain monospace output area (no start-card copy like '在本机启动 PowerShell')",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G06 typing a command + Enter echoes a PS prompt line and streams the real PowerShell output back (v10-term-ok)",
+      "ok": true,
+      "detail": "PS …\\examples\\counter> Write-Output \"v10-term-ok\" | v10-term-ok\r | "
+    },
+    {
+      "name": "G07 arithmetic command returns 3 (real PowerShell evaluation)",
+      "ok": true,
+      "detail": "ounter> Write-Output \"v10-term-ok\" | v10-term-ok\r | PS …\\examples\\counter> 1 + 2 | 3\r | "
+    },
+    {
+      "name": "G08 ArrowUp recalls the last command from history (1 + 2)",
+      "ok": true,
+      "detail": "1 + 2"
+    },
+    {
+      "name": "G09 terminal cwd is the run's project dir (Get-Location → …\\examples\\counter)",
+      "ok": true,
+      "detail": "counter> Write-Output \"v10-term-ok\" | v10-term-ok\r | PS …\\examples\\counter> 1 + 2 | 3\r | PS …\\examples\\counter> (Get-Location).Path | D:\\dsh\\verilog仿真器\\examples\\counter\r | "
+    },
+    {
+      "name": "G10 Ctrl+L clears the terminal output",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G11 closing the sidebar hides it and restores the wave width, while the PowerShell process stays alive (id kept)",
+      "ok": true,
+      "detail": "{\"hidden\": true, \"waveW\": 1600, \"alive\": true, \"id\": \"t6913d04fd6\", \"active\": false}"
+    },
+    {
+      "name": "G12 reopening the sidebar shows the same running session with its output intact",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G13 the reattached session still executes commands (second-command output arrives)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G14 sidebar open state persisted (wavebridge.shell.v1.sideOpen true; sideW 440)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G15 with the sidebar open: document scrollWidth == 1600",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G16 停止 ends the PowerShell session: id cleared, alive=false, 停止 button hidden, one-line retry bar appears (small, with 重新启动/重试), output notes the session ended",
+      "ok": true,
+      "detail": "{\"id\": null, \"alive\": false, \"stopHidden\": true, \"startHidden\": false, \"startTxt\": \"会话已结束\\n重新启动\"}"
+    },
+    {
+      "name": "G17 重新启动 / 重试 button starts a fresh PowerShell session (new id, alive, 停止 visible again)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G18 新窗口 calls /api/term/window and reports the opened window (stubbed → toast with cwd)",
+      "ok": true,
+      "detail": "已在独立窗口打开 PowerShell（工作目录：X:\\demo）"
+    },
+    {
+      "name": "H01 1600×960: no horizontal document overflow with the default 4-column grid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "H02 wave panel sits above the bottom bar; tree bottom < wave top (grid rows intact)",
+      "ok": true,
+      "detail": "{\"waveBottom\": 938, \"bbTop\": 938, \"topBottom\": 409, \"waveTop\": 416}"
+    },
+    {
+      "name": "H03 v0.17 concise help documents the bottom panel tabs (波形/日志/编译/信号追踪), the terminal sidebar, and T 主色调",
+      "ok": true,
+      "detail": "missing: "
+    },
+    {
+      "name": "H04 version chip is v0.14.x",
+      "ok": true,
+      "detail": "v0.16.0"
+    },
+    {
+      "name": "H05 sidebar open state persists across reload (shell.v1.sideOpen) and the auto-started terminal comes back (new session auto-starts, alive)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "J01 zero pageerrors during the whole shell run",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "J02 zero unexpected console errors (favicon / HTTP 404 resource lines ignored)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "J03 all screenshots written (60/61/63/64; 62 terminal is now 68-vscode-terminal.png from e2e_v10_style)",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "screenshots": [
+    "63-dock-collapsed.png",
+    "64-log-sheet.png",
+    "60-dock-compile.png",
+    "61-trace-sheet.png",
+    "61b-trace-sheet-jump42.png",
+    "68-vscode-terminal.png"
+  ]
+}

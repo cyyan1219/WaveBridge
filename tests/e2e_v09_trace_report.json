@@ -1,0 +1,525 @@
+{
+  "suite": "e2e_v09_trace",
+  "total": 101,
+  "passed": 101,
+  "failed": 0,
+  "elapsed_s": 28.6,
+  "screenshots": [
+    "58-trace-sheet-candidates.png",
+    "57-trace-data-jump.png",
+    "57b-trace-data-sheet.png",
+    "56-edit-live-highlight.png",
+    "59-trace-data-xz-or-fallback.png"
+  ],
+  "page_errors": [],
+  "console_errors": [],
+  "xz_page_errors": [],
+  "xz_console_errors": [],
+  "results": [
+    {
+      "name": "A01 trace-data q@25000 with signal=tb.dut.q → best rtl/counter.v:45:12, match, score 135",
+      "ok": true,
+      "detail": "{'signal_path': 'tb.dut.q', 'file': 'rtl/counter.v', 'line': 45, 'col': 12, 'end_col': 13, 'origin_id': 'tb.dut.q@rtl/counter.v:45:12', 'match': True, 'score': 135, 'reason': 'RHS 求值 = 1，与游标处新值一致'}"
+    },
+    {
+      "name": "A02 trace-data q@25000: 1 signal (2 origins, 1 match) → origins line 45 ✓ / line 42 ✗",
+      "ok": true,
+      "detail": "[(45, True), (42, False)]"
+    },
+    {
+      "name": "A03 transition q@25000: prev 00000000 → next 00000001 @25000, at=true",
+      "ok": true,
+      "detail": "{'t': 25000, 'at': True, 'dt': 0, 'prev': '00000000', 'next': '00000001', 'prev_raw': '00000000', 'next_raw': '00000001'}"
+    },
+    {
+      "name": "A04 origin 45 detail: op <=, rhs q_next, block line 40, cond !rst_n(negate,value 0,ok), RHS=1@24999, reasons",
+      "ok": true,
+      "detail": "{'id': 'tb.dut.q@rtl/counter.v:45:12', 'signal_path': 'tb.dut.q', 'signal_name': 'q', 'signal_bit': None, 'name': 'q', 'file': 'rtl/counter.v', 'line': 45, 'col': 12, 'end_col': 13, 'line_text': 'q    <= q_next;', 'stmt_text': 'q <= q_next', 'rhs': 'q_next', 'op': '<=', 'kind': 'nonblocking', 'block': 'always @(posedge clk or negedge rst_n)', 'block_line': 40, 'conds': [{'text': '!rst_n', 'negate': True, 'value': 0, 'ok': True}], 'eval_tick': 24999, 'rhs_value': 1, 'rhs_width': 8, 'rhs_known': True, 'match': True, 'active': True, 'score': 135, 'reasons': ['RHS 求值 = 1，与游标处新值一致', '分支条件成立']}"
+    },
+    {
+      "name": "A05 trace-data q@25000 without signal → 3 signals tb.dut.q / tb.u_small.q / tb.q, 4 origins, 2 matches",
+      "ok": true,
+      "detail": "[('tb.dut.q', 2, 1), ('tb.u_small.q', 2, 1), ('tb.q', 0, 0)]"
+    },
+    {
+      "name": "A06 trace-data q@60000: transition at 55000, at=false, prev 3→4; best still line 45 / RHS 4",
+      "ok": true,
+      "detail": "{'t': 55000, 'at': False, 'dt': 5000, 'prev': '00000011', 'next': '00000100', 'prev_raw': '00000011', 'next_raw': '00000100'}"
+    },
+    {
+      "name": "A07 trace-data q@65000: prev 00000100 → next 00000101, best line 45 RHS 5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A08 trace-data q_next@25000 → best line 31 (`q_next = q + ...`), 3 origins; q_next is NOT the selected-row signal",
+      "ok": true,
+      "detail": "{'signal_path': 'tb.dut.q_next', 'file': 'rtl/counter.v', 'line': 31, 'col': 12, 'end_col': 18, 'origin_id': 'tb.dut.q_next@rtl/counter.v:31:12', 'match': True, 'score': 135, 'reason': 'RHS 求值 = 2，与游标处新值一致'}"
+    },
+    {
+      "name": "A09 trace-data without tick → ok, empty signals/origins, best null (app falls back to v0.7)",
+      "ok": true,
+      "detail": "{'ok': True, 'text': 'q', 'file': 'rtl/counter.v', 'tick': None, 'signals': [], 'origins': [], 'best': None, 'cursor': None}"
+    },
+    {
+      "name": "A10 xz parity@130000 → signal present with origin_count 0, best null (no data source → old modal)",
+      "ok": true,
+      "detail": "[{'id': '#', 'path': 'tb.parity', 'name': 'parity', 'width': 1, 'bit': None, 'value': '1', 'value_int': 1, 'transition': {'t': 125000, 'at': False, 'dt': 5000, 'prev': '0', 'next': '1', 'prev_raw': '0', 'next_raw': '1'}, 'origin_count': 0, 'match_count': 0, 'priority': 1000, 'origins': []}]"
+    },
+    {
+      "name": "A11 xz meta_q@130000 → 1 origin tb.sv:176, match false, score 45 (single-source toast path)",
+      "ok": true,
+      "detail": "{'signal_path': 'tb.meta_q', 'file': 'tb.sv', 'line': 176, 'col': 8, 'end_col': 14, 'origin_id': 'tb.meta_q@tb.sv:176:8', 'match': False, 'score': 45, 'reason': 'RHS 求值 = 0，与游标处新值 x 不一致'}"
+    },
+    {
+      "name": "A12 xz /api/trace parity → 1 occurrence (tb.sv:95 decl) + signal tb.parity",
+      "ok": true,
+      "detail": "[{'file': 'tb.sv', 'line': 95, 'col': 14, 'end_col': 20, 'line_text': 'wire      parity = ^counter;', 'kind': 'signal', 'role': 'decl', 'targets': ['#'], 'instances': ['tb'], 'module': 'tb'}]"
+    },
+    {
+      "name": "B01 boot: no page errors, debug hook window.__wavebridgeTrace present (traceDataAt/showTraceData/lastData)",
+      "ok": true,
+      "detail": "([], [])"
+    },
+    {
+      "name": "B02 boot: source panel starts empty, source.js injected /src/editlive.css + trace sheet shell present",
+      "ok": true,
+      "detail": "['/style.css', '/src/arraypanel.css', '/src/helptip.css', '/src/theme.css', '/src/editlive.css', '/src/shell.css']"
+    },
+    {
+      "name": "B03 getTraceContext('q') with tb.dut.q selected @25000 → {tick:25000, signalPath:'tb.dut.q', signalName:'q'}",
+      "ok": true,
+      "detail": "{'tick': 25000, 'signalPath': 'tb.dut.q', 'signalName': 'q'}"
+    },
+    {
+      "name": "B04 getTraceContext('q_next') → signalPath '' (row name mismatch → old v0.7 path)",
+      "ok": true,
+      "detail": "{'tick': 25000, 'signalPath': '', 'signalName': ''}"
+    },
+    {
+      "name": "B05 wave row tb.dut.q selected, cursor A = 25000 ps, source active rtl/counter.v with 39 tokens",
+      "ok": true,
+      "detail": "39"
+    },
+    {
+      "name": "C01 double-click q token (line 16) → auto-jumped to rtl/counter.v:45 (active line + .is-flash on line & token q)",
+      "ok": true,
+      "detail": "(45, 'code-line is-active is-flash')"
+    },
+    {
+      "name": "C01a double-click q → #trace-modal stays hidden; _trace.mode 'data' (best 45); bottom 信号追踪 sheet auto-shown (data-sheet=trace) with 4 .tsrc cards, first ★ best rtl/counter.v:45, badge 4",
+      "ok": true,
+      "detail": "{'modal': False, 'dataSheet': 'trace', 'sheetHidden': False, 'cards': [{'best': True, 'file': 'rtl/counter.v', 'line': '45'}, {'best': False, 'file': 'rtl/counter.v', 'line': '42'}, {'best': False, 'file': 'rtl/counter.v', 'line': '45'}, {'best': False, 'file': 'rtl/counter.v', 'line': '42'}], 'sheetText': '  ◎信号追踪 · 数据来源  “q” · 游标 A = 25000 ps · 4 个候选来源    追踪选中行  全部出处…    ✓ 已自动跳转到最佳来源 rtl/counter.v:45 — RHS 求值 = 1，与游标处新值一致 再次跳转游标处 tb.dut.q  00000000 → 00000001 @ 25000 ps发现 4 个候选源头（2 个匹配）——已自动跳到最佳来源；其余来源', 'mode': 'data', 'bestLine': 45, 'badge': '4', 'toasts': ['已跳转到最佳来源 rtl/counter.v:45（q <="
+    },
+    {
+      "name": "C01b multi-source toast: '已跳转到最佳来源 rtl/counter.v:45（…另 3 个候选已列在「信号追踪」）'",
+      "ok": true,
+      "detail": "['已跳转到最佳来源 rtl/counter.v:45（q <= q_next，RHS=1 与游标处新值一致；另 3 个候选已列在「信号追踪」）']"
+    },
+    {
+      "name": "C01c screenshot 58-trace-sheet-candidates.png saved (>30KB, 1600×960: no modal, jump to line 45, bottom 信号追踪 sheet with 4 candidate cards)",
+      "ok": true,
+      "detail": "129003"
+    },
+    {
+      "name": "C01d explicit debug entry showTraceData(data) opens #trace-modal 信号追踪（数据） view: 4 cards, title 信号追踪 · q",
+      "ok": true,
+      "detail": "(True, True, '信号追踪 · q')"
+    },
+    {
+      "name": "C02 modal open on 信号追踪 view: title '信号追踪 · q', two tabs, data tab active",
+      "ok": true,
+      "detail": "◆\n信号追踪（数据）\n≡\n全部出处\n2 个匹配 / 4 个候选"
+    },
+    {
+      "name": "C03 #trace-data-summary: 游标 A = 25000 ps · q 由 00000000 → 00000001 @25000 · 信号 tb.dut.q · 找到 4 个候选源头，2 个匹配",
+      "ok": true,
+      "detail": "游标 A = 25000 ps（q 由 00000000 → 00000001，变化于 25000 ps）·信号 tb.dut.q·找到 4 个候选源头，2 个匹配"
+    },
+    {
+      "name": "C04 #trace-multi-note (debug modal, not auto-jumped): 发现 4 个候选源头（2 个匹配）——最佳来源为 rtl/counter.v:45；其余来源如下",
+      "ok": true,
+      "detail": "◆\n发现 4 个候选源头（2 个匹配）——最佳来源为 rtl/counter.v:45；其余来源如下"
+    },
+    {
+      "name": "C05 4 .trace-src cards in backend order: 45(★) / 42 / u_small 45 / u_small 42; data-origin-id/file/line/col/match/active",
+      "ok": true,
+      "detail": "[('tb.dut.q@rtl/counter.v:45:12', True, True), ('tb.dut.q@rtl/counter.v:42:12', False, False), ('tb.u_small.q@rtl/counter.v:45:12', False, True), ('tb.u_small.q@rtl/counter.v:42:12', False, False)]"
+    },
+    {
+      "name": "C06 exactly one ★ 最佳来源 (`.is-best`): first card; sibling tb.u_small.q:45 is ✓ 匹配 but NOT best",
+      "ok": true,
+      "detail": "[('★ 最佳来源', True, True), ('候选', False, False), ('✓ 匹配', False, False), ('候选', False, False)]"
+    },
+    {
+      "name": "C07 best card: loc rtl/counter.v:45:12, op '<= 非阻塞', score 135, stmt 'q <= q_next' with RHS span 'q_next'",
+      "ok": true,
+      "detail": "('rtl/counter.v:45:12', '<= 非阻塞', '135', 'q <= q_next', 'q_next')"
+    },
+    {
+      "name": "C08 best card block: always @(posedge clk or negedge rst_n) … L40; cond '✓ 成立' '!rst_n（else 分支）' = 0; RHS 求值 = 1（8 bit）@24999",
+      "ok": true,
+      "detail": "('always @(posedge clk or negedge rst_n)', 'L40', [{'cls': 'trace-cond is-ok', 'mark': '✓ 成立', 'text': '!rst_n（else 分支）', 'val': '= 0', 'ok': '1'}], 'RHS 求值 = 1（8 bit）', '@ 24999 ps 求值')"
+    },
+    {
+      "name": "C09 best card reasons: 'RHS 求值 = 1，与游标处新值一致' + '分支条件成立'; buttons 跳转到此处 / 在全部出处中查看",
+      "ok": true,
+      "detail": "(['RHS 求值 = 1，与游标处新值一致', '分支条件成立'], ['跳转到此处', '在全部出处中查看'])"
+    },
+    {
+      "name": "C10 candidate card (line 42): loc :42:12, op '<= 非阻塞', stmt 'q <= START', RHS 'START', '✗ 不成立' '!rst_n', RHS 求值 = 0（8 bit）",
+      "ok": true,
+      "detail": "('rtl/counter.v:42:12', 'q <= START', 'START', [{'cls': 'trace-cond is-bad', 'mark': '✗ 不成立', 'text': '!rst_n', 'val': '= 0', 'ok': '0'}], 'RHS 求值 = 0（8 bit）')"
+    },
+    {
+      "name": "C11 candidate card reasons: 'RHS 求值 = 0，与游标处新值 1 不一致' + '分支条件不成立（该赋值此刻不会执行）'; score -45",
+      "ok": true,
+      "detail": "(['RHS 求值 = 0，与游标处新值 1 不一致', '分支条件不成立（该赋值此刻不会执行）'], '-45')"
+    },
+    {
+      "name": "C12 groups: tb.dut.q (2/1), tb.u_small.q (2/1), tb.q (0/0) with 过渡 … @25000 ps and 匹配 x / 候选 y headers",
+      "ok": true,
+      "detail": "[('tb.dut.q', '过渡 00000000 → 00000001 @ 25000 ps', '匹配 1 / 候选 2'), ('tb.u_small.q', '过渡 0000 → 0001 @ 25000 ps', '匹配 1 / 候选 2'), ('tb.q', '过渡 00000000 → 00000001 @ 25000 ps', '匹配 0 / 候选 0')]"
+    },
+    {
+      "name": "C13 tb.q group (0 origins): hint '未找到针对该信号的赋值语句（可能是 testbench 直接驱动 / 端口 / 数组 / 不支持语法）'",
+      "ok": true,
+      "detail": "未找到针对该信号的赋值语句（可能是 testbench 直接驱动 / 端口 / 数组 / 不支持语法）"
+    },
+    {
+      "name": "C14 right column: 3 signal cards tb.dut.q/tb.u_small.q/tb.q; values 8'h01 / 4'h1 / 8'h01; counts & focus",
+      "ok": true,
+      "detail": "[('tb.dut.q', \"8'h01\", '候选源头 2 · 匹配 1'), ('tb.u_small.q', \"4'h1\", '候选源头 2 · 匹配 1'), ('tb.q', \"8'h01\", '候选源头 0 · 匹配 0')]"
+    },
+    {
+      "name": "C15 tab meta '2 个匹配 / 4 个候选', src head count '4 候选 · 2 匹配', sig count 3 个",
+      "ok": true,
+      "detail": "('2 个匹配 / 4 个候选', '4 候选 · 2 匹配')"
+    },
+    {
+      "name": "C16 (debug entry only) legacy 信号追踪（数据） modal renders 4 cards with best highlighted",
+      "ok": true,
+      "detail": "189056"
+    },
+    {
+      "name": "D01 ArrowDown moves active .trace-src from card 0 → card 1 (line 42); exactly one .is-active",
+      "ok": true,
+      "detail": "[('45', False), ('42', True), ('45', False), ('42', False)]"
+    },
+    {
+      "name": "D02 End → last card (index 3, tb.u_small.q:42); Home → first (index 0, ★ best)",
+      "ok": true,
+      "detail": "([('45', False), ('42', False), ('45', False), ('42', True)], [('45', True), ('42', False), ('45', False), ('42', False)])"
+    },
+    {
+      "name": "D03 clicking a card body (not a button) selects it as keyboard-active (index 1)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D04 在全部出处中查看 → occ tab loads /api/trace lazily: 26 occurrences, A stays on the data tab (aria-selected), title '代码追踪 · q'",
+      "ok": true,
+      "detail": "(26, '代码追踪 · q')"
+    },
+    {
+      "name": "D05 occ view locates the clicked origin: active .trace-occ is rtl/counter.v:42 (index 10), current marker on the declaration (line 16)",
+      "ok": true,
+      "detail": "[{'idx': 5, 'file': 'rtl/counter.v', 'line': 42, 'col': 12, 'role': 'use', 'active': True, 'current': False}]"
+    },
+    {
+      "name": "D06 click 信号追踪（数据） tab → data view restored (4 cards, ★ best active, title 信号追踪 · q, multi note)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D07 ArrowDown + Enter on candidate card → jumps to rtl/counter.v:42, closes modal, token q@42 flashes",
+      "ok": true,
+      "detail": "(42, False)"
+    },
+    {
+      "name": "D08 跳转到此处 button on ★ best card → modal closes, active line = 45 (rtl/counter.v)",
+      "ok": true,
+      "detail": "(45, False)"
+    },
+    {
+      "name": "D09 after jump modal body is cleared, tabs hidden; source panel has no modal residue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E01 double-click q → auto-jump line 45 (token flash stays on), #trace-modal NOT opened, bottom 信号追踪 sheet auto-shown with 4 candidates; _trace.mode 'data'",
+      "ok": true,
+      "detail": "{'modal': False, 'sheet': True, 'ds': 'trace', 'active': 45, 'flash': True, 'mode': 'data'}"
+    },
+    {
+      "name": "E02 bottom dock 信号追踪 tab badge shows 4 candidates after onTraceData(data, meta) (shell sheet fed)",
+      "ok": true,
+      "detail": "{'hidden': False, 'text': '4'}"
+    },
+    {
+      "name": "E03 screenshot 57-trace-data-jump.png saved (>30KB): q token flash at line 45 + bottom 信号追踪 sheet (4 candidates, no modal)",
+      "ok": true,
+      "detail": "128951"
+    },
+    {
+      "name": "E04 信号追踪 bottom sheet lists the 4 sources: best rtl/counter.v:45, candidate :42, tb.u_small.q group, tb.q no-source hint",
+      "ok": true,
+      "detail": "◎\n信号追踪 · 数据来源\n“q” · 游标 A = 25000 ps · 4 个候选来源\n追踪选中行\n全部出处…\n✓ 已自动跳转到最佳来源 rtl/counter.v:45 — RHS 求值 = 1，与游标处新值一致 再次跳转\n游标处 tb.dut.q 00000000 → 00000001 @ 25000 ps\n发现 4 个候选源头（2 个匹配）——已自动跳到最佳来源；其余来源如下，点击可跳转：\ntb.dut.q\n8 bit\n过渡\n"
+    },
+    {
+      "name": "E04b 信号追踪 sheet 「全部出处…」 → old 代码追踪 · q modal: 26 occurrences, mode 'occ', current marker on the clicked decl rtl/counter.v:16, jump stays at line 45",
+      "ok": true,
+      "detail": "{'open': True, 'title': '代码追踪 · q', 'occ': 26, 'mode': 'occ', 'isCur': {'file': 'rtl/counter.v', 'line': '16'}, 'active': 45}"
+    },
+    {
+      "name": "E05 precondition: active line 16, cursor 25000, tb.dut.q still selected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E06 Shift+double-click q token → forced old 全部出处 view: title 代码追踪 · q, tabs hidden, 26 occurrences, NO auto-jump (line stays 16)",
+      "ok": true,
+      "detail": "(16, 26, True)"
+    },
+    {
+      "name": "E07 tick=null context → v0.7 old view (tabs hidden, 26 occurrences, line stays 16, _trace.mode === 'occ')",
+      "ok": true,
+      "detail": "16"
+    },
+    {
+      "name": "E08 q_next token with tb.dut.q selected → signalName mismatch → old view: title 代码追踪 · q_next, tabs hidden, occurrences listed",
+      "ok": true,
+      "detail": "('代码追踪 · q_next', 5, 5)"
+    },
+    {
+      "name": "E09 traceDataAt({...tick:25000, signalPath:''}) → wide data: best 45, 4 origins, 3 signals, multi; auto-jump line 45, NO modal, 信号追踪 sheet auto-shown with 4 candidates (best 45)",
+      "ok": true,
+      "detail": "({'best': {'signal_path': 'tb.dut.q', 'file': 'rtl/counter.v', 'line': 45, 'col': 12, 'end_col': 13, 'origin_id': 'tb.dut.q@rtl/counter.v:45:12', 'match': True, 'score': 135, 'reason': 'RHS 求值 = 1，与游标处新值一致'}, 'n': 4, 'sigs': 3, 'multi': True, 'fallback': False, 'tick': 25000}, {'modal': False, 'ds': 'trace', 'cards': 4, 'best': '45', 'mode': 'data', 'active': 45, 'sheetText': '  ◎信号追踪 · 数据来源  “q” · 游标 A = 25000 ps · 4 个候选来源    追踪选中行  全部出处…    ✓ 已自动跳转到最佳来源 rtl/counter.v:45 — RHS 求值 = 1，与游标处新值一致 再次跳转游标处 tb.dut.q  00000000 → 00000001 @ 25000 ps发现 4 个候选源头（2 个匹配）——已自动跳到最佳来源；其余来源如下，点击可跳转：tb.dut.q 8 "
+    },
+    {
+      "name": "E10 traceDataAt with tick:null → fallback:true, best null, old 全部出处 modal (26 occ), line unchanged 16",
+      "ok": true,
+      "detail": "{'best': None, 'fallback': True, 'hasData': False}"
+    },
+    {
+      "name": "E11a row-name dblclick on tb.en reaches the data-trace flow (traceFromRow → traceDataAt → bottom 信号追踪 sheet, 2 candidates)",
+      "ok": true,
+      "detail": "attempts=1"
+    },
+    {
+      "name": "E11 double-click 1-bit waveform row tb.en (label) → traceDataAt → auto-jump tb/tb.v:88, NO modal, bottom 信号追踪 sheet lists 2 origins of tb.en (best tb/tb.v:88)",
+      "ok": true,
+      "detail": "(88, 'tb/tb.v', [('tb/tb.v', '88', 'tb.en@tb/tb.v:88:8', True), ('tb/tb.v', '75', 'tb.en@tb/tb.v:75:8', False)])"
+    },
+    {
+      "name": "E12 cursor 60000 (q=4, last change 55000, at=false) → auto-jump 45, NO modal; sheet: '游标处 tb.dut.q … 00000011 → 00000100 @ 55000 ps（最近跳变；游标 60000 ps 在其后 5000 ps）' + group '过渡 00000011 → 00000100 @ 55000 ps'",
+      "ok": true,
+      "detail": "  ◎信号追踪 · 数据来源  “q” · 游标 A = 60000 ps · 4 个候选来源    追踪选中行  全部出处…    ✓ 已自动跳转到最佳来源 rtl/counter.v:45 — RHS 求值 = 4，与游标处新值一致 再次跳转游标处 tb.dut.q  00000011 → 00000100 @ 55000 ps （最近跳变；游标 60000 ps 在其后 5000 ps）发现 4 个候选源头（2 个匹配）——已自动跳到最佳来源；其余来源如下，点击可跳转：tb.dut.q 8 bit 过渡 00000011 → 00000100 @ 55000 ps 1 匹配 / 2 候选"
+    },
+    {
+      "name": "E13 cursor 0 (tb.dut.q selected, ctx valid) → token double-click keeps old v0.7 view (no prev value at t=0 → fallback; tabs hidden, 26 occ, line stays 16)",
+      "ok": true,
+      "detail": "({'tick': 0, 'signalPath': 'tb.dut.q', 'signalName': 'q'}, 16, 26)"
+    },
+    {
+      "name": "E14 showTraceData(data) (narrow payload: 1 signal, 2 origins → multi) → opens 信号追踪 view without jumping: title 信号追踪 · q, 2 cards (1 best), multi note, line stays 16, no occ list",
+      "ok": true,
+      "detail": "({'r': True, 'before': 16, 'n': 2, 'best': 45, 'hasSetCursor': False}, {'title': '信号追踪 · q', 'cards': 2, 'best': 1, 'active': 1, 'tabsHidden': False, 'dataTab': 'true', 'multi': True, 'summary': '游标 A = 25000 ps（q 由 00000000 → 00000001，变化于 25000 ps）·信号 tb.dut.q·找到 2 个候选源头，1 个匹配', 'activeLine': 16, 'dataAttr': '1/1', 'bestOrigin': 'tb.dut.q@rtl/counter.v:45:12', 'occ': 0})"
+    },
+    {
+      "name": "E15 信号追踪 sheet 「追踪选中行」→ traceDataAt({openModal:false}): auto-jumps to rtl/counter.v:45, NO modal popup (cards 0), sheet lists 4 candidates + 已自动跳转到最佳来源, badge 4",
+      "ok": true,
+      "detail": "{'modalOpen': False, 'cards': 0, 'tabsHidden': True, 'sheetText': '  ◎信号追踪 · 数据来源  “q” · 游标 A = 25000 ps · 4 个候选来源    追踪选中行  全部出处…    ✓ 已自动跳转到最佳来源 rtl/counter.v:45 — RHS 求值 = 1，与游标处新值一致 再次跳转游标处 tb.dut.q  00000000 → 00000001 @ 2', 'sheetHidden': False, 'active': 45, 'title': '代码追踪', 'badge': '4', 'lastBest': 45}"
+    },
+    {
+      "name": "I01 编辑 → #code-editor-wrap.is-live (no is-degraded), overlay <pre id=code-editor-hl><code> inside wrap, visible, pointer-events none, z-index below textarea",
+      "ok": true,
+      "detail": "(True, 'none', 'absolute', '1', '2', True)"
+    },
+    {
+      "name": "I02 overlay & textarea boxes coincide (±3px), same font/size/line-height/white-space/tab-size/padding",
+      "ok": true,
+      "detail": "({'ta': [317, 112, 1283, 271], 'pre': [317, 112, 1283, 271]}, '\"Cascadia Mono\", \"JetBrains Mono\", SFMono-Regular, \"SF Mono\", Consolas, \"Liberation Mono\", Menlo, \"Noto Sans Mono CJK SC\", monospace|12px|20px|pre|4', '\"Cascadia Mono\", \"JetBrains Mono\", SFMono-Regular, \"SF Mono\", Consolas, \"Liberation Mono\", Menlo, \"Noto Sans Mono CJK SC\", monospace|12px|20px|pre|4', '6px 24px 22px 12px', '6px 24px 22px 12px')"
+    },
+    {
+      "name": "I03 textarea glyphs transparent (color alpha 0 + -webkit-text-fill-color transparent), caret visible accent, textarea editable & focused",
+      "ok": true,
+      "detail": "('rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', 'rgb(94, 230, 168)', True)"
+    },
+    {
+      "name": "I04 windowed overlay: only visible lines (+24 buffer) are in the DOM — 37 rows of 59, .eh-line rows carry the exact textarea line text; syn-kw/type/num/comment spans, NO .tok",
+      "ok": true,
+      "detail": "(39, 59, 39, 24, 10, 19, 6, 0)"
+    },
+    {
+      "name": "I05 overlay token colours equal the read-only view colours (kw/type/num/comment)",
+      "ok": true,
+      "detail": "({'kw': 'rgb(86, 156, 214)', 'type': 'rgb(78, 201, 176)', 'num': 'rgb(181, 206, 168)', 'comment': 'rgb(106, 153, 85)'}, {'kw': 'rgb(86, 156, 214)', 'type': 'rgb(78, 201, 176)', 'num': 'rgb(181, 206, 168)', 'comment': 'rgb(106, 153, 85)'})"
+    },
+    {
+      "name": "I06 initial overlay window has str / macro / sys spans too (string / `timescale macro / $display if present in counter.v)",
+      "ok": true,
+      "detail": "(0, 1, 0)"
+    },
+    {
+      "name": "I07 insert_text appends '\\n// hi 中文 note\\nreg [3:0] x = 4'd9;' → overlay window around the caret immediately gains syn-comment '// hi 中文 note', syn-num \"4'd9\", syn-type 'reg'; every painted row equals its textarea line",
+      "ok": true,
+      "detail": "(True, ['// wrap pulses for exactly one cycle when the counter rolls over', '// hi 中文 note'], ['3', '0', \"4'd9\"], ['reg'])"
+    },
+    {
+      "name": "I08 gutter grew to 61 lines, dirty marker + is-dirty on wrap/save, save enabled; caret stays in textarea",
+      "ok": true,
+      "detail": "(61, 59, True, True, True)"
+    },
+    {
+      "name": "I09 typing auto-scrolls textarea & overlay in lock-step (scrollTop equal, scrollHeight equal, gutter translateY = -scrollTop)",
+      "ok": true,
+      "detail": "(952, 952, 1248, 1248, 'translateY(-952px)')"
+    },
+    {
+      "name": "I10 overlay window followed the caret: scrollTop > 0 after appending at end, last painted row = new last line (reg [3:0] x = 4'd9;)",
+      "ok": true,
+      "detail": "(952, {'line': 61, 'text': \"reg [3:0] x = 4'd9;\"})"
+    },
+    {
+      "name": "I11 screenshot 56-edit-live-highlight.png saved (>30KB, 1600×960): edit mode, coloured keywords/numbers/comment incl. new lines, caret in editor",
+      "ok": true,
+      "detail": "110662"
+    },
+    {
+      "name": "I12 ta.scrollTop=150 + scroll event → overlay.scrollTop=150, equal scroll heights, gutter translateY(-150px); window starts at line 1 (line 8 repainted at top = 6+7*20-150 = -4px) and reaches the last visible line + 24 buffer",
+      "ok": true,
+      "detail": "({'ta': 150, 'pre': 150, 'taX': 0, 'preX': 0, 'taSh': 1248, 'preSh': 1248, 'rows': 46, 'first': 1, 'last': 46, 'row8': '    parameter WIDTH = 8,', 'row8Offset': -4, 'gutter': 'translateY(-150px)'}, 'exp_last', 45)"
+    },
+    {
+      "name": "I12b horizontal sync: long (400-char) line → textarea scrollLeft=120, overlay.scrollLeft=120, same scrollWidth; painted long row text ends with 400 z's and its left edge = textarea left + padding-left − 120",
+      "ok": true,
+      "detail": "{'taX': 120, 'preX': 120, 'taSw': 2846, 'preSw': 2846, 'taSh': 1268, 'preSh': 1268, 'taLeft': 317, 'rowLeft': 209, 'padLeft': 12, 'rowEndsZ': True, 'lastLine': 62, 'hasRow': True, 'restored': True, 'restoredLen': 1651}"
+    },
+    {
+      "name": "I13 Tab inserts two spaces (focus stays in textarea) and repaints overlay row 1 to match the edited line ('  // ---')",
+      "ok": true,
+      "detail": "('  // -----------------------------------', True)"
+    },
+    {
+      "name": "I14 selection (5..30): textarea ::selection background is a visible tint (rgba alpha > 0), overlay stays visible with the selected row text underneath",
+      "ok": true,
+      "detail": "{'bg': 'rgba(76, 201, 240, 0.28)', 'color': 'rgba(0, 0, 0, 0)', 'start': 5, 'end': 30, 'preStillVisible': True, 'row1': '// ---------------------------------------------------------------------------'}"
+    },
+    {
+      "name": "I15 XSS: typing `// <img src=x onerror=...>` + `/* <b>bold?</b> */` stays literal overlay text — 0 img/b/script elements, window.__xss undefined, last painted row = edited line",
+      "ok": true,
+      "detail": "(0, 0, 0, None, True, True, '/* <b>bold?</b> */')"
+    },
+    {
+      "name": "I16 XSS text is still highlighted as comments (syn-comment spans contain <img…> / <b>… literal text)",
+      "ok": true,
+      "detail": "['// <img src=x onerror=\"window.__xss=1\">', '/* <b>bold?</b> */']"
+    },
+    {
+      "name": "I17 IME/中文 via fill('// 中文注释：计数寄存器\\nreg [3:0] x = 4'd9;') → overlay rows (3 lines, joined with newlines) == textarea value; Chinese comment + syn-num 4'd9 + syn-type reg; gutter 3 lines; dirty",
+      "ok": true,
+      "detail": "(['// 中文注释：计数寄存器'], ['3', '0', \"4'd9\"], ['reg'], 3, True, ['// 中文注释：计数寄存器', \"reg [3:0] x = 4'd9;\", ''])"
+    },
+    {
+      "name": "I18a 4002 lines (no cap): wrap is-live, NOT is-degraded; overlay visible, textarea glyphs stay transparent; DOM paints only the window (first 1..~38 of 4002 rows), every row == textarea line; syn-kw/num/comment/type all present; heights equal",
+      "ok": true,
+      "detail": "(4002, False, 39, 1, 39, 49, 39, 19, 20, 80068, 80068)"
+    },
+    {
+      "name": "I18b scroll to line 2001 of 4002: overlay.scrollTop == textarea.scrollTop (40000), window ≈ lines 1976..2038 (62-64 rows, contiguous), painted line 2001/2002 text == textarea lines, colours still painted",
+      "ok": true,
+      "detail": "(40000, 40000, 1976, 2039, 64, '// line 2000 block comment-ish note', \"module m2001; reg [3:0] x = 4'd1; wire y; always @(posedge clk) y <= x; endmodule\", 80, 64, 32)"
+    },
+    {
+      "name": "I18c 4002-line file typing at the end: input dispatch → overlay update ≤ 200ms (5 inserts, in-page handler time); overlay last painted row == edited last textarea line; scroll heights still equal",
+      "ok": true,
+      "detail": "([23.600000001490116, 21.5, 22.299999997019768, 29.80000000447035, 29.69999999552965], [0.7, 0.4, 0.7, 0.8, 0.7], \"module m4001; reg [3:0] x = 4'd1; wire y; always @(posedge clk) y <= x; endmodulexxxxx\", 'ys @(posedge clk) y <= x; endmodulexxxxx', 80068, 80068)"
+    },
+    {
+      "name": "I18d screenshot 56-edit-live-highlight.png retaken on the 4002-line file (middle of file, coloured syntax, gutter, dirty marker, >30KB)",
+      "ok": true,
+      "detail": "138560"
+    },
+    {
+      "name": "I18e 20002-line file: no cap / no is-degraded, overlay windowed (rows < 120) with coloured tokens; typing at end → overlay update (input dispatch → update done) ≤ 200ms; last painted row = edited last line",
+      "ok": true,
+      "detail": "(20002, 64, 96, 96, False, [120, 132.60000000149012, 162.69999999552965], [1.7, 1.1, 1.7], '// line 20001 noteyyy', {'ms': 181.29999999701977, 'perf': {'total': 44.5, 'splitMs': 0.4000000059604645, 'linesMs': 43.29999999701977, 'renderMs': 0.7999999970197678, 'lines': 20002, 'rows': 64}})"
+    },
+    {
+      "name": "I19 Esc cancels edit (even from a 20k-line dirty buffer): editing false, overlay removed, wrap hidden & is-live/is-degraded cleared, read-only view restored with original text (59 lines), textarea emptied, no dirty",
+      "ok": true,
+      "detail": "(0, True, 59, 1617, 1617, True)"
+    },
+    {
+      "name": "I20 cancel toast '已取消编辑' shown; disk file unchanged (GET /api/code == original, no wb-edit-test / hi 中文 note)",
+      "ok": true,
+      "detail": "['已取消编辑']"
+    },
+    {
+      "name": "I21 re-enter edit: fresh overlay created (is-live), text starts from original; APPEND typed once more → dirty, overlay window follows caret and its painted rows equal the textarea lines incl. syn-comment 'hi 中文 note'",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "I22 Ctrl+S saves: edit mode closed, overlay removed, read-only view shows 61 lines with new syn-comment '// hi 中文 note' + syn-num \"4'd9\" + syn-type reg; edit button back, dirty cleared",
+      "ok": true,
+      "detail": "(False, 0, 61, ['// hi 中文 note'], [\"4'd9\"], ['reg', 'reg'])"
+    },
+    {
+      "name": "I23 saved content persisted: /api/code & temp rtl/counter.v == original + APPEND; toast '已保存 rtl/counter.v（61 行…'",
+      "ok": true,
+      "detail": "(1651, 1651, ['已取消编辑', '已保存 rtl/counter.v（61 行，1.6 KB）'])"
+    },
+    {
+      "name": "I24 after save the rebuilt index still traces: double-click q → auto-jump rtl/counter.v:45, NO modal, bottom 信号追踪 sheet lists 4 candidates (best 45); no overlay residue",
+      "ok": true,
+      "detail": "(45, False)"
+    },
+    {
+      "name": "F01 xz boot ok; meta_q row selected + cursor 130000 → getTraceContext('meta_q') = {tick:130000, signalPath:'tb.meta_q', signalName:'meta_q'}",
+      "ok": true,
+      "detail": "({'tick': 130000, 'signalPath': 'tb.meta_q', 'signalName': 'meta_q'}, [], [])"
+    },
+    {
+      "name": "F02 single-source meta_q: auto-jump to tb.sv:176 (active line), NO modal (data view not opened), no .trace-src in body",
+      "ok": true,
+      "detail": "({'n': 1, 'best': {'signal_path': 'tb.meta_q', 'file': 'tb.sv', 'line': 176, 'col': 8, 'end_col': 14, 'origin_id': 'tb.meta_q@tb.sv:176:8', 'match': False, 'score': 45, 'reason': 'RHS 求值 = 0，与游标处新值 x 不一致'}, 'mode': 'data', 'srcCards': 0}, False)"
+    },
+    {
+      "name": "F03 toast: '已跳转到数据来源：tb.sv:176（meta_q = 1'b0，RHS 求值 = 0 …不一致）' — includes file:line + statement + reason",
+      "ok": true,
+      "detail": "[\"已跳转到数据来源：tb.sv:176（meta_q = 1'b0，RHS 求值 = 0，与游标处新值 x 不一致）\"]"
+    },
+    {
+      "name": "F04 no-best parity@130000 → v0.7 fallback: old modal opens (title 代码追踪 · parity, tabs hidden, 1 occurrence tb.sv:95 decl), no .trace-src, _trace.mode 'occ', no auto-jump (active stays 176)",
+      "ok": true,
+      "detail": "{'open': True, 'title': '代码追踪 · parity', 'tabsHidden': True, 'occ': 1, 'srcCards': 0, 'mode': 'occ', 'lastOrigins': 1, 'active': 176, 'occFirst': {'file': 'tb.sv', 'line': '95', 'role': 'decl'}}"
+    },
+    {
+      "name": "F05 screenshot 59-trace-data-xz-or-fallback.png saved (>30KB): xz_demo fallback old 全部出处 modal",
+      "ok": true,
+      "detail": "107977"
+    },
+    {
+      "name": "F06 xz data_x@130000 (X/Z mixed bus) → auto-jump tb.sv:198, NO modal; 信号追踪 sheet auto-shown (data-sheet=trace) with 3 .tsrc (first ★ best tb.sv:198 matched, exactly 1 match), text mentions tb.data_x, 已自动跳转到最佳来源 tb.sv:198 and 发现 3 个候选源头（1 个匹配）",
+      "ok": true,
+      "detail": "({'modal': False, 'ds': 'trace', 'text': \"  ◎信号追踪 · 数据来源  “data_x” · 游标 A = 130000 ps · 3 个候选来源    追踪选中行  全部出处…    ✓ 已自动跳转到最佳来源 tb.sv:198 — RHS 求值 = 195，与游标处新值一致 再次跳转游标处 tb.data_x  xxxxxxxx → 11000011 @ 92000 ps （最近跳变；游标 130000 ps 在其后 38000 ps）发现 3 个候选源头（1 个匹配）——已自动跳到最佳来源；其余来源如下，点击可跳转：tb.data_x 8 bit 过渡 xxxxxxxx → 11000011 @ 92000 ps 1 匹配 / 3 候选★ 最佳来源tb.sv:198:12=RHS = 195data_x = 8'hC3RHS 求值 = 195，与游标处新值一致候选tb.sv:194:12=RHS 无法求值data_x = 8'hxxRHS 无法用波形静态求值候选tb.sv:190:12=RHS = 90data_x = 8'h5ARHS 求值 = 90，与游标处新值 195 不一致\", 'active': 198, 'mode': 'data', 'badge': '3'}, [{'file': 'tb.sv', 'line': '"
+    },
+    {
+      "name": "F07 no pageerror / console error on counter page",
+      "ok": true,
+      "detail": "([], [])"
+    },
+    {
+      "name": "F08 no pageerror / console error on xz page",
+      "ok": true,
+      "detail": "([], [])"
+    },
+    {
+      "name": "F09 all four documentation screenshots exist and are >30KB in docs/screenshots",
+      "ok": true,
+      "detail": "['58-trace-sheet-candidates.png', '57-trace-data-jump.png', '57b-trace-data-sheet.png', '56-edit-live-highlight.png', '59-trace-data-xz-or-fallback.png']"
+    }
+  ]
+}

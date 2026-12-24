@@ -1,0 +1,965 @@
+"""WaveBridge viewer HTTP server (stdlib only).
+
+Serves the offline web viewer from ``web/`` and the JSON API described in
+``docs/CONTRACT.md``.  Launch with::
+
+    wavebridge view <run_dir> [--port 8765] [--no-browser]
+
+The MCP server reuses :class:`RunSession` for the same run directory.
+"""
+
+from __future__ import annotations
+
+import json
+import mimetypes
+import os
+import sys
+import threading
+import time
+import traceback
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any, Dict, List, Optional, Tuple
+
+from . import __version__
+from .adapters import find_tool, launch_gtkwave, probe_tools, write_gtkw
+from .paths import safe_join, web_dir
+from .session import RunSession, SessionError
+from .vcd import VcdError
+
+MIME = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".mjs": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".ico": "image/x-icon",
+    ".woff2": "font/woff2",
+    ".map": "application/json; charset=utf-8",
+    ".txt": "text/plain; charset=utf-8",
+    ".md": "text/markdown; charset=utf-8",
+}
+STATIC_EXTS = set(MIME.keys())
+
+
+
+def _term_mgr():
+    """Lazy singleton terminal manager (see wavebridge.term)."""
+    from .term import get_manager
+    return get_manager()
+
+
+
+def _decimate_events(ev, budget: int):
+    """Bucket-wise overview of a change list: first + last value per bucket."""
+    n = len(ev)
+    if n <= budget or budget <= 0:
+        return ev
+    bucket = (n + budget - 1) // budget
+    out = []
+    a = 0
+    while a < n:
+        b = min(a + bucket, n)
+        v_first = ev[a][1]
+        out.append([ev[a][0], v_first])
+        if b - 1 > a:
+            v_last = ev[b - 1][1]
+            if v_last != v_first:
+                out.append([ev[b - 1][0], v_last])
+        a = b
+    return out
+
+
+class ApiError(Exception):
+    def __init__(self, message: str, status: int = 400, code: str = "bad_request"):
+        super().__init__(message)
+        self.message = message
+        self.status = status
+        self.code = code
+
+
+class WaveBridgeHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+    def __init__(self, addr, session: RunSession, web_root: Optional[str] = None):
+        self.session = session
+        self.web_root = web_root or web_dir()
+        self.session_lock = threading.Lock()
+        super().__init__(addr, WaveBridgeHandler)
+
+
+class WaveBridgeHandler(BaseHTTPRequestHandler):
+    server: WaveBridgeHTTPServer  # type: ignore[assignment]
+    protocol_version = "HTTP/1.1"
+
+    # ------------------------------------------------------------- plumbing
+    def log_message(self, fmt: str, *args) -> None:  # quieter default logging
+        if os.environ.get("WAVEBRIDGE_HTTP_VERBOSE"):
+            sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
+
+    def _send(self, status: int, body: bytes, content_type: str, extra: Optional[dict] = None) -> None:
+        extra = dict(extra or {})
+        length = len(body)
+        if "Content-Length" in extra:
+            length = int(extra.pop("Content-Length"))
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(length))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cache-Control", "no-store")
+        for k, v in extra.items():
+            self.send_header(k, v)
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
+
+    def _json(self, data: Any, status: int = 200) -> None:
+        body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        self._send(status, body, "application/json; charset=utf-8")
+
+    def _error(self, message: str, status: int = 400, code: str = "bad_request") -> None:
+        self._json({"ok": False, "error": message, "code": code}, status=status)
+
+    def _body_json(self) -> dict:
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            length = 0
+        if length <= 0:
+            return {}
+        if length > 16 * 1024 * 1024:
+            raise ApiError("请求体过大", 413, "too_large")
+        raw = self.rfile.read(length)
+        try:
+            data = json.loads(raw.decode("utf-8") or "{}")
+        except Exception:
+            raise ApiError("请求体不是合法 JSON", 400, "bad_json")
+        if not isinstance(data, dict):
+            raise ApiError("请求体必须是 JSON 对象", 400, "bad_json")
+        return data
+
+    def _query(self) -> Dict[str, List[str]]:
+        return urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query, keep_blank_values=True)
+
+    def _q1(self, q: Dict[str, List[str]], name: str, default: str = "") -> str:
+        v = q.get(name)
+        return v[0] if v else default
+
+    # --------------------------------------------------------------- verbs
+    def do_GET(self) -> None:
+        try:
+            self._route_get()
+        except ApiError as e:
+            self._error(e.message, e.status, e.code)
+        except SessionError as e:
+            self._error(str(e), 400, "session_error")
+        except VcdError as e:
+            self._error(str(e), 500, "wave_error")
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            self._error(f"内部错误: {type(e).__name__}: {e}", 500, "internal_error")
+
+    def do_POST(self) -> None:
+        try:
+            self._route_post()
+        except ApiError as e:
+            self._error(e.message, e.status, e.code)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            self._error(f"内部错误: {type(e).__name__}: {e}", 500, "internal_error")
+
+    def do_HEAD(self) -> None:
+        """HEAD mirrors GET's status/headers (no body)."""
+        try:
+            parsed = urllib.parse.urlsplit(self.path)
+            path = urllib.parse.unquote(parsed.path)
+            if path.startswith("/api/"):
+                known_get = {
+                    "/api/session", "/api/health", "/api/signals", "/api/source-index", "/api/code",
+                    "/api/wave/changes", "/api/wave/value", "/api/wave/stats", "/api/wave/edges",
+                    "/api/log", "/api/doctor", "/api/hierarchy", "/api/trace", "/api/arrays",
+                    "/api/compile", "/api/trace-data", "/api/term/output", "/api/term/list",
+                    "/api/wave/store", "/api/wave/search", "/api/simulators",
+                    "/api/languages", "/api/language",
+                }
+                known_post = {"/api/wave/sample", "/api/gtkwave", "/api/reload", "/api/code/save",
+                              "/api/term/start", "/api/term/input", "/api/term/stop", "/api/term/window", "/api/term/resize",
+                              "/api/simulators/save", "/api/simulators/scan", "/api/language/select"}
+                if path in known_get:
+                    self._send(200, b"", "application/json; charset=utf-8")
+                elif path in known_post:
+                    self._send(405, b"", "application/json; charset=utf-8", extra={"Allow": "POST"})
+                else:
+                    self._send(404, b"", "application/json; charset=utf-8")
+                return
+            # static: resolve exactly like _serve_static
+            web_root = self.server.web_root
+            if path in ("", "/"):
+                rel = "index.html"
+            elif path.startswith("/web/"):
+                rel = path[len("/web/"):]
+            else:
+                rel = path.lstrip("/")
+            target = safe_join(web_root, rel)
+            if (target is None or not os.path.isfile(target)) and "." not in os.path.basename(rel):
+                target = os.path.join(web_root, "index.html")
+            if target is None or not os.path.isfile(target):
+                self._send(404, b"", "text/plain; charset=utf-8")
+                return
+            ext = os.path.splitext(target)[1].lower()
+            if ext not in STATIC_EXTS:
+                self._send(403, b"", "text/plain; charset=utf-8")
+                return
+            ctype = MIME.get(ext) or "application/octet-stream"
+            self._send(200, b"", ctype, extra={"Content-Length": str(os.path.getsize(target))})
+        except Exception:
+            try:
+                self._send(500, b"", "text/plain; charset=utf-8")
+            except Exception:
+                pass
+
+    # ------------------------------------------------------------- routing
+    def _route_get(self) -> None:
+        parsed = urllib.parse.urlsplit(self.path)
+        path = urllib.parse.unquote(parsed.path)
+        q = self._query()
+        if path.startswith("/api/"):
+            self._api_get(path, q)
+            return
+        self._serve_static(path)
+
+    def _route_post(self) -> None:
+        parsed = urllib.parse.urlsplit(self.path)
+        path = urllib.parse.unquote(parsed.path)
+        if path == "/api/wave/sample":
+            self._api_wave_sample()
+        elif path == "/api/gtkwave":
+            self._api_gtkwave()
+        elif path == "/api/reload":
+            s = self.server.session
+            with self.server.session_lock:
+                s.reload_wave()
+            self._json({"ok": True, "wave": s.wave.summary() if s.wave else None, "wave_error": s.wave_error})
+        elif path == "/api/project/update":
+            self._api_project_update()
+        elif path == "/api/project/open":
+            self._api_project_open()
+        elif path == "/api/convert":
+            self._api_convert()
+        elif path == "/api/code/save":
+            self._api_code_save()
+        elif path == "/api/term/start":
+            self._api_term_start()
+        elif path == "/api/term/input":
+            self._api_term_input()
+        elif path == "/api/term/resize":
+            self._api_term_resize()
+        elif path == "/api/term/stop":
+            self._api_term_stop()
+        elif path == "/api/term/window":
+            self._api_term_window()
+        elif path == "/api/simulators/save":
+            self._api_simulators_save()
+        elif path == "/api/simulators/scan":
+            self._api_simulators_scan()
+        elif path == "/api/language/select":
+            self._api_language_select()
+        else:
+            raise ApiError(f"未知 API: {path}", 404, "not_found")
+
+    # -------------------------------------------------------------- static
+    def _serve_static(self, path: str) -> None:
+        web_root = self.server.web_root
+        if path in ("", "/"):
+            rel = "index.html"
+        elif path.startswith("/web/"):
+            rel = path[len("/web/"):]
+        else:
+            rel = path.lstrip("/")
+        target = safe_join(web_root, rel)
+        if target is None or not os.path.isfile(target):
+            # SPA-ish fallback: if the file has no extension, serve index.html
+            if "." not in os.path.basename(rel) and os.path.isdir(web_root):
+                target = os.path.join(web_root, "index.html")
+            if target is None or not os.path.isfile(target):
+                self._send(404, b"404 Not Found", "text/plain; charset=utf-8")
+                return
+        ext = os.path.splitext(target)[1].lower()
+        if ext not in STATIC_EXTS:
+            self._send(403, b"403 Forbidden", "text/plain; charset=utf-8")
+            return
+        ctype = MIME.get(ext) or mimetypes.guess_type(target)[0] or "application/octet-stream"
+        try:
+            with open(target, "rb") as fh:
+                body = fh.read()
+        except OSError:
+            self._send(404, b"404 Not Found", "text/plain; charset=utf-8")
+            return
+        self._send(200, body, ctype)
+
+    # -------------------------------------------------------------- API:GET
+    def _api_get(self, path: str, q: Dict[str, List[str]]) -> None:
+        s = self.server.session
+        if path == "/api/session":
+            with self.server.session_lock:
+                self._json(s.session_payload())
+            return
+
+        if path == "/api/health":
+            self._json({"ok": True, "app": "wavebridge", "version": __version__, "run_id": s.run.get("run_id")})
+            return
+
+        if path == "/api/simulators":
+            # v0.15.0: simulator (compiler) selection + install paths + status
+            from .simulators import describe_all
+            self._json(describe_all())
+            return
+
+        if path == "/api/languages":
+            # v0.16.0: available language files (language/*.json) + current choice
+            from .i18n import list_languages
+            self._json(list_languages())
+            return
+
+        if path == "/api/language":
+            from .i18n import get_language
+            code = self._q1(q, "code", "zh-CN")
+            data = get_language(code)
+            if data is None:
+                self._json({"ok": False, "error": f"未知语言: {code}", "code": code, "strings": {}})
+            else:
+                self._json(data)
+            return
+
+        if path == "/api/signals":
+            with self.server.session_lock:
+                w = s.wave
+                if w is None:
+                    self._json({"ok": True, "count": 0, "total": 0, "signals": [], "wave_error": s.wave_error})
+                    return
+                # Ensure the source index is built first so each signal carries
+                # its RTL declaration location (src) for click-to-source.
+                _ = s.index
+                qs = self._q1(q, "q", "").strip()
+                scope = self._q1(q, "scope", "").strip()
+                try:
+                    limit = max(1, min(20000, int(self._q1(q, "limit", "20000"))))
+                except ValueError:
+                    limit = 20000
+                matches = w.search(qs, scope, limit=len(w.signals))
+                total = len(w.signals)
+                payload = [sig.to_dict() for sig in matches[:limit]]
+            self._json({"ok": True, "count": len(payload), "total": total, "signals": payload})
+            return
+
+        if path == "/api/arrays":
+            with self.server.session_lock:
+                data = s.array_groups()
+            self._json(data)
+            return
+
+        if path == "/api/hierarchy":
+            # Design hierarchy (elaborated instances → module definition
+            # file/line) used by the desktop layout's top-left tree: double
+            # click an instance to open its source file.
+            with self.server.session_lock:
+                _ = s.index
+                data = s.index.hierarchy_payload()
+            data["run_id"] = s.run.get("run_id")
+            self._json(data)
+            return
+
+        if path == "/api/trace":
+            text = self._q1(q, "text", "")
+            f = self._q1(q, "file", "")
+            try:
+                ln = int(self._q1(q, "line", "0") or 0)
+                cl = int(self._q1(q, "col", "0") or 0)
+            except ValueError:
+                ln = cl = 0
+            with self.server.session_lock:
+                data = s.trace_token(text, f, ln, cl)
+            self._json(data)
+            return
+
+        if path == "/api/compile":
+            with self.server.session_lock:
+                data = s.compile_payload()
+            self._json(data)
+            return
+
+        if path == "/api/trace-data":
+            text = self._q1(q, "text", "")
+            f = self._q1(q, "file", "")
+            sig = self._q1(q, "signal", "")
+            try:
+                ln = int(self._q1(q, "line", "0") or 0)
+                cl = int(self._q1(q, "col", "0") or 0)
+            except ValueError:
+                ln = cl = 0
+            tick_s = self._q1(q, "tick", "")
+            tick = None
+            if tick_s not in ("", None):
+                try:
+                    tick = int(tick_s)
+                except ValueError:
+                    raise ApiError("tick 必须是整数", 400, "bad_param")
+            with self.server.session_lock:
+                data = s.trace_data(text, f, ln, cl, tick=tick, signal=sig)
+            self._json(data)
+            return
+
+        if path == "/api/term/output":
+            tid = self._q1(q, "id", "")
+            try:
+                since = int(self._q1(q, "since", "0") or 0)
+            except ValueError:
+                since = 0
+            self._json(_term_mgr().output(tid, since))
+            return
+
+        if path == "/api/term/list":
+            self._json(_term_mgr().list())
+            return
+
+        if path == "/api/source-index":
+            f = self._q1(q, "file", "")
+            if not f:
+                raise ApiError("缺少 file 参数", 400, "missing_param")
+            with self.server.session_lock:
+                data = s.source_index(f)
+            data["ok"] = True
+            self._json(data)
+            return
+
+        if path == "/api/code":
+            f = self._q1(q, "file", "")
+            if not f:
+                raise ApiError("缺少 file 参数", 400, "missing_param")
+            p = s.source_path(f)
+            if p is None:
+                raise ApiError(f"源文件不存在或不允许访问: {f}", 404, "not_found")
+            try:
+                with open(p, "r", encoding="utf-8", errors="replace") as fh:
+                    text = fh.read()
+            except OSError as e:
+                raise ApiError(f"无法读取源文件: {e}", 500, "io_error")
+            self._json({
+                "ok": True, "file": f.replace("\\", "/"),
+                "language": "systemverilog" if f.lower().endswith((".sv", ".svh")) else "verilog",
+                "text": text, "lines": len(text.splitlines()),
+            })
+            return
+
+        if path == "/api/wave/changes":
+            self._api_wave_changes(q)
+            return
+
+        if path == "/api/wave/store":
+            with self.server.session_lock:
+                w = s.wave
+                if w is None:
+                    raise ApiError(s.wave_error or "没有波形数据", 404, "no_wave")
+                stats = w.store_stats()
+            self._json({"ok": True, **stats})
+            return
+
+        if path == "/api/wave/search":
+            self._api_wave_search(q)
+            return
+
+        if path == "/api/wave/value":
+            with self.server.session_lock:
+                w = s.wave
+                if w is None:
+                    raise ApiError(s.wave_error or "没有波形数据", 404, "no_wave")
+                ids = w.resolve_many([x for x in self._q1(q, "ids", "").split(",") if x.strip()])
+                t = self._int_arg(q, "t", 0)
+                vals = {}
+                for sid in ids:
+                    try:
+                        vals[sid] = w.value_at(sid, t)
+                    except KeyError:
+                        pass
+            self._json({"ok": True, "t": t, "values": vals})
+            return
+
+        if path == "/api/wave/stats":
+            with self.server.session_lock:
+                w = s.wave
+                if w is None:
+                    raise ApiError(s.wave_error or "没有波形数据", 404, "no_wave")
+                ids = w.resolve_many([x for x in self._q1(q, "ids", "").split(",") if x.strip()])
+                start = self._int_arg(q, "start", 0)
+                end = self._int_arg(q, "end", w.end_time)
+                stats = {sid: w.stats(sid, start, end) for sid in ids}
+            self._json({"ok": True, "start": start, "end": end, "stats": stats})
+            return
+
+        if path == "/api/wave/edges":
+            with self.server.session_lock:
+                w = s.wave
+                if w is None:
+                    raise ApiError(s.wave_error or "没有波形数据", 404, "no_wave")
+                ids = w.resolve_many([x for x in self._q1(q, "ids", "").split(",") if x.strip()])
+                start = self._int_arg(q, "start", 0)
+                end = self._int_arg(q, "end", w.end_time)
+                kind = self._q1(q, "kind", "any")
+                if kind not in ("any", "rise", "fall"):
+                    raise ApiError("参数 kind 必须是 any | rise | fall", 400, "bad_param")
+                out = {}
+                for sid in ids:
+                    out[sid] = w.edges(sid, start, end, kind=kind)
+            self._json({"ok": True, "start": start, "end": end, "kind": kind, "edges": out})
+            return
+
+        if path == "/api/log":
+            # v0.11: all=1 → keep the ENTIRE log (tail=None means no tail cap).
+            all_rows = self._q1(q, "all", "0") in ("1", "true", "yes")
+            if all_rows:
+                tail = None
+            else:
+                tail = self._int_arg(q, "tail", 300)
+                if tail < 0:
+                    raise ApiError("参数 tail 必须 >= 0（0 表示只返回 UVM/错误摘要，不带日志行）", 400, "bad_param")
+            grep = self._q1(q, "grep", "")
+            errors_only = self._q1(q, "errors_only", "0") in ("1", "true", "yes")
+            self._json(s.log_payload(tail=tail, grep=grep, errors_only=errors_only))
+            return
+
+        if path == "/api/projects":
+            from . import projects as _projects
+
+            self._json({"ok": True, "projects": _projects.list_projects(40)})
+            return
+
+        if path == "/api/convert/engines":
+            from . import waveconv as _waveconv
+
+            self._json({"ok": True, **_waveconv.probe_engines()})
+            return
+
+        if path == "/api/modcheck":
+            with self.server.session_lock:
+                data = s.missing_modules()
+            self._json({"ok": True, **data})
+            return
+
+        if path == "/api/doctor":
+            from .run import backend_status
+
+            self._json({"ok": True, "tools": {k: {"path": v.path, "version": v.version} for k, v in probe_tools().items()}, "backends": backend_status()})
+            return
+
+        raise ApiError(f"未知 API: {path}", 404, "not_found")
+
+    def _int_arg(self, q: Dict[str, List[str]], name: str, default: int) -> int:
+        v = self._q1(q, name, "")
+        if v == "":
+            return default
+        try:
+            return int(v)
+        except ValueError:
+            raise ApiError(f"参数 {name} 必须是整数: {v!r}", 400, "bad_param")
+
+    def _api_wave_changes(self, q: Dict[str, List[str]]) -> None:
+        s = self.server.session
+        with self.server.session_lock:
+            w = s.wave
+            if w is None:
+                raise ApiError(s.wave_error or "没有波形数据", 404, "no_wave")
+            raw_ids = [x for x in self._q1(q, "ids", "").split(",") if x.strip()]
+            ids = w.resolve_many(raw_ids)
+            start = self._int_arg(q, "start", w.start_time)
+            end = self._int_arg(q, "end", w.end_time)
+            if end < start:
+                start, end = end, start
+            try:
+                max_total = int(self._q1(q, "max", "500000"))
+            except ValueError:
+                raise ApiError("参数 max 必须是整数", 400, "bad_param")
+            max_total = max(1, min(max_total, 10_000_000))
+            # v0.12: large traces — `decimate=1&budget=N` returns a bucket-wise
+            # overview (first + last value per bucket, <= 2N events) instead of
+            # 413; the exact change count is reported in `counts`.
+            decimate = self._q1(q, "decimate", "0") in ("1", "true", "yes")
+            try:
+                budget = int(self._q1(q, "budget", "3000"))
+            except ValueError:
+                budget = 3000
+            budget = max(100, min(budget, 50_000))
+            series: Dict[str, list] = {}
+            counts: Dict[str, int] = {}
+            total = 0
+            any_dec = False
+            for sid in ids:
+                if getattr(w, "store", None) is not None:
+                    ev, raw, dec = w.store.slice(w._store_ref(sid), start, end, max_points=budget if decimate else 0)
+                    counts[sid] = raw
+                    total += raw
+                    any_dec = any_dec or bool(dec)
+                    series[sid] = ev
+                else:
+                    ev = w.changes_in(sid, start, end)
+                    raw = len(ev)
+                    if decimate and raw > budget:
+                        ev = _decimate_events(ev, budget)
+                        any_dec = True
+                    counts[sid] = raw
+                    total += raw
+                    series[sid] = ev
+                if not decimate and total > max_total:
+                    raise ApiError(
+                        f"窗口内变化数超过上限 {max_total}（已处理 {total} 条）。请缩小时间窗口或减少信号数。",
+                        413, "too_many_changes",
+                    )
+            ts = w.timescale.to_dict()
+            storage = w.storage
+        self._json({
+            "ok": True, "start": start, "end": end,
+            "timescale": ts,
+            "series": series,
+            "counts": counts,
+            "decimated": any_dec,
+            "budget": budget if decimate else 0,
+            "storage": storage,
+            "truncated": False,
+        })
+
+    def _api_wave_search(self, q: Dict[str, List[str]]) -> None:
+        """v0.12: server-side numeric search (used for windowed / large rows)."""
+        from .wavesearch import parse_search_value, search_series
+
+        s = self.server.session
+        raw_id = self._q1(q, "id", "")
+        text = self._q1(q, "value", "")
+        radix = self._q1(q, "radix", "hex")
+        try:
+            offset = int(self._q1(q, "offset", "0"))
+        except ValueError:
+            offset = 0
+        try:
+            max_matches = int(self._q1(q, "max", "200000"))
+        except ValueError:
+            max_matches = 200000
+        max_matches = max(1, min(max_matches, 2_000_000))
+        with self.server.session_lock:
+            w = s.wave
+            if w is None:
+                raise ApiError(s.wave_error or "没有波形数据", 404, "no_wave")
+            sid = w.resolve(raw_id)
+            if sid is None:
+                raise ApiError(f"未知信号: {raw_id}", 404, "unknown_signal")
+            sig = w.get(sid)
+            spec = parse_search_value(text, sig.width, radix)
+            if not spec.get("ok"):
+                self._json({"ok": True, "valid": False, "error": spec.get("error") or "无法解析数值", "sid": sid, "total": 0, "matches": [], "truncated": False})
+                return
+            if getattr(w, "store", None) is not None:
+                ev = w.store.iter_series(w._store_ref(sid))
+            else:
+                ev = w.changes_in(sid, 0, w.end_time)
+            res = search_series(ev, spec, sig.width, offset, max_matches)
+            truncated = bool(res.get("truncated"))
+            storage = w.storage
+        self._json({
+            "ok": True, "valid": True, "sid": sid, "storage": storage,
+            "total": res["total"], "matches": res["matches"], "truncated": truncated,
+            "width": sig.width,
+        })
+
+    def _api_wave_sample(self) -> None:
+        body = self._body_json()
+        s = self.server.session
+        raw_ids = body.get("ids")
+        if raw_ids is None:
+            raw_ids = []
+        if not isinstance(raw_ids, list):
+            raise ApiError("ids 必须是字符串数组", 400, "bad_param")
+        if len(raw_ids) > 20_000:
+            raise ApiError("ids 过多（上限 20000）", 413, "too_many_signals")
+        for x in raw_ids:
+            if not isinstance(x, str):
+                raise ApiError("ids 必须是字符串数组", 400, "bad_param")
+        times_raw = body.get("times")
+        if times_raw is None:
+            times_raw = []
+        if not isinstance(times_raw, list) or len(times_raw) > 500_000:
+            raise ApiError("times 必须是不超过 500000 项的整数数组", 400, "bad_param")
+        for t in times_raw:
+            if isinstance(t, bool) or not isinstance(t, int):
+                raise ApiError("times 必须是整数数组", 400, "bad_param")
+        times = list(times_raw)
+        with self.server.session_lock:
+            w = s.wave
+            if w is None:
+                raise ApiError(s.wave_error or "没有波形数据", 404, "no_wave")
+            ids = w.resolve_many(raw_ids)
+            if len(ids) * max(1, len(times)) > 5_000_000:
+                raise ApiError("采样点过多（ids × times 超过 5,000,000）", 413, "too_many_samples")
+            values = w.sample(ids, times)
+        self._json({"ok": True, "times": times, "values": values})
+
+    # ------------------------------------------------------- v0.9 terminal
+    def _api_language_select(self) -> None:
+        """v0.16.0: persist the UI language choice (settings → 语言)."""
+        from .i18n import select_language
+
+        body = self._body_json()
+        code = body.get("code") if isinstance(body, dict) else ""
+        self._json(select_language(str(code or "")))
+
+    def _api_simulators_save(self) -> None:
+        """v0.15.0: save the simulator choice + paths + extra args (settings window)."""
+        from .simulators import describe_all, save_settings
+
+        body = self._body_json()
+        patch = {}
+        if isinstance(body, dict):
+            if "selected" in body:
+                patch["selected"] = body.get("selected")
+            if isinstance(body.get("paths"), dict):
+                patch["paths"] = body["paths"]
+            if isinstance(body.get("args"), dict):
+                patch["args"] = body["args"]
+        saved = save_settings(patch)
+        out = describe_all(saved)
+        out["saved"] = saved
+        self._json(out)
+
+    def _api_simulators_scan(self) -> None:
+        """v0.15.0: auto-scan the machine for installed simulators."""
+        from .simulators import scan_simulators
+
+        # Drain the request body: an unread body poisons the HTTP/1.1
+        # keep-alive stream for the NEXT request (http.server then answered
+        # 501 Unsupported method to the following POST).
+        try:
+            self._body_json()
+        except ApiError:
+            pass
+        self._json(scan_simulators())
+
+    def _api_term_start(self) -> None:
+        body = self._body_json()
+        s = self.server.session
+        cwd = body.get("cwd") if isinstance(body.get("cwd"), str) else None
+        mode = body.get("mode") if isinstance(body.get("mode"), str) else "line"
+        cols = body.get("cols")
+        rows = body.get("rows")
+        self._json(_term_mgr().start(cwd=cwd, session=s, mode=mode,
+                                     cols=cols if isinstance(cols, int) else None,
+                                     rows=rows if isinstance(rows, int) else None))
+
+    def _api_term_input(self) -> None:
+        body = self._body_json()
+        raw = bool(body.get("raw"))
+        self._json(_term_mgr().write(str(body.get("id") or ""), body.get("data") if body.get("data") is not None else "", raw=raw))
+
+    def _api_term_resize(self) -> None:
+        body = self._body_json()
+        try:
+            cols = int(body.get("cols") or 100)
+            rows = int(body.get("rows") or 28)
+        except (TypeError, ValueError):
+            raise ApiError("cols/rows 必须是整数", 400, "bad_param")
+        self._json(_term_mgr().resize(str(body.get("id") or ""), cols, rows))
+
+    def _api_term_stop(self) -> None:
+        body = self._body_json()
+        self._json(_term_mgr().stop(str(body.get("id") or "")))
+
+    def _api_term_window(self) -> None:
+        body = self._body_json()
+        s = self.server.session
+        cwd = body.get("cwd") if isinstance(body.get("cwd"), str) else None
+        self._json(_term_mgr().open_window(cwd=cwd, session=s))
+
+    def _api_code_save(self) -> None:
+        """v0.7: overwrite a source file of the current run (code editing)."""
+        body = self._body_json()
+        f = body.get("file")
+        text = body.get("text")
+        if not isinstance(f, str) or not f.strip():
+            raise ApiError("缺少 file 参数", 400, "missing_param")
+        if not isinstance(text, str):
+            raise ApiError("text 必须是字符串", 400, "bad_param")
+        s = self.server.session
+        with self.server.session_lock:
+            data = s.save_source(f, text)
+        self._json(data)
+
+    def _swap_session(self, run_dir: str) -> dict:
+        """Replace the server's RunSession with one for ``run_dir`` (manual projects)."""
+        from .session import RunSession
+
+        new = RunSession(run_dir)
+        with self.server.session_lock:
+            self.server.session = new
+            payload = new.session_payload()
+        return payload
+
+    def _api_project_update(self) -> None:
+        """v0.14: edit the current project (add/remove RTL, top, waveform, filelist).
+
+        Works on a plain run too: the run is first seeded into a manual project
+        (its sources/top/wave copied into the project record) so the original
+        run.json is never modified.  After the update the server session is
+        swapped to the project's generated run.json; the page reloads itself.
+        """
+        from . import projects as _projects
+        from .session import SessionError
+
+        body = self._body_json()
+        kw = {}
+        for k in ("add_rtl", "remove_rtl", "set_rtl"):
+            if isinstance(body.get(k), list):
+                kw[k] = [str(x) for x in body[k] if str(x).strip()]
+        for k in ("top", "wave_file", "filelist", "name"):
+            if k in body:
+                kw[k] = body[k]
+        s = self.server.session
+        with self.server.session_lock:
+            try:
+                pj = _projects.ensure_project_for_run(s.run_dir)
+                pj = _projects.update_project(pj, **kw)
+            except ValueError as exc:
+                raise ApiError(str(exc), 400, "bad_project")
+            except OSError as exc:
+                raise ApiError(f"写入项目失败: {exc}", 500, "io_error")
+        payload = self._swap_session(pj["_dir"])
+        self._json({
+            "ok": True, "run_dir": pj["_dir"], "reload": True,
+            "project": _projects.project_summary(pj), "session": payload,
+        })
+
+    def _api_project_open(self) -> None:
+        """v0.14: open a project/run directory (or a .f / waveform file) by path."""
+        from . import projects as _projects
+
+        body = self._body_json()
+        path = body.get("path")
+        if path is not None and not isinstance(path, str):
+            raise ApiError("path 必须是字符串", 400, "bad_param")
+        res = _projects.open_target(path or None, name=body.get("name") or None,
+                                    top=(body["top"] if "top" in body else _projects._UNSET),
+                                    wave=(body["wave"] if "wave" in body else _projects._UNSET),
+                                    filelist=(body["filelist"] if "filelist" in body else _projects._UNSET),
+                                    force_project=bool(body.get("force_project")))
+        if not res.get("ok"):
+            raise ApiError(res.get("error") or "无法打开", 400, "open_failed")
+        if not res.get("run_dir"):
+            self._json({"ok": True, "run_dir": None, "project": False})
+            return
+        payload = self._swap_session(res["run_dir"])
+        self._json({"ok": True, "run_dir": res["run_dir"], "project": bool(res.get("project")), "reload": True, "session": payload})
+
+    def _api_convert(self) -> None:
+        """v0.14: convert a waveform file (VCD <-> FSDB / FST / GHW)."""
+        from . import waveconv as _waveconv
+
+        body = self._body_json()
+        src = body.get("src")
+        if not isinstance(src, str) or not src.strip():
+            raise ApiError("缺少 src（源波形文件路径）", 400, "bad_param")
+        dst = body.get("dst") if isinstance(body.get("dst"), str) and body.get("dst").strip() else None
+        to = body.get("to") if isinstance(body.get("to"), str) and body.get("to").strip() else None
+        try:
+            timeout = float(body.get("timeout") or 600)
+        except (TypeError, ValueError):
+            timeout = 600.0
+        res = _waveconv.convert(src, dst, to=to, force=bool(body.get("force")), timeout=timeout)
+        self._json(res)
+
+    def _api_gtkwave(self) -> None:
+        body = self._body_json()
+        s = self.server.session
+        raw_ids = body.get("ids")
+        if raw_ids is not None and not isinstance(raw_ids, list):
+            raise ApiError("ids 必须是字符串数组", 400, "bad_param")
+        raw_ids = [str(x) for x in (raw_ids or [])]
+        with self.server.session_lock:
+            w = s.wave
+            if w is None:
+                raise ApiError(s.wave_error or "没有波形数据", 404, "no_wave")
+            ids = w.resolve_many(raw_ids)
+            missing = [x for x in raw_ids if x not in ids and w.resolve(x) is None]
+            if raw_ids and not ids:
+                # Caller explicitly asked for signals but none exist: do NOT
+                # silently expand to the whole waveform.
+                raise ApiError(
+                    "未找到任何指定信号，未生成 .gtkw：" + ", ".join(missing[:8]),
+                    400, "no_signal",
+                )
+            if not ids:
+                ids = [sig.id for sig in w.signals[:64]]
+            out = os.path.join(s.run_dir, "wave.gtkw")
+            write_gtkw(w, ids, out)
+            wave_path = w.source_path
+        gtkwave = find_tool("gtkwave")
+        launched = False
+        msg = "GTKWave 未找到；已生成 wave.gtkw，可在安装了 GTKWave 的机器上打开"
+        if gtkwave:
+            if body.get("launch"):
+                launched, msg = launch_gtkwave(gtkwave, wave_path, out)
+            else:
+                msg = "已生成 wave.gtkw"
+        self._json({"ok": True, "gtkw": "wave.gtkw", "gtkw_path": out, "launched": launched,
+                    "gtkwave": gtkwave, "message": msg, "ids": ids, "missing": missing})
+
+
+# --------------------------------------------------------------------------
+# helpers
+# --------------------------------------------------------------------------
+
+def make_server(run_dir: str, host: str = "127.0.0.1", port: int = 8765, max_changes: Optional[int] = None) -> WaveBridgeHTTPServer:
+    session = RunSession(run_dir, max_changes=max_changes)
+    # Touch the waveform and index lazily; errors surface through /api/session.
+    srv = WaveBridgeHTTPServer((host, port), session)
+    return srv
+
+
+def serve_view(
+    run_dir: str,
+    host: str = "127.0.0.1",
+    port: int = 8765,
+    open_browser: bool = True,
+    max_changes: Optional[int] = None,
+) -> None:
+    srv = make_server(run_dir, host, port, max_changes=max_changes)
+    actual_port = srv.server_address[1]
+    url = f"http://{host}:{actual_port}/"
+    s = srv.session
+    print(f"[WaveBridge] viewer: {url}")
+    print(f"[WaveBridge] run: {s.run.get('run_id')}  status={s.run.get('status')}  wave={s.run.get('wave_file') or 'none'}")
+    if open_browser:
+        try:
+            import webbrowser
+
+            threading.Timer(0.4, lambda: webbrowser.open(url)).start()
+        except Exception:
+            pass
+    try:
+        srv.serve_forever(poll_interval=0.25)
+    except KeyboardInterrupt:
+        print("\n[WaveBridge] stopped.")
+    finally:
+        srv.server_close()
+
+
+def serve_background(run_dir: str, host: str = "127.0.0.1", port: int = 0, max_changes: Optional[int] = None) -> Tuple[WaveBridgeHTTPServer, str]:
+    """Start the viewer in a daemon thread; returns (server, base_url)."""
+    srv = make_server(run_dir, host, port, max_changes=max_changes)
+    t = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True)
+    t.start()
+    return srv, f"http://{host}:{srv.server_address[1]}"

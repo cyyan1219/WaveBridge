@@ -1,0 +1,303 @@
+{
+  "generated_at": "2026-12-24 13:33:18",
+  "elapsed_s": 43.3,
+  "url": "http://127.0.0.1:8765/",
+  "conv_url": "http://127.0.0.1:8792/",
+  "viewport": {
+    "width": 1600,
+    "height": 960
+  },
+  "total": 54,
+  "passed": 54,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 v0.14: the menubar right cluster has the 项目 button (#btn-project); the missing-module banner exists and is hidden on a clean run",
+      "ok": true,
+      "detail": "['btn-project', 'run-meta', 'top-actions']"
+    },
+    {
+      "name": "A02 v0.14/v0.15: 文件 menu = 5 manual-project entries (enabled in browser) + 打开项目并运行… (desktop-only, disabled in browser) + the 5 original run entries (disabled)",
+      "ok": true,
+      "detail": "[{'l': '打开项目文件夹…', 'd': False}, {'l': '打开项目并运行…', 'd': True}, {'l': '打开 filelist…', 'd': False}, {'l': '项目设置…', 'd': False}, {'l': '新建空白项目…', 'd': False}, {'l': '波形转换 (VCD ⇄ FSDB)…', 'd': False}, {'l': '打开 Run…', 'd': True}, {'l': '打开波形文件…', 'd': True}, {'l': '打开 RTL 文件…', 'd': True}, {'l': '关闭当前 Run', 'd': True}, {'l': '退出', 'd': True}]"
+    },
+    {
+      "name": "A03 项目设置 modal opens from #btn-project on a plain run: shows the run's 2 RTL files, its top (tb), its waveform (wave.vcd), labelled as a simulator run (editing will convert to a manual project)",
+      "ok": true,
+      "detail": "{'open': True, 'rows': ['rtl/counter.v', 'tb/tb.v'], 'top': 'tb', 'wave': 'wave.vcd', 'kind': '仿真 run（修改时会转成手动项目，不改动原 run）', 'topInfo': '✓ top「tb」已定义（tb/tb.v:7）', 'dl': ['counter', 'tb']}"
+    },
+    {
+      "name": "B01 File → 打开 filelist… (browser prompt) creates a MANUAL project from files.f and reloads: session.manual=true, sources come from the filelist in order (rtl/counter.v, tb/tb.v)",
+      "ok": true,
+      "detail": "{'manual': True, 'sources': ['rtl/counter.v', 'tb/tb.v'], 'filelist': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_e2e_i11vpf52\\\\files.f'}"
+    },
+    {
+      "name": "B02 filelist directives are applied: +incdir+inc → incdirs ['inc'], +define+WB_TEST=1 → defines ['WB_TEST=1'], filelist path recorded, no filelist errors",
+      "ok": true,
+      "detail": "{'incdirs': ['inc'], 'defines': ['WB_TEST=1'], 'filelist': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_e2e_i11vpf52\\\\files.f', 'filelist_errors': []}"
+    },
+    {
+      "name": "B03 the filelist project auto-guesses top=tb and picks the waveform wave.vcd found in the project folder; it has a wave and no missing modules",
+      "ok": true,
+      "detail": "{'top': 'tb', 'wave': {'signal_count': 40, 'start': 0, 'end': 171000}, 'missing': [], 'top_info': {'name': 'tb', 'defined': True, 'file': 'tb/tb.v', 'line': 7}}"
+    },
+    {
+      "name": "B04 the run meta badge shows the manual-project status (手动) and the project name; 项目 button / modal now says 手动项目（可编辑）",
+      "ok": true,
+      "detail": "手动"
+    },
+    {
+      "name": "B05 project modal for the filelist project: 手动项目（可编辑）, filelist input shows the .f, info says it is in effect (incl. incdir/define counts), RTL list shows the 2 files resolved from the filelist",
+      "ok": true,
+      "detail": "{'kind': '手动项目（可编辑）', 'fl': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_e2e_i11vpf52\\\\files.f', 'flInfo': '✓ filelist 已生效：C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_e2e_i11vpf52\\\\files.f；incdir 1 个；define 1 个', 'rtl': ['rtl/counter.v', 'tb/tb.v'], 'rows': 2}"
+    },
+    {
+      "name": "C01 opening tb_only.f (only tb/tb.v) yields a project whose sources = ['tb/tb.v']; backend reports module 'counter' missing at two instantiation sites (tb/tb.v:25 dut, tb/tb.v:41 u_small); top tb is still defined; missing_top=false",
+      "ok": true,
+      "detail": "{'sources': ['tb/tb.v'], 'missing': [{'module': 'counter', 'sites': [['tb/tb.v', 25, 'dut'], ['tb/tb.v', 41, 'u_small']]}], 'top': {'name': 'tb', 'defined': True, 'file': 'tb/tb.v', 'line': 7}}"
+    },
+    {
+      "name": "C02 v0.14: an amber #missing-banner under the menubar tells the user: 检测到 1 个 module 缺少源码：counter — without any click (top == 26px, visible)",
+      "ok": true,
+      "detail": "{'hidden': False, 'text': '⚠检测到 1 个 module 缺少源码：counter查看添加 RTL 文件…', 'top': 26, 'h': 28}"
+    },
+    {
+      "name": "C03 hierarchy tree marks the instances of the missing module: .tree-scope-head.is-missing on the dut/u_small instances with a 缺源码 tag; the banner has 查看 / 添加 RTL 文件… buttons",
+      "ok": true,
+      "detail": "{'banner': ['查看', '添加 RTL 文件…'], 'treeMissing': 2, 'tags': ['缺源码', '缺源码'], 'inst': ['tb.dut', 'tb.u_small']}"
+    },
+    {
+      "name": "C04 查看 opens #missing-modal listing 'module counter' with both instantiation sites (tb/tb.v:25 …dut and tb/tb.v:41 …u_small) and a 添加 RTL 文件… button",
+      "ok": true,
+      "detail": "{'open': True, 'items': [{'mod': 'module counter', 'sites': 'tb/tb.v:25  （tb 中的实例 dut）\\ntb/tb.v:41  （tb 中的实例 u_small）'}]}"
+    },
+    {
+      "name": "C05 添加 RTL 文件… closes the missing modal and opens the project modal with the RTL add input focused",
+      "ok": true,
+      "detail": "pm-rtl-add"
+    },
+    {
+      "name": "D01 typing an absolute RTL path in 项目设置 → 添加 RTL reloads into the updated manual project: sources now include tb/tb.v and the added counter.v; backend missing list is empty and the banner is hidden",
+      "ok": true,
+      "detail": "{'sources': ['C:/Users/yanch/AppData/Local/Temp/wb_v14_extra_8550kguu/counter.v', 'tb/tb.v'], 'missing': []}"
+    },
+    {
+      "name": "D02 the hierarchy tree no longer marks any instance as missing (no .is-missing / 缺源码 tag)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D03 the project modal reopens automatically after the update (?project=1) with the new RTL list showing both files including the added absolute path",
+      "ok": true,
+      "detail": "['C:/Users/yanch/AppData/Local/Temp/wb_v14_extra_8550kguu/counter.v', 'tb/tb.v']"
+    },
+    {
+      "name": "D05 double-clicking the hierarchy instance dut (module counter, added by ABSOLUTE path from outside the project folder) opens its source: activeFile is the added POSIX absolute path, the rendered code contains 'module counter', no '不在本次运行的源文件列表中' toast (v0.14.2)",
+      "ok": true,
+      "detail": "{'active': 'C:/Users/yanch/AppData/Local/Temp/wb_v14_extra_8550kguu/counter.v', 'expected': 'C:/Users/yanch/AppData/Local/Temp/wb_v14_extra_8550kguu/counter.v', 'toasts': []}"
+    },
+    {
+      "name": "D04 移除 on the added RTL row removes it from the project again: sources = ['tb/tb.v'], backend reports counter missing again, banner visible (amber 1 module 缺少源码)",
+      "ok": true,
+      "detail": "{'sources': ['tb/tb.v'], 'missing': [{'module': 'counter', 'sites': [['tb/tb.v', 25, 'dut'], ['tb/tb.v', 41, 'u_small']]}]}"
+    },
+    {
+      "name": "E01 setting top to a module that is not defined (no_such_top) is saved: session.top=no_such_top, missing_top=true, banner says top 模块 no_such_top 没有找到源码",
+      "ok": true,
+      "detail": "{'top': 'no_such_top', 'missing_top': True, 'banner': {'hidden': False, 'text': '⚠top 模块 no_such_top 没有找到源码；检测到 1 个 module 缺少源码：counter查看添加 RTL 文件…'}}"
+    },
+    {
+      "name": "E01b v0.14.5: 保存 top from the project modal does NOT reload the page — a window marker set before the click survives, modal stays open on the same document (no flash)",
+      "ok": true,
+      "detail": "{'mark': 'modal-0.27869954376053985'}"
+    },
+    {
+      "name": "E02 the project modal (auto-reopened) shows the warning under the top input (#pm-top-info.is-warn) and the top input holds no_such_top",
+      "ok": true,
+      "detail": "⚠ 设置中的 top「no_such_top」没有找到源码定义"
+    },
+    {
+      "name": "E02b the hierarchy header chip warns that the configured top has no instance: 'top: no_such_top（层级里无实例）' with .is-warn — the tree itself stays on the full hierarchy",
+      "ok": true,
+      "detail": "{'text': 'top: no_such_top（层级里无实例）', 'cls': 'tree-top-chip is-warn'}"
+    },
+    {
+      "name": "E03 saving top=tb clears the top warning: missing_top=false, top_info.defined=true with file/line from the index (tb/tb.v), the banner no longer mentions a missing top (the still-missing counter is the only remaining item)",
+      "ok": true,
+      "detail": "{'top': 'tb', 'top_info': {'name': 'tb', 'defined': True, 'file': 'tb/tb.v', 'line': 7}, 'banner': {'hidden': False, 'text': '⚠检测到 1 个 module 缺少源码：counter查看添加 RTL 文件…'}}"
+    },
+    {
+      "name": "E40 right-click a 缺源码 instance (tb.dut → module counter, no source): the 层级 context menu opens with header 'tb.dut · counter' and '将 counter 设为 top 模块' is DISABLED (hint: 缺少这个 module 的源码); 打开模块源码 is disabled too",
+      "ok": true,
+      "detail": "{'header': 'tb.dut  ·  counter', 'items': [{'label': '将 counter 设为 top 模块', 'cmd': 'set-top', 'disabled': True, 'title': '缺少这个 module 的源码（先补 RTL / filelist）'}, {'label': '打开模块源码', 'cmd': 'open-source', 'disabled': True, 'title': ''}, {'label': '添加该层级全部信号', 'cmd': 'add-scope', 'disabled': False, 'title': ''}]}"
+    },
+    {
+      "name": "E41 right-click the tb.dut instance (module counter, source present) in the hierarchy: context menu shows header 'tb.dut · counter' + enabled item '将 counter 设为 top 模块' (plus 打开模块源码 / 添加该层级全部信号)",
+      "ok": true,
+      "detail": "{'header': 'tb.dut  ·  counter', 'items': [{'label': '将 counter 设为 top 模块', 'cmd': 'set-top', 'disabled': False}, {'label': '打开模块源码', 'cmd': 'open-source', 'disabled': False}, {'label': '添加该层级全部信号', 'cmd': 'add-scope', 'disabled': False}]}"
+    },
+    {
+      "name": "E42 clicking 将 counter 设为 top 模块 saves top=counter (manual project) WITHOUT a page reload: session.top == 'counter', missing_top false, project.top == 'counter', marker survives",
+      "ok": true,
+      "detail": "{'top': 'counter', 'project_top': 'counter', 'mark': 'ctx-0.5402552159726738'}"
+    },
+    {
+      "name": "E42b after setting top=counter the hierarchy shows the counter instances as roots (tb.dut, tb.u_small — TOP tag) and the source-list module tb (no longer inside the top subtree) as a sibling 仅源码 row; chip 'top: counter'; count '2 实例 · 40 信号 · 仅源码 1'",
+      "ok": true,
+      "detail": "{'heads': ['tb.dut', 'tb.u_small', 'tb'], 'tops': ['tb.dut', 'tb.u_small'], 'srcOnly': ['tb'], 'chip': 'top: counter', 'count': '2 实例 · 40 信号 · 仅源码 1'}"
+    },
+    {
+      "name": "E42c the 仅源码 row tb (in the source list, outside the top's instance tree) has the badge '仅源码', no ＋ add button, and double-click opens tb/tb.v",
+      "ok": true,
+      "detail": "{'row': {'tag': '仅源码', 'plus': 0, 'cls': True}, 'active': 'tb/tb.v'}"
+    },
+    {
+      "name": "E42d right-click the 仅源码 row tb → menu item '将 tb 设为 top 模块' is enabled (source-only rows can be promoted to top), plus 打开模块源码",
+      "ok": true,
+      "detail": "[{'label': '将 tb 设为 top 模块', 'cmd': 'set-top', 'disabled': False}, {'label': '打开模块源码', 'cmd': 'open-source', 'disabled': False}, {'label': '添加该层级全部信号', 'cmd': 'add-scope', 'disabled': False}]"
+    },
+    {
+      "name": "E43 when the instance's module already is the top, the menu item reads 已是 top 模块：counter and is disabled (no redundant save)",
+      "ok": true,
+      "detail": "[{'label': '已是 top 模块：counter', 'cmd': 'set-top', 'disabled': True}, {'label': '打开模块源码', 'cmd': 'open-source', 'disabled': False}, {'label': '添加该层级全部信号', 'cmd': 'add-scope', 'disabled': False}]"
+    },
+    {
+      "name": "E44 项目设置 → top=tb → 保存 top restores the full hierarchy (roots tb, tb.dut, tb.u_small; TOP tag on tb; chip 'top: tb'; no 仅源码 rows since both modules are instantiated) with no reload (marker survives)",
+      "ok": true,
+      "detail": "{'top': 'tb', 'mark': 'ctx-0.5402552159726738', 'tree': {'heads': ['tb', 'tb.dut', 'tb.u_small'], 'tops': ['tb'], 'chip': 'top: tb'}}"
+    },
+    {
+      "name": "F01 clearing the waveform path in 项目设置 removes it from the project: session.wave is null, the page shows the no-wave empty state (本次运行没有可用的波形)",
+      "ok": true,
+      "detail": "{'wave': None, 'empty': '\\n          \\n            \\n              \\n              \\n                \\n        '}"
+    },
+    {
+      "name": "F02 entering a VCD path in 项目设置 → 应用波形 loads it: session.wave present (signals>0) and the wave panel/rows are back",
+      "ok": true,
+      "detail": "{'wave': {'signal_count': 40, 'start': 0, 'end': 171000}}"
+    },
+    {
+      "name": "F03 the project modal lists the new wave path in #pm-wave",
+      "ok": true,
+      "detail": "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v14_e2e_i11vpf52\\wave.vcd"
+    },
+    {
+      "name": "F04 a non-existent waveform path is rejected by the backend and shown in the modal status / toast (no navigation, project unchanged)",
+      "ok": true,
+      "detail": "{'status': '✗ 波形文件不存在: C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_e2e_i11vpf52\\\\nope.vcd', 'toast': '更新项目失败：波形文件不存在: C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_e2e_i11vpf52\\\\nope.vcd'}"
+    },
+    {
+      "name": "G01 applying a filelist from the project modal: the project's RTL list is replaced by the filelist's files (tb/tb.v only), filelist path saved, missing counter reported again",
+      "ok": true,
+      "detail": "{'filelist': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_e2e_i11vpf52\\\\tb_only.f', 'sources': ['tb/tb.v'], 'missing': [{'module': 'counter', 'sites': [['tb/tb.v', 25, 'dut'], ['tb/tb.v', 41, 'u_small']]}]}"
+    },
+    {
+      "name": "G02 switching back to files.f restores both RTL files from the filelist (rtl/counter.v, tb/tb.v), incdirs/defines back, missing empty",
+      "ok": true,
+      "detail": "{'sources': ['rtl/counter.v', 'tb/tb.v'], 'incdirs': ['inc'], 'defines': ['WB_TEST=1'], 'missing': []}"
+    },
+    {
+      "name": "G03 File → 新建空白项目… (folder prompt) creates an EMPTY manual project: manual=true, 0 RTL sources, no waveform, project_dir = the chosen folder",
+      "ok": true,
+      "detail": "{'manual': True, 'sources': [], 'wave': None, 'dir': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_blank_emngrnjc'}"
+    },
+    {
+      "name": "G04 the empty project shows the no-wave empty state with the manual-project hint and the project modal can add RTL + wave to it",
+      "ok": true,
+      "detail": "\n          \n            \n              \n              \n                \n        "
+    },
+    {
+      "name": "H01 波形格式转换 dialog opens: 5 engine rows (fsdb2vcd / vcd2fsdb / fst2vcd / vcd2fst / ghw2vcd); on this machine none is installed → all rows .is-missing with a warning listing the missing directions and how to set WAVEBRIDGE_* env / install Verdi",
+      "ok": true,
+      "detail": "{'info': '⚠ FSDB → VCD 不可用（缺 fsdb2vcd）；VCD → FSDB 不可用（缺 vcd2fsdb）；VCD → FST 不可用（缺 vcd2fst）；FST → VCD 不可用（缺 fst2vcd）。可设置环境变量（如 WAVEBRIDGE_VCD2FSDB=D:\\\\Synopsys\\\\Verdi\\\\bin\\\\vc', 'engines': [{'tool': 'fsdb2vcd', 'cls': 'cv-eng is-missing', 'state': '未找到'}, {'tool': 'vcd2fsdb', 'cls': 'cv-eng is-missing', 'state': '未找到'}, {'tool': 'fst2vcd', 'cls': 'cv-eng is-missing', 'state': '未找到'}, {'tool': 'vcd2fst', 'cls': 'cv-eng is-missing', 'state': '未找到'}, {'tool': 'ghw2vcd', 'cls': 'cv-eng is-missing', 'state': '未找到'}]}"
+    },
+    {
+      "name": "H02 requesting VCD → FSDB without a converter fails gracefully in the dialog: #cv-result.is-err carries an actionable message mentioning vcd2fsdb / Verdi; no crash, dialog stays open",
+      "ok": true,
+      "detail": "✗ 未找到 vcd2fsdb：VCD → FSDB 需要 Synopsys Verdi 的 vcd2fsdb（设置 WAVEBRIDGE_VCD2FSDB 指向可执行文件，或安装 Verdi 并设置 VERDI_HOME）"
+    },
+    {
+      "name": "I01 with WAVEBRIDGE_VCD2FSDB / WAVEBRIDGE_FSDB2VCD pointing at (fake) converters, the dialog shows vcd2fsdb + fsdb2vcd as available (.is-ok, env source) while the GTKWave tools stay missing",
+      "ok": true,
+      "detail": "{'rows': [{'tool': 'fsdb2vcd', 'cls': 'cv-eng is-ok', 'state': '可用 · C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_fake_conv\\\\fsdb2vcd.cmd'}, {'tool': 'vcd2fsdb', 'cls': 'cv-eng is-ok', 'state': '可用 · C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_fake_conv\\\\vcd2fsdb.cmd'}, {'tool': 'fst2vcd', 'cls': 'cv-eng is-missing', 'state': '未找到'}, {'tool': 'vcd2fst', 'cls': 'cv-eng is-missing', 'state': '未找到'}, {'tool': 'ghw2vcd', 'cls': 'cv-eng is-missing', 'state': '未找到'}], 'warn': '⚠ VCD → FST 不可用（缺 vcd2fst）；FST → VCD 不可用（缺 fst2vcd）。可设置环境变量（如 WAVEBRIDGE_VCD2FSDB=D:\\\\Synopsys\\\\Verdi\\\\bin\\\\vcd2fsdb.exe）或安装对应工具后刷新本窗口。'}"
+    },
+    {
+      "name": "I02 VCD → FSDB through the dialog succeeds with the fake vcd2fsdb: #cv-result.is-ok shows the output path/size/engine, the output file exists and is non-empty, 在项目中打开结果波形 becomes visible",
+      "ok": true,
+      "detail": "✓ 已转换为 FSDB：C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v14_e2e_i11vpf52\\converted.fsdb（2930 字节，0.1759 s，vcd2fsdb）"
+    },
+    {
+      "name": "I03 FSDB → VCD round trip via the same dialog (fake fsdb2vcd): #cv-result.is-ok mentions roundtrip.vcd and the VCD file is written (engine fsdb2vcd)",
+      "ok": true,
+      "detail": "✓ 已转换为 VCD：C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v14_e2e_i11vpf52\\roundtrip.vcd（2930 字节，0.1603 s，fsdb2vcd）"
+    },
+    {
+      "name": "J01 `wavebridge open <files.f> --no-browser --json`: exit 0, JSON ok, project=true, run has the 2 filelist sources, top tb, incdirs/defines from the filelist, and the auto-detected wave.vcd",
+      "ok": true,
+      "detail": "{'code': 0, 'out': '{\\n  \"ok\": true,\\n  \"run_dir\": \"C:\\\\\\\\Users\\\\\\\\yanch\\\\\\\\.wavebridge\\\\\\\\projects\\\\\\\\wb_v14_e2e_i11vpf52-d18d0c\",\\n  \"project\": true,\\n  \"run\": {\\n    \"schema\": 1,\\n    \"run_id\": \"wb_v14_e2e_i11vpf52-d18d0c\",\\n    \"project\": \"wb_v14_e2e_i11vpf52\",\\n    \"project_dir\": \"C:\\\\\\\\Users\\\\\\\\yanch\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Temp\\\\\\\\wb_v14_e2e_', 'err': ''}"
+    },
+    {
+      "name": "J02 `wavebridge open <tb_only.f> --no-browser` prints a project summary, a warning that 1 module (counter) is missing source and how to fix it (添加 RTL 文件… / filelist)",
+      "ok": true,
+      "detail": "{'out': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_e2e_i11vpf52)\\n[WaveBridge] 会话: C:\\\\Users\\\\yanch\\\\.wavebridge\\\\projects\\\\wb_v14_e2e_i11vpf52-d18d0c\\n[WaveBridge] 源码: 1 个，由 filelist 提供: C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_e2e_i11vpf52\\\\tb_only.f\\n[WaveBridge] top: tb\\n[WaveBridge] 波形: C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_e2e_i11vpf52\\\\wave.vcd\\n[WaveBridge] ⚠ 缺少 1 个模块的源码: counter\\n[WaveBridge]   可在「文件 → 添加 RTL 文件…」或 filelist 中补上，打开后界面也会提示。\\n[WaveBridge] --no-browser 只做解析/建会话；加 --exe 或去掉 --no-browser 才会打开界面。\\n', 'err': ''}"
+    },
+    {
+      "name": "J03 `wavebridge modcheck <tb_only.f> --json`: exit 1 (missing found), missing=['counter'] with 2 sites at tb/tb.v:25 and :41; `modcheck <files.f>` would exit 0",
+      "ok": true,
+      "detail": "{'code': 1, 'missing': ['counter']}"
+    },
+    {
+      "name": "J04 `wavebridge modcheck <files.f>` (text mode) exits 0 and reports 未发现缺失模块 with the instantiation count",
+      "ok": true,
+      "detail": "{'code': 0, 'out': '[WaveBridge] 项目: wb_v14_e2e_i11vpf52   top: tb\\n[WaveBridge] 未发现缺失模块（2 处模块实例化均有源码定义）。\\n'}"
+    },
+    {
+      "name": "J05 `wavebridge open <dir> --top no_such_top --no-browser` warns that the configured top has no source (top 模块 … 没有找到源码 / 缺少 1 个模块)",
+      "ok": true,
+      "detail": "{'out': 'e2e_i11vpf52-d18d0c\\n[WaveBridge] 源码: 2 个，由 filelist 提供: C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_e2e_i11vpf52\\\\files.f\\n[WaveBridge] 包含目录: inc\\n[WaveBridge] top: no_such_top\\n[WaveBridge] 波形: C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_e2e_i11vpf52\\\\wave.vcd\\n[WaveBridge] ⚠ top 模块 no_such_top 没有找到源码：请在「项目设置…」里改 top，或添加定义它的 RTL / filelist。\\n[WaveBridge] --no-browser 只做解析/建会话；加 --exe 或去掉 --no-browser 才会打开界面。\\n'}"
+    },
+    {
+      "name": "J06 `wavebridge convert --engines` lists the 5 tools with availability; on this machine all false and can.fsdb_to_vcd/vcd_to_fsdb false with actionable notes",
+      "ok": true,
+      "detail": "{'tools': {'fsdb2vcd': False, 'vcd2fsdb': False, 'fst2vcd': False, 'vcd2fst': False, 'ghw2vcd': False}, 'notes': ['FSDB 转换需要 Synopsys Verdi 的 fsdb2vcd / vcd2fsdb；未检测到。请安装 Verdi 并设置 VERDI_HOME（或 NOVAS_HOME），或设置 WAVEBRIDGE_FSDB2VCD / WAVEBRIDGE_VCD2FSDB 指向可执行文件。']}"
+    },
+    {
+      "name": "J07 `wavebridge convert <wave.vcd> --to fsdb` without any converter exits 1 with a clear error (未找到 / Verdi / WAVEBRIDGE_VCD2FSDB) on stderr",
+      "ok": true,
+      "detail": "{'code': 1, 'err': '未检测到。请安装 Verdi 并设置 VERDI_HOME（或 NOVAS_HOME），或设置 WAVEBRIDGE_FSDB2VCD / WAVEBRIDGE_VCD2FSDB 指向可执行文件。\\n  FST/GHW 转换需要 GTKWave 的 fst2vcd / vcd2fst / ghw2vcd；未检测到。请安装 GTKWave 并将 bin 目录加入 PATH，或设置 WAVEBRIDGE_FST2VCD / WAVEBRIDGE_VCD2FST / WAVEBRIDGE_GHW2VCD 指向可执行文件。\\n'}"
+    },
+    {
+      "name": "J08 `wavebridge project list --json` includes the projects created by this test (tb_only.f / files.f ones), with top/rtl_count/wave fields",
+      "ok": true,
+      "detail": "{'n': 8}"
+    },
+    {
+      "name": "J10 `wavebridge open <wave.vcd> --no-browser --json`: a standalone waveform file becomes a project (wave set, the RTL/top of the run next to it are picked up automatically)",
+      "ok": true,
+      "detail": "{'code': 0, 'run': {'top': 'tb', 'wave_file': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v14_e2e_i11vpf52\\\\wave.vcd'}, 'nsrc': 2, 'err': ''}"
+    },
+    {
+      "name": "J09 `wavebridge --version` prints v0.14.x",
+      "ok": true,
+      "detail": "WaveBridge 0.17.0"
+    }
+  ],
+  "info": {
+    "url": "http://127.0.0.1:8765/",
+    "conv_url": "http://127.0.0.1:8792/",
+    "fixture": "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v14_e2e_i11vpf52",
+    "blank": "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v14_blank_emngrnjc"
+  },
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 400 (Bad Request) @ http://127.0.0.1:8765/api/project/update"
+  ],
+  "known_pending_console": [],
+  "page_errors": [],
+  "screenshots": [
+    "97-v14-project-modal.png",
+    "98-v14-missing-module.png",
+    "104-v14-hier-set-top-menu.png",
+    "99-v14-convert-modal.png",
+    "100-v14-convert-ok.png"
+  ]
+}

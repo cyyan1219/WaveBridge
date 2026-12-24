@@ -1,0 +1,513 @@
+{
+  "generated_at": "2026-12-24 13:18:10",
+  "elapsed_s": 51.9,
+  "total": 99,
+  "passed": 99,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 body = editor surface: background rgb(30,30,30), primary text rgb(212,212,212)",
+      "ok": true,
+      "detail": "{'_w': 1600, '_h': 960, '_top': 0, '_bottom': 960, '_left': 0, '_right': 1600, 'backgroundColor': 'rgb(30, 30, 30)', 'color': 'rgb(212, 212, 212)'}"
+    },
+    {
+      "name": "A02 .app is flat #1e1e1e: backgroundColor rgb(30,30,30) and backgroundImage none (no radial glow)",
+      "ok": true,
+      "detail": "{'_w': 1600, '_h': 960, '_top': 0, '_bottom': 960, '_left': 0, '_right': 1600, 'backgroundColor': 'rgb(30, 30, 30)', 'backgroundImage': 'none'}"
+    },
+    {
+      "name": "A03 v0.13: .topbar + brand row removed (0 of .topbar/.brand/.brand-sub), workbench starts right under the 26px menubar (gained the 36px row)",
+      "ok": true,
+      "detail": "{'topbar': 0, 'brand': 0, 'barH': 26, 'wrH': 912}"
+    },
+    {
+      "name": "A04 #menubar = flat accent-washed menu bar: height 24–28px (26), no gradient",
+      "ok": true,
+      "detail": "{'_w': 1600, '_h': 26, '_top': 0, '_bottom': 26, '_left': 0, '_right': 1600, 'backgroundColor': 'rgba(94, 230, 168, 0.07)', 'height': '26px', 'backgroundImage': 'none'}"
+    },
+    {
+      "name": "A05 menu items: 12px #cccccc text on the title bar, hit height = 26px; #btn-side/#btn-help live in the menubar right cluster (no #btn-log/#btn-theme)",
+      "ok": true,
+      "detail": "{'text': '文件', 'color': 'rgb(204, 204, 204)', 'h': 25, 'bg': 'rgba(0, 0, 0, 0)'}"
+    },
+    {
+      "name": "A06 v0.13: run meta (project › run · status) + timescale chip + side/help sit INSIDE the 26px menubar at the far right, after the menus, inside the viewport",
+      "ok": true,
+      "detail": "{'menus': [46, 86, 126, 166, 206], 'right': {'l': 1219, 'r': 1594, 't': 0, 'b': 25, 'w': 375, 'h': 25}, 'runMeta': {'l': 1276, 'r': 1438, 't': 0, 'b': 25, 'w': 162, 'h': 25}, 'proj': 'counter', 'badge': 'PASS', 'chip': {'l': 1444, 'r': 1540, 't': 3, 'b': 23, 'w': 96, 'h': 20}, 'ts': '1ps', 'side': {'l': 1544, 'r': 1568, 't': 2, 'b': 24, 'w': 24, 'h': 22}, 'help': {'l': 1570, 'r': 1594, 't': 2, 'b': 24, 'w': 24, 'h': 22}, 'bar': {'l': 0, 'r': 1600, 't': 0, 'b': 26, 'w': 1600, 'h': 26}, 'vw': 1600"
+    },
+    {
+      "name": "A07 .tree-panel = sidebar: rgb(37,37,38), flat, radius ≤ 6px, no glow",
+      "ok": true,
+      "detail": "{'_w': 264, '_h': 383, '_top': 26, '_bottom': 409, '_left': 0, '_right': 264, 'backgroundColor': 'rgb(37, 37, 38)', 'backgroundImage': 'none', 'borderRadius': '0px', 'boxShadow': 'none'}"
+    },
+    {
+      "name": "A08 .source-panel = editor: rgb(30,30,30), flat, radius ≤ 6px, no glow",
+      "ok": true,
+      "detail": "{'_w': 1329, '_h': 383, '_top': 26, '_bottom': 409, '_left': 271, '_right': 1600, 'backgroundColor': 'rgb(30, 30, 30)', 'backgroundImage': 'none', 'borderRadius': '0px', 'boxShadow': 'none'}"
+    },
+    {
+      "name": "A09 .wave-panel = #1e1e1e, .wave-head = flat accent wash, both flat, no glow",
+      "ok": true,
+      "detail": "({'_w': 1600, '_h': 522, '_top': 416, '_bottom': 938, '_left': 0, '_right': 1600, 'backgroundColor': 'rgb(30, 30, 30)', 'backgroundImage': 'none', 'borderRadius': '0px', 'boxShadow': 'none'}, {'_w': 1600, '_h': 36, '_top': 446, '_bottom': 482, '_left': 0, '_right': 1600, 'backgroundColor': 'rgba(94, 230, 168, 0.1)', 'backgroundImage': 'none'})"
+    },
+    {
+      "name": "A10 every .panel: box-shadow none (no 0 0 Npx glow), border-radius ≤ 6px",
+      "ok": true,
+      "detail": "[{'id': 'tree-panel', 'shadow': 'none', 'radius': '0px'}, {'id': 'source-panel', 'shadow': 'none', 'radius': '0px'}, {'id': 'wave-panel', 'shadow': 'none', 'radius': '0px'}]"
+    },
+    {
+      "name": "A11 no gradient / glow left in the key backgrounds: .workbench, .tree-search, .code-scroll, .wave-body, .side-panel computed backgroundImage == none",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A12 #dock-tabs = flat accent-washed bottom panel tab strip: height ≤ 34px (30), no gradient",
+      "ok": true,
+      "detail": "{'_w': 1600, '_h': 30, '_top': 416, '_bottom': 446, '_left': 0, '_right': 1600, 'backgroundColor': 'rgba(94, 230, 168, 0.1)', 'backgroundImage': 'none', 'height': '30px'}"
+    },
+    {
+      "name": "A13 active dock tab: solid accent pill with ink text (WCAG ≥ 4.5), full 30px height, no legacy underline pseudo-element",
+      "ok": true,
+      "detail": "{'color': 'rgb(4, 21, 14)', 'bg': 'rgb(94, 230, 168)', 'shadow': 'none', 'h': 29, 'after': 'none'}"
+    },
+    {
+      "name": "A14 inactive dock tab: secondary #9d9d9d text, transparent background",
+      "ok": true,
+      "detail": "{'color': 'rgb(157, 157, 157)', 'bg': 'rgba(0, 0, 0, 0)'}"
+    },
+    {
+      "name": "A15 .wave-status = compact dark readout: 22–26px high, #252526, #cccccc text, 1px #2d2d30 top border",
+      "ok": true,
+      "detail": "{'_w': 1600, '_h': 24, '_top': 914, '_bottom': 938, '_left': 0, '_right': 1600, 'backgroundColor': 'rgb(37, 37, 38)', 'height': '24px', 'color': 'rgb(204, 204, 204)', 'borderTopColor': 'rgb(45, 45, 48)'}"
+    },
+    {
+      "name": "A16 .bottombar = v0.11 accent status bar: solid emerald background, ink text #04150e, height ≤ 28px (22), accent top border",
+      "ok": true,
+      "detail": "{'_w': 1600, '_h': 22, '_top': 938, '_bottom': 960, '_left': 0, '_right': 1600, 'backgroundColor': 'rgb(94, 230, 168)', 'height': '22px', 'color': 'rgb(4, 21, 14)', 'borderTopColor': 'rgb(94, 230, 168)'}"
+    },
+    {
+      "name": "A17 status bar keeps #index-engine + #app-version readable in ink on the accent bar",
+      "ok": true,
+      "detail": "{'engine': 'index: pyslang', 'ec': 'rgb(4, 21, 14)', 'ver': 'v0.16.0', 'vc': 'rgb(4, 21, 14)'}"
+    },
+    {
+      "name": "A18 status bar help button (#bb-help) is an ink-on-translucent-black chip inside the accent bar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A19 tree selected row = v0.11 accent selection: rgba(94,230,168,0.22) wash with #ffffff text",
+      "ok": true,
+      "detail": "{'cls': 'tree-scope-head tree-inst is-open has-added is-selected', 'bg': 'rgba(94, 230, 168, 0.22)', 'color': 'rgb(255, 255, 255)', 'radius': '0px'}"
+    },
+    {
+      "name": "A20 panel header rows: 30px, flat accent wash rgba(94,230,168,0.10), 1px accent divider rgba(94,230,168,0.35)",
+      "ok": true,
+      "detail": "{'_w': 264, '_h': 30, '_top': 26, '_bottom': 56, '_left': 0, '_right': 264, 'backgroundColor': 'rgba(94, 230, 168, 0.1)', 'height': '30px', 'borderBottomColor': 'rgba(94, 230, 168, 0.35)'}"
+    },
+    {
+      "name": "A21 unselected tree scope names: #cccccc, regular (500) weight, 11.5px (selected rows lift to #ffffff)",
+      "ok": true,
+      "detail": "{'_w': 18, '_h': 17, '_top': 122, '_bottom': 138, '_left': 56, '_right': 74, 'color': 'rgb(204, 204, 204)', 'fontWeight': '500', 'fontSize': '11.5px'}"
+    },
+    {
+      "name": "A22 active source tab = v0.11 accent tab: 32px, soft accent wash rgba(94,230,168,0.16), 2px accent top edge, white text",
+      "ok": true,
+      "detail": "{'name': 'counter.vV', 'bg': 'rgba(94, 230, 168, 0.16)', 'btColor': 'rgb(94, 230, 168)', 'btWidth': '2px', 'color': 'rgb(255, 255, 255)', 'h': 32}"
+    },
+    {
+      "name": "A23 .source-tabs strip = #252526 tab rail (32px) above the #1e1e1e editor surface",
+      "ok": true,
+      "detail": "{'bg': 'rgb(37, 37, 38)', 'h': 32, 'panelBg': 'rgb(30, 30, 30)'}"
+    },
+    {
+      "name": "A24 inactive source tab: #2d2d30 strip, transparent top edge, secondary #9d9d9d text (≥2 tabs open)",
+      "ok": true,
+      "detail": "{'bg': 'rgb(45, 45, 48)', 'btColor': 'rgba(0, 0, 0, 0)', 'color': 'rgb(157, 157, 157)'}"
+    },
+    {
+      "name": "A25 editor surface: .code-scroll flat rgb(30,30,30); code text rgb(212,212,212); gutter numbers #858585 on transparent",
+      "ok": true,
+      "detail": "({'_w': 1329, '_h': 271, '_top': 112, '_bottom': 383, '_left': 271, '_right': 1600, 'backgroundColor': 'rgb(30, 30, 30)', 'backgroundImage': 'none'}, {'_w': 584, '_h': 20, '_top': 118, '_bottom': 138, '_left': 319, '_right': 903, 'color': 'rgb(212, 212, 212)', 'fontSize': '12px'}, {'_w': 46, '_h': 20, '_top': 118, '_bottom': 138, '_left': 273, '_right': 319, 'color': 'rgb(133, 133, 133)', 'backgroundColor': 'rgba(0, 0, 0, 0)'})"
+    },
+    {
+      "name": "A26 VS Code Dark+ syntax: kw #569cd6, type #4ec9b0, string #ce9178, comment #6a9955, number #b5cea8",
+      "ok": true,
+      "detail": "{'kw': 'rgb(86, 156, 214)', 'type': 'rgb(78, 201, 176)', 'comment': 'rgb(106, 153, 85)', 'num': 'rgb(181, 206, 168)', 'str': None}"
+    },
+    {
+      "name": "A27 wave rows stay dense (36px for 8-bit q): #d4d4d4 name, value chip #2d2d30 with #3c3c3c border + 2px radius, #2d2d30 row hairlines",
+      "ok": true,
+      "detail": "{'name': 'rgb(212, 212, 212)', 'val': 'rgb(231, 231, 231)', 'valBg': 'rgb(45, 45, 48)', 'valBorder': 'rgb(60, 60, 60)', 'valRadius': '2px', 'rowBorder': 'rgb(45, 45, 48)', 'rowH': 36}"
+    },
+    {
+      "name": "A28 toolbar buttons are flat ghosts: transparent until hover, ≤ 2px radius, no shadow",
+      "ok": true,
+      "detail": "{'bg': 'rgba(0, 0, 0, 0)', 'radius': '2px', 'shadow': 'none', 'color': 'rgb(204, 204, 204)'}"
+    },
+    {
+      "name": "A29 v0.11: #btn-logic removed from the toolbar (逻辑运算 now lives in the row context menu); toolbar keeps flat ghost buttons",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A30 theme modal: 50% black scrim, #252526 card, radius ≤ 6, no glow, 1px gray border; 6 swatches",
+      "ok": true,
+      "detail": "{'scrim': 'rgba(0, 0, 0, 0.5)', 'bgi': 'none', 'cardBg': 'rgb(37, 37, 38)', 'cardRadius': '4px', 'cardShadow': 'rgba(0, 0, 0, 0.5) 0px 8px 32px 0px', 'border': 'rgb(69, 69, 69)', 'headBg': 'rgb(37, 37, 38)', 'headBgi': 'none', 'swBg': 'rgb(45, 45, 48)', 'swRadius': '3px', 'activeBorder': 'rgb(94, 230, 168)', 'activeShadow': 'none', 'prevBg': 'rgb(30, 30, 30)', 'prevBgi': 'none', 'swatches': 6}"
+    },
+    {
+      "name": "A31 theme modal internals: flat #252526 header + #2d2d30 swatch tiles (≤3px radius), active swatch outlined by the accent, preview flat #1e1e1e (no radial gradient)",
+      "ok": true,
+      "detail": "{'scrim': 'rgba(0, 0, 0, 0.5)', 'bgi': 'none', 'cardBg': 'rgb(37, 37, 38)', 'cardRadius': '4px', 'cardShadow': 'rgba(0, 0, 0, 0.5) 0px 8px 32px 0px', 'border': 'rgb(69, 69, 69)', 'headBg': 'rgb(37, 37, 38)', 'headBgi': 'none', 'swBg': 'rgb(45, 45, 48)', 'swRadius': '3px', 'activeBorder': 'rgb(94, 230, 168)', 'activeShadow': 'none', 'prevBg': 'rgb(30, 30, 30)', 'prevBgi': 'none', 'swatches': 6}"
+    },
+    {
+      "name": "A32 --accent drives the v0.11 skin: azure → source tab edge rgb(76,201,240), dock tab & status bar solid azure with ink #031e29, theme apply button azure, active swatch outline",
+      "ok": true,
+      "detail": "{'accent': '#4cc9f0', 'tabEdge': 'rgb(76, 201, 240)', 'dockBg': 'rgb(76, 201, 240)', 'dockColor': 'rgb(3, 30, 41)', 'barBg': 'rgb(76, 201, 240)', 'barColor': 'rgb(3, 30, 41)', 'applyBg': 'rgb(76, 201, 240)', 'swBorder': 'rgb(76, 201, 240)'}"
+    },
+    {
+      "name": "A33 reset → emerald again (#5ee6a8) and modal closed with no residue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A34 help modal: #252526 card, flat #252526 header, radius ≤ 6, no glow, list text #cccccc",
+      "ok": true,
+      "detail": "{'bg': 'rgb(37, 37, 38)', 'radius': '4px', 'shadow': 'rgba(0, 0, 0, 0.5) 0px 8px 32px 0px', 'liColor': 'rgb(204, 204, 204)', 'headBg': 'rgb(37, 37, 38)', 'headBgi': 'none'}"
+    },
+    {
+      "name": "A35 logic modal fields: input #3c3c3c (≤2px radius), signal list flat #1e1e1e, operator buttons #333333 flat, card #252526",
+      "ok": true,
+      "detail": "{'inputBg': 'rgb(60, 60, 60)', 'inputRadius': '2px', 'inputColor': 'rgb(231, 231, 231)', 'sigBg': 'rgb(30, 30, 30)', 'sigRadius': '2px', 'cardBg': 'rgb(37, 37, 38)', 'opBg': 'rgb(51, 51, 51)', 'opRadius': '2px'}"
+    },
+    {
+      "name": "A36 context menu: #252526, 4px radius, soft shadow only (no glow), 25px items, #cccccc text",
+      "ok": true,
+      "detail": "{'bg': 'rgb(37, 37, 38)', 'radius': '4px', 'shadow': 'rgba(0, 0, 0, 0.48) 0px 4px 16px 0px', 'itemColor': 'rgb(204, 204, 204)', 'itemH': 25, 'items': 15}"
+    },
+    {
+      "name": "B01 primary text contrast ≥ 7:1: .row-name / .row-val / .panel-title / .code-line .lc / .ctx-item / .tree-scope-name",
+      "ok": true,
+      "detail": "{'.row-name': 9.28, '.row-val': 11.1, '.panel-title': 8.23, '.code-line .lc': 11.25, '.ctx-item': 9.54, '.tree-scope-name': 8.95}"
+    },
+    {
+      "name": "B02 secondary text contrast ≥ 4.5:1: row-scope/width/l2, source-meta, accent status bar (ink) + help chip, gutter numbers, comment, cursor/ts/brand chips",
+      "ok": true,
+      "detail": "{'.row-scope': 6.71, '.row-width': 6.71, '.row-l2': 5.07, '.source-meta': 6.15, '.bottombar': 11.94, '.sb-k': 5.65, '.colh-sub': 6.15, '.colh-val': 10.38, '.code-line .ln': 4.52, '.syn-comment': 5, '.cur-k': 6.15, '.ts-k': 7.01, '.bb-engine': 11.94, '.bb-brand': 11.94, '.bb-help': 8.77}"
+    },
+    {
+      "name": "B03 secondary contrast holds with the menu closed: .row-scope / .sb-k / status-bar chips / visible panel feet / inactive source tab ≥ 4.5",
+      "ok": true,
+      "detail": "{'.ctx-item': None, '.source-tab': 10.48, '.row-scope': 6.71, '.sb-k': 5.65, '.bb-engine': 11.94, '.tree-foot': 5.65, '.source-foot': 6.15}"
+    },
+    {
+      "name": "B04 help modal: list items / title ≥ 7:1, note / section headings ≥ 4.5:1",
+      "ok": true,
+      "detail": "{'.help-list li': 9.54, '.modal-title': 12.38, '.help-note': 6.15, '.help-col h4': 5.65}"
+    },
+    {
+      "name": "B05 logic dialog: labels / desc / signal names / input / operators ≥ 7:1; path / width / preview / hint ≥ 4.5:1",
+      "ok": true,
+      "detail": "{'.logic-desc': 9.54, '.logic-sec-title': 9.54, '.logic-sig-name': 10.83, '.logic-alias-name': 8.52, '.logic-label': 9.54, '.logic-input': 8.92, '.logic-op': 10.22, '.logic-sig-path': 4.94, '.logic-sig-width': 4.94, '.logic-alias-path': 6.15, '.logic-preview': 8.13, '.logic-hint': 5.65}"
+    },
+    {
+      "name": "B06 theme modal text ≥ 4.5:1 on #252526 / #2d2d30: section titles, swatch names + hex, descriptions, preview rows, footnote",
+      "ok": true,
+      "detail": "{'.theme-sec-title': 5.65, '.theme-swatch-name': 12.2, '.theme-swatch-hex': 5.95, '.theme-sec-desc': 5.65, '.theme-preview-row-name': 6.53, '.theme-preview-row-val': 8.52, '.theme-note': 5.65}"
+    },
+    {
+      "name": "C01 1600×960: document scrollWidth == 1600 and scrollHeight == 960 (no page overflow)",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 960, 'iw': 1600, 'ih': 960, 'tree': [0, 26, 264, 409], 'src': [271, 26, 1600, 409], 'wave': [0, 416, 1600, 938], 'bb': [938, 960], 'cols': ['264px', '7px', '1329px', '0px'], 'colCount': 4, 'sideHidden': True, 'topbarH': 0, 'menubarH': 26}"
+    },
+    {
+      "name": "C02 workbench is still the 4-column grid with the sidebar closed (4 tracks, last = 0px); #side-panel hidden",
+      "ok": true,
+      "detail": "['264px', '7px', '1329px', '0px']"
+    },
+    {
+      "name": "C03 default panes inside the viewport: tree + source in row 1 side by side, wave spans the full width below, all bottoms above the status bar",
+      "ok": true,
+      "detail": "{'sw': 1600, 'sh': 960, 'iw': 1600, 'ih': 960, 'tree': [0, 26, 264, 409], 'src': [271, 26, 1600, 409], 'wave': [0, 416, 1600, 938], 'bb': [938, 960], 'cols': ['264px', '7px', '1329px', '0px'], 'colCount': 4, 'sideHidden': True, 'topbarH': 0, 'menubarH': 26}"
+    },
+    {
+      "name": "C04 #wave-panel height > 300px at 1600×960 (with 3 rows + source open)",
+      "ok": true,
+      "detail": "522"
+    },
+    {
+      "name": "C05 v0.13 single compact bar: no .topbar (0px), menubar 26px; the 36px brand row is not reserved anymore",
+      "ok": true,
+      "detail": "(0, 26)"
+    },
+    {
+      "name": "C06 collapsed dock: .is-wave-collapsed, only the 30px tab strip remains, top row grows ≥ 600px, strip sits on the status bar, no overflow",
+      "ok": true,
+      "detail": "{'cls': True, 'waveH': 30, 'treeH': 882, 'tabsH': 30, 'tabsBottom': 938, 'waveBottom': 938, 'bbTop': 938, 'docSW': 1600, 'info': '波形 3 行 · 游标 A 60000 ps'}"
+    },
+    {
+      "name": "C07 clicking a dock tab in collapsed mode expands the dock again (wave > 300) and opens that sheet",
+      "ok": true,
+      "detail": "{'collapsed': False, 'waveH': 522, 'sheet': 'compile'}"
+    },
+    {
+      "name": "C08 no radial-gradient on .app / .wave-empty / .code-scroll / .menubar / .panel, and zero visible radial-gradient backgrounds anywhere in the app",
+      "ok": true,
+      "detail": "{'.app': ['none', 'rgb(30, 30, 30)'], '.wave-empty': ['none', 'rgb(30, 30, 30)'], '.code-scroll': ['none', 'rgb(30, 30, 30)'], '.menubar': ['none', 'rgba(94, 230, 168, 0.07)'], '.panel': ['none', 'rgb(37, 37, 38)'], 'grads': 0}"
+    },
+    {
+      "name": "D01 screenshot 66-vscode-main.png written (VS Code main view: rows + source + wave sheet, no sidebar)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D02 信号追踪 sheet renders under the new skin: ≥ 2 candidate cards, 1 best, source jumped to counter.v:45",
+      "ok": true,
+      "detail": "{'cards': 4, 'best': 1, 'active': '45            q    <= q_next;', 'sheet': 'trace'}"
+    },
+    {
+      "name": "D03 trace cards are flat ≤2px-radius cards with no glow: best origin = accent-tinted card + accent left edge, other candidates #252526",
+      "ok": true,
+      "detail": "{'bg': 'rgba(94, 230, 168, 0.055)', 'radius': '2px', 'shadow': 'none', 'border': 'rgba(94, 230, 168, 0.5)', 'otherBg': 'rgb(37, 37, 38)', 'sumBg': 'rgb(37, 37, 38)', 'sumRadius': '2px'}"
+    },
+    {
+      "name": "D04 screenshot 67-vscode-source.png written (source + 信号追踪 trace sheet, VS Code skin)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D05 screenshot 70-vscode-collapsed.png written (dock collapsed to the 30px tab strip)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E01 sidebar is flat #1e1e1e (no card, no glow, no radius), hidden before opening, 1px #3c3c3c left divider",
+      "ok": true,
+      "detail": "{'exists': True, 'hidden': True, 'bg': 'rgb(30, 30, 30)', 'bgi': 'none', 'radius': '0px', 'shadow': 'none', 'borderLeft': 'rgb(60, 60, 60)', 'borderWidth': '1px'}"
+    },
+    {
+      "name": "E02 opening the sidebar (#btn-side) AUTO-STARTS PowerShell: state.term.id set + alive in ≤ 4s, no extra click",
+      "ok": true,
+      "detail": "{'dt': 0.05, 'st': {'id': 'tedaf91c548', 'alive': True, 'shell': 'powershell.exe', 'cwd': 'D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter'}}"
+    },
+    {
+      "name": "E03 sidebar appears right-aligned at ~440px, own grid column (wave shrinks > 350px), content fits the viewport",
+      "ok": true,
+      "detail": "{'w': 440, 'right': 1600, 'wave': (1600, 1160)}"
+    },
+    {
+      "name": "E04 terminal is shown immediately: #term-main visible & full height, #term-start hidden, no splash card, starting line cleared",
+      "ok": true,
+      "detail": "{'mainH': 882, 'out': ''}"
+    },
+    {
+      "name": "E05 no splash-card leftovers (#term-start-ico / -title / -sub / -note), no 发送 button, no bottom .term-foot status bar; header keeps 新窗口 / 停止 / ✕ (#term-status hidden text is in the header)",
+      "ok": true,
+      "detail": "{'ico': 0, 'title': 0, 'sub': 0, 'note': 0, 'send': 0, 'foot': 0, 'statusBar': 1, 'stop': 1, 'newWin': 1, 'close': 1, 'btns': [{'id': 'term-pty-toggle', 't': '交互终端', 'hidden': False, 'w': 60, 'h': 22}, {'id': 'side-new-window', 't': '新窗口', 'hidden': False, 'w': 49, 'h': 22}, {'id': 'term-stop', 't': '停止', 'hidden': False, 'w': 38, 'h': 22}, {'id': 'side-close', 't': '', 'hidden': False, 'w': 24, 'h': 24}, {'id': 'term-pty-retry', 't': '重试', 'hidden': False, 'w': 0, 'h': 0}, {'id': 'term-start-bt"
+    },
+    {
+      "name": "E06 header is one minimal 30px row: 终端 + PowerShell, small 交互终端/新窗口/停止 buttons (v0.13 adds 交互终端), ✕, green status dot (no glow), status text hidden in header; no big copy",
+      "ok": true,
+      "detail": "{'h': 30, 'bg': 'rgb(37, 37, 38)', 'bgi': 'none', 'name': '终端', 'sub': 'PowerShell', 'stopText': '停止', 'stopVisible': True, 'dotBg': 'rgb(63, 185, 80)', 'dotShadow': 'none', 'status': '运行中', 'closeTxt': '', 'bigText': []}"
+    },
+    {
+      "name": "E07 terminal look: #term-out monospace 11–13px, line-height 1.4–1.6, #cccccc on #1e1e1e, flat; input is borderless/transparent, white, same mono font",
+      "ok": true,
+      "detail": "{'font': '\"Cascadia Mono\", \"JetBrains Mono\", SFMono-Regular, \"SF Mono\", Consolas, \"Liberation Mono\", Menlo, \"Noto Sans Mono CJK SC\", monospace', 'fs': '12.5px', 'lh': '18.75px', 'color': 'rgb(204, 204, 204)', 'bg': 'rgb(30, 30, 30)', 'bgi': 'none', 'pad': '8px 12px 6px', 'inputBg': 'rgba(0, 0, 0, 0)', 'inputColor': 'rgb(255, 255, 255)', 'inputBorder': '0px', 'inputFont': '\"Cascadia Mono\", \"JetBrains Mono\", SFMono-Regular, \"SF Mono\", Consolas, \"Liberation Mono\", Menlo, \"Noto Sans Mono CJK SC\", mo"
+    },
+    {
+      "name": "E08 prompt shows PS + short cwd (…\\examples\\counter, full path in title); #term-cwd carries the run's project dir evidencing the real cwd",
+      "ok": true,
+      "detail": "{'prompt': 'PS …\\\\examples\\\\counter>', 'cwd': '…\\\\examples\\\\counter', 'cwdTitle': 'D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter'}"
+    },
+    {
+      "name": "E09 Enter runs the command: output shows PS <cwd>> echo + real PowerShell output v10-term-ok",
+      "ok": true,
+      "detail": "{'out': 'PS …\\\\examples\\\\counter> Write-Output \"v10-term-ok\"\\n', 'echo': {'full': 'PS …\\\\examples\\\\counter> Write-Output \"v10-term-ok\"\\n', 'prompt': 'PS …\\\\examples\\\\counter> ', 'promptColor': 'rgb(86, 156, 214)', 'color': 'rgb(255, 255, 255)', 'text': 'Write-Output \"v10-term-ok\"\\n'}}"
+    },
+    {
+      "name": "E10 echo colours: blue prompt (#569cd6) + white command text (#ffffff) on the terminal background",
+      "ok": true,
+      "detail": "{'full': 'PS …\\\\examples\\\\counter> Write-Output \"v10-term-ok\"\\n', 'prompt': 'PS …\\\\examples\\\\counter> ', 'promptColor': 'rgb(86, 156, 214)', 'color': 'rgb(255, 255, 255)', 'text': 'Write-Output \"v10-term-ok\"\\n'}"
+    },
+    {
+      "name": "E11 system lines are dim grey (#9d9d9d) — no verbose banner, no green 'WaveBridge 终端' intro text in the output",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "E12 arithmetic command 1 + 2 returns 3 from the real PowerShell session (no fake client-side eval)",
+      "ok": true,
+      "detail": "ounter> Write-Output \"v10-term-ok\"\nPS …\\examples\\counter> 1 + 2\nv10-term-ok\r\n3\r\n"
+    },
+    {
+      "name": "E12b screenshot 68-vscode-terminal.png written (auto-started terminal with two real command round-trips, VS Code skin)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E13 ↑ recalls the last command from history (1 + 2) into #term-input",
+      "ok": true,
+      "detail": "1 + 2"
+    },
+    {
+      "name": "E14 ↓ returns to an empty prompt after the newest history entry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E15 Ctrl+L clears the screen only (session stays alive, output empty, prompt/input still usable)",
+      "ok": true,
+      "detail": "{'out': '', 'scroll': 0}"
+    },
+    {
+      "name": "E16 the cleared terminal keeps working: new command 1 + 1 after Ctrl+L prints 2",
+      "ok": true,
+      "detail": "PS …\\examples\\counter> 1 + 1\n2\r\n"
+    },
+    {
+      "name": "E18 closing the terminal hides the panel and restores the wave width, while PowerShell stays alive (same id)",
+      "ok": true,
+      "detail": "{'hidden': True, 'alive': True, 'id': 'tedaf91c548', 'waveW': 1600, 'active': False}"
+    },
+    {
+      "name": "E19 reopening the sidebar shows the SAME session (same id, alive) with its output intact (1 + 1 → 2 still there)",
+      "ok": true,
+      "detail": "{'hidden': False, 'id': 'tedaf91c548', 'alive': True, 'out': 'PS …\\\\examples\\\\counter> 1 + 1\\n2\\r\\n', 'mainHidden': False, 'status': '运行中'}"
+    },
+    {
+      "name": "E20 the reattached session still executes commands (reattached-ok arrives)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E21 停止 ends the session: id=null, alive=false, output adds 「会话已结束」, header dot grey + 停止 hidden, status 已停止",
+      "ok": true,
+      "detail": "{'id': None, 'alive': False, 'outTail': 'amples\\\\counter> Write-Output \"reattached-ok\"\\nreattached-ok\\r\\n\\n[PowerShell 会话已结束]\\n', 'startHidden': False, 'startH': 26, 'msg': '会话已结束', 'btn': '重新启动', 'btnVisible': True, 'btnH': 22, 'stopHidden': True, 'status': '已停止', 'dot': 'rgb(110, 118, 129)', 'mainHidden': False}"
+    },
+    {
+      "name": "E22 after stop only a small one-line retry bar appears under the output (#term-start 22–30px, button 重新启动 ≤ 26px high) — terminal text stays visible, not wiped by a splash card",
+      "ok": true,
+      "detail": "{'id': None, 'alive': False, 'outTail': 'amples\\\\counter> Write-Output \"reattached-ok\"\\nreattached-ok\\r\\n\\n[PowerShell 会话已结束]\\n', 'startHidden': False, 'startH': 26, 'msg': '会话已结束', 'btn': '重新启动', 'btnVisible': True, 'btnH': 22, 'stopHidden': True, 'status': '已停止', 'dot': 'rgb(110, 118, 129)', 'mainHidden': False}"
+    },
+    {
+      "name": "E23 start failure: one inline error line (启动 PowerShell 失败：stub-fail) + 「重试」 button, red dot, alive=false — no modal, no toast required",
+      "ok": true,
+      "detail": "{'outTail': ' 1\\n2\\r\\nPS …\\\\examples\\\\counter> Write-Output \"reattached-ok\"\\nreattached-ok\\r\\n\\n[PowerShell 会话已结束]\\n启动 PowerShell 失败：stub-fail\\n', 'alive': False, 'id': None, 'msg': '启动失败', 'btn': '重试', 'startHidden': False, 'status': '启动失败', 'dot': 'rgb(244, 135, 113)'}"
+    },
+    {
+      "name": "E24 clicking 重试 restores the API and starts a NEW session (new id ≠ old id, alive, retry bar hidden, 停止 back, 运行中)",
+      "ok": true,
+      "detail": "{'id': 't93c3a8d3bf', 'alive': True, 'same': False, 'startHidden': True, 'status': '运行中', 'stopHidden': False, 'outTail': 'attached-ok\\r\\n\\n[PowerShell 会话已结束]\\n启动 PowerShell 失败：stub-fail\\n'}"
+    },
+    {
+      "name": "E25 the retried session executes commands (retry-ok arrives in #term-out)",
+      "ok": true,
+      "detail": "owerShell 失败：stub-fail\nPS …\\examples\\counter> Write-Output \"retry-ok\"\nretry-ok\r\n"
+    },
+    {
+      "name": "E26 新窗口 calls /api/term/window (stubbed) and reports the opened window with its cwd",
+      "ok": true,
+      "detail": "已在独立窗口打开 PowerShell（工作目录：X:\\demo）"
+    },
+    {
+      "name": "E27 terminal text contrast on #1e1e1e: .term-out / .term-input ≥ 7:1, prompt + side labels ≥ 4.5:1",
+      "ok": true,
+      "detail": "{'.term-out': 10.38, '.term-input': 16.67, '.term-prompt': 5.65, '.side-name': 9.54, '.side-sub': 5.65, '.term-status': 5.65}"
+    },
+    {
+      "name": "E28 with the terminal open: document scrollWidth == 1600 and the panel bottom is inside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E29 closing the sidebar after retry keeps the new session alive (id kept) and restores the 4-column grid (last track 0px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F01 日志 opens as a docked sheet in the new skin (wave head/body hidden, log lines rendered, #dock-tab-log active)",
+      "ok": true,
+      "detail": "{'sheet': 'log', 'docked': True, 'waveHead': 'none', 'waveBody': 'none', 'lines': 13, 'text': '1==== WaveBridge compile (iverilog) ====2$ D:\\\\program\\\\iveril', 'bg': 'rgb(30, 30, 30)', 'tabs': ['dock-tab-log']}"
+    },
+    {
+      "name": "F02 log sheet text ≥ 4.5:1 on the dark VS Code surface (.log-text / .log-n / .log-meta / .chk)",
+      "ok": true,
+      "detail": "{'.log-text': 10.38, '.log-n': 6.15, '.log-meta': 6.15, '.chk': 10.38, '.log-line.is-error .log-text': None, '.uvm-label': None}"
+    },
+    {
+      "name": "F03 edit mode uses the VS Code editor surface: #code-editor-wrap #1e1e1e, monospace text #d4d4d4 (live overlay) with accent caret; plain mode = #d4d4d4 textarea",
+      "ok": true,
+      "detail": "{'live': True, 'wrapBg': 'rgb(30, 30, 30)', 'taBg': 'rgba(0, 0, 0, 0)', 'color': 'rgba(0, 0, 0, 0)', 'caret': 'rgb(94, 230, 168)', 'font': '\"Cascadia Mono\", \"JetBrains Mono\", SFMono-Regular, \"SF Mono\", Consolas, \"Liberation Mono\", Menlo, \"Noto Sans Mono CJK SC\", monospace', 'hlBg': 'rgb(30, 30, 30)', 'hlColor': 'rgb(212, 212, 212)', 'visibleText': '// -------------------------------------'}"
+    },
+    {
+      "name": "F04 after leaving edit mode the editor is back to the read-only highlighted view (#code-view visible, #code-editor-wrap hidden)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G01 编译 sheet on 8771: all 195 compile.log lines rendered (numbering 1..195), NO 4000-line cap placeholder/.compile-more, sheet visible",
+      "ok": true,
+      "detail": "{'n': 195, 'meta': 'compile.log · 195 行 · 0 错误 / 35 警告', 'more': 0, 'warns': 34, 'links': 34, 'sheet': 'compile'}"
+    },
+    {
+      "name": "G02 compile lines keep level colours on the flat surface: ≥ 30 warnings highlighted, compile text #cccccc on #1e1e1e, numbers secondary",
+      "ok": true,
+      "detail": "{'warns': 34, 'bg': 'rgb(30, 30, 30)', 'lineColor': 'rgb(204, 204, 204)', 'numColor': 'rgb(157, 157, 157)'}"
+    },
+    {
+      "name": "G03 compile.log includes the WIDTHTRUNC warnings and error lines are not misdetected as errors (0 errors / 35 warnings in the meta)",
+      "ok": true,
+      "detail": "compile.log · 195 行 · 0 错误 / 35 警告"
+    },
+    {
+      "name": "G04 compile sheet contrast ≥ 4.5:1: normal text, numbers, warning text, sheet title/meta",
+      "ok": true,
+      "detail": "{'.compile-text': 8.84, '.compile-n': 6.87, '.compile-line.is-warn .compile-text': 8.84, '.sheet-title': 9.54, '.sheet-meta': 5.65, '.compile-line.is-error .compile-text': None}"
+    },
+    {
+      "name": "G05 compile sheet header/sheet body are flat VS Code colours (#252526 header, #1e1e1e body, no gradient)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G06 clicking a compile warning with a location jumps to that source line (tab opened, .code-line.is-active present)",
+      "ok": true,
+      "detail": "{'link_idx': 0, 'tabs': ['picorv32_uvm_pkg.svSV'], 'active': '621      if (c_lui) h++; if (c_auipc) h++; if (c_jal) h++; if (c_jalr) h++;', 'sheet': 'compile'}"
+    },
+    {
+      "name": "G07 screenshot 69-vscode-compile.png written (8771 picorv32 compile sheet in the VS Code skin)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "H01 zero pageerrors during the whole run",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "H02 zero unexpected console errors (favicon / HTTP resource lines ignored)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "H03 all five screenshots (66–70) written, > 20KB each, at 1600×960",
+      "ok": true,
+      "detail": "{'66-vscode-main.png': 114348, '67-vscode-source.png': 129634, '68-vscode-terminal.png': 129903, '69-vscode-compile.png': 214550, '70-vscode-collapsed.png': 100843}"
+    },
+    {
+      "name": "H04 screenshots are 1600×960 PNGs",
+      "ok": true,
+      "detail": "{'66-vscode-main.png': (1600, 960), '67-vscode-source.png': (1600, 960), '68-vscode-terminal.png': (1600, 960), '69-vscode-compile.png': (1600, 960), '70-vscode-collapsed.png': (1600, 960)}"
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "screenshots": [
+    "66-vscode-main.png",
+    "67-vscode-source.png",
+    "70-vscode-collapsed.png",
+    "68-vscode-terminal.png",
+    "69-vscode-compile.png"
+  ]
+}

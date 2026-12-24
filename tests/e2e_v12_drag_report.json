@@ -1,0 +1,463 @@
+{
+  "generated_at": "2026-12-24 13:31:06",
+  "elapsed_s": 16.5,
+  "url": "http://127.0.0.1:8781/",
+  "viewport": {
+    "width": 1600,
+    "height": 960
+  },
+  "total": 60,
+  "passed": 60,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 boot: app ready; source starts EMPTY (no activeFile/tab, #code-empty visible, 0 code lines)",
+      "ok": true,
+      "detail": "{'activeFile': None, 'tabCount': 0, 'empty': {'exists': True, 'display': 'flex', 'hidden': False, 'visible': True}, 'codeLines': 0}"
+    },
+    {
+      "name": "A02 #source-panel starts without the drop highlight and with a hidden #src-drop-hint pill",
+      "ok": true,
+      "detail": "{'text': '松开跳转到 ', 'display': 'none', 'warn': False, 'rect': {'x': 0, 'y': 0, 'w': 0, 'h': 0}, 'inside': False}"
+    },
+    {
+      "name": "A03 addSignalByPath adds all four rows (tb.clk, tb.dut.q, tb.en, tb.dut.q_next); all series loaded",
+      "ok": true,
+      "detail": "{'added': [True, True, True, True], 'rows': ['tb.clk', 'tb.dut.q', 'tb.en', 'tb.dut.q_next']}"
+    },
+    {
+      "name": "A04 tb.dut.q sig.src is usable and lands on the real declaration (file rtl/counter.v, line > 0, col present)",
+      "ok": true,
+      "detail": "{'file': 'rtl/counter.v', 'line': 16, 'col': 28, 'end_col': 29}"
+    },
+    {
+      "name": "A05 dynamic src for all four rows: tb.dut.q_next shares counter.v on a DIFFERENT line; tb.clk / tb.en have their own file:line",
+      "ok": true,
+      "detail": "{'q': {'file': 'rtl/counter.v', 'line': 16, 'col': 28, 'end_col': 29}, 'q_next': {'file': 'rtl/counter.v', 'line': 21, 'col': 21, 'end_col': 27}, 'clk': {'file': 'tb/tb.v', 'line': 12, 'col': 21, 'end_col': 24}, 'en': {'file': 'tb/tb.v', 'line': 14, 'col': 21, 'end_col': 23}}"
+    },
+    {
+      "name": "A06 tb.dut.q row is draggable=true, data-id matches wave.rows, and has .row-name + .row-main",
+      "ok": true,
+      "detail": "{'draggable': 'true', 'id': '2', 'path': 'tb.dut.q', 'name': 'q', 'hasMain': True, 'hasName': True}"
+    },
+    {
+      "name": "B01 during real mouse drag over #code-scroll: #source-panel gets .is-src-drop-target with a 2px dashed accent outline",
+      "ok": true,
+      "detail": "{'cls': 'panel source-panel is-src-drop-target', 'outline': {'style': 'dashed', 'width': '2px', 'color': 'rgb(94, 230, 168)'}}"
+    },
+    {
+      "name": "B02 hover pill #src-drop-hint is visible, inside the panel, not warn, and reads 「松开跳转到 rtl/counter.v:<q line>」",
+      "ok": true,
+      "detail": "{'text': '松开跳转到 rtl/counter.v:16', 'display': 'flex', 'warn': False, 'rect': {'x': 820.4921875, 'y': 100, 'w': 230.015625, 'h': 29}, 'inside': True}"
+    },
+    {
+      "name": "B03 native drag actually started from tb.dut.q: row has .is-dragging, audit sees effectAllowed=copyMove + row payload, dropdown effect=copy",
+      "ok": true,
+      "detail": "{'dragging': ['tb.dut.q'], 'starts': [{'row': 'tb.dut.q', 'rowId': '2', 'allowed': 'copyMove', 'types': ['application/x-wavebridge-row', 'text/plain']}], 'overs': [{'allowed': 'copyMove', 'effect': 'copy', 'types': ['text/plain', 'application/x-wavebridge-row']}, {'allowed': 'copyMove', 'effect': 'copy', 'types': ['text/plain', 'application/x-wavebridge-row']}]}"
+    },
+    {
+      "name": "B04 drop on the empty state opens rtl/counter.v: active tab = counter.v / src.file, tabCount=1, source.active.line = src.line",
+      "ok": true,
+      "detail": "{'active': {'file': 'rtl/counter.v', 'line': 16, 'col': 28, 'endCol': 29}, 'activeFile': 'rtl/counter.v', 'tab': {'file': 'rtl/counter.v', 'text': 'counter.vV'}, 'tabCount': 1}"
+    },
+    {
+      "name": "B05 exactly one .code-line.is-active, data-line = src.line, text is the q declaration (output reg … q), col/endCol match sig.src",
+      "ok": true,
+      "detail": "{'activeLine': {'data': '16', 'text': '16    output reg  [WIDTH-1:0] q,', 'cls': 'code-line is-active is-flash'}, 'active': {'file': 'rtl/counter.v', 'line': 16, 'col': 28, 'endCol': 29}}"
+    },
+    {
+      "name": "B06 reveal flash is visible: active line .is-flash + the q token .tok.is-flash on the active line",
+      "ok": true,
+      "detail": "[{'cls': 'code-line is-active is-flash', 'text': '16    output reg  [WIDTH-1:0] q,', 'tok': False}, {'cls': 'tok tok-port is-added is-flash', 'text': 'q', 'tok': True}]"
+    },
+    {
+      "name": "B07 after drop: highlight removed, pill hidden, .is-dragging cleared, row drop marks cleared, wave._dragRowId null",
+      "ok": true,
+      "detail": "{'hasTarget': False, 'hint': 'none', 'dragging': [], 'dragRowId': None}"
+    },
+    {
+      "name": "B08 empty state replaced by code: #code-empty is gone/hidden and #code-view has real code lines",
+      "ok": true,
+      "detail": "{'empty': {'exists': False, 'visible': False}, 'codeLines': 59}"
+    },
+    {
+      "name": "B09 audit: the native drop landed inside #code-view / #code-scroll with row payload = q id; lastDragResult records ok + file/line",
+      "ok": true,
+      "detail": "{'drop': {'target': 'code-empty-title', 'row': '2', 'types': ['text/plain', 'application/x-wavebridge-row'], 'effect': 'copy', 'inCodeView': True, 'inCodeScroll': True, 'inPanelHead': False, 'inSourceTabs': False}, 'lastDrag': {'ok': True, 'rowId': '2', 'path': 'tb.dut.q', 'file': 'rtl/counter.v', 'line': 16, 'derived': False, 'reason': 'ok', 'at': 1798090253525}}"
+    },
+    {
+      "name": "C01 hover over loaded code: highlight + pill reads 「松开跳转到 rtl/counter.v:<q_next line>」 (hint updates per row), q_next row is-dragging",
+      "ok": true,
+      "detail": "{'hint': {'text': '松开跳转到 rtl/counter.v:21', 'display': 'flex', 'warn': False, 'rect': {'x': 820.4921875, 'y': 100, 'w': 230.015625, 'h': 29}, 'inside': True}, 'outline': {'style': 'dashed', 'width': '2px', 'color': 'rgb(94, 230, 168)'}, 'dragging': ['tb.dut.q_next']}"
+    },
+    {
+      "name": "C02 screenshot 82-wave-drag-hover.png taken DURING the drag (mouse still down; highlight survives the screenshot)",
+      "ok": true,
+      "detail": "{'shot': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v27_shots\\\\82-wave-drag-hover.png', 'hasTargetAfterShot': True}"
+    },
+    {
+      "name": "C03 drop tb.dut.q_next → the active line switches to the q_next declaration (rtl/counter.v:<q_next line>) in the SAME counter.v tab",
+      "ok": true,
+      "detail": "{'active': {'file': 'rtl/counter.v', 'line': 21, 'col': 21, 'endCol': 27}, 'activeLine': {'data': '21', 'text': '21    reg  [WIDTH-1:0] q_next;', 'cls': 'code-line is-active is-flash'}, 'tabCount': 1}"
+    },
+    {
+      "name": "C04 the q declaration is no longer active: only q_next's line is .is-active; flash token q_next is visible (line is-flash)",
+      "ok": true,
+      "detail": "{'activeLines': ['21'], 'flash': [{'cls': 'code-line is-active is-flash', 'text': '21    reg  [WIDTH-1:0] q_next;', 'tok': False}, {'cls': 'tok tok-signal is-added is-flash', 'text': 'q_next', 'tok': True}]}"
+    },
+    {
+      "name": "C05 after q_next drop: no highlight, no toast (quiet success), lastDragResult.rowId = q_next id and reason ok",
+      "ok": true,
+      "detail": "{'lastDrag': {'ok': True, 'rowId': '3', 'path': 'tb.dut.q_next', 'file': 'rtl/counter.v', 'line': 21, 'derived': False, 'reason': 'ok', 'at': 1798090254617}, 'toasts': []}"
+    },
+    {
+      "name": "D01 tb.en hovered over a real point INSIDE #code-view (loaded code): highlight + pill 「松开跳转到 <tb.en src.file>:<en line>」; effectAllowed=copyMove/dropEffect=copy",
+      "ok": true,
+      "detail": "{'point': {'x': 651, 'y': 261.05, 'inCodeView': True, 'target': 'code-line'}, 'hint': {'text': '松开跳转到 tb/tb.v:14', 'display': 'flex', 'warn': False, 'rect': {'x': 841.3046875, 'y': 100, 'w': 188.390625, 'h': 29}, 'inside': True}, 'enters': [{'allowed': 'copyMove', 'effect': 'copy', 'types': ['text/plain', 'application/x-wavebridge-row']}, {'allowed': 'copyMove', 'effect': 'copy', 'types': ['text/plain', 'application/x-wavebridge-row']}]}"
+    },
+    {
+      "name": "D02 drop tb.en → jumps to its OWN file/line (tb/tb.v:<en line>); active tab switches to tb.v; source.activeFile = <en src.file>",
+      "ok": true,
+      "detail": "{'active': {'file': 'tb/tb.v', 'line': 14, 'col': 21, 'endCol': 23}, 'tab': {'file': 'tb/tb.v', 'text': 'tb.vV'}, 'openFiles': ['rtl/counter.v', 'tb/tb.v']}"
+    },
+    {
+      "name": "D03 tb.en active line text contains the en declaration (reg … en), exactly one active line, flash token en visible",
+      "ok": true,
+      "detail": "{'activeLine': {'data': '14', 'text': '14    reg              en;', 'cls': 'code-line is-active is-flash'}, 'flash': [{'cls': 'code-line is-active is-flash', 'text': '14    reg              en;', 'tok': False}, {'cls': 'tok tok-signal is-added is-flash', 'text': 'en', 'tok': True}]}"
+    },
+    {
+      "name": "D04 tb.en jump is a different location from tb.dut.q / q_next (different file and different line)",
+      "ok": true,
+      "detail": "{'en': ['tb/tb.v', 14], 'q': ['rtl/counter.v', 16], 'q_next': ['rtl/counter.v', 21]}"
+    },
+    {
+      "name": "D05 audit: the tb.en drop really targeted an element inside #code-view; afterward highlight removed, hint hidden, q/q_next lines not active",
+      "ok": true,
+      "detail": "{'drop': {'target': 'code-line', 'row': '*', 'types': ['text/plain', 'application/x-wavebridge-row'], 'effect': 'copy', 'inCodeView': True, 'inCodeScroll': True, 'inPanelHead': False, 'inSourceTabs': False}, 'hasTarget': False}"
+    },
+    {
+      "name": "E01 drop target on #source-tabs: hover still accepted + highlighted, pill reads 「松开跳转到 <tb.clk src.file>:<clk line>」",
+      "ok": true,
+      "detail": "{'hint': {'text': '松开跳转到 tb/tb.v:12', 'display': 'flex', 'warn': False, 'rect': {'x': 841.3046875, 'y': 100, 'w': 188.390625, 'h': 29}, 'inside': True}, 'tabs_pt': (1001.95, 72.0), 'dragging': ['tb.clk']}"
+    },
+    {
+      "name": "E02 drop tb.clk on the tab strip → jumps to tb/tb.v:<clk line>; active tab tb.v, active line text is the clk declaration; audit inSourceTabs",
+      "ok": true,
+      "detail": "{'active': {'file': 'tb/tb.v', 'line': 12, 'col': 21, 'endCol': 24}, 'activeLine': {'data': '12', 'text': '12    reg              clk;', 'cls': 'code-line is-active is-flash'}, 'drop': {'target': 'source-tabs', 'row': ')', 'types': ['text/plain', 'application/x-wavebridge-row'], 'effect': 'copy', 'inCodeView': False, 'inCodeScroll': False, 'inPanelHead': False, 'inSourceTabs': True}}"
+    },
+    {
+      "name": "E03 tb.clk jump: exactly one active line, flash token clk visible, both counter.v + tb.v tabs remain open (no duplicate tab)",
+      "ok": true,
+      "detail": "{'activeLines': ['12'], 'flash': [{'cls': 'code-line is-active is-flash', 'text': '12    reg              clk;', 'tok': False}, {'cls': 'tok tok-signal is-added is-flash', 'text': 'clk', 'tok': True}], 'tabs': ['rtl/counter.v', 'tb/tb.v']}"
+    },
+    {
+      "name": "E04 tb.clk line differs from tb.en line (12 vs 14 in tb.v, dynamic) and highlight/hint are cleaned up after drop",
+      "ok": true,
+      "detail": "{'clk': {'file': 'tb/tb.v', 'line': 12, 'col': 21, 'end_col': 24}, 'en': {'file': 'tb/tb.v', 'line': 14, 'col': 21, 'end_col': 23}, 'hasTarget': False}"
+    },
+    {
+      "name": "F01 synthetic DataTransfer drag: dragstart carries application/x-wavebridge-row = q_next id; dragenter/dragover on .panel-head are preventDefault'ed and light the panel + pill",
+      "ok": true,
+      "detail": "{'start': False, 'enter': True, 'over': True, 'drop': True, 'types': ['application/x-wavebridge-row', 'text/plain'], 'payload': '3', 'mid': {'cls': 'panel source-panel is-src-drop-target', 'hint': '松开跳转到 rtl/counter.v:21', 'hintDisplay': 'flex'}}"
+    },
+    {
+      "name": "F02 drop on .panel-head navigates to q_next's declaration (rtl/counter.v:<line>); audit inPanelHead + row id; panel-head drop does not add/close tabs (still 2)",
+      "ok": true,
+      "detail": "{'active': {'file': 'rtl/counter.v', 'line': 21, 'col': 21, 'endCol': 27}, 'drop': {'target': 'panel-head', 'row': '3', 'types': ['application/x-wavebridge-row', 'text/plain'], 'effect': 'none', 'inCodeView': False, 'inCodeScroll': False, 'inPanelHead': True, 'inSourceTabs': False}, 'tabCount': 2}"
+    },
+    {
+      "name": "F03 after the synthetic dragend: highlight/pill cleaned up, no .is-dragging, no drag marks, wave._dragRowId null, no toast",
+      "ok": true,
+      "detail": "{'hasTarget': False, 'dragging': [], 'dragRowId': None, 'toasts': []}"
+    },
+    {
+      "name": "G01 __wavebridge.dragWaveRowToSource(q id) resolves true and reveals the q declaration (counter.v active, q line active, q token flash)",
+      "ok": true,
+      "detail": "{'ret': True, 'active': {'file': 'rtl/counter.v', 'line': 16, 'col': 28, 'endCol': 29}, 'activeLine': {'data': '16', 'text': '16    output reg  [WIDTH-1:0] q,', 'cls': 'code-line is-active is-flash'}, 'flash': [{'cls': 'code-line is-active is-flash', 'text': '16    output reg  [WIDTH-1:0] q,', 'tok': False}, {'cls': 'tok tok-port is-added is-flash', 'text': 'q', 'tok': True}]}"
+    },
+    {
+      "name": "G02 lastDragResult mirrors the API jump: ok=true, rowId=q id, path tb.dut.q, file/line = sig.src, derived=false, reason=ok",
+      "ok": true,
+      "detail": "{'ok': True, 'rowId': '2', 'path': 'tb.dut.q', 'file': 'rtl/counter.v', 'line': 16, 'derived': False, 'reason': 'ok', 'at': 1798090256699}"
+    },
+    {
+      "name": "G03 screenshot 81 precondition: no toast visible (clean frame), q line still active with flash, no hover highlight",
+      "ok": true,
+      "detail": "{'toasts': [], 'flash': [{'cls': 'code-line is-active is-flash', 'text': '16    output reg  [WIDTH-1:0] q,', 'tok': False}, {'cls': 'tok tok-port is-added is-flash', 'text': 'q', 'tok': True}], 'hasTarget': False}"
+    },
+    {
+      "name": "G04 screenshot 81-wave-drag-source.png written, non-trivial, 1600×960, and the active q line is still flashed after the capture",
+      "ok": true,
+      "detail": "{'shot': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v27_shots\\\\81-wave-drag-source.png', 'size': 121562, 'png': (1600, 960)}"
+    },
+    {
+      "name": "G05 dragWaveRowToSource('no-such-row') resolves false (no throw), records reason=row-not-found, keeps source put, shows a warning toast",
+      "ok": true,
+      "detail": "{'ret': False, 'lastDrag': {'ok': False, 'rowId': 'no-such-row', 'reason': 'row-not-found', 'at': 1798090257050}, 'toasts': ['没有找到对应的波形行，无法跳转到声明']}"
+    },
+    {
+      "name": "H01 logic dialog preselects tb.dut.q + tb.en, q & en validates (8 bit) and applies → one derived row (.is-derived, data-expr=1, row.expr set, sig.src null)",
+      "ok": true,
+      "detail": "{'checked': ['tb.dut.q', 'tb.en'], 'preview': \"结果位宽：8 bit · 游标处示例：8'h00\", 'derived': {'id': 'expr:1', 'path': 'expr:1', 'expr': 'q & en', 'width': 8, 'src': None, 'direction': 'derived', 'scope': 'expr', 'isBit': False, 'dom': {'derived': True, 'expr': '1', 'badge': '逻辑'}}}"
+    },
+    {
+      "name": "H02 dragging a derived row is still a row drag: dragover accepted, panel highlighted, pill reads 「派生信号没有源码位置，无法跳转」 (warn), types include row payload",
+      "ok": true,
+      "detail": "{'cls': 'panel source-panel is-src-drop-target', 'hint': '派生信号没有源码位置，无法跳转', 'hintDisplay': 'flex', 'warn': True}"
+    },
+    {
+      "name": "H03 derived drop: toast contains 「派生信号没有源码位置」; source does NOT switch / open / close any tab (activeFile, active line, openFiles, tabCount, active code line all unchanged)",
+      "ok": true,
+      "detail": "{'toasts': ['派生信号没有源码位置', '已添加派生波形：ƒ q & en  [8 bit]'], 'before': {'f': 'rtl/counter.v', 'l': 16, 'open': ['rtl/counter.v', 'tb/tb.v']}, 'after': {'f': 'rtl/counter.v', 'l': 16, 'open': ['rtl/counter.v', 'tb/tb.v']}}"
+    },
+    {
+      "name": "H04 after derived drop: highlight removed + pill hidden; lastDragResult = {ok:false, derived:true, reason:'derived', rowId:expr:1}; derived row still in wave.rows",
+      "ok": true,
+      "detail": "{'lastDrag': {'ok': False, 'rowId': 'expr:1', 'path': 'expr:1', 'file': None, 'line': None, 'derived': True, 'reason': 'derived', 'at': 1798090258957}, 'hasTarget': False}"
+    },
+    {
+      "name": "H05 API dragWaveRowToSource(derived id) resolves false, still shows 「派生信号没有源码位置」, source stays on q (activeFile/line unchanged)",
+      "ok": true,
+      "detail": "{'ret': False, 'lastDrag': {'ok': False, 'rowId': 'expr:1', 'path': 'expr:1', 'file': None, 'line': None, 'derived': True, 'reason': 'derived', 'at': 1798090259623}, 'toasts': ['派生信号没有源码位置', '已添加派生波形：ƒ q & en  [8 bit]']}"
+    },
+    {
+      "name": "I01 row reorder via real mouse drag inside #wave-labels works: tb.en moved ABOVE tb.dut.q (order changed; drop-before indicator shown)",
+      "ok": true,
+      "detail": "{'before': ['tb.clk', 'tb.dut.q', 'tb.en', 'tb.dut.q_next', 'expr:1'], 'after': ['tb.clk', 'tb.en', 'tb.dut.q', 'tb.dut.q_next', 'expr:1'], 'mid': {'cls': 'panel source-panel', 'dropBefore': ['tb.dut.q'], 'dropAfter': [], 'dragging': ['tb.en']}}"
+    },
+    {
+      "name": "I02 reorder drag never lights up the source panel: MutationObserver saw .is-src-drop-target = false at every moment; panel class clean after",
+      "ok": true,
+      "detail": "{'srcSeen': False, 'panelCls': 'panel source-panel'}"
+    },
+    {
+      "name": "I03 reorder leaves the source panel untouched: activeFile/active line unchanged, no tab added/removed, same rows (no rows lost/duplicated)",
+      "ok": true,
+      "detail": "{'activeFile': 'rtl/counter.v', 'tabCount': 2, 'rows': ['tb.clk', 'tb.en', 'tb.dut.q', 'tb.dut.q_next', 'expr:1']}"
+    },
+    {
+      "name": "I04 reorder drag ended cleanly: no .is-dragging, no drop-before/drop-after marks, wave._dragRowId null, lastDragResult untouched by the reorder",
+      "ok": true,
+      "detail": "{'dragging': [], 'dropMarks': 0, 'dragRowId': None, 'lastDrag': {'ok': False, 'rowId': 'expr:1', 'path': 'expr:1', 'file': None, 'line': None, 'derived': True, 'reason': 'derived', 'at': 1798090259623}}"
+    },
+    {
+      "name": "J01 source token 'busy' dragstart produces a token payload (application/x-wavebridge-signal), NOT a row payload",
+      "ok": true,
+      "detail": "{'tok_count': 3, 'types': ['application/x-wavebridge-signal', 'text/plain'], 'payload': '{\"type\":\"wavebridge-signal\",\"src\":\"source\",\"text\":\"busy\",\"name\":\"busy\",\"kind\":\"port\",\"ids\":[\"tb.dut.busy::&\"],\"path\":\"tb'}"
+    },
+    {
+      "name": "J02 token dragover over #code-scroll is NOT intercepted by the source-drop handler: defaultPrevented=false, no .is-src-drop-target, hint stays display:none",
+      "ok": true,
+      "detail": "{'cls': 'panel source-panel', 'hintDisplay': 'none'}"
+    },
+    {
+      "name": "J03 token dropped on the wave plot STILL adds a signal (1 new row ending in busy; wave accepted the drop; source panel untouched)",
+      "ok": true,
+      "detail": "{'newRows': ['tb.dut.busy'], 'rowsBefore': 5, 'rowsAfter': 6, 'target': 'wave-canvas'}"
+    },
+    {
+      "name": "J04 token drag did not leave any source-drop state behind: panel class clean, hint hidden, no .is-dragging in #wave-labels",
+      "ok": true,
+      "detail": "{'cls': 'panel source-panel', 'hint': 'none', 'dragging': []}"
+    },
+    {
+      "name": "K01 fallback works: with an EMPTY DataTransfer (no types/getData) and only wave._dragRowId set, dragover highlights + pill shows q src, drop jumps to q",
+      "ok": true,
+      "detail": "{'before': {'activeFile': 'tb/tb.v', 'rowId': None}, 'mid': {'cls': 'panel source-panel is-src-drop-target', 'hint': '松开跳转到 rtl/counter.v:16', 'hintDisplay': 'flex'}, 'active': {'file': 'rtl/counter.v', 'line': 16, 'col': 28, 'endCol': 29}, 'lastDrag': {'ok': True, 'rowId': '2', 'path': 'tb.dut.q', 'file': 'rtl/counter.v', 'line': 16, 'derived': False, 'reason': 'ok', 'at': 1798090263399}}"
+    },
+    {
+      "name": "K02 after the fallback drop + synthetic dragend: highlight off, hint hidden, wave._dragRowId null, no drag marks, active tab counter.v only 2 tabs total",
+      "ok": true,
+      "detail": "{'hasTarget': False, 'dragRowId': None, 'tab': {'file': 'rtl/counter.v', 'text': 'counter.vV'}}"
+    },
+    {
+      "name": "K03 no success toast was raised on drag jumps (only flash/active line); after the invalid-id test earlier the source still shows the q declaration",
+      "ok": true,
+      "detail": "{'toasts': ['已添加 tb.dut.busy  [1 bit]（按来源实例 tb.dut 推断；Alt+拖拽可改选）'], 'active': {'file': 'rtl/counter.v', 'line': 16, 'col': 28, 'endCol': 29}}"
+    },
+    {
+      "name": "L01 expanding tb.dut.q creates bit rows (row.isBit=true) that inherit the parent's sig.src (same file/line/col as tb.dut.q)",
+      "ok": true,
+      "detail": "{'id': '2#b7', 'path': 'tb.dut.q[7]', 'name': 'q[7]', 'src': {'file': 'rtl/counter.v', 'line': 16, 'col': 28, 'end_col': 29}, 'isBit': True, 'bitOf': '2'}"
+    },
+    {
+      "name": "L02 real mouse drag of a bit row (tb.dut.q[0], row.isBit) to #code-scroll: hover pill points at the PARENT declaration, drop jumps to rtl/counter.v:<q line>",
+      "ok": true,
+      "detail": "{'hover': {'hint': '松开跳转到 rtl/counter.v:16', 'dragging': ['tb.dut.q[7]'], 'hasTarget': True}, 'active': {'file': 'rtl/counter.v', 'line': 16, 'col': 28, 'endCol': 29}, 'lastDrag': {'ok': True, 'rowId': '2#b7', 'path': 'tb.dut.q[7]', 'file': 'rtl/counter.v', 'line': 16, 'derived': False, 'reason': 'ok', 'at': 1798090265794}}"
+    },
+    {
+      "name": "M-01 screenshot 81-wave-drag-source.png written, >20 KB, 1600×960 (docs/screenshots)",
+      "ok": true,
+      "detail": "('81-wave-drag-source.png', True, 121562, (1600, 960))"
+    },
+    {
+      "name": "M-02 screenshot 82-wave-drag-hover.png written, >20 KB, 1600×960 (docs/screenshots)",
+      "ok": true,
+      "detail": "('82-wave-drag-hover.png', True, 156065, (1600, 960))"
+    },
+    {
+      "name": "M03 no page errors (uncaught exceptions) during the whole run",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "M04 no console errors (favicon 404 / known /api/arrays 404 ignored)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "M05 final sanity: source panel clean (no hover class, hint hidden, 2 tabs), active line = q declaration, wave still has the original 4 rows + derived + busy + q bits",
+      "ok": true,
+      "detail": "{'active': {'file': 'rtl/counter.v', 'line': 16, 'col': 28, 'endCol': 29}, 'tabCount': 2, 'rows': ['tb.clk', 'tb.en', 'tb.dut.q', 'tb.dut.q[7]', 'tb.dut.q[6]', 'tb.dut.q[5]', 'tb.dut.q[4]', 'tb.dut.q[3]', 'tb.dut.q[2]', 'tb.dut.q[1]', 'tb.dut.q[0]', 'tb.dut.q_next', 'tb.dut.busy', 'expr:1'], 'hasTarget': False}"
+    }
+  ],
+  "info": {
+    "url": "http://127.0.0.1:8781/",
+    "signals": {
+      "tb.dut.q": {
+        "id": "2",
+        "path": "tb.dut.q",
+        "name": "q",
+        "src": {
+          "file": "rtl/counter.v",
+          "line": 16,
+          "col": 28,
+          "end_col": 29
+        },
+        "isBit": false,
+        "bitOf": null,
+        "expr": null,
+        "width": 8
+      },
+      "tb.dut.q_next": {
+        "id": "3",
+        "path": "tb.dut.q_next",
+        "name": "q_next",
+        "src": {
+          "file": "rtl/counter.v",
+          "line": 21,
+          "col": 21,
+          "end_col": 27
+        },
+        "isBit": false,
+        "bitOf": null,
+        "expr": null,
+        "width": 8
+      },
+      "tb.clk": {
+        "id": ")",
+        "path": "tb.clk",
+        "name": "clk",
+        "src": {
+          "file": "tb/tb.v",
+          "line": 12,
+          "col": 21,
+          "end_col": 24
+        },
+        "isBit": false,
+        "bitOf": null,
+        "expr": null,
+        "width": 1
+      },
+      "tb.en": {
+        "id": "*",
+        "path": "tb.en",
+        "name": "en",
+        "src": {
+          "file": "tb/tb.v",
+          "line": 14,
+          "col": 21,
+          "end_col": 23
+        },
+        "isBit": false,
+        "bitOf": null,
+        "expr": null,
+        "width": 1
+      }
+    },
+    "q_jump": {
+      "ok": true,
+      "active": {
+        "file": "rtl/counter.v",
+        "line": 16,
+        "col": 28,
+        "endCol": 29
+      }
+    },
+    "derived": {
+      "id": "expr:1",
+      "path": "expr:1",
+      "expr": "q & en",
+      "width": 8,
+      "src": null,
+      "direction": "derived",
+      "scope": "expr",
+      "isBit": false,
+      "dom": {
+        "derived": true,
+        "expr": "1",
+        "badge": "逻辑"
+      }
+    },
+    "bit": {
+      "id": "2#b7",
+      "path": "tb.dut.q[7]",
+      "name": "q[7]",
+      "src": {
+        "file": "rtl/counter.v",
+        "line": 16,
+        "col": 28,
+        "end_col": 29
+      },
+      "isBit": true,
+      "bitOf": "2"
+    },
+    "shot_info": [
+      [
+        "82-wave-drag-hover.png",
+        true,
+        156065,
+        [
+          1600,
+          960
+        ]
+      ],
+      [
+        "81-wave-drag-source.png",
+        true,
+        121562,
+        [
+          1600,
+          960
+        ]
+      ]
+    ]
+  },
+  "console_errors": [],
+  "known_pending_console": [],
+  "page_errors": [],
+  "screenshots": [
+    "82-wave-drag-hover.png",
+    "81-wave-drag-source.png"
+  ],
+  "shot_info": [
+    [
+      "82-wave-drag-hover.png",
+      true,
+      156065,
+      [
+        1600,
+        960
+      ]
+    ],
+    [
+      "81-wave-drag-source.png",
+      true,
+      121562,
+      [
+        1600,
+        960
+      ]
+    ]
+  ]
+}

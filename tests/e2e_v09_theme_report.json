@@ -1,0 +1,356 @@
+{
+  "generated_at": "2026-12-24 13:11:26",
+  "elapsed_s": 32.9,
+  "total": 59,
+  "passed": 59,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 v0.10: 顶栏不再有 #btn-theme / #btn-log（保留 #btn-side）；主题入口移入菜单",
+      "ok": true,
+      "detail": "{'ids': ['timescale-chip', 'btn-side', 'btn-help'], 'btnTheme': False, 'btnLog': False, 'btnSide': True}"
+    },
+    {
+      "name": "A01b 视图 menu lists 主色调 (submenu) + 界面配置… (T)",
+      "ok": true,
+      "detail": "['日志 / UVM 报告', '主色调', '界面配置…', 'Fit 全部范围', '时间单位', '重置面板布局', '展开/折叠层级']"
+    },
+    {
+      "name": "A01c 主色调 submenu: 6 preset names + 自定义颜色…",
+      "ok": true,
+      "detail": "['翠绿', '青蓝', '紫罗兰', '琥珀', '玫红', '冰青', '自定义颜色…']"
+    },
+    {
+      "name": "A01d picking 紫罗兰 from the menu immediately applies #a78bfa (and persists)",
+      "ok": true,
+      "detail": "#a78bfa"
+    },
+    {
+      "name": "A01e 视图 → 界面配置… opens #theme-modal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A02 theme.js 加载：window.__wavebridgeTheme 调试钩子存在；theme.css 由 JS 注入且已生效；presets() 返回 6 套（emerald/azure/violet/amber/rose/ice）",
+      "ok": true,
+      "detail": "({'href': '/src/theme.css', 'rel': 'stylesheet', 'loaded': True}, [('emerald', '#5ee6a8', '#4cc9f0'), ('azure', '#4cc9f0', '#818cf8'), ('violet', '#a78bfa', '#c084fc'), ('amber', '#fbbf24', '#4cc9f0'), ('rose', '#fb7185', '#4cc9f0'), ('ice', '#7dd3fc', '#a78bfa')])"
+    },
+    {
+      "name": "A03 默认（无 localStorage）：preset=emerald、dataset.theme=emerald、--accent=#5ee6a8、--accent-rgb=94, 230, 168、--accent-2=#4cc9f0、--accent-ink=#04150e，与 v0.8 一致",
+      "ok": true,
+      "detail": "{'accent': '#5ee6a8', 'rgb': '94, 230, 168', 'accent2': '#4cc9f0', 'accent2rgb': '76, 201, 240', 'ink': '#04150e', 'soft': 'rgba(94, 230, 168, 0.14)', 'strong': 'rgba(94, 230, 168, 0.35)', 'btnHi': '#1f8f68', 'btnLo': '#146b4e', 'dataset': 'emerald', 'current': {'preset': 'emerald', 'name': '翠绿', 'accent': '#5ee6a8', 'accent2': '#4cc9f0'}, 'ls': {'preset': 'emerald', 'accent': '#5ee6a8', 'accent2': '#4cc9f0'}, 'active': ['emerald'], 'checked': ['emerald'], 'modalOpen': False, 'modalVisible': False, 'btnExpanded': None}"
+    },
+    {
+      "name": "A04 打开 #theme-modal：role=dialog aria-modal、标题「界面配置」、6 个预设（名称中文）、radiogroup、emerald 为 is-active + aria-checked=true，其余 5 个未选",
+      "ok": true,
+      "detail": "{'hidden': False, 'open': True, 'role': 'dialog', 'ariaModal': 'true', 'labelled': 'theme-title', 'title': '界面配置', 'groupRole': 'radiogroup', 'n': 6, 'names': ['翠绿', '青蓝', '紫罗兰', '琥珀', '玫红', '冰青'], 'active': ['emerald'], 'checked': ['emerald'], 'btnExp': 'true'}"
+    },
+    {
+      "name": "A05 弹窗在 1600×960 视口内：卡片宽 560–640、上下左右不出界、遮罩覆盖整屏、内容无横向溢出",
+      "ok": true,
+      "detail": "{'l': 500, 't': 243.53125, 'rt': 1100, 'b': 716.46875, 'w': 600, 'h': 472.9375, 'vw': 1600, 'vh': 960, 'ml': 0, 'mt': 0, 'mw': 1600, 'mh': 960, 'ox': 0, 'oy': 0, 'sw': 6}"
+    },
+    {
+      "name": "A06 打开后焦点落在当前选项（.theme-swatch.is-active[data-preset=emerald]）",
+      "ok": true,
+      "detail": "{'cls': 'theme-swatch is-active', 'preset': 'emerald', 'inModal': True}"
+    },
+    {
+      "name": "A07 Esc 关闭：modal hidden=true、无 .modal.is-open 残留、焦点不留在弹窗内",
+      "ok": true,
+      "detail": "(True, {'id': '', 'inModal': False, 'openModals': 0, 'visibleModals': []})"
+    },
+    {
+      "name": "A08 快捷键 T 打开（当前项获焦），再按 T 关闭（弹窗内 T 仍切换），无字符泄漏到页面",
+      "ok": true,
+      "detail": "(True, 'theme-swatch is-active', True)"
+    },
+    {
+      "name": "A09 输入框里按 T 不触发主题弹窗（#tree-search 得到字符 't'，弹窗保持隐藏）",
+      "ok": true,
+      "detail": "{'v': 't', 'open': False, 'focus': 'tree-search'}"
+    },
+    {
+      "name": "A10 关闭按钮 #theme-close（×）关闭弹窗、无残留",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "A11 点击遮罩（卡片外）关闭弹窗；关闭后遮罩不再拦截点击（elementFromPoint 不是 #theme-modal）",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "A12 主题弹窗打开时 L / ? / / 等全局快捷键被挡住（日志 sheet 不切、帮助不弹、焦点不跳 #tree-search、弹窗保持打开）",
+      "ok": true,
+      "detail": "{'logHidden': True, 'helpHidden': True, 'focusId': '', 'focusCls': 'theme-swatch is-active', 'themeOpen': True, 'treeVal': ''}"
+    },
+    {
+      "name": "A13 弹窗内 Tab / Shift+Tab 焦点循环不逃出对话框",
+      "ok": true,
+      "detail": "(True, True)"
+    },
+    {
+      "name": "A14 帮助弹窗有且仅有一行「界面配置（主色调）… T」（v0.17 精简版向导：一行 T 主色调快捷键，theme.js 不重复追加）",
+      "ok": true,
+      "detail": "(1, ['界面配置（主色调）T'])"
+    },
+    {
+      "name": "B01 预设 emerald（翠绿）：--accent=#5ee6a8 / --accent-rgb / --accent-2=#4cc9f0 / --accent-ink=#04150e / dataset / 唯一 active+aria-checked / localStorage；#btn-logic 文字色=#5ee6a8 对比度 8.52:1 ≥ 4.5；wave 重绘 draw+1 且 _accent 同步",
+      "ok": true,
+      "detail": "{'state': {'accent': '#5ee6a8', 'rgb': '94, 230, 168', 'accent2': '#4cc9f0', 'accent2rgb': '76, 201, 240', 'ink': '#04150e', 'dataset': 'emerald', 'active': ['emerald'], 'ls': {'preset': 'emerald', 'accent': '#5ee6a8', 'accent2': '#4cc9f0'}}, 'btnlog': {'ratio': 8.52, 'color': 'rgb(94, 230, 168)', 'bg': 'rgb(36, 50, 44)'}, 'draws': 1, 'wave_acc': ['#5ee6a8', '94, 230, 168']}"
+    },
+    {
+      "name": "B02 预设 azure（青蓝）：--accent=#4cc9f0 / --accent-rgb / --accent-2=#818cf8 / --accent-ink=#031e29 / dataset / 唯一 active+aria-checked / localStorage；#btn-logic 文字色=#4cc9f0 对比度 7.16:1 ≥ 4.5；wave 重绘 draw+2 且 _accent 同步",
+      "ok": true,
+      "detail": "{'state': {'accent': '#4cc9f0', 'rgb': '76, 201, 240', 'accent2': '#818cf8', 'accent2rgb': '129, 140, 248', 'ink': '#031e29', 'dataset': 'azure', 'active': ['azure'], 'ls': {'preset': 'azure', 'accent': '#4cc9f0', 'accent2': '#818cf8'}}, 'btnlog': {'ratio': 7.16, 'color': 'rgb(76, 201, 240)', 'bg': 'rgb(35, 47, 51)'}, 'draws': 2, 'wave_acc': ['#4cc9f0', '76, 201, 240']}"
+    },
+    {
+      "name": "B03 预设 violet（紫罗兰）：--accent=#a78bfa / --accent-rgb / --accent-2=#c084fc / --accent-ink=#120a2e / dataset / 唯一 active+aria-checked / localStorage；#btn-logic 文字色=#a78bfa 对比度 5.25:1 ≥ 4.5；wave 重绘 draw+3 且 _accent 同步",
+      "ok": true,
+      "detail": "{'state': {'accent': '#a78bfa', 'rgb': '167, 139, 250', 'accent2': '#c084fc', 'accent2rgb': '192, 132, 252', 'ink': '#120a2e', 'dataset': 'violet', 'active': ['violet'], 'ls': {'preset': 'violet', 'accent': '#a78bfa', 'accent2': '#c084fc'}}, 'btnlog': {'ratio': 5.25, 'color': 'rgb(167, 139, 250)', 'bg': 'rgb(44, 41, 52)'}, 'draws': 3, 'wave_acc': ['#a78bfa', '167, 139, 250']}"
+    },
+    {
+      "name": "B04 预设 amber（琥珀）：--accent=#fbbf24 / --accent-rgb / --accent-2=#4cc9f0 / --accent-ink=#241600 / dataset / 唯一 active+aria-checked / localStorage；#btn-logic 文字色=#fbbf24 对比度 8.07:1 ≥ 4.5；wave 重绘 draw+4 且 _accent 同步",
+      "ok": true,
+      "detail": "{'state': {'accent': '#fbbf24', 'rgb': '251, 191, 36', 'accent2': '#4cc9f0', 'accent2rgb': '76, 201, 240', 'ink': '#241600', 'dataset': 'amber', 'active': ['amber'], 'ls': {'preset': 'amber', 'accent': '#fbbf24', 'accent2': '#4cc9f0'}}, 'btnlog': {'ratio': 8.07, 'color': 'rgb(251, 191, 36)', 'bg': 'rgb(52, 46, 31)'}, 'draws': 4, 'wave_acc': ['#fbbf24', '251, 191, 36']}"
+    },
+    {
+      "name": "B05 预设 rose（玫红）：--accent=#fb7185 / --accent-rgb / --accent-2=#4cc9f0 / --accent-ink=#2a0710 / dataset / 唯一 active+aria-checked / localStorage；#btn-logic 文字色=#fb7185 对比度 5.35:1 ≥ 4.5；wave 重绘 draw+5 且 _accent 同步",
+      "ok": true,
+      "detail": "{'state': {'accent': '#fb7185', 'rgb': '251, 113, 133', 'accent2': '#4cc9f0', 'accent2rgb': '76, 201, 240', 'ink': '#2a0710', 'dataset': 'rose', 'active': ['rose'], 'ls': {'preset': 'rose', 'accent': '#fb7185', 'accent2': '#4cc9f0'}}, 'btnlog': {'ratio': 5.35, 'color': 'rgb(251, 113, 133)', 'bg': 'rgb(52, 38, 40)'}, 'draws': 5, 'wave_acc': ['#fb7185', '251, 113, 133']}"
+    },
+    {
+      "name": "B06 预设 ice（冰青）：--accent=#7dd3fc / --accent-rgb / --accent-2=#a78bfa / --accent-ink=#04202e / dataset / 唯一 active+aria-checked / localStorage；#btn-logic 文字色=#7dd3fc 对比度 8.06:1 ≥ 4.5；wave 重绘 draw+6 且 _accent 同步",
+      "ok": true,
+      "detail": "{'state': {'accent': '#7dd3fc', 'rgb': '125, 211, 252', 'accent2': '#a78bfa', 'accent2rgb': '167, 139, 250', 'ink': '#04202e', 'dataset': 'ice', 'active': ['ice'], 'ls': {'preset': 'ice', 'accent': '#7dd3fc', 'accent2': '#a78bfa'}}, 'btnlog': {'ratio': 8.06, 'color': 'rgb(125, 211, 252)', 'bg': 'rgb(40, 48, 52)'}, 'draws': 6, 'wave_acc': ['#7dd3fc', '125, 211, 252']}"
+    },
+    {
+      "name": "B07 弹窗内对比度读数随主题更新：violet → 「对比度 6.9:1」、非低对比警告；数值与独立 WCAG 计算一致（±0.06）",
+      "ok": true,
+      "detail": "({'text': '对比度 6.9:1', 'low': False, 'title': '主强调色文字在面板底色 #0d131b 上的 WCAG 对比度：6.85:1（≥ 4.5:1）'}, 6.853)"
+    },
+    {
+      "name": "B08 刷新后仍为 violet：dataset / --accent=#a78bfa / --accent-rgb / current / localStorage 一致；弹窗重开时 violet 为 active（持久化回读）",
+      "ok": true,
+      "detail": "('violet', '#a78bfa', {'preset': 'violet', 'accent': '#a78bfa', 'accent2': '#c084fc'}, ['violet'], '#a78bfa')"
+    },
+    {
+      "name": "C01 自定义 #ff7a45 + Enter：--accent=#ff7a45、--accent-rgb=255, 122, 69、preset='custom'、dataset=custom、无预设 active（全部 aria-checked=false）、--accent-2 仍为 #4cc9f0、写入 localStorage",
+      "ok": true,
+      "detail": "{'accent': '#ff7a45', 'rgb': '255, 122, 69', 'preset': 'custom', 'active': [], 'ls': {'preset': 'custom', 'accent': '#ff7a45', 'accent2': '#4cc9f0'}, 'btnlog': {'ratio': 5.55, 'color': 'rgb(255, 122, 69)', 'bg': 'rgb(53, 39, 34)'}}"
+    },
+    {
+      "name": "C02 非法 hex「#12」+ 应用：显示 #theme-error 提示（含 #rrggbb）、输入框 is-invalid / aria-invalid=true，主题保持 #ff7a45 且 localStorage 不变",
+      "ok": true,
+      "detail": "({'hidden': False, 'text': '无效的颜色值：「#12」。请输入 #rrggbb，例如 #ff7a45 或 ff7a45。', 'invalid': True, 'aria': 'true'}, '#ff7a45', {'preset': 'custom', 'accent': '#ff7a45', 'accent2': '#4cc9f0'})"
+    },
+    {
+      "name": "C03 非法 hex「zzz」+ Enter：同样提示并拒绝应用；--accent 仍 #ff7a45、preset 仍 custom",
+      "ok": true,
+      "detail": "({'hidden': False, 'text': '无效的颜色值：「zzz」。请输入 #rrggbb，例如 #ff7a45 或 ff7a45。'}, '#ff7a45')"
+    },
+    {
+      "name": "C04 不带 # 的合法 hex「00d4ff」：规范化为 #00d4ff 并应用、错误提示消失、输入框回填 #00d4ff",
+      "ok": true,
+      "detail": "('#00d4ff', '0, 212, 255', {'v': '#00d4ff', 'invalid': False, 'err': True}, {'preset': 'custom', 'accent': '#00d4ff', 'accent2': '#4cc9f0'})"
+    },
+    {
+      "name": "C05 type=color 取色器 #theme-custom 存在且初值=当前 accent；触发 input（#22c55e）经 30ms debounce 实时应用，十六进制输入框同步",
+      "ok": true,
+      "detail": "({'type': 'color', 'value': '#00d4ff', 'tag': 'INPUT'}, '#22c55e', '#22c55e', {'preset': 'custom', 'accent': '#22c55e', 'accent2': '#4cc9f0'})"
+    },
+    {
+      "name": "C06 对比度读数与低对比警示：亮色 #22c55e → 8.2:1 非低；暗色 #2b2b2b → 1.3:1 标 is-low 但仍应用（仅警告不阻止）；--accent-ink 自动切浅色 #f4f9ff",
+      "ok": true,
+      "detail": "({'text': '对比度 8.2:1', 'low': False}, {'text': '对比度 1.3:1', 'low': True}, '#2b2b2b', '#f4f9ff', '#04150e')"
+    },
+    {
+      "name": "C07 非 emerald 主题下主按钮渐变由 accent 派生（--btn-hi/--btn-lo ≠ v0.8 翠绿渐变 #1f8f68/#146b4e，且 --btn-ink 随底色取深/浅）",
+      "ok": true,
+      "detail": "['#191919', '#131313', '#f4f9ff']"
+    },
+    {
+      "name": "C08 自定义主题刷新后保持：dataset=custom、--accent=#2b2b2b、current.preset=custom/name=自定义；弹窗回填 hex 与取色器、无预设 active、无错误",
+      "ok": true,
+      "detail": "('custom', '#2b2b2b', {'preset': 'custom', 'accent': '#2b2b2b', 'accent2': '#4cc9f0'}, {'hex': '#2b2b2b', 'color': '#2b2b2b', 'active': 0, 'err': True})"
+    },
+    {
+      "name": "D01 「恢复默认（翠绿）」#theme-reset：--accent=#5ee6a8、preset=emerald、dataset=emerald、emerald active、localStorage 更新；主按钮渐变回到 v0.8 字面量 #1f8f68/#146b4e（零回归）",
+      "ok": true,
+      "detail": "{'accent': '#5ee6a8', 'dataset': 'emerald', 'ls': {'preset': 'emerald', 'accent': '#5ee6a8', 'accent2': '#4cc9f0'}, 'btnHi': '#1f8f68', 'btnLo': '#146b4e', 'active': ['emerald']}"
+    },
+    {
+      "name": "D02 API：presets()=6；set('does-not-exist')=false 且不改状态；set('amber') / setCustom('#3b82f6') / reset() 生效并返回 true；setCustom('nope') 拒绝",
+      "ok": true,
+      "detail": "({'n': 6, 'bad': False, 'afterBad': 'emerald', 'setAmber': True, 'amber': {'p': 'amber', 'a': '#fbbf24'}, 'custom': True, 'blue': {'p': 'custom', 'a': '#3b82f6'}, 'badHex': False, 'afterBadHex': '#3b82f6', 'reset': True, 'end': {'p': 'emerald', 'a': '#5ee6a8'}}, 'emerald', {'preset': 'emerald', 'accent': '#5ee6a8', 'accent2': '#4cc9f0'})"
+    },
+    {
+      "name": "E01 切主题后加行正常：tb.dut.q + tb.en → 2 行，取值 8'h00 / 0（行模型与 DOM 正常）",
+      "ok": true,
+      "detail": "{'paths': ['tb.dut.q', 'tb.en'], 'n': 2, 'vals': [\"q=8'h00\", 'en=0']}"
+    },
+    {
+      "name": "E02 光标 60000，画布非空：getImageData 抽样非背景像素 > 300 且颜色种类 > 8；wave 每帧解析的 _accent 为 emerald",
+      "ok": true,
+      "detail": "{'cursor': 60000, 'cw': 1267, 'ch': 405, 'nonBg': 1504, 'colors': 79, 'accent': '#5ee6a8'}"
+    },
+    {
+      "name": "E03 单击 q 行名：源码打开并定位到 active 行（含 q 的声明）；行 is-selected；源码标签存在",
+      "ok": true,
+      "detail": "{'active': '16    output reg  [WIDTH-1:0] q,', 'selected': True, 'tabs': ['counter.vV']}"
+    },
+    {
+      "name": "E04 源码已添加 token 高亮跟随主题：emerald 时 .tok.is-added 背景 rgba(94, 230, 168, 0.11) → 切 violet 后 rgba(167, 139, 250, 0.11)，.wave-head .panel-ico 文字 rgb(167, 139, 250)（v0.11：原 #btn-logic 已移除；纯 CSS 变量驱动，无需重绘源码）",
+      "ok": true,
+      "detail": "({'n': 7, 'bg': 'rgba(94, 230, 168, 0.11)', 'txt': 'q'}, {'bg': 'rgba(167, 139, 250, 0.11)', 'btn': 'rgb(167, 139, 250)'})"
+    },
+    {
+      "name": "E05 有数据时切主题触发 wave 重绘（draw 计数 ≥1）且 _accent/_accentRgb/_accent2Rgb 同步为 azure；光标 60000 与 2 行数据不变、无异常",
+      "ok": true,
+      "detail": "{'draws': 1, 'accent': '#4cc9f0', 'rgb': '76, 201, 240', 'accent2': '129, 140, 248', 'cursor': 60000, 'paths': ['tb.dut.q', 'tb.en'], 'n': 2, 'vals': ['—', '—']}"
+    },
+    {
+      "name": "E06 次强调色 --accent-2 生效：azure 下选中行 inset box-shadow 与 active 源码行左边框为 rgb(129, 140, 248)（= azure.accent2 #818cf8）；选中/链接行底色为 accent-2 的 0.10 或 transient linked 时的 accent 0.09–0.11",
+      "ok": true,
+      "detail": "{'shadow': 'rgb(129, 140, 248) 2px 0px 0px 0px inset', 'bg': 'rgba(129, 140, 248, 0.1)', 'border': 'rgb(129, 140, 248)', 'accent2': '#818cf8'}"
+    },
+    {
+      "name": "E07 对比度回归：6 个预设逐个切换，.panel-title / .row-scope / .row-val / .source-meta / .tree-scope-name 与 .wave-head .panel-ico 实测 WCAG 对比度全部 ≥ 4.5（含 accent 文字；.panel-hint 已隐藏不再测）",
+      "ok": true,
+      "detail": "{'low': [], 'ratios': {'emerald': {'.panel-title': 8.23, '.row-scope': 6.71, '.row-val': 11.1, '.source-meta': 6.15, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 8.52}, 'azure': {'.panel-title': 8.47, '.row-scope': 7.03, '.row-val': 11.1, '.source-meta': 6.15, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 7.16}, 'violet': {'.panel-title': 8.81, '.row-scope': 6.95, '.row-val': 11.1, '.source-meta': 6.15, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 5.25}, 'amber': {'.panel-title': 8.29, '.row-scope': 6.71, '.row-val': 11.1, '.source-meta': 6.15, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 8.07}, 'rose': {'.panel-title': 8.89, '.row-scope': 6.71, '.row-val': 11.1, '.source-meta': 6.15, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 5.35}, 'ice': {'.panel-title': 8.26, '.row-scope': 6.96, '.row-val': 11.1, '.source-meta': 6.15, '.tree-scope-name': 9.54, '.wave-he"
+    },
+    {
+      "name": "E08 布局回归（1600×960，有行 + 源码打开）：scrollWidth==1600 无横向溢出；弹窗卡片完全在视口内；Esc 关闭后无残留遮罩、行/源码仍在",
+      "ok": true,
+      "detail": "({'sw': 1600, 'bsw': 1600, 'iw': 1600, 'ih': 960, 'sh': 960}, {'l': 500, 't': 243.53125, 'rt': 1100, 'b': 716.46875, 'w': 600, 'h': 472.9375, 'vw': 1600, 'vh': 960, 'hidden': False, 'sw': 1600, 'top': True}, {'sw': 1600, 'open': 0, 'hidden': True, 'hit': True, 'rows': 2, 'activeLine': True})"
+    },
+    {
+      "name": "E09 主题弹窗关闭时既有快捷键不受影响：? 打开帮助、Esc 关闭；L 打开日志抽屉、Esc 关闭",
+      "ok": true,
+      "detail": "(True, True, True, True)"
+    },
+    {
+      "name": "E10 有行/有源码时弹窗内切 amber 并 Esc：行与顺序、光标 60000、源码 active 行与标签保持不变；画布 _accent=#fbbf24、token 高亮 rgba(251, 191, 36, 0.11)",
+      "ok": true,
+      "detail": "(60000, ['tb.dut.q:2', 'tb.en:*'], ['counter.vV'], '#fbbf24', 'rgba(251, 191, 36, 0.11)')"
+    },
+    {
+      "name": "E11 toggle 语义：弹窗打开时再调 toggle() 即关闭（无 .modal.is-open 残留）",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "F01 截图 54-theme-settings.png：弹窗打开、violet active、6 预设 + 自定义 + 预览可见（截图时 DOM 状态核对）",
+      "ok": true,
+      "detail": "(['violet'], (1600, 960), 139655)"
+    },
+    {
+      "name": "F02 截图 55-theme-violet.png：关闭弹窗、violet 主题整页、有 2 行波形 + 源码打开 + 光标 60000，1600×960、>20KB",
+      "ok": true,
+      "detail": "((1600, 960), 108940)"
+    },
+    {
+      "name": "F03 截图像素核对：54 与 55 中都实际出现紫罗兰强调色 rgb(167, 139, 250)（±26）的像素（54 含色块/预览，55 含按钮/标签/状态栏/高亮）",
+      "ok": true,
+      "detail": "{'54': (1826, 384000), '55': (9018, 384000)}"
+    },
+    {
+      "name": "F04 style.css 变量化审计：不再有 rgba(94,230,168…)/rgba(76,201,240…) 字面量（0/0）；hex 字面量 #5ee6a8 仅 :root 的 --accent 定义（1 处）、#4cc9f0 仅 --accent-2 定义（1 处）；rgba(var(--accent-rgb), …) ≥ 90 处、rgba(var(--accent-2-rgb), …) ≥ 35 处",
+      "ok": true,
+      "detail": "{'rgba_accent_left': 0, 'rgba_accent2_left': 0, 'hex_accent_left': 1, 'hex_accent2_left': 1, 'var_accent': 204, 'var_accent2': 49}"
+    },
+    {
+      "name": "F05 wave.js 审计：PALETTE 12 色原样保留（含 #5ee6a8/#4cc9f0）、X_COLOR=#ff5d6c、Z_COLOR=#ff9f43、搜索黄 #ffd166 未动；强调色改读 --accent/--accent-rgb/--accent-2-rgb；监听 wavebridge:theme → scheduleDraw + renderLabels；draw 内无 rgba 字面量",
+      "ok": true,
+      "detail": "{'palette': ['#ffd166', '#5ee6a8', '#4cc9f0', '#c792ea', '#ff8fb1', '#ffa94d', '#a3e635', '#7aa2ff', '#f78c6c', '#5eead4', '#e879f9', '#facc15'], 'xz': True, 'search': True, 'accent': True, 'listener': True, 'no_literals': True}"
+    },
+    {
+      "name": "F06 wave.js 注入的位行样式：.has-bits 背景/▸ 按钮改用 var(--accent-rgb)/var(--accent)，不含强调色字面量",
+      "ok": true,
+      "detail": "['#wave-labels .wave-row.has-bits { background: rgba(var(--accent-rgb), 0.045); }', '#wave-labels .wave-row.has-bits > .row-color { height: 76%; }', '#wave-labels .wave-row.has-bits .row-bits-toggle { color: var(--accent); }']"
+    },
+    {
+      "name": "F07 新文件可被查看器直接服务：/src/theme.js（含 THEME_PRESETS / wavebridge.theme.v1 / wavebridge:theme）、/src/theme.css（含 .theme-swatch / #theme-custom / .theme-preview）",
+      "ok": true,
+      "detail": "(27212, 16598)"
+    },
+    {
+      "name": "F08 幂等：v0.10 无 #btn-theme（按钮已移除）；只有一个 #theme-modal、一个 #wb-theme-css、一个 #wb-bit-row-style 注入；无旧 #log-error-dot",
+      "ok": true,
+      "detail": "{'btn': 0, 'modal': 1, 'css': 1, 'style': 1, 'logdot': 0}"
+    },
+    {
+      "name": "F09 收尾 reset：页面回到默认 emerald（--accent=#5ee6a8、dataset=emerald、localStorage 同步）",
+      "ok": true,
+      "detail": "{'preset': 'emerald', 'accent': '#5ee6a8', 'accent2': '#4cc9f0'}"
+    },
+    {
+      "name": "G01 全程无 pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "G02 全程无未预期 console error（已知非主题噪声：/api/arrays, favicon 共 0 条）",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "G03 无主题相关资源加载失败（theme.js / theme.css / wave.js / style.css / app.js 均 2xx/3xx）",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "console_errors": [],
+  "known_console": [],
+  "page_errors": [],
+  "bad_asset_responses": [],
+  "screenshots": [
+    "55-theme-violet.png",
+    "54-theme-settings.png"
+  ],
+  "presets": [
+    {
+      "id": "emerald",
+      "name": "翠绿",
+      "accent": "#5ee6a8",
+      "accent2": "#4cc9f0",
+      "onAccent": "#04150e"
+    },
+    {
+      "id": "azure",
+      "name": "青蓝",
+      "accent": "#4cc9f0",
+      "accent2": "#818cf8",
+      "onAccent": "#031e29"
+    },
+    {
+      "id": "violet",
+      "name": "紫罗兰",
+      "accent": "#a78bfa",
+      "accent2": "#c084fc",
+      "onAccent": "#120a2e"
+    },
+    {
+      "id": "amber",
+      "name": "琥珀",
+      "accent": "#fbbf24",
+      "accent2": "#4cc9f0",
+      "onAccent": "#241600"
+    },
+    {
+      "id": "rose",
+      "name": "玫红",
+      "accent": "#fb7185",
+      "accent2": "#4cc9f0",
+      "onAccent": "#2a0710"
+    },
+    {
+      "id": "ice",
+      "name": "冰青",
+      "accent": "#7dd3fc",
+      "accent2": "#a78bfa",
+      "onAccent": "#04202e"
+    }
+  ]
+}

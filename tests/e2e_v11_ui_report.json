@@ -1,0 +1,817 @@
+{
+  "generated_at": "2026-12-24 13:17:14",
+  "elapsed_s": 55.8,
+  "total": 95,
+  "passed": 95,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 default theme = emerald: --accent #5ee6a8, --accent-ink #04150e, data-theme=emerald",
+      "ok": true,
+      "detail": "{'accent': '#5ee6a8', 'ink': '#04150e', 'theme': 'emerald'}"
+    },
+    {
+      "name": "A02 .bottombar is solid emerald with ink text (not the old #007acc/white)",
+      "ok": true,
+      "detail": "{'bg': 'rgb(94, 230, 168)', 'color': 'rgb(4, 21, 14)', 'shadow': 'none', 'bt': 'rgb(94, 230, 168)', 'bw': '1px'}"
+    },
+    {
+      "name": "A03 #index-engine / .bb-brand / #bb-help all use ink on the emerald status bar",
+      "ok": true,
+      "detail": "({'bg': 'rgba(0, 0, 0, 0)', 'color': 'rgb(4, 21, 14)', 'shadow': 'none', 'bt': 'rgb(4, 21, 14)', 'bw': '0px'}, {'bg': 'rgba(0, 0, 0, 0)', 'color': 'rgb(4, 21, 14)', 'shadow': 'none', 'bt': 'rgb(4, 21, 14)', 'bw': '0px'}, {'bg': 'rgba(0, 0, 0, 0.14)', 'color': 'rgb(4, 21, 14)', 'shadow': 'none', 'bt': 'rgba(0, 0, 0, 0.22)', 'bw': '1px'})"
+    },
+    {
+      "name": "A04 #dock-tab-wave.is-active = solid emerald pill with ink text (no old neutral #1e1e1e bg)",
+      "ok": true,
+      "detail": "{'bg': 'rgb(94, 230, 168)', 'color': 'rgb(4, 21, 14)', 'shadow': 'none', 'bt': 'rgb(4, 21, 14)', 'bw': '0px'}"
+    },
+    {
+      "name": "A05 flat accent washes: menubar rgba(94,230,168,0.07), #dock-tabs rgba(...,0.10); the old .topbar is gone (v0.13 merged it into the menubar)",
+      "ok": true,
+      "detail": "(None, 'rgba(94, 230, 168, 0.07)', 'rgba(94, 230, 168, 0.1)')"
+    },
+    {
+      "name": "A06 panel headers (tree / source / wave) are flat emerald washes rgba(94,230,168,0.10) and panel icons use the accent",
+      "ok": true,
+      "detail": "('rgba(94, 230, 168, 0.1)', 'rgba(94, 230, 168, 0.1)', 'rgba(94, 230, 168, 0.1)', {'bg': 'rgba(0, 0, 0, 0)', 'color': 'rgb(94, 230, 168)', 'shadow': 'none', 'bt': 'rgb(94, 230, 168)', 'bw': '0px'})"
+    },
+    {
+      "name": "A07-emerald 预设 emerald（翠绿）：--accent #5ee6a8，bottombar / dock active = rgb(94, 230, 168) + ink rgb(4, 21, 14)，menubar/panel-head 为同色 accent 洗色（.topbar 已移除）",
+      "ok": true,
+      "detail": "{'accent': '#5ee6a8', 'bar': {'bg': 'rgb(94, 230, 168)', 'color': 'rgb(4, 21, 14)', 'shadow': 'none', 'bt': 'rgb(94, 230, 168)', 'bw': '1px'}, 'dock': {'bg': 'rgb(94, 230, 168)', 'color': 'rgb(4, 21, 14)', 'shadow': 'none', 'bt': 'rgb(4, 21, 14)', 'bw': '0px'}, 'menubar': 'rgba(94, 230, 168, 0.07)', 'treeHead': 'rgba(94, 230, 168, 0.1)'}"
+    },
+    {
+      "name": "A08-emerald 预设 emerald（翠绿）：ink-on-accent 对比度 ≥ 4.5（bottombar 文字 11.94:1，dock active tab 文字 11.94:1）",
+      "ok": true,
+      "detail": "{'contrast': 11.94}"
+    },
+    {
+      "name": "A07-azure 预设 azure（青蓝）：--accent #4cc9f0，bottombar / dock active = rgb(76, 201, 240) + ink rgb(3, 30, 41)，menubar/panel-head 为同色 accent 洗色（.topbar 已移除）",
+      "ok": true,
+      "detail": "{'accent': '#4cc9f0', 'bar': {'bg': 'rgb(76, 201, 240)', 'color': 'rgb(3, 30, 41)', 'shadow': 'none', 'bt': 'rgb(76, 201, 240)', 'bw': '1px'}, 'dock': {'bg': 'rgb(76, 201, 240)', 'color': 'rgb(3, 30, 41)', 'shadow': 'none', 'bt': 'rgb(3, 30, 41)', 'bw': '0px'}, 'menubar': 'rgba(76, 201, 240, 0.07)', 'treeHead': 'rgba(76, 201, 240, 0.1)'}"
+    },
+    {
+      "name": "A08-azure 预设 azure（青蓝）：ink-on-accent 对比度 ≥ 4.5（bottombar 文字 8.94:1，dock active tab 文字 8.94:1）",
+      "ok": true,
+      "detail": "{'contrast': 8.94}"
+    },
+    {
+      "name": "A09-azure 预设 azure（青蓝）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 221,193 px / 14.40%）",
+      "ok": true,
+      "detail": "{'preset': 'azure', 'diff_px': 221193, 'pct': 14.4, 'contrast': 8.94}"
+    },
+    {
+      "name": "A07-violet 预设 violet（紫罗兰）：--accent #a78bfa，bottombar / dock active = rgb(167, 139, 250) + ink rgb(18, 10, 46)，menubar/panel-head 为同色 accent 洗色（.topbar 已移除）",
+      "ok": true,
+      "detail": "{'accent': '#a78bfa', 'bar': {'bg': 'rgb(167, 139, 250)', 'color': 'rgb(18, 10, 46)', 'shadow': 'none', 'bt': 'rgb(167, 139, 250)', 'bw': '1px'}, 'dock': {'bg': 'rgb(167, 139, 250)', 'color': 'rgb(18, 10, 46)', 'shadow': 'none', 'bt': 'rgb(18, 10, 46)', 'bw': '0px'}, 'menubar': 'rgba(167, 139, 250, 0.07)', 'treeHead': 'rgba(167, 139, 250, 0.1)'}"
+    },
+    {
+      "name": "A08-violet 预设 violet（紫罗兰）：ink-on-accent 对比度 ≥ 4.5（bottombar 文字 6.96:1，dock active tab 文字 6.96:1）",
+      "ok": true,
+      "detail": "{'contrast': 6.96}"
+    },
+    {
+      "name": "A09-violet 预设 violet（紫罗兰）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 221,451 px / 14.42%）",
+      "ok": true,
+      "detail": "{'preset': 'violet', 'diff_px': 221451, 'pct': 14.42, 'contrast': 6.96}"
+    },
+    {
+      "name": "A07-amber 预设 amber（琥珀）：--accent #fbbf24，bottombar / dock active = rgb(251, 191, 36) + ink rgb(36, 22, 0)，menubar/panel-head 为同色 accent 洗色（.topbar 已移除）",
+      "ok": true,
+      "detail": "{'accent': '#fbbf24', 'bar': {'bg': 'rgb(251, 191, 36)', 'color': 'rgb(36, 22, 0)', 'shadow': 'none', 'bt': 'rgb(251, 191, 36)', 'bw': '1px'}, 'dock': {'bg': 'rgb(251, 191, 36)', 'color': 'rgb(36, 22, 0)', 'shadow': 'none', 'bt': 'rgb(36, 22, 0)', 'bw': '0px'}, 'menubar': 'rgba(251, 191, 36, 0.07)', 'treeHead': 'rgba(251, 191, 36, 0.1)'}"
+    },
+    {
+      "name": "A08-amber 预设 amber（琥珀）：ink-on-accent 对比度 ≥ 4.5（bottombar 文字 10.57:1，dock active tab 文字 10.57:1）",
+      "ok": true,
+      "detail": "{'contrast': 10.57}"
+    },
+    {
+      "name": "A09-amber 预设 amber（琥珀）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 219,624 px / 14.30%）",
+      "ok": true,
+      "detail": "{'preset': 'amber', 'diff_px': 219624, 'pct': 14.3, 'contrast': 10.57}"
+    },
+    {
+      "name": "A07-rose 预设 rose（玫红）：--accent #fb7185，bottombar / dock active = rgb(251, 113, 133) + ink rgb(42, 7, 16)，menubar/panel-head 为同色 accent 洗色（.topbar 已移除）",
+      "ok": true,
+      "detail": "{'accent': '#fb7185', 'bar': {'bg': 'rgb(251, 113, 133)', 'color': 'rgb(42, 7, 16)', 'shadow': 'none', 'bt': 'rgb(251, 113, 133)', 'bw': '1px'}, 'dock': {'bg': 'rgb(251, 113, 133)', 'color': 'rgb(42, 7, 16)', 'shadow': 'none', 'bt': 'rgb(42, 7, 16)', 'bw': '0px'}, 'menubar': 'rgba(251, 113, 133, 0.07)', 'treeHead': 'rgba(251, 113, 133, 0.1)'}"
+    },
+    {
+      "name": "A08-rose 预设 rose（玫红）：ink-on-accent 对比度 ≥ 4.5（bottombar 文字 6.87:1，dock active tab 文字 6.87:1）",
+      "ok": true,
+      "detail": "{'contrast': 6.87}"
+    },
+    {
+      "name": "A09-rose 预设 rose（玫红）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 219,564 px / 14.29%）",
+      "ok": true,
+      "detail": "{'preset': 'rose', 'diff_px': 219564, 'pct': 14.29, 'contrast': 6.87}"
+    },
+    {
+      "name": "A07-ice 预设 ice（冰青）：--accent #7dd3fc，bottombar / dock active = rgb(125, 211, 252) + ink rgb(4, 32, 46)，menubar/panel-head 为同色 accent 洗色（.topbar 已移除）",
+      "ok": true,
+      "detail": "{'accent': '#7dd3fc', 'bar': {'bg': 'rgb(125, 211, 252)', 'color': 'rgb(4, 32, 46)', 'shadow': 'none', 'bt': 'rgb(125, 211, 252)', 'bw': '1px'}, 'dock': {'bg': 'rgb(125, 211, 252)', 'color': 'rgb(4, 32, 46)', 'shadow': 'none', 'bt': 'rgb(4, 32, 46)', 'bw': '0px'}, 'menubar': 'rgba(125, 211, 252, 0.07)', 'treeHead': 'rgba(125, 211, 252, 0.1)'}"
+    },
+    {
+      "name": "A08-ice 预设 ice（冰青）：ink-on-accent 对比度 ≥ 4.5（bottombar 文字 10.07:1，dock active tab 文字 10.07:1）",
+      "ok": true,
+      "detail": "{'contrast': 10.07}"
+    },
+    {
+      "name": "A09-ice 预设 ice（冰青）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 221,307 px / 14.41%）",
+      "ok": true,
+      "detail": "{'preset': 'ice', 'diff_px': 221307, 'pct': 14.41, 'contrast': 10.07}"
+    },
+    {
+      "name": "A10 reset() → emerald again (#5ee6a8), bottombar solid rgb(94,230,168), ink rgb(4,21,14)",
+      "ok": true,
+      "detail": "{'accent': '#5ee6a8', 'bar': {'bg': 'rgb(94, 230, 168)', 'color': 'rgb(4, 21, 14)', 'shadow': 'none', 'bt': 'rgb(94, 230, 168)', 'bw': '1px'}}"
+    },
+    {
+      "name": "A11 open top menu (#mb-view.is-open) = solid violet bg + ink text (same popup family as the status bar); contrast ≥ 4.5",
+      "ok": true,
+      "detail": "{'bg': 'rgb(167, 139, 250)', 'color': 'rgb(18, 10, 46)', 'open': True, 'shadow': 'none'}"
+    },
+    {
+      "name": "A12 active source tab: 2px violet top edge rgb(167,139,250) + soft violet wash rgba(167,139,250,0.16) + white text",
+      "ok": true,
+      "detail": "{'bg': 'rgba(167, 139, 250, 0.16)', 'color': 'rgb(255, 255, 255)', 'shadow': 'none', 'bt': 'rgb(167, 139, 250)', 'bw': '2px'}"
+    },
+    {
+      "name": "A13 selected tree row (tb): violet wash rgba(167,139,250,0.22) + 2px inset violet left edge + #ffffff name",
+      "ok": true,
+      "detail": "{'cls': 'tree-scope-head tree-inst is-open has-added is-selected', 'bg': 'rgba(167, 139, 250, 0.22)', 'shadow': 'rgb(167, 139, 250) 2px 0px 0px 0px inset', 'color': 'rgb(255, 255, 255)', 'name': 'rgb(255, 255, 255)', 'text': 'tb'}"
+    },
+    {
+      "name": "A14 selected wave row stays accent-2 (violet #c084fc → rgb(192,132,252)): bg rgba(192,132,252,0.1) + 2px inset accent-2 edge (e2e_v09_theme E06 contract)",
+      "ok": true,
+      "detail": "{'cls': 'wave-row is-selected', 'bg': 'rgba(192, 132, 252, 0.1)', 'shadow': 'rgb(192, 132, 252) 2px 0px 0px 0px inset'}"
+    },
+    {
+      "name": "A15 theme dialog 应用 button (.theme-apply) = solid violet rgb(167,139,250) with ink rgb(18,10,46)",
+      "ok": true,
+      "detail": "{'bg': 'rgb(167, 139, 250)', 'color': 'rgb(18, 10, 46)', 'border': 'rgb(167, 139, 250)', 'text': '应用'}"
+    },
+    {
+      "name": "A16 #btn-side.is-active (terminal open) = solid violet bg + ink text; the terminal actually opened",
+      "ok": true,
+      "detail": "{'bg': 'rgb(167, 139, 250)', 'color': 'rgb(18, 10, 46)', 'active': True, 'sideHidden': False}"
+    },
+    {
+      "name": "A17 reload keeps violet (--accent #a78bfa, bottombar rgb(167,139,250) + ink rgb(18,10,46), data-theme=violet)",
+      "ok": true,
+      "detail": "{'accent': '#a78bfa', 'bar': {'bg': 'rgb(167, 139, 250)', 'color': 'rgb(18, 10, 46)', 'shadow': 'none', 'bt': 'rgb(167, 139, 250)', 'bw': '1px'}}"
+    },
+    {
+      "name": "A18 reset after reload → emerald; bottombar rgb(94,230,168) with ink rgb(4,21,14)",
+      "ok": true,
+      "detail": "{'bg': 'rgb(94, 230, 168)', 'color': 'rgb(4, 21, 14)', 'shadow': 'none', 'bt': 'rgb(94, 230, 168)', 'bw': '1px'}"
+    },
+    {
+      "name": "B01 #mb-view opens .menubar-dropdown (no submenu before hovering a parent item)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B02 hovering 主色调 opens one .menubar-sub with 7 items: 翠绿 / 青蓝 / 紫罗兰 / 琥珀 / 玫红 / 冰青 / 自定义颜色…",
+      "ok": true,
+      "detail": "{'labels': ['翠绿', '青蓝', '紫罗兰', '琥珀', '玫红', '冰青', '自定义颜色…'], 'subs': 1}"
+    },
+    {
+      "name": "B03 submenu hugs the dropdown's right edge: left == dropdown.right + 2 (±6) — NOT dropdown.offsetLeft + width",
+      "ok": true,
+      "detail": "{'sub_l': 372, 'dd_r': 370}"
+    },
+    {
+      "name": "B04 submenu top aligns with the hovered 主色调 row (±8): no vertical gap or jump",
+      "ok": true,
+      "detail": "{'sub_t': 69, 'row_t': 71}"
+    },
+    {
+      "name": "B05 主色调 submenu is fully inside the 1600×960 viewport (right ≤ 1600, bottom ≤ 960) and positioned fixed",
+      "ok": true,
+      "detail": "{'sub': {'l': 372, 't': 69, 'r': 616, 'b': 284, 'w': 244, 'h': 215}, 'position': 'fixed', 'place': 'right'}"
+    },
+    {
+      "name": "B06 flyout does not overlap its parent dropdown (sub.left ≥ dropdown.right + 1)",
+      "ok": true,
+      "detail": "{'sub_l': 372, 'dd_r': 370}"
+    },
+    {
+      "name": "B07 clicking 紫罗兰 inside the flyout applies violet (#a78bfa, bottombar rgb(167,139,250)) and closes the menu",
+      "ok": true,
+      "detail": "{'accent': '#a78bfa', 'bar': 'rgb(167, 139, 250)'}"
+    },
+    {
+      "name": "B08 hovering 时间单位: one flyout, left == dropdown.right + 2 (±6), top ≈ item.top (±8)",
+      "ok": true,
+      "detail": "{'sub': {'l': 372, 't': 153, 'r': 616, 'b': 331, 'w': 244, 'h': 178}, 'row': {'l': 131, 't': 155, 'r': 365, 'b': 183, 'w': 234, 'h': 28}, 'dd': {'l': 126, 't': 29, 'r': 370, 'b': 253, 'w': 244, 'h': 224}}"
+    },
+    {
+      "name": "B09 时间单位 flyout lists the 6 units (自动 / ps / ns / us / ms / s) and stays inside the viewport",
+      "ok": true,
+      "detail": "{'items': 6, 'labels': ['自动（跟随 timescale）', 'ps', 'ns', 'us', 'ms', 's'], 'sub': {'l': 372, 't': 153, 'r': 616, 'b': 331, 'w': 244, 'h': 178}}"
+    },
+    {
+      "name": "B10 hovering 主色调 again replaces the flyout (exactly 1 .menubar-sub) and re-aligns left/top",
+      "ok": true,
+      "detail": "{'l': 372, 't': 69, 'r': 616, 'b': 284, 'w': 244, 'h': 215}"
+    },
+    {
+      "name": "B11 Esc with focus on #mb-view (pointer-hover path) closes the dropdown and its flyout together — no menu residue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B12 focus is back on #mb-view after closing the menu and no page overflow was introduced",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B13 keyboard: Enter opens 视图, ↓×4 lands on 时间单位 (has-sub, focused)",
+      "ok": true,
+      "detail": "{'label': '时间单位', 'hasSub': True}"
+    },
+    {
+      "name": "B14 keyboard ArrowRight opens the 时间单位 flyout at the same geometry: left == dropdown.right + 2 (±6), top ≈ item.top (±8), inside viewport",
+      "ok": true,
+      "detail": "{'sub': {'l': 372, 't': 153, 'r': 616, 'b': 331, 'w': 244, 'h': 178}, 'row': {'l': 131, 't': 155, 'r': 365, 'b': 183, 'w': 234, 'h': 28}, 'dd': {'l': 126, 't': 29, 'r': 370, 'b': 253, 'w': 244, 'h': 224}}"
+    },
+    {
+      "name": "B15 keyboard: focus moved into the flyout (activeElement inside .menubar-sub, first unit row active)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B16 Esc from the flyout returns focus to the 时间单位 parent row (flyout gone, dropdown open)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B17 narrow 1100×800: 主色调 flyout stays inside the viewport (left ≥ 8, right ≤ 1092, top ≥ 8, bottom ≤ 792), still right-attached",
+      "ok": true,
+      "detail": "{'l': 372, 't': 69, 'r': 616, 'b': 284, 'w': 244, 'h': 215}"
+    },
+    {
+      "name": "B18 narrow 1100×800: 时间单位 flyout also inside the viewport and right-attached",
+      "ok": true,
+      "detail": "{'l': 372, 't': 153, 'r': 616, 'b': 331, 'w': 244, 'h': 178}"
+    },
+    {
+      "name": "B19 very narrow 420×800: flyout is clamped/flipped and never overflows the viewport (left ≥ 8, right ≤ 412, bottom ≤ 792)",
+      "ok": true,
+      "detail": "{'sub': {'l': 168, 't': 69, 'r': 412, 'b': 284, 'w': 244, 'h': 215}, 'place': 'left', 'vw': 420, 'vh': 800}"
+    },
+    {
+      "name": "B20 very narrow 420×800: flyout flips/clamps instead of sitting at the old offsetLeft-based position (sub.right ≤ 412, place != 'right' or left < dd.right)",
+      "ok": true,
+      "detail": "{'place': 'left', 'sub': {'l': 168, 't': 69, 'r': 412, 'b': 284, 'w': 244, 'h': 215}, 'dd': {'l': -5, 't': 29, 'r': 239, 'b': 253, 'w': 244, 'h': 224}}"
+    },
+    {
+      "name": "B21 back to 1600×960: no menu residue and no page overflow (scrollWidth == 1600)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C01 .wave-status .sb-hint is hidden (display:none) or removed",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "C02 .tree-foot .hint-text (\"仅显示设计实例 · 双击…\") is hidden or removed",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "C03 #source-panel .panel-hint (\"拖拽 / Ctrl+点击加波形…\") is hidden or removed",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "C04 .source-foot .src-legend is hidden or removed",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "C05 bottom bar: the 7 old shortcut hints (.bb-item) are gone/hidden; #bb-help is the only visible item in .bb-left",
+      "ok": true,
+      "detail": "{'left': True, 'old': 0, 'help': True, 'helpVisible': True}"
+    },
+    {
+      "name": "C06 wave empty state: long .empty-sub and .empty-drop-hint are hidden (has-wave default page)",
+      "ok": true,
+      "detail": "{'empty_sub': 'none', 'drop_hint': 'none'}"
+    },
+    {
+      "name": "C07 code empty state: .code-empty-sub and .code-empty-tip are hidden",
+      "ok": true,
+      "detail": "{'sub': 'none', 'tip': 'none'}"
+    },
+    {
+      "name": "C08 wave empty state stays actionable: title kept, suggestions ≥ 1, #empty-help button visible",
+      "ok": true,
+      "detail": "{'help': True, 'helpVisible': True, 'suggest': 4, 'title': '还没有添加信号'}"
+    },
+    {
+      "name": "C09 code empty state keeps its action button (打开源文件 ▾)",
+      "ok": true,
+      "detail": "{'visible': True, 'text': '打开源文件 ▾'}"
+    },
+    {
+      "name": "C10 visible body text no longer contains the 11 long always-on hint sentences",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "C11 CSS backstop does not hide the no-wave message: rule is scoped to #wave-empty:not(.no-wave) .empty-sub",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C12 v0.17 #help-modal is the concise guide: opens, still mentions 逻辑运算 / 搜索数值 / 信号追踪 / 时间偏移 / 模拟 / 终端 (PowerShell 措辞已并入「终端」), 10–24 list items, total text < 2200 chars (was > 6000)",
+      "ok": true,
+      "detail": "{'open': True, 'len': 682, 'items': 21, 'has': {'logic': True, 'search': True, 'trace': True, 'term': False, 'offset': True, 'unit': True, 'mono': True}}"
+    },
+    {
+      "name": "D01 page has ≥ 5 [data-tip] elements (static + built-in defaults; actual count reported)",
+      "ok": true,
+      "detail": "{'count': 32, 'ids': ['btn-side', 'btn-help', 'panel-title', 'btn-tree-expand', 'btn-tree-collapse', 'tree-search', 'split-tree', 'panel-title', 'btn-source-files', 'btn-source-close-all', 'btn-source-edit', 'btn-source-save', 'btn-source-cancel', 'btn-source-copy', 'split-main', 'dock-tab-wave', 'dock-tab-log', 'dock-tab-compile', 'dock-tab-trace', 'btn-dock-collapse', 'panel-title', 'time-unit-select', 'btn-zoom-out', 'btn-zoom-in', 'btn-fit', 'btn-clear-waves', 'split-labels', 'empty-art', 'empty-title', 'empty-suggest', 'empty-help', 'bb-help']}"
+    },
+    {
+      "name": "D02 built-in defaults filled dynamic controls: #btn-fit / #btn-zoom-in / #btn-zoom-out / #btn-clear-waves / #dock-tab-log / #btn-dock-collapse all have data-tip",
+      "ok": true,
+      "detail": "{'fit': True, 'zin': True, 'zout': True, 'clear': True, 'dockLog': True, 'collapse': True}"
+    },
+    {
+      "name": "D03 existing data-tip is never overwritten: #btn-help tip starts with 「快捷键与完整操作指南」",
+      "ok": true,
+      "detail": "快捷键与完整操作指南\n点击或按 ? 打开；悬停界面元素约半秒也会显示用法提示。"
+    },
+    {
+      "name": "D04 hover #btn-help: at 250ms the tip is NOT open yet (delayed ~450ms)",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "D05 after ~800ms #help-tip exists: role=tooltip, id=help-tip, .is-open, visible (opacity 1)",
+      "ok": true,
+      "detail": "{'open': True, 'vis': 'visible', 'opacity': '1', 'text': '快捷键与完整操作指南\\n点击或按 ? 打开；悬停界面元素约半秒也会显示用法提示。', 'role': 'tooltip', 'id': 'help-tip', 'w': 338.765625, 'h': 57.59375, 'l': 1253, 't': 32, 'r': 1591.765625, 'b': 89.59375, 'vw': 1600, 'vh': 960}"
+    },
+    {
+      "name": "D06 tip text = #btn-help data-tip with both lines preserved (2 lines: 快捷键与完整操作指南 / 点击或按 ? 打开…)",
+      "ok": true,
+      "detail": "快捷键与完整操作指南\n点击或按 ? 打开；悬停界面元素约半秒也会显示用法提示。"
+    },
+    {
+      "name": "D07 tip is positioned below the button and clamped inside the 1600×960 viewport (l ≥ 8, r ≤ 1592, t ≥ 8, b ≤ 952); width ≤ 380",
+      "ok": true,
+      "detail": "{'tip': [1253, 32, 1591.765625, 89.59375], 'target': {'l': 1570, 't': 1.5, 'r': 1594, 'b': 23.5, 'w': 24, 'h': 22}}"
+    },
+    {
+      "name": "D08 tip sits just below the target (gap 4–14px) — preferred placement is bottom with an 8px gap",
+      "ok": true,
+      "detail": "{'gap': 8.5}"
+    },
+    {
+      "name": "D09 hover tip is click-through: pointer-events:none on #help-tip.is-open (inline + computed) so it never blocks rows / menus / buttons below it",
+      "ok": true,
+      "detail": "['none', 'none']"
+    },
+    {
+      "name": "D09b the element hit at the tip's centre is NOT #help-tip (it is the page content underneath)",
+      "ok": true,
+      "detail": "source-tabs"
+    },
+    {
+      "name": "D10 moving the pointer away hides the tip within the hide delay (after 520ms it is closed and visibility hidden)",
+      "ok": true,
+      "detail": "{'open': False, 'vis': 'hidden', 'opacity': '0', 'text': '快捷键与完整操作指南\\n点击或按 ? 打开；悬停界面元素约半秒也会显示用法提示。', 'role': 'tooltip', 'id': 'help-tip', 'w': 338.765625, 'h': 57.59375, 'l': -9999, 't': -9999, 'r': -9660.234375, 'b': -9941.40625, 'vw': 1600, 'vh': 960}"
+    },
+    {
+      "name": "D11 hovering another target (#btn-side) updates the same single tip layer: text starts with 「终端 / AI 助手侧边栏」",
+      "ok": true,
+      "detail": "终端 / AI 助手侧边栏\n打开即在本机项目目录自动启动 PowerShell；可运行命令或 AI agent CLI；关闭侧栏进程不结束，重开仍是同一会话。\n「交互终端」切换到 ConPTY + xterm.js 全屏终端（可直接在侧栏运行 opencode / claude / vim / top）；「新窗口」打开独立交互式 PowerShell；「停止」结束会话。"
+    },
+    {
+      "name": "D12 #btn-side tip is multi-line (≥ 2 lines) and clamped inside the viewport",
+      "ok": true,
+      "detail": "[1212, 32, 1592, 168.78125]"
+    },
+    {
+      "name": "D13 Esc hides the open tip",
+      "ok": true,
+      "detail": "{'open': False, 'vis': 'hidden', 'opacity': '0', 'text': '终端 / AI 助手侧边栏\\n打开即在本机项目目录自动启动 PowerShell；可运行命令或 AI agent CLI；关闭侧栏进程不结束，重开仍是同一会话。\\n「交互终端」切换到 ConPTY + xterm.js 全屏终端（可直接在侧栏运行 opencode / claude / vim / top）；「新窗口」打开独立交互式 PowerShell；「停止」结束会话。', 'role': 'tooltip', 'id': 'help-tip', 'w': 380, 'h': 136.78125, 'l': -9999, 't': -9999, 'r': -9619, 'b': -9862.21875, 'vw': 1600, 'vh': 960}"
+    },
+    {
+      "name": "D14 .wave-head .panel-title tip shows the multi-line wave usage guide (≥ 5 lines, mentions 双击 / 右键 / Ctrl+点击 / 游标)",
+      "ok": true,
+      "detail": "{'lines': 8, 'text': '波形\\n· 单击行：跳到源码声明\\n· 双击行名：多 bit 展开 / 折叠位；1-bit 行跳到数据来源\\n· 把行名拖到左侧「源码」面板：跳到该信号在源码中的声明'}"
+    },
+    {
+      "name": "D15 scroll hides the open tip immediately",
+      "ok": true,
+      "detail": "{'open': False, 'vis': 'hidden', 'opacity': '0', 'text': '波形\\n· 单击行：跳到源码声明\\n· 双击行名：多 bit 展开 / 折叠位；1-bit 行跳到数据来源\\n· 把行名拖到左侧「源码」面板：跳到该信号在源码中的声明\\n· Ctrl+点击行：多选 → 右键批量设置进制 / 符号 / 模拟 / 偏移 / 隐藏 / 移除，或「逻辑运算」\\n· 右键行：搜索数值、逻辑运算、进制、模拟、偏移…\\n· 滚轮滚动 · Ctrl+滚轮缩放 · 拖拽平移 · 左键 A 游标 · 中键 B 游标\\n· 大波形（>24MB）：取自磁盘索引，只加载可见时间窗口；视图变化多时自动抽稀（状态栏有提示）', 'role': 'tooltip', 'id': 'help-tip', 'w': 380, 'h': 215.96875, 'l': -9999, 't': -9999, 'r': -9619, 'b': -9783.03125, 'vw': 1600, 'vh': 960}"
+    },
+    {
+      "name": "D16 long source-panel title tip (6 lines) stays fully inside the viewport and flips above/below as needed",
+      "ok": true,
+      "detail": "[110, 57, 490, 213.578125]"
+    },
+    {
+      "name": "D17 window.__wavebridgeHelpTips debug API exists: showFor(el) / hide() / isOpen()",
+      "ok": true,
+      "detail": "{'keys': ['showFor', 'hide', 'isOpen', 'applyDefaults'], 'showFor': 'function', 'hide': 'function', 'isOpen': 'function'}"
+    },
+    {
+      "name": "D18 showFor(#bb-help) opens the tip immediately with the bottom-bar help text, clamped in viewport",
+      "ok": true,
+      "detail": "{'open': True, 'vis': 'visible', 'opacity': '1', 'text': '快捷键与完整操作指南\\n点击或按 ? 打开帮助弹框；悬停界面元素约半秒会显示用法提示。', 'role': 'tooltip', 'id': 'help-tip', 'w': 375.0625, 'h': 57.59375, 'l': 8, 't': 875, 'r': 383.0625, 'b': 932.59375, 'vw': 1600, 'vh': 960}"
+    },
+    {
+      "name": "D19 hide() closes the tip (isOpen() === false)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D20 hovering #btn-side shows its tip; clicking the button opens the terminal, dismisses the tip and the terminal header (#term-stop) is not covered by it",
+      "ok": true,
+      "detail": "{'before': True, 'after': False, 'hit': 'term-stop', 'sideOpen': True}"
+    },
+    {
+      "name": "D21 while a menubar dropdown is open, hovering a [data-tip] target does not show a tip over the menu",
+      "ok": true,
+      "detail": "{'open': False, 'vis': 'hidden', 'opacity': '0', 'text': '终端 / AI 助手侧边栏\\n打开即在本机项目目录自动启动 PowerShell；可运行命令或 AI agent CLI；关闭侧栏进程不结束，重开仍是同一会话。\\n「交互终端」切换到 ConPTY + xterm.js 全屏终端（可直接在侧栏运行 opencode / claude / vim / top）；「新窗口」打开独立交互式 PowerShell；「停止」结束会话。', 'role': 'tooltip', 'id': 'help-tip', 'w': 380, 'h': 136.78125, 'l': -9999, 't': -9999, 'r': -9619, 'b': -9862.21875, 'vw': 1600, 'vh': 960}"
+    },
+    {
+      "name": "E01 screenshot 73-v11-theme-violet.png written (> 30KB, 1600×960): violet workbench with 3 wave rows, active source tab, selected tree + wave row, no toasts, no overflow",
+      "ok": true,
+      "detail": "{'size': 110713, 'state': {'accent': '#a78bfa', 'bar': 'rgb(167, 139, 250)', 'rows': 3, 'src': True, 'treeSel': True, 'waveSel': True, 'toasts': 0, 'scrollW': 1600}}"
+    },
+    {
+      "name": "E02 screenshot 74-v11-submenu.png written: 视图 → 主色调 flyout visible, left == dropdown.right + 2 (±6), top ≈ item.top (±8), fully inside 1600×960",
+      "ok": true,
+      "detail": "{'size': 109942, 'geo': {'dd': {'l': 126, 't': 29, 'r': 370, 'b': 253, 'w': 244, 'h': 224}, 'sub': {'l': 372, 't': 69, 'r': 616, 'b': 284, 'w': 244, 'h': 215}, 'row': {'l': 131, 't': 71, 'r': 365, 'b': 99, 'w': 234, 'h': 28}, 'position': 'fixed', 'place': 'right', 'labels': ['翠绿', '青蓝', '紫罗兰', '琥珀', '玫红', '冰青', '自定义颜色…'], 'items': 7, 'subs': 1, 'vw': 1600, 'vh': 960}}"
+    },
+    {
+      "name": "E03 screenshot 75-v11-tooltip.png written: #help-tip open under #btn-help, 2 lines, inside 1600×960, accent left tick",
+      "ok": true,
+      "detail": "{'size': 114882, 'tip': {'open': True, 'vis': 'visible', 'opacity': '1', 'text': '快捷键与完整操作指南\\n点击或按 ? 打开；悬停界面元素约半秒也会显示用法提示。', 'role': 'tooltip', 'id': 'help-tip', 'w': 338.765625, 'h': 57.59375, 'l': 1253, 't': 32, 'r': 1591.765625, 'b': 89.59375, 'vw': 1600, 'vh': 960}}"
+    },
+    {
+      "name": "E04 screenshot 76-v11-emerald.png written: reset → emerald; full content (rows + source) violet-vs-emerald screenshot diff > 80,000 px (actual reported)",
+      "ok": true,
+      "detail": "{'diff_px': 312426, 'pct': 20.34}"
+    },
+    {
+      "name": "E05 post-screenshot state: emerald restored, 3 rows still shown, no toasts, no page overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E06 four screenshots written (73 / 74 / 75 / 76), each > 15KB, all 1600×960 PNG",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F01 zero page errors during the whole run",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "F02 zero unexpected console errors (favicon / resource lines ignored)",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "metrics": {
+    "emerald_baseline_px": 1536000,
+    "preset_diff": [
+      {
+        "preset": "emerald",
+        "diff_px": 0,
+        "pct": 0.0,
+        "contrast": 11.94
+      },
+      {
+        "preset": "azure",
+        "diff_px": 221193,
+        "pct": 14.4,
+        "contrast": 8.94
+      },
+      {
+        "preset": "violet",
+        "diff_px": 221451,
+        "pct": 14.42,
+        "contrast": 6.96
+      },
+      {
+        "preset": "amber",
+        "diff_px": 219624,
+        "pct": 14.3,
+        "contrast": 10.57
+      },
+      {
+        "preset": "rose",
+        "diff_px": 219564,
+        "pct": 14.29,
+        "contrast": 6.87
+      },
+      {
+        "preset": "ice",
+        "diff_px": 221307,
+        "pct": 14.41,
+        "contrast": 10.07
+      }
+    ],
+    "diff_rows": [
+      {
+        "preset": "emerald",
+        "diff_px": 0,
+        "pct": 0.0,
+        "contrast": 11.94
+      },
+      {
+        "preset": "azure",
+        "diff_px": 221193,
+        "pct": 14.4,
+        "contrast": 8.94
+      },
+      {
+        "preset": "violet",
+        "diff_px": 221451,
+        "pct": 14.42,
+        "contrast": 6.96
+      },
+      {
+        "preset": "amber",
+        "diff_px": 219624,
+        "pct": 14.3,
+        "contrast": 10.57
+      },
+      {
+        "preset": "rose",
+        "diff_px": 219564,
+        "pct": 14.29,
+        "contrast": 6.87
+      },
+      {
+        "preset": "ice",
+        "diff_px": 221307,
+        "pct": 14.41,
+        "contrast": 10.07
+      }
+    ],
+    "submenu_theme_violet": {
+      "dd": {
+        "l": 126,
+        "t": 29,
+        "r": 370,
+        "b": 253,
+        "w": 244,
+        "h": 224
+      },
+      "sub": {
+        "l": 372,
+        "t": 69,
+        "r": 616,
+        "b": 284,
+        "w": 244,
+        "h": 215
+      },
+      "row": {
+        "l": 131,
+        "t": 71,
+        "r": 365,
+        "b": 99,
+        "w": 234,
+        "h": 28
+      },
+      "position": "fixed",
+      "place": "right",
+      "labels": [
+        "翠绿",
+        "青蓝",
+        "紫罗兰",
+        "琥珀",
+        "玫红",
+        "冰青",
+        "自定义颜色…"
+      ],
+      "items": 7,
+      "subs": 1,
+      "vw": 1600,
+      "vh": 960
+    },
+    "submenu_time_unit": {
+      "dd": {
+        "l": 126,
+        "t": 29,
+        "r": 370,
+        "b": 253,
+        "w": 244,
+        "h": 224
+      },
+      "sub": {
+        "l": 372,
+        "t": 153,
+        "r": 616,
+        "b": 331,
+        "w": 244,
+        "h": 178
+      },
+      "row": {
+        "l": 131,
+        "t": 155,
+        "r": 365,
+        "b": 183,
+        "w": 234,
+        "h": 28
+      },
+      "position": "fixed",
+      "place": "right",
+      "labels": [
+        "自动（跟随 timescale）",
+        "ps",
+        "ns",
+        "us",
+        "ms",
+        "s"
+      ],
+      "items": 6,
+      "subs": 1,
+      "vw": 1600,
+      "vh": 960
+    },
+    "submenu_keyboard_time_unit": {
+      "dd": {
+        "l": 126,
+        "t": 29,
+        "r": 370,
+        "b": 253,
+        "w": 244,
+        "h": 224
+      },
+      "sub": {
+        "l": 372,
+        "t": 153,
+        "r": 616,
+        "b": 331,
+        "w": 244,
+        "h": 178
+      },
+      "row": {
+        "l": 131,
+        "t": 155,
+        "r": 365,
+        "b": 183,
+        "w": 234,
+        "h": 28
+      },
+      "position": "fixed",
+      "place": "right",
+      "labels": [
+        "自动（跟随 timescale）",
+        "ps",
+        "ns",
+        "us",
+        "ms",
+        "s"
+      ],
+      "items": 6,
+      "subs": 1,
+      "vw": 1600,
+      "vh": 960
+    },
+    "submenu_theme_1100": {
+      "dd": {
+        "l": 126,
+        "t": 29,
+        "r": 370,
+        "b": 253,
+        "w": 244,
+        "h": 224
+      },
+      "sub": {
+        "l": 372,
+        "t": 69,
+        "r": 616,
+        "b": 284,
+        "w": 244,
+        "h": 215
+      },
+      "row": {
+        "l": 131,
+        "t": 71,
+        "r": 365,
+        "b": 99,
+        "w": 234,
+        "h": 28
+      },
+      "position": "fixed",
+      "place": "right",
+      "labels": [
+        "翠绿",
+        "青蓝",
+        "紫罗兰",
+        "琥珀",
+        "玫红",
+        "冰青",
+        "自定义颜色…"
+      ],
+      "items": 7,
+      "subs": 1,
+      "vw": 1100,
+      "vh": 800
+    },
+    "submenu_time_1100": {
+      "dd": {
+        "l": 126,
+        "t": 29,
+        "r": 370,
+        "b": 253,
+        "w": 244,
+        "h": 224
+      },
+      "sub": {
+        "l": 372,
+        "t": 153,
+        "r": 616,
+        "b": 331,
+        "w": 244,
+        "h": 178
+      },
+      "row": {
+        "l": 131,
+        "t": 155,
+        "r": 365,
+        "b": 183,
+        "w": 234,
+        "h": 28
+      },
+      "position": "fixed",
+      "place": "right",
+      "labels": [
+        "自动（跟随 timescale）",
+        "ps",
+        "ns",
+        "us",
+        "ms",
+        "s"
+      ],
+      "items": 6,
+      "subs": 1,
+      "vw": 1100,
+      "vh": 800
+    },
+    "submenu_theme_420": {
+      "dd": {
+        "l": -5,
+        "t": 29,
+        "r": 239,
+        "b": 253,
+        "w": 244,
+        "h": 224
+      },
+      "sub": {
+        "l": 168,
+        "t": 69,
+        "r": 412,
+        "b": 284,
+        "w": 244,
+        "h": 215
+      },
+      "row": {
+        "l": 0,
+        "t": 71,
+        "r": 234,
+        "b": 99,
+        "w": 234,
+        "h": 28
+      },
+      "position": "fixed",
+      "place": "left",
+      "labels": [
+        "翠绿",
+        "青蓝",
+        "紫罗兰",
+        "琥珀",
+        "玫红",
+        "冰青",
+        "自定义颜色…"
+      ],
+      "items": 7,
+      "subs": 1,
+      "vw": 420,
+      "vh": 800
+    },
+    "violet_vs_emerald_full_content_diff": 312426,
+    "page_errors": [],
+    "console_errors": []
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "screenshots": [
+    "73-v11-theme-violet.png",
+    "74-v11-submenu.png",
+    "75-v11-tooltip.png",
+    "76-v11-emerald.png"
+  ]
+}

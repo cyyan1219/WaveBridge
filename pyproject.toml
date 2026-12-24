@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wavebridge"
+version = "0.17.1"
+description = "WaveBridge 鈥?open Verilog/SystemVerilog simulation, Verdi-style source鈫攚aveform viewer, and AI-agent MCP workbench"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "WaveBridge contributors" }]
+keywords = ["verilog", "systemverilog", "uvm", "simulation", "waveform", "vcd", "fst", "mcp", "ai-agent"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+  "Topic :: Software Development :: Compilers",
+]
+dependencies = []
+
+[project.optional-dependencies]
+# High-accuracy SystemVerilog source index (declarations, hierarchy, instances)
+slang = ["pyslang>=10"]
+# MCP server for AI agents (stdio / streamable-http)
+mcp = ["mcp>=1.2"]
+# Native desktop window (WebView2 / WKWebView / WebKitGTK)
+desktop = ["pywebview>=5"]
+# Test-only: browser end-to-end tests + unit tests
+test = ["pytest>=7", "playwright>=1.40"]
+all = ["pyslang>=10", "mcp>=1.2", "pywebview>=5", "pytest>=7"]
+
+[project.scripts]
+wavebridge = "wavebridge.cli:main"
+
+[project.gui-scripts]
+wavebridge-desktop = "wavebridge.desktop:main"
+
+[project.urls]
+Homepage = "https://example.invalid/wavebridge"
+Documentation = "https://example.invalid/wavebridge/docs"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.package-data]
+wavebridge = ["web_assets/*", "web_assets/src/*", "assets/*", "language/*.json"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-dir]
+wavebridge = "src/wavebridge"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

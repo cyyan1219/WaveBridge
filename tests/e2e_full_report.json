@@ -1,0 +1,3357 @@
+{
+  "generated_at": "2026-12-23 16:25:13",
+  "urls": {
+    "url": "http://127.0.0.1:8765/",
+    "sv_url": "http://127.0.0.1:8766/",
+    "xz_url": "http://127.0.0.1:8767/",
+    "uvm_url": "http://127.0.0.1:8768/",
+    "fail_url": "http://127.0.0.1:8770/"
+  },
+  "selected": [
+    "counter",
+    "sv",
+    "xz",
+    "uvm",
+    "fail"
+  ],
+  "skipped": [],
+  "total": 551,
+  "passed": 551,
+  "failed": 0,
+  "per_suite": {
+    "counter": {
+      "total": 441,
+      "passed": 441,
+      "failed": 0
+    },
+    "sv": {
+      "total": 26,
+      "passed": 26,
+      "failed": 0
+    },
+    "xz": {
+      "total": 22,
+      "passed": 22,
+      "failed": 0
+    },
+    "uvm": {
+      "total": 28,
+      "passed": 28,
+      "failed": 0
+    },
+    "fail": {
+      "total": 34,
+      "passed": 34,
+      "failed": 0
+    }
+  },
+  "elapsed_s": 266.0,
+  "results": [
+    {
+      "suite": "counter",
+      "name": "A01 app ready (aria-busy=false)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "A02 project/run id",
+      "ok": true,
+      "detail": "counter/demo"
+    },
+    {
+      "suite": "counter",
+      "name": "A03 status badge PASS",
+      "ok": true,
+      "detail": "PASS"
+    },
+    {
+      "suite": "counter",
+      "name": "A04 timescale chip",
+      "ok": true,
+      "detail": "1ps"
+    },
+    {
+      "suite": "counter",
+      "name": "A05 index engine pyslang",
+      "ok": true,
+      "detail": "index: pyslang"
+    },
+    {
+      "suite": "counter",
+      "name": "A06 signal count from API is 40",
+      "ok": true,
+      "detail": "API count=40"
+    },
+    {
+      "suite": "counter",
+      "name": "A07 hierarchy count pill shows '3 实例 · 40 信号'",
+      "ok": true,
+      "detail": "3 实例 · 40 信号"
+    },
+    {
+      "suite": "counter",
+      "name": "A08 hierarchy v0.3: 3 instance heads only, no signal rows, no VCD-only tb.check scope",
+      "ok": true,
+      "detail": "0 sig rows, 3 heads"
+    },
+    {
+      "suite": "counter",
+      "name": "A09 empty state visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "A10 empty suggestions present",
+      "ok": true,
+      "detail": "4 buttons"
+    },
+    {
+      "suite": "counter",
+      "name": "A11 empty title text",
+      "ok": true,
+      "detail": "还没有添加信号"
+    },
+    {
+      "suite": "counter",
+      "name": "A12 row count pill 0 行",
+      "ok": true,
+      "detail": "0 行"
+    },
+    {
+      "suite": "counter",
+      "name": "A13 log error dot (bottom 日志 tab) hidden for PASS run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "A14 uvm chip hidden for non-UVM run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "A15 v0.6 no source tab auto-opened at boot (0 tabs, 0 code lines, 0 tokens, openFiles=[], activeFile=null; all sources still listed as available)",
+      "ok": true,
+      "detail": "{\"tabs\": 0, \"lines\": 0, \"toks\": 0, \"emptyVisible\": true, \"title\": \"尚未打开源码文件\", \"sub\": \"在左侧『层级』中双击实例或点击模块徽标，即可打开对应模块的源码；点击波形行可跳转到信号声明。\", \"meta\": \"\", \"count\": \"0 / 2\", \"ctxHidden\": true, \"open\": [], \"files\": [\"rtl/counter.v\", \"tb/tb.v\"], \"active\": null, \"hasFilesBtn\": true, \"filesBtnTitle\": \"打开任意源文件（不自"
+    },
+    {
+      "suite": "counter",
+      "name": "A15a v0.6 boot source placeholder: 尚未打开源码文件 + 双击实例 / 模块徽标 / 点击波形行 guide; meta empty; count '0 / 2'; context chip hidden; 源文件 ▾ + 关闭全部 buttons present",
+      "ok": true,
+      "detail": "{\"tabs\": 0, \"lines\": 0, \"toks\": 0, \"emptyVisible\": true, \"title\": \"尚未打开源码文件\", \"sub\": \"在左侧『层级』中双击实例或点击模块徽标，即可打开对应模块的源码；点击波形行可跳转到信号声明。\", \"meta\": \"\", \"count\": \"0 / 2\", \"ctxHidden\": true, \"open\": [], \"files\": [\"rtl/counter.v\", \"tb/tb.v\"], \"active\": null, \"hasFilesBtn\": true, \"filesBtnTitle\": \"打开任意源文件（不自动打开全部）\", \"closeAllBtn\": true}"
+    },
+    {
+      "suite": "counter",
+      "name": "A15b 源文件 ▾ opens a picker listing all available sources (counter.v + tb.v, no item checked while none is open, still 0 tabs)",
+      "ok": true,
+      "detail": "[{\"cmd\": \"src-file-rtl/counter.v\", \"label\": \"counter.v  rtl/counter.v\", \"checked\": \"false\", \"role\": \"menuitemradio\"}, {\"cmd\": \"src-file-tb/tb.v\", \"label\": \"tb.v  tb/tb.v\", \"checked\": \"false\", \"role\": \"menuitemradio\"}]"
+    },
+    {
+      "suite": "counter",
+      "name": "A16 double-click tb.dut opened rtl/counter.v on demand: one tab, code lines rendered, origin chip 来源实例 tb.dut",
+      "ok": true,
+      "detail": "rtl/counter.v 59 lines"
+    },
+    {
+      "suite": "counter",
+      "name": "A17 tokens rendered",
+      "ok": true,
+      "detail": "39 tokens"
+    },
+    {
+      "suite": "counter",
+      "name": "A18 source meta token count",
+      "ok": true,
+      "detail": "rtl/counter.vVerilog39 个可联动 token"
+    },
+    {
+      "suite": "counter",
+      "name": "A19 syntax highlight: kw/type/comment/num/macro on counter.v",
+      "ok": true,
+      "detail": "{\"syn-kw\": 45, \"syn-type\": 10, \"syn-comment\": 7, \"syn-str\": 0, \"syn-num\": 21, \"syn-sys\": 0, \"syn-macro\": 1}"
+    },
+    {
+      "suite": "counter",
+      "name": "A20 syntax colours are distinct",
+      "ok": true,
+      "detail": "{\"kw\": \"rgb(86, 156, 214)\", \"type\": \"rgb(78, 201, 176)\", \"comment\": \"rgb(106, 153, 85)\", \"num\": \"rgb(181, 206, 168)\"}"
+    },
+    {
+      "suite": "counter",
+      "name": "B01 found multi-instance token q (2 targets)",
+      "ok": true,
+      "detail": "{\"text\": \"q\", \"kind\": \"port\", \"targets\": [\"2\", \"8\"], \"line\": 16, \"col\": 28, \"targetsCount\": 2}"
+    },
+    {
+      "suite": "counter",
+      "name": "B02 dragstart sets application/x-wavebridge-signal + text/plain",
+      "ok": true,
+      "detail": "['application/x-wavebridge-signal', 'text/plain']"
+    },
+    {
+      "suite": "counter",
+      "name": "B03 inferred payload: {type,src:'source',ids:[tb.dut.q],path:'tb.dut.q',inferred:true,ctx:'tb.dut',alternatives:[tb.u_small.q]}",
+      "ok": true,
+      "detail": "{\"type\": \"wavebridge-signal\", \"src\": \"source\", \"text\": \"q\", \"name\": \"q\", \"kind\": \"port\", \"ids\": [\"2\"], \"path\": \"tb.dut.q\", \"width\": 8, \"inferred\": true, \"ctx\": \"tb.dut\", \"matched\": true, \"alternatives\": [\"8\"]}"
+    },
+    {
+      "suite": "counter",
+      "name": "B04 dragover prevented + wave panel marked drop target",
+      "ok": true,
+      "detail": "panel wave-panel is-drop-target is-drop-insert | panel tree-panel"
+    },
+    {
+      "suite": "counter",
+      "name": "B05 v0.6 multi-instance drop adds the inferred tb.dut.q directly — NO candidate menu",
+      "ok": true,
+      "detail": "['tb.dut.q'] menu=0"
+    },
+    {
+      "suite": "counter",
+      "name": "B06 drop target class cleared after drop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "B07 add toast names the signal and the inferred origin instance",
+      "ok": true,
+      "detail": "已添加 tb.dut.q [8 bit]（按来源实例 tb.dut 推断；Alt+拖拽可改选）"
+    },
+    {
+      "suite": "counter",
+      "name": "B08 hierarchy selection/context unchanged by the drop (still tb.dut, source chip 来源实例 tb.dut)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "B09 second plain drop: already-added toast (with inference note), no chooser, rows unchanged",
+      "ok": true,
+      "detail": "tb.dut.q 已在波形中（按来源实例 tb.dut 推断；Alt+拖拽可改选）"
+    },
+    {
+      "suite": "counter",
+      "name": "B10 Alt+drag q opens the candidate chooser with both instances (escape hatch)",
+      "ok": true,
+      "detail": "1 menu, 2 items"
+    },
+    {
+      "suite": "counter",
+      "name": "B11 chooser header shows token + instance count",
+      "ok": true,
+      "detail": "源码中的 “q” 对应 2 个波形信号"
+    },
+    {
+      "suite": "counter",
+      "name": "B12 candidate items list tb.dut.q / tb.u_small.q",
+      "ok": true,
+      "detail": "[{\"path\": \"tb.dut.q\", \"scope\": \"dut\", \"name\": \"q\"}, {\"path\": \"tb.u_small.q\", \"scope\": \"u_small\", \"name\": \"q\"}]"
+    },
+    {
+      "suite": "counter",
+      "name": "B13 menu is keyboard focused on first item",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "B14 no row added while the chooser is open",
+      "ok": true,
+      "detail": "['tb.dut.q']"
+    },
+    {
+      "suite": "counter",
+      "name": "B15 ArrowDown/ArrowUp move the active candidate",
+      "ok": true,
+      "detail": "down->1, up->0"
+    },
+    {
+      "suite": "counter",
+      "name": "B16 Enter picks tb.u_small.q (appended at the blank drop point)",
+      "ok": true,
+      "detail": "['tb.dut.q', 'tb.u_small.q']"
+    },
+    {
+      "suite": "counter",
+      "name": "B17 source q tokens marked .is-added after both instances added",
+      "ok": true,
+      "detail": "7/7"
+    },
+    {
+      "suite": "counter",
+      "name": "B18 Esc closes the Alt chooser without adding",
+      "ok": true,
+      "detail": "['tb.dut.q', 'tb.u_small.q']"
+    },
+    {
+      "suite": "counter",
+      "name": "B19 Esc on candidate menu does NOT close anything else (no drawer)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "B20 found clk token (2 targets)",
+      "ok": true,
+      "detail": "{\"text\": \"clk\", \"kind\": \"port\", \"targets\": [\"tb.dut.clk::)\", \"tb.u_small.clk::)\"], \"line\": 11, \"col\": 28, \"targetsCount\": 2}"
+    },
+    {
+      "suite": "counter",
+      "name": "B21 Alt+drag clk opens chooser; first item focused (tb.dut.clk)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "B22 tb.dut.clk added via keyboard",
+      "ok": true,
+      "detail": "['tb.dut.q', 'tb.u_small.q', 'tb.dut.clk']"
+    },
+    {
+      "suite": "counter",
+      "name": "B23 plain drop with tb.u_small selected adds tb.u_small.clk (no chooser; inferred by hierarchy selection)",
+      "ok": true,
+      "detail": "tb.dut.clk | tb.u_small.clk :: 已添加 tb.u_small.clk [1 bit]（按来源实例 tb.u_small 推断；Alt+拖拽可改选）"
+    },
+    {
+      "suite": "counter",
+      "name": "B24 instance head tb.u_small marked has-added",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "B25 v0.7 double-click en opens the code trace modal (11 occurrences; tb.dut.en + tb.u_small.en + tb.en listed); no row added, no candidate chooser",
+      "ok": true,
+      "detail": "{\"open\": true, \"title\": \"代码追踪 · en\", \"occ\": 11, \"sigs\": [\"tb.dut.en\", \"tb.u_small.en\", \"tb.en\"]}"
+    },
+    {
+      "suite": "counter",
+      "name": "B25a v0.7 clicking 添加波形 for tb.u_small.en adds the row; trace modal stays open",
+      "ok": true,
+      "detail": "['tb.u_small.clk', 'tb.u_small.en']"
+    },
+    {
+      "suite": "counter",
+      "name": "B25b Esc closes the trace modal; rows keep tb.u_small.en",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "B26 Alt+double-click rst_n opens the candidate chooser (2 items, no auto-add)",
+      "ok": true,
+      "detail": "['tb.dut.clk', 'tb.u_small.clk', 'tb.u_small.en']"
+    },
+    {
+      "suite": "counter",
+      "name": "B27 chooser is clamped inside the viewport",
+      "ok": true,
+      "detail": "{'x': 520, 'y': 337, 'width': 372, 'height': 183.875}"
+    },
+    {
+      "suite": "counter",
+      "name": "B28 choosing tb.dut.rst_n from the Alt chooser adds it",
+      "ok": true,
+      "detail": "['tb.u_small.clk', 'tb.u_small.en', 'tb.dut.rst_n']"
+    },
+    {
+      "suite": "counter",
+      "name": "B28a plain drop of rst_n (ctx tb.u_small) auto-adds tb.u_small.rst_n at the release point, no chooser",
+      "ok": true,
+      "detail": "['tb.u_small.clk', 'tb.u_small.rst_n', 'tb.u_small.en', 'tb.dut.rst_n']"
+    },
+    {
+      "suite": "counter",
+      "name": "B28b plain drop of load onto an existing wave row (ctx tb.dut) auto-adds tb.dut.load at the release point (lower half of row 0 → index 1), no chooser",
+      "ok": true,
+      "detail": "['tb.dut.q', 'tb.dut.load', 'tb.u_small.q', 'tb.dut.clk']"
+    },
+    {
+      "suite": "counter",
+      "name": "B23h hierarchy v0.3: no .tree-sig rows / no draggable heads (signals come from source tokens)",
+      "ok": true,
+      "detail": "0 rows"
+    },
+    {
+      "suite": "counter",
+      "name": "B24h hierarchy v0.3: tree foot hint no longer says 拖拽 (points to ＋ adding all signals)",
+      "ok": true,
+      "detail": "仅显示设计实例 · 双击 / 点模块徽标打开定义 · ＋ 添加该层级全部信号"
+    },
+    {
+      "suite": "counter",
+      "name": "B29a tb.load_value (VCD short id ',') loads a real value, not ERR",
+      "ok": true,
+      "detail": "val=8'h00 errors=0"
+    },
+    {
+      "suite": "counter",
+      "name": "B29b tb.load_value changes at 101000 -> 8'hfe",
+      "ok": true,
+      "detail": "8'hfe"
+    },
+    {
+      "suite": "counter",
+      "name": "B30 tb.v loaded; single-target token wrap (tb.wrap) found, not yet in the waveform",
+      "ok": true,
+      "detail": "{\"text\": \"wrap\", \"kind\": \"signal\", \"targets\": [\"\\\"\"], \"line\": 18, \"col\": 21, \"targetsCount\": 1}"
+    },
+    {
+      "suite": "counter",
+      "name": "B31 single-target token drop (at the blank bottom → v0.5 appends) adds directly without chooser",
+      "ok": true,
+      "detail": "['tb.load_value', 'tb.wrap']"
+    },
+    {
+      "suite": "counter",
+      "name": "B32 tb.v has a token with 0 waveform targets",
+      "ok": true,
+      "detail": "{\"text\": \"i\", \"kind\": \"signal\", \"targets\": [], \"line\": 22, \"col\": 12, \"targetsCount\": 0}"
+    },
+    {
+      "suite": "counter",
+      "name": "B33 drop of 0-target token -> warn toast, no row added",
+      "ok": true,
+      "detail": "未在波形中找到 “i”（可能未 dump、被优化，或来自未索引的实例）"
+    },
+    {
+      "suite": "counter",
+      "name": "B34 plain text/plain path dropped at the blank bottom of the canvas is resolved and appended",
+      "ok": true,
+      "detail": "['tb.wrap', 'tb.busy_small']"
+    },
+    {
+      "suite": "counter",
+      "name": "B35 JSON wavebridge payload in text/plain fallback also works (blank bottom → append)",
+      "ok": true,
+      "detail": "['tb.busy_small', 'tb.busy']"
+    },
+    {
+      "suite": "counter",
+      "name": "B36 unknown plain text -> warn toast, rows unchanged",
+      "ok": true,
+      "detail": "未在波形中找到 “no.such.signal”（可能未 dump、被优化，或来自未索引的实例）"
+    },
+    {
+      "suite": "counter",
+      "name": "B37 param/instance tokens are not draggable",
+      "ok": true,
+      "detail": "no param/instance tokens in tb.v (none draggable by construction)"
+    },
+    {
+      "suite": "counter",
+      "name": "B38 clear button empties all rows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "B39 tree has-added markers cleared after clear",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "C01 setup rows added",
+      "ok": true,
+      "detail": "['tb.clk', 'tb.rst_n', 'tb.en', 'tb.load', 'tb.dut.q', 'tb.dut.q_next', 'tb.dut.wrap']"
+    },
+    {
+      "suite": "counter",
+      "name": "C02 row drag start exposes application/x-wavebridge-row + wb-row text",
+      "ok": true,
+      "detail": "['application/x-wavebridge-row', 'text/plain'] / ')' / 'wb-row:)'"
+    },
+    {
+      "suite": "counter",
+      "name": "C03 dragover shows drop-after indicator on target row and does not mark wave panel as drop target",
+      "ok": true,
+      "detail": "wave-row drop-after | panel wave-panel has-rows"
+    },
+    {
+      "suite": "counter",
+      "name": "C04 drop at bottom moves first row to the end",
+      "ok": true,
+      "detail": "['tb.rst_n', 'tb.en', 'tb.load', 'tb.dut.q', 'tb.dut.q_next', 'tb.dut.wrap', 'tb.clk']"
+    },
+    {
+      "suite": "counter",
+      "name": "C05 no signal-drop toast appears during reorder",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "C06 drop-before indicator on first row",
+      "ok": true,
+      "detail": "wave-row drop-before"
+    },
+    {
+      "suite": "counter",
+      "name": "C07 drop at top moves last row back to the front",
+      "ok": true,
+      "detail": "['tb.clk', 'tb.rst_n', 'tb.en', 'tb.load', 'tb.dut.q', 'tb.dut.q_next', 'tb.dut.wrap']"
+    },
+    {
+      "suite": "counter",
+      "name": "C08 dropping a row onto itself is a no-op",
+      "ok": true,
+      "detail": "['tb.clk', 'tb.rst_n', 'tb.en', 'tb.load', 'tb.dut.q', 'tb.dut.q_next', 'tb.dut.wrap']"
+    },
+    {
+      "suite": "counter",
+      "name": "C09 no leftover drop indicator / dragging class after dragend",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "C10 row order survives reload (localStorage)",
+      "ok": true,
+      "detail": "['tb.clk', 'tb.rst_n', 'tb.en', 'tb.load', 'tb.dut.q', 'tb.dut.q_next', 'tb.dut.wrap'] -> ['tb.clk', 'tb.rst_n', 'tb.en', 'tb.load', 'tb.dut.q', 'tb.dut.q_next', 'tb.dut.wrap']"
+    },
+    {
+      "suite": "counter",
+      "name": "C11 rows have values after reload",
+      "ok": true,
+      "detail": "['0', '0', '0', '0']"
+    },
+    {
+      "suite": "counter",
+      "name": "D01 canvas click sets cursor near 60000",
+      "ok": true,
+      "detail": "cursor=60000"
+    },
+    {
+      "suite": "counter",
+      "name": "D02 default HEX value at t~60000 is 8'h04",
+      "ok": true,
+      "detail": "8'h04"
+    },
+    {
+      "suite": "counter",
+      "name": "D03 value header shows @ cursor time",
+      "ok": true,
+      "detail": "@ A 60000 ps"
+    },
+    {
+      "suite": "counter",
+      "name": "D04 status bar cursor shows ps unit",
+      "ok": true,
+      "detail": "60000 ps"
+    },
+    {
+      "suite": "counter",
+      "name": "D04a v0.3: no #radix-group buttons in the wave head; no inline .row-radix/.row-eye/.row-del buttons",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "D05 row context menu v0.11: first level has no flat HEX/BIN/UNSIGNED/SIGNED/ASCII; 进制 ▸ and 有符号 / 无符号 ▸ are submenu parents; 显示为模拟波形 + 逻辑运算 present; no 全部信号 ▸ / no 跟随全部信号默认进制; 15 first-level items",
+      "ok": true,
+      "detail": "跳转源码声明 | 复制信号路径 | 搜索数值… | 逻辑运算 | 进制 | 有符号 / 无符号 | 显示为模拟波形 | 模拟显示 | 展开为 8 位 | 时间偏移 (Offset) | 上移 | 下移 | 隐藏信号 | 移除信号 | 清除所有信号"
+    },
+    {
+      "suite": "counter",
+      "name": "D05a 进制 ▸ submenu opens on hover with HEX（checked）/ BIN / ASCII; aria-expanded=true",
+      "ok": true,
+      "detail": "{\"labels\": [\"HEX（十六进制）\", \"BIN（二进制）\", \"ASCII\"], \"checked\": [\"HEX（十六进制）\"], \"exp\": \"true\"}"
+    },
+    {
+      "suite": "counter",
+      "name": "D05b 有符号 / 无符号 ▸ submenu opens with UNSIGNED（无符号十进制）/ SIGNED（有符号十进制） and replaces the previous submenu",
+      "ok": true,
+      "detail": "{\"labels\": [\"UNSIGNED（无符号十进制）\", \"SIGNED（有符号十进制）\"], \"n\": 1}"
+    },
+    {
+      "suite": "counter",
+      "name": "D05c Esc closes the submenu first, then the root menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "D06 BIN default -> q reads 8'b00000100",
+      "ok": true,
+      "detail": "8'b00000100"
+    },
+    {
+      "suite": "counter",
+      "name": "D07 BIN q_next matches 8'b…",
+      "ok": true,
+      "detail": "8'b00000101"
+    },
+    {
+      "suite": "counter",
+      "name": "D08 1-bit signal unaffected by radix (0/1)",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "suite": "counter",
+      "name": "D09 global radix is BIN in the view state (no HEAD buttons any more)",
+      "ok": true,
+      "detail": "bin"
+    },
+    {
+      "suite": "counter",
+      "name": "D10 UNSIGNED (dec) value is 4",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "suite": "counter",
+      "name": "D11 cursor moved to ~108000 where q=0xFE",
+      "ok": true,
+      "detail": "cursor=108000"
+    },
+    {
+      "suite": "counter",
+      "name": "D12 SIGNED shows -2 for 0xFE",
+      "ok": true,
+      "detail": "-2"
+    },
+    {
+      "suite": "counter",
+      "name": "D13 HEX shows 8'hfe at the same cursor",
+      "ok": true,
+      "detail": "8'hfe"
+    },
+    {
+      "suite": "counter",
+      "name": "D14 ASCII shows quoted middle dot for non-printable byte",
+      "ok": true,
+      "detail": "'·'"
+    },
+    {
+      "suite": "counter",
+      "name": "D15 row override HEX->BIN via menu (q shows 8'b11111110, row.radix=bin, global stays hex)",
+      "ok": true,
+      "detail": "8'b11111110 radix=bin"
+    },
+    {
+      "suite": "counter",
+      "name": "D16 row override cycles through BIN/UNSIGNED/ASCII/SIGNED/HEX via the context menu",
+      "ok": true,
+      "detail": "bin=8'b11111110 dec=254 ascii='·' signed=-2 hex=8'hfe"
+    },
+    {
+      "suite": "counter",
+      "name": "D17 other rows unaffected by the override (q_next still HEX, q_next reads 8'hfe)",
+      "ok": true,
+      "detail": "8'hfe"
+    },
+    {
+      "suite": "counter",
+      "name": "D18 override survives a global radix switch (q stays BIN)",
+      "ok": true,
+      "detail": "8'b11111110"
+    },
+    {
+      "suite": "counter",
+      "name": "D19 non-overridden rows follow the new global UNSIGNED (dec)",
+      "ok": true,
+      "detail": "q_next=254 api=254"
+    },
+    {
+      "suite": "counter",
+      "name": "D20 row context menu opens on right click (15 first-level items in v0.11: the v0.10 list of 17 minus 全部信号 ▸ and 跟随全部信号默认进制; 逻辑运算 renamed, 展开为 8 位 present)",
+      "ok": true,
+      "detail": "15 items"
+    },
+    {
+      "suite": "counter",
+      "name": "D21 row context menu first-level items (v0.11: 逻辑运算 renamed; 搜索数值… / 模拟显示 ▸ / 时间偏移 (Offset) ▸; no 全部信号 / 跟随全部信号默认进制)",
+      "ok": true,
+      "detail": "跳转源码声明 | 复制信号路径 | 搜索数值… | 逻辑运算 | 进制 | 有符号 / 无符号 | 显示为模拟波形 | 模拟显示 | 展开为 8 位 | 时间偏移 (Offset) | 上移 | 下移 | 隐藏信号 | 移除信号 | 清除所有信号"
+    },
+    {
+      "suite": "counter",
+      "name": "D23 clicking a context menu item closes the menu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "D22 v0.11 API reset of the per-row override (no 跟随全部信号默认进制 menu item): row.radix=null -> row follows global UNSIGNED (254)",
+      "ok": true,
+      "detail": "254"
+    },
+    {
+      "suite": "counter",
+      "name": "D24 context menu ArrowDown highlights first item; Esc closes",
+      "ok": true,
+      "detail": "跳转源码声明"
+    },
+    {
+      "suite": "counter",
+      "name": "D24a keyboard: ArrowDown x5 highlights 进制; ArrowRight opens its submenu and moves the active item to the first child (HEX)",
+      "ok": true,
+      "detail": "row-radix {'subs': 1, 'active': 'row-radix-hex', 'exp': 'true'}"
+    },
+    {
+      "suite": "counter",
+      "name": "D24b keyboard: ArrowDown x2 inside the 进制 submenu reaches ASCII",
+      "ok": true,
+      "detail": "row-radix-ascii"
+    },
+    {
+      "suite": "counter",
+      "name": "D24c keyboard: ArrowLeft returns from the submenu to its parent item (submenu closed, 进制 active, aria-expanded=false)",
+      "ok": true,
+      "detail": "{'subs': 0, 'active': 'row-radix', 'exp': 'false'}"
+    },
+    {
+      "suite": "counter",
+      "name": "D24d keyboard: Enter on the ASCII child applies it and closes the whole menu tree (row.radix=ascii, q='·')",
+      "ok": true,
+      "detail": "ascii '·'"
+    },
+    {
+      "suite": "counter",
+      "name": "D25 canvas context menu v0.11 shows time actions (左键/中键 wording) + Fit/zoom + hide/show/clear; no 全部信号 submenu (no submenus at all) and no flat radix items",
+      "ok": true,
+      "detail": "在此处设置主游标（左键）(85708 ps) | 在此处设置副游标（中键）(85708 ps) | 清除副游标 (Δ) | 清除所有游标 | Fit 全部范围 | 放大 | 缩小 | 隐藏所有信号 | 显示所有信号 | 清除所有信号"
+    },
+    {
+      "suite": "counter",
+      "name": "D26 ruler context menu opens",
+      "ok": true,
+      "detail": "在此处设置主游标（左键）(50677 ps) | 在此处设置副游标（中键）(Δ) | 清除副游标 | Fit 全部范围 | 缩放至游标附近"
+    },
+    {
+      "suite": "counter",
+      "name": "D27 ASCII formatting: 0x41 -> A, 2 bytes -> AB",
+      "ok": true,
+      "detail": "A / AB"
+    },
+    {
+      "suite": "counter",
+      "name": "D28 DEC/SIGNED: 0xFF -> 255 / -1",
+      "ok": true,
+      "detail": "255 / -1"
+    },
+    {
+      "suite": "counter",
+      "name": "D29 x/z formatting: hex xx, bin 1x, zz",
+      "ok": true,
+      "detail": "xx / 1x / zz"
+    },
+    {
+      "suite": "counter",
+      "name": "D30 cursor literal format hex 8'h04 / bin 8'b00000100",
+      "ok": true,
+      "detail": "8'h04 / 8'b00000100"
+    },
+    {
+      "suite": "counter",
+      "name": "D31 1/delta and time format: 40 ns -> 25 MHz; 60000 ticks at 1ps -> 60000 ps",
+      "ok": true,
+      "detail": "25 MHz / 60000 ps"
+    },
+    {
+      "suite": "counter",
+      "name": "D32 nice ticks stay within range and are ascending",
+      "ok": true,
+      "detail": "[0, 50000, 100000, 150000]"
+    },
+    {
+      "suite": "counter",
+      "name": "E01 context-menu 隐藏信号 hides row (is-hidden-row + model flag)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "E02 hidden row value still readable",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "suite": "counter",
+      "name": "E03 context-menu 显示信号 again shows row",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "E04 context-menu 移除信号 removes the row",
+      "ok": true,
+      "detail": "['tb.clk', 'tb.dut.q', 'tb.dut.q_next']"
+    },
+    {
+      "suite": "counter",
+      "name": "E05 clicking a row selects it (is-selected)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "E06 Delete key removes selected row",
+      "ok": true,
+      "detail": "['tb.clk', 'tb.dut.q_next']"
+    },
+    {
+      "suite": "counter",
+      "name": "E07 selection cleared after delete",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "E08 no signal tokens remain marked .is-added for q after its rows are gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "E09 clear button empties rows and shows empty state again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "E10 empty state still offers suggestion chips",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "E11 clear shows info toast",
+      "ok": true,
+      "detail": "已清空 2 个波形"
+    },
+    {
+      "suite": "counter",
+      "name": "E12 clicking a suggestion chip adds that signal and hides empty state",
+      "ok": true,
+      "detail": "['tb.clk'] vs tb.clk"
+    },
+    {
+      "suite": "counter",
+      "name": "F01 initial view spans full wave range",
+      "ok": true,
+      "detail": "0..171000"
+    },
+    {
+      "suite": "counter",
+      "name": "F02 view status shows Fit + tick range",
+      "ok": true,
+      "detail": "0 ps – 171000 ps  ·  Fit"
+    },
+    {
+      "suite": "counter",
+      "name": "F03 cursor data attributes initial",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "F04 zoom-in button shrinks span by 1/1.5",
+      "ok": true,
+      "detail": "171000 -> 114000"
+    },
+    {
+      "suite": "counter",
+      "name": "F05 zoom status no longer says Fit",
+      "ok": true,
+      "detail": "28500 ps – 142500 ps  ·  67%"
+    },
+    {
+      "suite": "counter",
+      "name": "F06 zoom-out restores span",
+      "ok": true,
+      "detail": "171000"
+    },
+    {
+      "suite": "counter",
+      "name": "F07 zoom in twice further shrinks span",
+      "ok": true,
+      "detail": "114000 -> 76000"
+    },
+    {
+      "suite": "counter",
+      "name": "F08 drag-pan shifts the view window left (later in time) by ~90px worth of ticks",
+      "ok": true,
+      "detail": "t0 47500 -> 52899, span 76000"
+    },
+    {
+      "suite": "counter",
+      "name": "F09 drag-pan does not move the cursor",
+      "ok": true,
+      "detail": "108000 -> 108000"
+    },
+    {
+      "suite": "counter",
+      "name": "F10 pan clamps at the right boundary (t1 == end)",
+      "ok": true,
+      "detail": "t1=171000"
+    },
+    {
+      "suite": "counter",
+      "name": "F11 Fit button restores full span",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "F12 F key fits the view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "F13 double-click on canvas fits the view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "F14 dblclick fit did not also add a stray cursor delta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "F15a v0.4 plain wheel over the waveform does NOT zoom (view unchanged, span 171000; scrollTop clamped because 4 rows fit)",
+      "ok": true,
+      "detail": "scrollTop 0->0 span=171000"
+    },
+    {
+      "suite": "counter",
+      "name": "F15b v0.4 Ctrl+wheel zooms in",
+      "ok": true,
+      "detail": "span 99054"
+    },
+    {
+      "suite": "counter",
+      "name": "F16 Ctrl+wheel zoom keeps the pointer tick anchored (tick under the pointer before zoom stays at the same x)",
+      "ok": true,
+      "detail": "t0..t1 21322..120376 rel=0.303"
+    },
+    {
+      "suite": "counter",
+      "name": "F16a v0.4 Shift+wheel pans horizontally (view.t0 moves, span unchanged, scrollTop unchanged)",
+      "ok": true,
+      "detail": "t0 42750->36002 span=85500"
+    },
+    {
+      "suite": "counter",
+      "name": "F17 click sets primary cursor",
+      "ok": true,
+      "detail": "60000"
+    },
+    {
+      "suite": "counter",
+      "name": "F18 status bar cursor text updated (with ps unit for the 1ps timescale)",
+      "ok": true,
+      "detail": "60000 ps"
+    },
+    {
+      "suite": "counter",
+      "name": "F19 delta placeholder before shift-click",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "F20 Shift+click sets secondary cursor",
+      "ok": true,
+      "detail": "c1=60000 c2=100000"
+    },
+    {
+      "suite": "counter",
+      "name": "F21 primary cursor unchanged by Shift+click",
+      "ok": true,
+      "detail": "60000 -> 60000"
+    },
+    {
+      "suite": "counter",
+      "name": "F22 Δ shows 40000 ps (= 40 ns at 1ps timescale)",
+      "ok": true,
+      "detail": "40000 ps"
+    },
+    {
+      "suite": "counter",
+      "name": "F23 1/Δ shows 25 MHz",
+      "ok": true,
+      "detail": "25 MHz"
+    },
+    {
+      "suite": "counter",
+      "name": "F24 delta clear button becomes visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "F25 wave panel data-cursor/data-cursor2 exposed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "F26 delta band drawn between cursors (warm-tinted area between C and Δ vs outside)",
+      "ok": true,
+      "detail": "{\"inner\": -4.3, \"outer\": -14.08, \"diff\": 9.78, \"xa\": 447, \"xb\": 736, \"W\": 1267, \"H\": 405}"
+    },
+    {
+      "suite": "counter",
+      "name": "F27 delta clear button clears secondary cursor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "F28 ArrowRight moves cursor +1 tick",
+      "ok": true,
+      "detail": "60000 -> 60001"
+    },
+    {
+      "suite": "counter",
+      "name": "F29 Shift+ArrowRight moves cursor +10 ticks",
+      "ok": true,
+      "detail": "60001 -> 60011"
+    },
+    {
+      "suite": "counter",
+      "name": "F30 ArrowLeft moves cursor -1 tick",
+      "ok": true,
+      "detail": "60011 -> 60010"
+    },
+    {
+      "suite": "counter",
+      "name": "F31 value column tracks the cursor (q at t=60000.. is 8'h04)",
+      "ok": true,
+      "detail": "8'h04"
+    },
+    {
+      "suite": "counter",
+      "name": "F32 hover shows time tooltip with tick + row value",
+      "ok": true,
+      "detail": "{\"time\": \"85777 ps\", \"sub\": \"tick 85777\", \"row\": \"q = 07\"}"
+    },
+    {
+      "suite": "counter",
+      "name": "F33 tooltip hides when pointer leaves the canvas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "G01 tab switch loads tb/tb.v",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "G02 syntax highlight: strings + system tasks in tb.v",
+      "ok": true,
+      "detail": "{\"syn-kw\": 58, \"syn-type\": 13, \"syn-comment\": 12, \"syn-str\": 15, \"syn-num\": 57, \"syn-sys\": 19, \"syn-macro\": 1, \"syn-var\": 0}"
+    },
+    {
+      "suite": "counter",
+      "name": "G03 string token content includes quotes",
+      "ok": true,
+      "detail": "\"FAIL @%0t %0s: q=%0d expected=%0d\""
+    },
+    {
+      "suite": "counter",
+      "name": "G04 strings/comments/keywords have distinct colours",
+      "ok": true,
+      "detail": "{\"str\": \"rgb(206, 145, 120)\", \"kw\": \"rgb(86, 156, 214)\", \"comment\": \"rgb(106, 153, 85)\", \"sys\": \"rgb(220, 220, 170)\"}"
+    },
+    {
+      "suite": "counter",
+      "name": "G05 tb.v clk token found with 1 target",
+      "ok": true,
+      "detail": "{\"text\": \"clk\", \"kind\": \"signal\", \"targets\": [\")\"], \"line\": 12, \"col\": 21, \"targetsCount\": 1}"
+    },
+    {
+      "suite": "counter",
+      "name": "G06 clicking an added token highlights its waveform row (.is-linked)",
+      "ok": true,
+      "detail": "1 linked: tb.clk"
+    },
+    {
+      "suite": "counter",
+      "name": "G07 linked row also gets .is-flash animation class",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "G08 clicking an un-added token locates its owning instance in the hierarchy tree (tb)",
+      "ok": true,
+      "detail": "tb"
+    },
+    {
+      "suite": "counter",
+      "name": "G09 un-added token click does not add a row or link rows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "G10 un-added token click shows an informational toast",
+      "ok": true,
+      "detail": "“busy” 有 1 个波形实例 — 双击追踪出处；拖拽 / Alt+双击可添加"
+    },
+    {
+      "suite": "counter",
+      "name": "G11a tb.v load token (single target tb.load) found",
+      "ok": true,
+      "detail": "{\"text\": \"load\", \"kind\": \"signal\", \"targets\": [\"+\"], \"line\": 15, \"col\": 21, \"targetsCount\": 1}"
+    },
+    {
+      "suite": "counter",
+      "name": "G11a v0.7 double-click a single-target token tb.load opens the trace modal listing tb.load; no row added, no candidate menu",
+      "ok": true,
+      "detail": "{\"open\": true, \"sigs\": [\"tb.load\", \"tb.dut.load\", \"tb.u_small.load\"], \"occ\": 11}"
+    },
+    {
+      "suite": "counter",
+      "name": "G11b v0.7 添加波形 from the trace modal adds tb.load",
+      "ok": true,
+      "detail": "['tb.en', 'tb.load']"
+    },
+    {
+      "suite": "counter",
+      "name": "G12 back on counter.v, rst_n token has 2 targets",
+      "ok": true,
+      "detail": "{\"text\": \"rst_n\", \"kind\": \"port\", \"targets\": [\"tb.dut.rst_n::-\", \"tb.u_small.rst_n::-\"], \"line\": 12, \"col\": 28, \"targetsCount\": 2}"
+    },
+    {
+      "suite": "counter",
+      "name": "G13 v0.7 double-click rst_n opens the trace modal listing tb.dut.rst_n + tb.u_small.rst_n + tb.rst_n; rows unchanged, no candidate chooser",
+      "ok": true,
+      "detail": "{\"open\": true, \"sigs\": [\"tb.dut.rst_n\", \"tb.u_small.rst_n\", \"tb.rst_n\"]}"
+    },
+    {
+      "suite": "counter",
+      "name": "G13a v0.7 drag of rst_n (ctx tb.dut) infers tb.dut.rst_n directly — no candidate chooser",
+      "ok": true,
+      "detail": "menu=0 rows=['tb.en', 'tb.load', 'tb.dut.rst_n']"
+    },
+    {
+      "suite": "counter",
+      "name": "G14 inferred add toast names the origin instance (tb.dut)",
+      "ok": true,
+      "detail": "已添加 tb.dut.rst_n [1 bit]（按来源实例 tb.dut 推断；Alt+拖拽可改选）"
+    },
+    {
+      "suite": "counter",
+      "name": "G15 Ctrl+click on multi-instance clk token adds all target instances without chooser",
+      "ok": true,
+      "detail": "['tb.dut.rst_n', 'tb.dut.clk', 'tb.u_small.clk']"
+    },
+    {
+      "suite": "counter",
+      "name": "G16 Ctrl+click add toast mentions 2 signals",
+      "ok": true,
+      "detail": "“clk”：已添加 2 个信号"
+    },
+    {
+      "suite": "counter",
+      "name": "G17 clicking wave row q_next switches to rtl/counter.v",
+      "ok": true,
+      "detail": "rtl/counter.v"
+    },
+    {
+      "suite": "counter",
+      "name": "G18 active line is the declaration line 21 and contains q_next",
+      "ok": true,
+      "detail": "line 21: 21    reg  [WIDTH-1:0] q_next;"
+    },
+    {
+      "suite": "counter",
+      "name": "G19 declaration token q_next is flashed (.tok.is-flash)",
+      "ok": true,
+      "detail": "q_next"
+    },
+    {
+      "suite": "counter",
+      "name": "G20 active line scrolled into view",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "G21 clicked wave row is selected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "G22 v0.3: at least one signal has no source location (tb.check.*) so it cannot be added from a source token",
+      "ok": true,
+      "detail": "tb.check.expected, tb.check.label, tb.dut.START"
+    },
+    {
+      "suite": "counter",
+      "name": "G23 v0.3: tree rows for signals are gone (no .tree-sig), so tree clicks can no longer jump to signal source",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "G27 copy-path button copies the active relative path",
+      "ok": true,
+      "detail": "rtl/counter.v"
+    },
+    {
+      "suite": "counter",
+      "name": "G28 copy-path success toast",
+      "ok": true,
+      "detail": "已复制路径：rtl/counter.v"
+    },
+    {
+      "suite": "counter",
+      "name": "H03 search marks the matching instance name with <mark class=tree-hit>",
+      "ok": true,
+      "detail": "1 marks"
+    },
+    {
+      "suite": "counter",
+      "name": "H01 search 'counter' (module name) matches tb.dut + tb.u_small with ancestor tb shown",
+      "ok": true,
+      "detail": "['tb', 'tb.dut', 'tb.u_small']"
+    },
+    {
+      "suite": "counter",
+      "name": "H02 search shows 'N / total 实例' count",
+      "ok": true,
+      "detail": "2 / 3 实例"
+    },
+    {
+      "suite": "counter",
+      "name": "H04 search keeps only matching instance rows",
+      "ok": true,
+      "detail": "3 rows"
+    },
+    {
+      "suite": "counter",
+      "name": "H04a signal names are NOT searched: 'wrap' finds no instance (empty state, 0 / 3 实例)",
+      "ok": true,
+      "detail": "0 / 3 实例"
+    },
+    {
+      "suite": "counter",
+      "name": "H05 no-match search shows empty state with clear button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "H06 no-match tree count shows 0 / 3 实例",
+      "ok": true,
+      "detail": "0 / 3 实例"
+    },
+    {
+      "suite": "counter",
+      "name": "H07 '清除搜索' button restores full tree (3 instance heads, 0 signal rows)",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "suite": "counter",
+      "name": "H08 search 'u_small' (instance name) returns tb + tb.u_small",
+      "ok": true,
+      "detail": "['tb', 'tb.u_small']"
+    },
+    {
+      "suite": "counter",
+      "name": "H09 Esc in search clears query first (tree restored, input emptied)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "H10 collapse-all shows only the root instance",
+      "ok": true,
+      "detail": "1 heads"
+    },
+    {
+      "suite": "counter",
+      "name": "H11 collapsed scope has aria-expanded=false",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "H12 expand-all reveals every instance head (3) and still no signal rows",
+      "ok": true,
+      "detail": "3 heads"
+    },
+    {
+      "suite": "counter",
+      "name": "H13 all expanded scopes have aria-expanded=true",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "H14a clicking an instance head selects it without toggling (chevron owns expand/collapse)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "H14 clicking the chevron toggles tb closed (children hidden)",
+      "ok": true,
+      "detail": "['tb']"
+    },
+    {
+      "suite": "counter",
+      "name": "H15 clicking the chevron again re-opens tb; leaf tb.dut shows a hidden leaf chevron (no children to expand)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "H16a '+' button is visible on the instance row",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "H16b instance row is focusable (tabindex=0)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "H16 '+' on tb.dut adds all its signals (12)",
+      "ok": true,
+      "detail": "12 vs 12"
+    },
+    {
+      "suite": "counter",
+      "name": "H17 add-all toast names the instance path and count",
+      "ok": true,
+      "detail": "tb.dut：已添加 12 个信号"
+    },
+    {
+      "suite": "counter",
+      "name": "H18 instance heads tb + tb.dut marked has-added, no .tree-sig",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "H19 Space collapses tb and ArrowRight expands it again (focus kept on the row after re-render)",
+      "ok": true,
+      "detail": "['tb'] -> ['tb', 'tb.dut', 'tb.u_small']"
+    },
+    {
+      "suite": "counter",
+      "name": "H23 Enter in search selects the first matching instance and opens its module definition (tb.u_small -> rtl/counter.v:7)",
+      "ok": true,
+      "detail": "7"
+    },
+    {
+      "suite": "counter",
+      "name": "I01 日志 sheet opens the docked log inside #wave-panel (is-open + is-docked, hidden=false, aria-hidden=false, data-sheet=log)",
+      "ok": true,
+      "detail": "{\"open\": true, \"docked\": true, \"parent\": \"wave-panel\", \"hidden\": false, \"aria\": \"false\", \"scrimHidden\": true, \"sheet\": \"log\"} lines=13/13"
+    },
+    {
+      "suite": "counter",
+      "name": "I02 no overlay scrim for the docked log sheet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "I03 log path + count",
+      "ok": true,
+      "detail": "13 行"
+    },
+    {
+      "suite": "counter",
+      "name": "I04 non-UVM summary says run passed",
+      "ok": true,
+      "detail": "运行通过非 UVM 日志 · 错误/失败行 0 条UVM 报告会在 testbench 使用 uvm_pkg 时自动识别"
+    },
+    {
+      "suite": "counter",
+      "name": "I05 grep filters log lines (PASS)",
+      "ok": true,
+      "detail": "6 lines"
+    },
+    {
+      "suite": "counter",
+      "name": "I06 grep match highlighted with <mark.log-hit>",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "I07 count shows '显示 N / total 行'",
+      "ok": true,
+      "detail": "显示 6 / 13 行"
+    },
+    {
+      "suite": "counter",
+      "name": "I08 no-match grep shows empty state",
+      "ok": true,
+      "detail": "没有匹配的日志行试试更短的关键词，或取消“仅错误/警告”过滤。"
+    },
+    {
+      "suite": "counter",
+      "name": "I09 no-match count shows 显示 0 / total",
+      "ok": true,
+      "detail": "显示 0 / 13 行"
+    },
+    {
+      "suite": "counter",
+      "name": "I10 Esc in non-empty grep clears the filter and reloads full log",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "I11 second Esc (empty filter) closes the log sheet and returns to 波形",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "I12 L key opens the bottom 日志 sheet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "I13 L key again closes the 日志 sheet (back to 波形)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "I14 clicking the 波形 tab closes the docked log and restores the wave body",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "I15 Esc on the page closes the log sheet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "I16 refresh keeps the current filter and returns the same lines",
+      "ok": true,
+      "detail": "6 -> 6"
+    },
+    {
+      "suite": "counter",
+      "name": "I17 errors/warnings-only on a clean run yields the API's 0 lines and empty state",
+      "ok": true,
+      "detail": "lines=0"
+    },
+    {
+      "suite": "counter",
+      "name": "I18 unchecking errors-only restores all lines",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "I19 close (x) button closes the log sheet (drawer hidden, back to 波形)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "I20 top-bar #btn-log removed; #dock-tab-log is the only log entry (plus L / 视图 menu)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "J01 help button opens modal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "J02 help lists DnD / cursor / delta / shortcuts / URL params + v0.7 logic/search (no GTKWave)",
+      "ok": true,
+      "detail": "missing: "
+    },
+    {
+      "suite": "counter",
+      "name": "J03 Esc closes help modal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "J04 '?' key opens help modal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "J05 help close button closes modal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "J06 clicking the modal backdrop closes help",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "J07 '/' focuses the hierarchy search",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "K01 GTKWave button removed: #btn-gtkwave does not exist and the menu bar (v0.13: merged title row) has no GTKWave text",
+      "ok": true,
+      "detail": "文件 | 仿真 | 视图 | 帮助 | 项目 | counter | / | demo | PASS | TIMESCALE | 1ps"
+    },
+    {
+      "suite": "counter",
+      "name": "K02 help modal no longer mentions GTKWave",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "K03 top menu bar has no GTKWave entry",
+      "ok": true,
+      "detail": "['文件', '仿真', '视图', '帮助']"
+    },
+    {
+      "suite": "counter",
+      "name": "K04 no gtkwave process was started by the UI",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "K05 real POST /api/gtkwave launch=false returns ok + launched=false",
+      "ok": true,
+      "detail": "{\"ok\": true, \"launched\": false, \"gtkw\": \"wave.gtkw\", \"message\": \"已生成 wave.gtkw\"}"
+    },
+    {
+      "suite": "counter",
+      "name": "K06 copied run dir now contains wave.gtkw",
+      "ok": true,
+      "detail": "D:\\dsh\\verilog仿真器\\web\\_dev\\_runs\\counter-gtkw\\wave.gtkw"
+    },
+    {
+      "suite": "counter",
+      "name": "K07 wave.gtkw has [dumpfile]/[timestart]/@28 and the selected signal paths",
+      "ok": true,
+      "detail": "'[dumpfile] D:\\\\dsh\\\\verilog仿真器\\\\web\\\\_dev\\\\_runs\\\\counter-gtkw\\\\wave.vcd\\n[timestart] 0\\n@28\\ntb.clk\\n@28\\ntb.dut.q\\n@28\\n\\n'"
+    },
+    {
+      "suite": "counter",
+      "name": "K08 wave.gtkw dumpfile points at the copied run's wave.vcd (not the original)",
+      "ok": true,
+      "detail": "[dumpfile] D:\\dsh\\verilog仿真器\\web\\_dev\\_runs\\counter-gtkw\\wave.vcd"
+    },
+    {
+      "suite": "counter",
+      "name": "K09 the real examples/counter/runs/demo directory was not modified",
+      "ok": true,
+      "detail": "unchanged"
+    },
+    {
+      "suite": "counter",
+      "name": "L01 localStorage key format wavebridge.view.v1:<run_id>:<wave_file>",
+      "ok": true,
+      "detail": "wavebridge.view.v1:demo:wave.vcd"
+    },
+    {
+      "suite": "counter",
+      "name": "L02 saved rows keep order/color/hidden/radix",
+      "ok": true,
+      "detail": "[{\"id\": \")\", \"path\": \"tb.clk\", \"color\": \"#ffd166\", \"hidden\": false, \"radix\": null, \"analog\": false, \"analogMode\": \"line\", \"analogH\": null, \"offset\": 0}, {\"id\": \"2\", \"path\": \"tb.dut.q\", \"color\": \"#5ee6a8\", \"hidden\": true,"
+    },
+    {
+      "suite": "counter",
+      "name": "L03 saved globalRadix/view/cursors",
+      "ok": true,
+      "detail": "{\"globalRadix\": \"bin\", \"view\": {\"t0\": 36000, \"t1\": 104400}, \"cursor\": 60000, \"cursor2\": 100000}"
+    },
+    {
+      "suite": "counter",
+      "name": "L04 reload restores rows in order",
+      "ok": true,
+      "detail": "['tb.clk', 'tb.dut.q', 'tb.en', 'tb.load_value']"
+    },
+    {
+      "suite": "counter",
+      "name": "L05 reload restores hidden state (q)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "L06 reload restores per-row radix override (en: radix='dec' from the context menu -> decimal digits)",
+      "ok": true,
+      "detail": "radix=dec val=1"
+    },
+    {
+      "suite": "counter",
+      "name": "L07 reload restores global radix (BIN: load_value reads 8'b…)",
+      "ok": true,
+      "detail": "bin 8'b00000000"
+    },
+    {
+      "suite": "counter",
+      "name": "L08 reload restores zoom window",
+      "ok": true,
+      "detail": "36000.0..104400.0 vs 36000.0..104400.0"
+    },
+    {
+      "suite": "counter",
+      "name": "L09 reload restores both cursors and Δ display",
+      "ok": true,
+      "detail": "c1=60000 c2=100000 delta=40000 ps"
+    },
+    {
+      "suite": "counter",
+      "name": "L10 ?signals= overrides saved state (exactly those rows, in order)",
+      "ok": true,
+      "detail": "['tb.clk', 'tb.dut.q']"
+    },
+    {
+      "suite": "counter",
+      "name": "L11 ?signals= path uses default global radix HEX (globalRadix == 'hex', q reads 8'h…)",
+      "ok": true,
+      "detail": "hex 8'h00"
+    },
+    {
+      "suite": "counter",
+      "name": "L12 ?signals= rows are loaded with values",
+      "ok": true,
+      "detail": "['0', \"8'h00\"]"
+    },
+    {
+      "suite": "counter",
+      "name": "L13 ?signals= with an unknown name skips it and adds the known one",
+      "ok": true,
+      "detail": "['tb.clk']"
+    },
+    {
+      "suite": "counter",
+      "name": "L14 ?file=rtl/counter.v&line=16 activates the file and line",
+      "ok": true,
+      "detail": "rtl/counter.v:16 16    output reg  [WIDTH-1:0] q,"
+    },
+    {
+      "suite": "counter",
+      "name": "L15 ?line= reveals the token with .is-flash and scrolls it into view",
+      "ok": true,
+      "detail": "flash=q visible=True"
+    },
+    {
+      "suite": "counter",
+      "name": "L16 ?file= page still restores the saved waveform rows",
+      "ok": true,
+      "detail": "['tb.clk']"
+    },
+    {
+      "suite": "counter",
+      "name": "L16b token flash is transient (auto-removed after ~1.5s, active line remains)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "L17 ?file=rtl/counter.v&line=28 highlights line 28 ('if (load)') in view",
+      "ok": true,
+      "detail": "line 28: 28        if (load) begin visible=True"
+    },
+    {
+      "suite": "counter",
+      "name": "L18 ?file=tb.v resolves by basename to tb/tb.v and highlights line 12",
+      "ok": true,
+      "detail": "tb/tb.v:12 12    reg              clk;"
+    },
+    {
+      "suite": "counter",
+      "name": "L19 after clearing localStorage the page shows the empty state",
+      "ok": true,
+      "detail": "rows=[]"
+    },
+    {
+      "suite": "counter",
+      "name": "L20 no instance heads marked added in empty state, no signal rows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "L21 empty state also survives a reload (nothing resurrected)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "M01 256-bit value is clipped to the value pill (is-long, no row overflow)",
+      "ok": true,
+      "detail": "len=69 text=256'h000000000000000000000…"
+    },
+    {
+      "suite": "counter",
+      "name": "M02 signal names use single-line ellipsis truncation (no wrap/spill): overflow hidden + text-overflow ellipsis + nowrap",
+      "ok": true,
+      "detail": "{\"ov\": \"hidden\", \"to\": \"ellipsis\", \"ws\": \"nowrap\", \"mw\": \"0px\"}"
+    },
+    {
+      "suite": "counter",
+      "name": "M03 waveform columns are horizontally intact at 1600 (labels scrollWidth <= clientWidth)",
+      "ok": true,
+      "detail": "322/322"
+    },
+    {
+      "suite": "counter",
+      "name": "M03b all 40 signals now have rows and values",
+      "ok": true,
+      "detail": "40 rows / 40 signals"
+    },
+    {
+      "suite": "counter",
+      "name": "M04 adding every signal (40 rows) makes the label column scroll vertically",
+      "ok": true,
+      "detail": "40 rows"
+    },
+    {
+      "suite": "counter",
+      "name": "M04b after scrolling to the bottom, row hit-testing on the canvas still matches the last visible row (sticky canvas alignment)",
+      "ok": true,
+      "detail": "{\"lastPath\": \"tb.wrap_small\", \"hitId\": \"!\", \"lastId\": \"!\", \"canvasTop\": 553, \"scrollTop\": 1079, \"canvasH\": 405, \"bodyH\": 405}"
+    },
+    {
+      "suite": "counter",
+      "name": "M05 waveform canvas has drawn content",
+      "ok": true,
+      "detail": "lit samples=18064"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1600x960: no page-level overflow (doc/body scrollWidth <= viewport)",
+      "ok": true,
+      "detail": "docSW=1600 bodySW=1600 docSH=960"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1600x960: desktop layout — hierarchy top-left | splitter | source top-right, wave full-width below the horizontal splitter",
+      "ok": true,
+      "detail": "tree[0,264] src[271,1600] wave[0,1600] splitH.y=409"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1600x960: pane minimums hold (hierarchy >= 200px [170 narrow], source >= 360px [300 narrow], top >= 150 [120], wave >= 180 [150])",
+      "ok": true,
+      "detail": "tree.w=264 src.w=1329 top.h=383 wave.h=522"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1600x960: menubar (with merged run meta + actions) / bottombar / wave-head / wave-status do not overflow",
+      "ok": true,
+      "detail": "menubar 1600/1600 right=1594, bottom 1600/1600, waveHead 1600/1600, status 1600/1600"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1600x960: tree panel header fits (tools inside the panel, no clipped +/- buttons)",
+      "ok": true,
+      "detail": "treeHead sw/cw=264/264 toolsRight=256 panelRight=264"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1600x960: waveform labels intact, plot and canvas have usable width",
+      "ok": true,
+      "detail": "labels sw/cw=322/322, rowRightOver=0, plotW=1268, canvasW=1267, labelsH=1484, tree sw/cw=264/264"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1600x960: waveform redrawn for the viewport — canvas height == scroll height, top == ruler + 44, labels/ruler aligned",
+      "ok": true,
+      "detail": "canvasH=405 scrollH=405 canvas.t=553 ruler.t=509 firstRowTop=553 labelsW=322 colhW=322 canvasW=1267 plotW=1268"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1600x960: rows fill the workbench height (no gap above bottombar, panels end inside viewport)",
+      "ok": true,
+      "detail": "waveBottom=938 bottomTop=938 vh=960"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1440x900: no page-level overflow (doc/body scrollWidth <= viewport)",
+      "ok": true,
+      "detail": "docSW=1440 bodySW=1440 docSH=900"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1440x900: desktop layout — hierarchy top-left | splitter | source top-right, wave full-width below the horizontal splitter",
+      "ok": true,
+      "detail": "tree[0,264] src[271,1440] wave[0,1440] splitH.y=384"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1440x900: pane minimums hold (hierarchy >= 200px [170 narrow], source >= 360px [300 narrow], top >= 150 [120], wave >= 180 [150])",
+      "ok": true,
+      "detail": "tree.w=264 src.w=1169 top.h=358 wave.h=487"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1440x900: menubar (with merged run meta + actions) / bottombar / wave-head / wave-status do not overflow",
+      "ok": true,
+      "detail": "menubar 1440/1440 right=1434, bottom 1440/1440, waveHead 1440/1440, status 1440/1440"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1440x900: tree panel header fits (tools inside the panel, no clipped +/- buttons)",
+      "ok": true,
+      "detail": "treeHead sw/cw=264/264 toolsRight=256 panelRight=264"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1440x900: waveform labels intact, plot and canvas have usable width",
+      "ok": true,
+      "detail": "labels sw/cw=322/322, rowRightOver=0, plotW=1108, canvasW=1107, labelsH=1484, tree sw/cw=264/264"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1440x900: waveform redrawn for the viewport — canvas height == scroll height, top == ruler + 44, labels/ruler aligned",
+      "ok": true,
+      "detail": "canvasH=370 scrollH=370 canvas.t=528 ruler.t=484 firstRowTop=528 labelsW=322 colhW=322 canvasW=1107 plotW=1108"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1440x900: rows fill the workbench height (no gap above bottombar, panels end inside viewport)",
+      "ok": true,
+      "detail": "waveBottom=878 bottomTop=878 vh=900"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1280x800: no page-level overflow (doc/body scrollWidth <= viewport)",
+      "ok": true,
+      "detail": "docSW=1280 bodySW=1280 docSH=800"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1280x800: desktop layout — hierarchy top-left | splitter | source top-right, wave full-width below the horizontal splitter",
+      "ok": true,
+      "detail": "tree[0,264] src[271,1280] wave[0,1280] splitH.y=342"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1280x800: pane minimums hold (hierarchy >= 200px [170 narrow], source >= 360px [300 narrow], top >= 150 [120], wave >= 180 [150])",
+      "ok": true,
+      "detail": "tree.w=264 src.w=1009 top.h=316 wave.h=429"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1280x800: menubar (with merged run meta + actions) / bottombar / wave-head / wave-status do not overflow",
+      "ok": true,
+      "detail": "menubar 1280/1280 right=1274, bottom 1280/1280, waveHead 1280/1280, status 1280/1280"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1280x800: tree panel header fits (tools inside the panel, no clipped +/- buttons)",
+      "ok": true,
+      "detail": "treeHead sw/cw=264/264 toolsRight=256 panelRight=264"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1280x800: waveform labels intact, plot and canvas have usable width",
+      "ok": true,
+      "detail": "labels sw/cw=322/322, rowRightOver=0, plotW=948, canvasW=947, labelsH=1484, tree sw/cw=264/264"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1280x800: waveform redrawn for the viewport — canvas height == scroll height, top == ruler + 44, labels/ruler aligned",
+      "ok": true,
+      "detail": "canvasH=312 scrollH=312 canvas.t=486 ruler.t=442 firstRowTop=486 labelsW=322 colhW=322 canvasW=947 plotW=948"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1280x800: rows fill the workbench height (no gap above bottombar, panels end inside viewport)",
+      "ok": true,
+      "detail": "waveBottom=778 bottomTop=778 vh=800"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1024x768: no page-level overflow (doc/body scrollWidth <= viewport)",
+      "ok": true,
+      "detail": "docSW=1024 bodySW=1024 docSH=768"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1024x768: desktop layout — hierarchy top-left | splitter | source top-right, wave full-width below the horizontal splitter",
+      "ok": true,
+      "detail": "tree[0,264] src[271,1024] wave[0,1024] splitH.y=328"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1024x768: pane minimums hold (hierarchy >= 200px [170 narrow], source >= 360px [300 narrow], top >= 150 [120], wave >= 180 [150])",
+      "ok": true,
+      "detail": "tree.w=264 src.w=753 top.h=302 wave.h=411"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1024x768: menubar (with merged run meta + actions) / bottombar / wave-head / wave-status do not overflow",
+      "ok": true,
+      "detail": "menubar 1024/1024 right=1018, bottom 1024/1024, waveHead 1024/1024, status 1024/1024"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1024x768: tree panel header fits (tools inside the panel, no clipped +/- buttons)",
+      "ok": true,
+      "detail": "treeHead sw/cw=264/264 toolsRight=258 panelRight=264"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1024x768: waveform labels intact, plot and canvas have usable width",
+      "ok": true,
+      "detail": "labels sw/cw=322/322, rowRightOver=0, plotW=692, canvasW=691, labelsH=1484, tree sw/cw=264/264"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1024x768: waveform redrawn for the viewport — canvas height == scroll height, top == ruler + 44, labels/ruler aligned",
+      "ok": true,
+      "detail": "canvasH=294 scrollH=294 canvas.t=472 ruler.t=428 firstRowTop=472 labelsW=322 colhW=322 canvasW=691 plotW=692"
+    },
+    {
+      "suite": "counter",
+      "name": "M 1024x768: rows fill the workbench height (no gap above bottombar, panels end inside viewport)",
+      "ok": true,
+      "detail": "waveBottom=746 bottomTop=746 vh=768"
+    },
+    {
+      "suite": "counter",
+      "name": "M 900x700: no page-level overflow (doc/body scrollWidth <= viewport)",
+      "ok": true,
+      "detail": "docSW=900 bodySW=900 docSH=700"
+    },
+    {
+      "suite": "counter",
+      "name": "M 900x700: desktop layout — hierarchy top-left | splitter | source top-right, wave full-width below the horizontal splitter",
+      "ok": true,
+      "detail": "tree[0,264] src[271,900] wave[0,900] splitH.y=300"
+    },
+    {
+      "suite": "counter",
+      "name": "M 900x700: pane minimums hold (hierarchy >= 200px [170 narrow], source >= 360px [300 narrow], top >= 150 [120], wave >= 180 [150])",
+      "ok": true,
+      "detail": "tree.w=264 src.w=629 top.h=274 wave.h=371"
+    },
+    {
+      "suite": "counter",
+      "name": "M 900x700: menubar (with merged run meta + actions) / bottombar / wave-head / wave-status do not overflow",
+      "ok": true,
+      "detail": "menubar 900/900 right=894, bottom 900/900, waveHead 900/900, status 900/900"
+    },
+    {
+      "suite": "counter",
+      "name": "M 900x700: tree panel header fits (tools inside the panel, no clipped +/- buttons)",
+      "ok": true,
+      "detail": "treeHead sw/cw=264/264 toolsRight=258 panelRight=264"
+    },
+    {
+      "suite": "counter",
+      "name": "M 900x700: waveform labels intact, plot and canvas have usable width",
+      "ok": true,
+      "detail": "labels sw/cw=322/322, rowRightOver=0, plotW=568, canvasW=567, labelsH=1484, tree sw/cw=264/264"
+    },
+    {
+      "suite": "counter",
+      "name": "M 900x700: waveform redrawn for the viewport — canvas height == scroll height, top == ruler + 44, labels/ruler aligned",
+      "ok": true,
+      "detail": "canvasH=254 scrollH=254 canvas.t=444 ruler.t=400 firstRowTop=444 labelsW=322 colhW=322 canvasW=567 plotW=568"
+    },
+    {
+      "suite": "counter",
+      "name": "M 900x700: rows fill the workbench height (no gap above bottombar, panels end inside viewport)",
+      "ok": true,
+      "detail": "waveBottom=678 bottomTop=678 vh=700"
+    },
+    {
+      "suite": "counter",
+      "name": "R00 v0.2 layout at 1600x960: hierarchy top-left (264px), source top-right (>1200px), full-width wave at the bottom",
+      "ok": true,
+      "detail": "tree.w=264 src.w=1329 wave.w=1600"
+    },
+    {
+      "suite": "counter",
+      "name": "R01 hierarchy v0.3 from /api/hierarchy: 3 instances only (tb, tb.dut[counter], tb.u_small[counter]); VCD-only tb.check and any signal leaves are NOT shown",
+      "ok": true,
+      "detail": "[{\"path\": \"tb\", \"kind\": \"instance\", \"module\": \"tb\", \"count\": \"40\"}, {\"path\": \"tb.dut\", \"kind\": \"instance\", \"module\": \"counter\", \"count\": \"12\"}, {\"path\": \"tb.u_small\", \"kind\": \"instance\", \"module\": \"counter\", \"count\": \"12\"}]"
+    },
+    {
+      "suite": "counter",
+      "name": "R01a hierarchy title hints double-click open (tb.dut -> rtl/counter.v:7)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "R02a precondition: source switched away to tb/tb.v",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "R02 double-click tb.dut opens rtl/counter.v at the module definition line 7 ('module counter')",
+      "ok": true,
+      "detail": "rtl/counter.v:7 7module counter #("
+    },
+    {
+      "suite": "counter",
+      "name": "R03 module name 'counter' flashes on that line (plain-text tok-range.is-flash) and instance stays selected",
+      "ok": true,
+      "detail": "flash='counter' cls='tok-range is-flash'"
+    },
+    {
+      "suite": "counter",
+      "name": "R03a token flash is transient (module-name range loses is-flash after ~1.5s; active line remains)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "R04 clicking the module badge opens the same module definition (tb.u_small -> counter, rtl/counter.v:7)",
+      "ok": true,
+      "detail": "rtl/counter.v:7 flash='counter'"
+    },
+    {
+      "suite": "counter",
+      "name": "R05 single click selects an instance (is-selected) without expanding/collapsing it",
+      "ok": true,
+      "detail": "{\"sel\": true, \"open\": \"true\", \"heads\": 3}"
+    },
+    {
+      "suite": "counter",
+      "name": "R06 chevron click collapses the instance (children hidden); Enter on the head re-opens it",
+      "ok": true,
+      "detail": "{\"open\": \"false\", \"heads\": 1}"
+    },
+    {
+      "suite": "counter",
+      "name": "R06a Enter on the focused instance toggles it back open (all 3 instance heads visible)",
+      "ok": true,
+      "detail": "{\"open\": \"true\", \"heads\": 3}"
+    },
+    {
+      "suite": "counter",
+      "name": "R07 found multi-instance token q (2 targets) on counter.v",
+      "ok": true,
+      "detail": "{\"text\": \"q\", \"kind\": \"port\", \"targets\": [\"2\", \"8\"], \"line\": 16, \"col\": 28, \"targetsCount\": 2}"
+    },
+    {
+      "suite": "counter",
+      "name": "R08 token click highlights linked waveform rows AND the owning instances in the hierarchy (tb.dut, tb.u_small)",
+      "ok": true,
+      "detail": "rows=['tb.dut.q', 'tb.u_small.q'] heads=['tb.dut', 'tb.u_small']"
+    },
+    {
+      "suite": "counter",
+      "name": "R09 hierarchy search by module name 'counter' matches both instances (tb.dut, tb.u_small; tb shown as ancestor)",
+      "ok": true,
+      "detail": "heads=['tb', 'tb.dut', 'tb.u_small'] count=2 / 3 实例"
+    },
+    {
+      "suite": "counter",
+      "name": "R10 hierarchy search by instance path 'tb.u_small' shows tb.u_small (+ ancestor tb), 1 / 3 实例",
+      "ok": true,
+      "detail": "heads=['tb', 'tb.u_small']; count=1 / 3 实例"
+    },
+    {
+      "suite": "counter",
+      "name": "R11 hierarchy search: signal name is not searched -> empty state + '0 / 3 实例' + clear button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "R11a clear-search restores the full instance tree (3 heads, 0 signal rows)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "R12a precondition: all 3 instance heads visible before splitter drags (no signal rows)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "R12 horizontal splitter is a 6-8px full-width handle; vertical splitter is a 6-8px handle as tall as the top row",
+      "ok": true,
+      "detail": "v=7x383 h=1600x7"
+    },
+    {
+      "suite": "counter",
+      "name": "R13 dragging the vertical splitter +84px widens the hierarchy pane (and moves the source pane left by 84px); wave untouched",
+      "ok": true,
+      "detail": "tree.w 264->348; src.l 271->355"
+    },
+    {
+      "suite": "counter",
+      "name": "R13a hierarchy width persisted under wavebridge.layout.v1 (separate from wavebridge.view.v1:*)",
+      "ok": true,
+      "detail": "{'treeW': 348, 'topRatio': 0.42, 'labelW': 322}"
+    },
+    {
+      "suite": "counter",
+      "name": "R14 dragging the horizontal splitter up 68px shrinks the top row and grows the full-width waveform (source follows the top row)",
+      "ok": true,
+      "detail": "top.h 383->315; wave.h 522->590"
+    },
+    {
+      "suite": "counter",
+      "name": "R14a top-height ratio persisted after the drag (topRatio moved away from the 0.42 default)",
+      "ok": true,
+      "detail": "{'treeW': 348, 'topRatio': 0.34543859649122804, 'labelW': 322} (measured 0.3508)"
+    },
+    {
+      "suite": "counter",
+      "name": "R15 after the horizontal drag the canvas was redrawn: canvas height == #wave-scroll clientHeight, top == ruler + 44",
+      "ok": true,
+      "detail": "canvasH=473 scrollH=473 canvasPxH=473 canvas.t=485 ruler.t=441"
+    },
+    {
+      "suite": "counter",
+      "name": "R15a after the drag the labels, ruler and canvas still align: first row top == canvas top; ruler width == canvas width; label column == colhead",
+      "ok": true,
+      "detail": "firstRowTop=485 canvas.t=485 labelsW=322 colheadW=322"
+    },
+    {
+      "suite": "counter",
+      "name": "R15b hit-testing on the canvas maps the first and last visible rows to their own row (no offset after resize)",
+      "ok": true,
+      "detail": "first=)/) last=!/!"
+    },
+    {
+      "suite": "counter",
+      "name": "R15c waveform canvas is not blank after the drag (drawn content present in the taller canvas)",
+      "ok": true,
+      "detail": "lit=21331"
+    },
+    {
+      "suite": "counter",
+      "name": "R15d scrolled to the bottom after the resize, canvas hit-testing still matches the last visible row (sticky plot realigned)",
+      "ok": true,
+      "detail": "hitLast=!/!"
+    },
+    {
+      "suite": "counter",
+      "name": "R16 after reload the dragged hierarchy width + top-row height are restored (rows restored too)",
+      "ok": true,
+      "detail": "tree.w 348->348; top.h 315->315; rows=40"
+    },
+    {
+      "suite": "counter",
+      "name": "R16a after reload the waveform is redrawn for the restored layout (canvas height == scroll height, rows aligned, non-blank)",
+      "ok": true,
+      "detail": "canvasH=473 scrollH=473 firstRowTop=485 canvas.t=485"
+    },
+    {
+      "suite": "counter",
+      "name": "R17 double-click on each splitter restores the defaults (tree 264px, top row ~42%)",
+      "ok": true,
+      "detail": "tree.w=264 top.h=383 wave.h=522 ls={'treeW': 264, 'topRatio': 0.42, 'labelW': 322}"
+    },
+    {
+      "suite": "counter",
+      "name": "R18 keyboard: ←/→ on the vertical splitter changes hierarchy width by 16px; ↑/↓ on the horizontal splitter changes top height by 24px",
+      "ok": true,
+      "detail": "w 264->280->264; top 383->359->383"
+    },
+    {
+      "suite": "counter",
+      "name": "R18a splitters expose role=separator + aria-orientation + tabindex=0 + aria-value* and col-resize/row-resize cursors",
+      "ok": true,
+      "detail": "[{\"role\": \"separator\", \"orient\": \"vertical\", \"tab\": \"0\", \"now\": \"264\", \"min\": \"200\", \"max\": \"1233\", \"text\": \"层级宽度 264 像素\", \"cursor\": \"col-resize\"}, {\"role\": \"separator\", \"orient\": \"horizontal\", \"tab\": \"0\", \"now\": \"383\", \"min\": \"150\", \"max\": \"725\", \"text\": \"上排高"
+    },
+    {
+      "suite": "counter",
+      "name": "R19 dragging the vertical splitter to the extremes clamps to minimums: hierarchy >= 200px, source >= 360px (no clipping/overlap)",
+      "ok": true,
+      "detail": "min tree.w=200 src.w=1393; max tree.w=1233 src.w=360"
+    },
+    {
+      "suite": "counter",
+      "name": "R20 dragging the horizontal splitter to the extremes clamps to minimums: top row >= 150px, waveform >= 180px (canvas still redrawn)",
+      "ok": true,
+      "detail": "min top.h=150; min wave.h=180; canvasH=63"
+    },
+    {
+      "suite": "counter",
+      "name": "R21 default restored after extreme drags (tree 264, top ~42%) — clamping never corrupts the persisted preference",
+      "ok": true,
+      "detail": "tree.w=264 top.h=383"
+    },
+    {
+      "suite": "counter",
+      "name": "V01 #split-labels is a focusable vertical separator inside #wave-body between labels and plot; ARIA 160/640/322; label column default 322px in sync with colhead/canvas/ruler",
+      "ok": true,
+      "detail": "labels=322 canvas=1267 sep={'l': 319, 'r': 326, 't': 509, 'b': 914, 'w': 7, 'h': 405}"
+    },
+    {
+      "suite": "counter",
+      "name": "V02 dragging the label separator +80px sets the label column to 402px; colhead, canvas, ruler and plot shrink by 80px in lock-step and stay aligned",
+      "ok": true,
+      "detail": "labels 322->402; canvas 1267->1187; ruler 1267->1187"
+    },
+    {
+      "suite": "counter",
+      "name": "V03 labelW persisted to localStorage['wavebridge.layout.v1'] alongside treeW/topRatio; ARIA valuenow / data-label-w updated",
+      "ok": true,
+      "detail": "store={'treeW': 264, 'topRatio': 0.42, 'labelW': 402} aria=402"
+    },
+    {
+      "suite": "counter",
+      "name": "V04 after reload the dragged label width 402px is restored; canvas/ruler/plot and colhead remain in sync; rows restored",
+      "ok": true,
+      "detail": "labels=402 canvas=1187 rows=3"
+    },
+    {
+      "suite": "counter",
+      "name": "V05 double-clicking the separator resets labelW to 322px (persisted, canvas restored)",
+      "ok": true,
+      "detail": "labels=322 store={'treeW': 264, 'topRatio': 0.42, 'labelW': 322}"
+    },
+    {
+      "suite": "counter",
+      "name": "V06 keyboard on the focused separator: → +16px, Shift+→ +32px, ← -16px, End = 640px max (60% window), Home = 160px min, Enter = 322px reset",
+      "ok": true,
+      "detail": "->338->370->354; End=640 Home=160 Enter=322"
+    },
+    {
+      "suite": "counter",
+      "name": "V07 narrow window (900px): label column clamped to 60% window (540px), plot keeps usable width, persisted 640px preference preserved",
+      "ok": true,
+      "detail": "labels=540 canvas=349 store={'treeW': 264, 'topRatio': 0.42, 'labelW': 640}"
+    },
+    {
+      "suite": "counter",
+      "name": "V08 widening back restores the preferred 640px; Enter resets to 322px",
+      "ok": true,
+      "detail": "640"
+    },
+    {
+      "suite": "counter",
+      "name": "V09 v0.13 row heights: multi-bit rows 36px and 1-bit rows 36px (was 26); every label row top == canvas top + cumulative height, hit-testing agrees",
+      "ok": true,
+      "detail": "multi=[36, 36] single=[36] aligned=True"
+    },
+    {
+      "suite": "counter",
+      "name": "V10 three-row counter view fits the waveform viewport at 1600x960 with the unified 36px heights; 40 rows still overflow and scroll",
+      "ok": true,
+      "detail": "108/405"
+    },
+    {
+      "suite": "counter",
+      "name": "V11 plain wheel over the canvas scrolls #wave-scroll (scrollTop 0 → 180), does not zoom (40 rows)",
+      "ok": true,
+      "detail": "{\"st\": 180, \"span\": 171000, \"rows\": 40}"
+    },
+    {
+      "suite": "counter",
+      "name": "V12 the label separator stays fixed in #wave-body while rows scroll (same top after scrollTop=180; not inside #wave-scroll)",
+      "ok": true,
+      "detail": "sep.t 509->509"
+    },
+    {
+      "suite": "counter",
+      "name": "V13 plain wheel over the label column scrolls the same shared #wave-scroll (180 → 300) and keeps ruler/canvas aligned; view still Fit",
+      "ok": true,
+      "detail": "{\"st\": 300, \"span\": 171000, \"canvasTop\": 553, \"rulerTop\": 509}"
+    },
+    {
+      "suite": "counter",
+      "name": "V14 Ctrl+wheel zooms in around the pointer: span shrinks and the tick at 50% width stays at 50% (anchor)",
+      "ok": true,
+      "detail": "span=103303 rel=0.502"
+    },
+    {
+      "suite": "counter",
+      "name": "V15 Shift+wheel pans horizontally (view.t0 moves, span unchanged)",
+      "ok": true,
+      "detail": "t0 51300->45901"
+    },
+    {
+      "suite": "counter",
+      "name": "V16 hint texts updated: 滚轮滚动 · Ctrl+滚轮缩放 · Shift+滚轮平移 · Alt+单击不吸附; zoom button tooltips say Ctrl+滚轮",
+      "ok": true,
+      "detail": "{\"sb\": \"左键 A · 中键 B · 滚轮滚动 · Ctrl+滚轮缩放 · Shift+滚轮平移 · Alt+单击不吸附\", \"zout\": \"缩小 (Ctrl+滚轮下 / -)\", \"zout2\": \"放大 (-)\"}"
+    },
+    {
+      "suite": "counter",
+      "name": "V17 snap: left-click 3px from a q transition edge snaps A exactly to the edge tick; lastSnap={tick,rowId,signal,value,pixels}, toast, data-snapped, .is-snapped, canvas flash",
+      "ok": true,
+      "detail": "{\"tick\": 25000, \"originalTick\": 25000, \"offset\": 0, \"rowId\": \"2\", \"signal\": \"tb.dut.q\", \"value\": \"0x01\", \"valueText\": \"0x01\", \"raw\": \"00000001\", \"pixels\": 3, \"x\": 194.56} | 已吸附到跳变沿：tb.dut.q = 0x01 @ 25000 ps"
+    },
+    {
+      "suite": "counter",
+      "name": "V18 snap highlight is transient (~0.5s): flash cleared, data-snapped removed, .is-snapped removed, lastSnap retained",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "V19 snap threshold: clicking 24px away from the edge does NOT snap (raw tick, lastSnap null, no data-snapped)",
+      "ok": true,
+      "detail": "{\"c\": 28323, \"last\": null, \"snapped\": null}"
+    },
+    {
+      "suite": "counter",
+      "name": "V20 Alt+click 3px from the edge disables snapping (cursor != edge tick, lastSnap null)",
+      "ok": true,
+      "detail": "{\"c\": 25415, \"last\": null}"
+    },
+    {
+      "suite": "counter",
+      "name": "V21 middle-click 3px from the edge snaps B to the edge tick; A unchanged; lastSnap updated; page did not scroll",
+      "ok": true,
+      "detail": "{\"a\": 25415, \"b\": 25000, \"sy\": 0}"
+    },
+    {
+      "suite": "counter",
+      "name": "V22 after snapping B, status bar shows B time and Δ in ps",
+      "ok": true,
+      "detail": "25000 ps / 415 ps"
+    },
+    {
+      "suite": "counter",
+      "name": "V23 dual cursors: left = A, middle = B (different ticks); readout strip A/B/Δ/1/Δ mirrors status bar (#cur-* == #sb-*); no snap on a mid-segment click",
+      "ok": true,
+      "detail": "{\"curA\": \"29569 ps\", \"curB\": \"33031 ps\", \"curD\": \"3462 ps\", \"curF\": \"288.9 MHz\", \"delta\": \"3462 ps\", \"freq\": \"288.9 MHz\"}"
+    },
+    {
+      "suite": "counter",
+      "name": "V24 Δ = |B − A| integer ticks formatted in ps and 1/Δ is a frequency",
+      "ok": true,
+      "detail": "d=3462 delta=3462 ps freq=288.9 MHz"
+    },
+    {
+      "suite": "counter",
+      "name": "V25 clearing B via #sb-delta-clear restores — for B / Δ / 1/Δ in both readout and status bar, keeps A, hides the × button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "V26 Shift+left-click is a B alias (A unchanged, B set)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "V27 resetCursors(): A back to wave.start, B cleared",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "V28 ruler flags read 'A 60000 ps' (white) and 'B 100000 ps' (amber); no 'C'/'Δ' flags left",
+      "ok": true,
+      "detail": "['0 ps', '20000 ps', '40000 ps', '60000 ps', '80000 ps', '100000 ps', '120000 ps', '140000 ps', '160000 ps', 'A 60000 ps', 'B 100000 ps']"
+    },
+    {
+      "suite": "counter",
+      "name": "V29 row menu has 显示为模拟波形 (unchecked, enabled) for the 8-bit q row",
+      "ok": true,
+      "detail": "{\"label\": \"显示为模拟波形\", \"checked\": \"false\", \"disabled\": false}"
+    },
+    {
+      "suite": "counter",
+      "name": "V30 analog on: row.analog=true, .is-analog, .row-analog-badge '模拟', height becomes 72px (v0.5 default analog height), auto-range in view = 0..255 with 5% padding (lo -12.75 / hi 267.75), unsigned",
+      "ok": true,
+      "detail": "{\"min\": 0, \"max\": 255, \"lo\": -12.75, \"hi\": 267.75, \"signed\": false, \"numeric\": 15}"
+    },
+    {
+      "suite": "counter",
+      "name": "V31 analog trace is painted in the q row (drawn pixels in the amber row colour inside the analog band; digital bus used a different fill)",
+      "ok": true,
+      "detail": "{\"y0\": 37, \"y1\": 107, \"warm\": 2775, \"total\": 88690, \"ratio\": 0.0313}"
+    },
+    {
+      "suite": "counter",
+      "name": "V32 analog + SIGNED radix interprets values as two's complement (auto-range max is no longer 255: 0xff → -1)",
+      "ok": true,
+      "detail": "{\"signed\": true, \"min\": -2, \"max\": 8}"
+    },
+    {
+      "suite": "counter",
+      "name": "V33 analog off: menu item reads 切回数字波形 (checked) while on; clicking it restores the digital bus (analog=false, badge gone)",
+      "ok": true,
+      "detail": "{\"analog\": false, \"cls\": \"wave-row is-selected\", \"badge\": false}"
+    },
+    {
+      "suite": "counter",
+      "name": "V34 1-bit row: 显示为模拟波形 is disabled with the hint/title '仅多 bit 信号'",
+      "ok": true,
+      "detail": "{\"disabled\": true, \"hint\": \"仅多 bit 信号\", \"title\": \"仅多 bit 信号支持模拟波形\"}"
+    },
+    {
+      "suite": "counter",
+      "name": "V35 analog state persisted in view rows[].analog and restored after reload (row.analog, .is-analog badge, auto-range recomputed)",
+      "ok": true,
+      "detail": "{\"analog\": true, \"cls\": \"wave-row is-analog is-analog-line\", \"badge\": true, \"stored\": true}"
+    },
+    {
+      "suite": "counter",
+      "name": "V36 v0.11: row menu has no 全部信号 ▸ / all-* items; wave.setAllAnalog(false) turns analog off for all multi-bit rows",
+      "ok": true,
+      "detail": "{\"all\": 0, \"labels\": [\"跳转源码声明\", \"复制信号路径\", \"搜索数值…\", \"逻辑运算\", \"进制\", \"有符号 / 无符号\", \"切回数字波形\", \"模拟显示\", \"展开为位\", \"时间偏移 (Offset)\", \"上移\", \"下移\", \"隐藏信号\", \"移除信号\", \"清除所有信号\"]}"
+    },
+    {
+      "suite": "counter",
+      "name": "V37 v0.5 setup (v0.13 heights): 3 digital rows (clk 36 / q 36 / q_next 36); a real source token (counter.v) is available for a real DragEvent from the source panel",
+      "ok": true,
+      "detail": "{\"text\": \"clk\", \"kind\": \"port\", \"targets\": [\"tb.dut.clk::)\", \"tb.u_small.clk::)\"], \"target\": \"tb.dut.clk::)\", \"path\": \"tb.dut.clk\", \"cls\": \"tok tok-port\"}"
+    },
+    {
+      "suite": "counter",
+      "name": "V38 v0.5 drag from a real source token: dragstart payload is the wavebridge-signal JSON; dragover at the q/q_next boundary (y=72) → _dropInsertIndex 2, drop-before on q_next, #wave-panel.is-drop-insert (+data-drop-insert-index=2), dragover preventDefault",
+      "ok": true,
+      "detail": "{\"b\": {\"over\": true, \"target\": \"CANVAS.\", \"types\": [\"application/x-wavebridge-signal\", \"text/plain\"], \"payload\": \"{\\\"type\\\":\\\"wavebridge-signal\\\",\\\"src\\\":\\\"source\\\",\\\"text\\\":\\\"clk\\\",\\\"name\\\":\\\"clk\\\",\\\"kind\\\":\\\"port\\\",\\\"ids\\\":[\\\"tb.dut.clk::)\\\"],\\\"path\\\":\\\"tb.dut.clk\\\",\\\"width\\\":1,\\\"inferred\\\":true,\\\"ctx\\\":\\\"\"}, \"i\": {\"idx\": 2, \"dropY\": 72.5, \"green\": 1352, \"isInsert\": true, \"dataIdx\": \"2\", \"before"
+    },
+    {
+      "suite": "counter",
+      "name": "V39 v0.5 insert indicator on canvas (v0.13 3x36px rows): a 2px bright green line + glow is painted at _dropInsertY ≈ 72 (between rows, canvas-local y = content y − scrollTop): >300 green pixels sampled around the line",
+      "ok": true,
+      "detail": "{\"dropY\": 72.5, \"green\": 1352}"
+    },
+    {
+      "suite": "counter",
+      "name": "V40 v0.5 drop inserts at the release point: the token's signal (or the instance picked from the chooser) lands at index 2 → [clk, q, <sig>, q_next] (not appended); indicator fully cleared after drop (_dropInsertIndex null, is-drop-insert gone, no drop-before/after marks)",
+      "ok": true,
+      "detail": "{\"rows\": [\"tb.clk\", \"tb.dut.q\", \"tb.dut.clk\", \"tb.dut.q_next\"], \"target\": \"tb.dut.clk\", \"candidates\": [\"tb.dut.clk::)\", \"tb.u_small.clk::)\"], \"ind\": {\"idx\": null, \"dropY\": null, \"green\": 0, \"isInsert\": false, \"dataIdx\": null, \"before\": [], \"after\": [], \"marks\": 0}}"
+    },
+    {
+      "suite": "counter",
+      "name": "V41 v0.5 drop boundaries: upper half of row 0 → insertAt 0 (drop-before tb.clk, tb.dut.en first); blank canvas below the last row → append at rows.length (drop-after last row label, tb.dut.wrap last)",
+      "ok": true,
+      "detail": "{\"top\": [\"tb.dut.en\", \"tb.clk\", \"tb.dut.q\", \"tb.dut.clk\", \"tb.dut.q_next\"], \"blank\": [5, [\"tb.dut.q_next\", \"tb.dut.wrap\"]]}"
+    },
+    {
+      "suite": "counter",
+      "name": "V42 v0.5 row-reorder drag is untouched: dragging tb.dut.en onto the bottom of tb.dut.wrap moves it after wrap; labels show the reorder drop mark, never is-drop-insert; _dragRowId is cleared after drop",
+      "ok": true,
+      "detail": "{\"panel\": \"panel wave-panel has-rows\", \"rows\": [\"tb.dut.q_next\", \"tb.dut.wrap\", \"tb.dut.en\"]}"
+    },
+    {
+      "suite": "counter",
+      "name": "V43 v0.5 analog default height (v0.13 1-bit clk = 36px): row.analogH=72, DOM height 72px (was 36), rowHeight(row)=72 / rowHeight(sig)=36, class is-analog is-analog-line, data-analog-mode=line, data-analog-height=72; q at y 36..108, q_next at 108..144, hit-testing at top/last px of q and start of q_next all agree; _analogScales yTop 39 / yBottom 105; canvas height == scroll height",
+      "ok": true,
+      "detail": "{\"rowH\": 72, \"ah\": 72, \"rh\": 72, \"top\": 36, \"nxTop\": 108, \"nxBottom\": 144, \"hit\": [\"2\", \"2\", \"3\"], \"sc\": {\"yTop\": 39, \"yBottom\": 105, \"mode\": \"line\"}}"
+    },
+    {
+      "suite": "counter",
+      "name": "V44 v0.5 analog heights (v0.13 1-bit clk = 36px): setRowAnalogHeight 48/96/128/72 updates row.analogH, DOM height, rowHeight(row), q_next top (36+h), last row bottom (72+h), hit-testing at the band edges and the next row, and _analogScales yTop/yBottom — all immediately in sync",
+      "ok": true,
+      "detail": "{\"48\": {\"h\": 48, \"top\": 36, \"nxTop\": 84, \"total\": 120, \"hitTop\": true, \"hitBot\": true, \"hitNx\": true, \"sc\": [39, 81]}, \"96\": {\"h\": 96, \"top\": 36, \"nxTop\": 132, \"total\": 168, \"hitTop\": true, \"hitBot\": true, \"hitNx\": true, \"sc\": [39, 129]}, \"128\": {\"h\": 128, \"top\": 36, \"nxTop\": 164, \"total\": 200, \"hitTop\": true, \"hitBot\": true, \"hitNx\": true, \"sc\": [39, 161]}, \"72\": {\"h\": 72, \"top\": 36, \"nxTop\": 108"
+    },
+    {
+      "suite": "counter",
+      "name": "V45 v0.5 menu 模拟显示 ▸ 高度 ▸ 96 px 高: sets row.analogH=96 and the DOM row height becomes 96px",
+      "ok": true,
+      "detail": "{\"ah\": 96, \"h\": 96}"
+    },
+    {
+      "suite": "counter",
+      "name": "V46 v0.5 analog off: 切回数字波形 restores the 36px digital bus (DOM height 36, rowHeight(row)=36) while row.analogH=96 and row.analogMode survive for re-enabling",
+      "ok": true,
+      "detail": "{\"analog\": false, \"h\": 36, \"rh\": 36, \"ah\": 96, \"mode\": \"line\"}"
+    },
+    {
+      "suite": "counter",
+      "name": "V47 v0.5 analog styles: all 5 modes draw the q row in the row colour and record _analogScales.mode; dots (no line/area) has far fewer bright pixels than line; bars fills the most; line-dots adds markers to the line; step differs from line",
+      "ok": true,
+      "detail": "{\"line\": 2640, \"step\": 2846, \"dots\": 500, \"line-dots\": 3061, \"bars\": 6478}"
+    },
+    {
+      "suite": "counter",
+      "name": "V48 v0.5 analog styles DOM markers: each mode adds is-analog-<mode> (is-analog-step / is-analog-dots / is-analog-line-dots / is-analog-bars / is-analog-line) to the row element",
+      "ok": true,
+      "detail": "{\"line\": [\"is-analog-line\"], \"step\": [\"is-analog-step\"], \"dots\": [\"is-analog-dots\"], \"line-dots\": [\"is-analog-line-dots\"], \"bars\": [\"is-analog-bars\"]}"
+    },
+    {
+      "suite": "counter",
+      "name": "V49 v0.5 menu 模拟显示 ▸ 样式 ▸ 点阵: sets row.analogMode='dots', class is-analog-dots, data-analog-mode=dots, _analogScales.mode=dots; the row offset is untouched",
+      "ok": true,
+      "detail": "{\"mode\": \"dots\", \"cls\": \"wave-row is-selected is-analog is-analog-dots\", \"data\": \"dots\", \"sm\": \"dots\", \"off\": 0}"
+    },
+    {
+      "suite": "counter",
+      "name": "V50 v0.11 API (was 全部信号 ▸ 全部模拟样式 / 全部模拟高度): setAllAnalogMode('bars') + setAllAnalogHeight(48): every analog multi-bit row switches to analogMode='bars' (q, q_next) and analogH=48; DOM heights become 48px",
+      "ok": true,
+      "detail": "{\"aa\": [\"tb.dut.q:bars\", \"tb.dut.q_next:bars\"], \"ab\": {\"hs\": [48, 48], \"dh\": [48, 48]}}"
+    },
+    {
+      "suite": "counter",
+      "name": "V51 v0.5 offset baseline: cursor 95000 reads q=8'h08; offset 0 (no badge); _resolveSnap near the 2nd q edge (xOf(edge)+2, no offset) returns tick == original edge; q band pixel signature captured for the shift comparison",
+      "ok": true,
+      "detail": "{\"val\": \"8'h08\", \"edge\": 35000, \"snap\": {\"tick\": 35000, \"originalTick\": 35000, \"offset\": 0, \"rowId\": \")\", \"signal\": \"tb.clk\", \"value\": \"1\", \"valueText\": \"1\", \"raw\": \"1\", \"pixels\": 2, \"x\": 266.78}}"
+    },
+    {
+      "suite": "counter",
+      "name": "V52 v0.5 offset menu: 时间偏移 (Offset) ▸ header '当前偏移：无偏移'; 左移（提前） −8550 ps / 右移（延后） +8550 ps (span 171000/20), 左移半屏 −85500 ps / 右移半屏 +85500 ps, 自定义偏移… and a disabled 重置偏移 (0)",
+      "ok": true,
+      "detail": "{\"header\": \"当前偏移：无偏移\", \"items\": [{\"cmd\": \"row-offset-left-step\", \"label\": \"左移（提前） −8550 ps\", \"dis\": false}, {\"cmd\": \"row-offset-right-step\", \"label\": \"右移（延后） +8550 ps\", \"dis\": false}, {\"cmd\": \"row-offset-left-half\", \"label\": \"左移半屏 −85500 ps\", \"dis\": false}, {\"cmd\": \"row-offset-right-half\", \"label\": \"右移半屏 +85500 ps\", \"dis\": false}, {\"cmd\": \"row-offset-custom\", \"label\": \"自定义偏移…\","
+    },
+    {
+      "suite": "counter",
+      "name": "V53 v0.5 offset +1 step: row.offset=+8550 (positive → shifted right), badge '+8550 ps' title '时间偏移（仅显示）', data-offset=8550, has-offset class, toast 'tb.dut.q 偏移 +8550 ps（右移）'; value column now reads valueAt(series, cursor − 8550) ≠ unshifted value; cursor stays 95000 and series length is unchanged (display only)",
+      "ok": true,
+      "detail": "{\"off\": 8550, \"badge\": \"+8550 ps\", \"val\": \"8'h07\", \"exp\": \"8'h07\", \"toast\": \"tb.dut.q 偏移 +8550 ps（右移）\", \"cursor\": 95000}"
+    },
+    {
+      "suite": "counter",
+      "name": "V54 v0.5 offset + snap: clicking 2px from the SHIFTED edge xOf(edge+8550) snaps to display tick edge+8550; lastSnap.tick == edge+offset, lastSnap.originalTick == edge, offset == 8550, row .is-snapped, toast shows the shifted time",
+      "ok": true,
+      "detail": "{\"e\": 35000, \"off\": 8550, \"cursor\": 43550, \"last\": {\"tick\": 43550, \"originalTick\": 35000, \"offset\": 8550, \"rowId\": \"2\", \"signal\": \"tb.dut.q\", \"value\": \"0x02\", \"valueText\": \"0x02\", \"raw\": \"00000010\", \"pixels\": 2, \"x\": 328.53}}"
+    },
+    {
+      "suite": "counter",
+      "name": "V55 v0.5 offset rendering: the zero-offset and +8550 captures of the q row band differ strongly (sum |Δ| of column brightness > 800) — the trace really moved on canvas, without mutating the series",
+      "ok": true,
+      "detail": "diff=3329 sum0=318211 sum1=321540"
+    },
+    {
+      "suite": "counter",
+      "name": "V56 v0.5 offset 半屏 / header / 重置: submenu header '当前偏移：+8550 ps（右移）' with enabled 重置; 右移半屏 is a relative +85500 shift → +94050 ('+94050 ps'); 重置偏移 (0) → 0, badge gone, data-offset 0, value column back to the unshifted valueAt(series, cursor)",
+      "ok": true,
+      "detail": "{\"hdr\": {\"h\": \"当前偏移：+8550 ps（右移）\", \"resetDis\": false}, \"half\": {\"off\": 94050, \"badge\": \"+94050 ps\"}, \"rst\": {\"off\": 0, \"badge\": false, \"data\": \"0\", \"val\": \"8'h02\", \"exp\": \"8'h02\"}}"
+    },
+    {
+      "suite": "counter",
+      "name": "V57 v0.5 offset modal: 自定义偏移… opens #offset-modal (title '时间偏移 — tb.dut.q', input prefilled '0', focused, 应用/清零并关闭/取消 + 正值右移/负值左移/仅显示 hint); '-1 ns' → row.offset = −1000 ticks, badge '−1000 ps' (fmtTime, display unit ps), data-offset −1000, toast 'tb.dut.q 偏移 −1000 ps（左移）', modal closes; value column reads valueAt(series, cursor+1000)",
+      "ok": true,
+      "detail": "{\"m0\": {\"open\": true, \"title\": \"时间偏移 — tb.dut.q\", \"val\": \"0\", \"hint\": \"正值 = 右移（延后显示），负值 = 左移（提前显示）；仅影响显示，不修改数据。无单位时按当前显示单位（ps）解析；也支持 ps / ns / us / ms / s，例如 100、-1ns、0.5us、2 ms。\", \"btns\": true, \"focus\": \"offset-input\"}, \"ma\": {\"off\": -1000, \"badge\": \"−1000 ps\", \"data\": \"-1000\", \"open\": false, \"toast\": \"tb.dut.q 偏移 −1000 ps（左移）\", \"val\": \"8'h02\", \"exp\": \"8'h02\"}}"
+    },
+    {
+      "suite": "counter",
+      "name": "V58 v0.5 offset modal: reopening prefills '-1000'; invalid 'abc' → error text + error toast, modal stays open, offset unchanged; unitless '100' is read in the display unit (auto → ps → 100 ticks), Enter applies + closes, badge '+100 ps', error cleared",
+      "ok": true,
+      "detail": "{\"prefill\": \"-1000\", \"inv\": {\"open\": true, \"err\": \"无效的偏移量 “abc”：请输入数字，可带 ps / ns / us / ms / s 单位（如 100ns、-1ns、0.5us、2 ms）\", \"errH\": false, \"off\": -1000, \"toast\": \"无效的偏移量 “abc”：请输入数字，可带 ps / ns / us / ms / s 单位（如 100ns、-1ns、0.5us、2 ms）\"}, \"ul\": {\"off\": 100, \"badge\": \"+100 ps\", \"hidden\": true, \"errH\": true}}"
+    },
+    {
+      "suite": "counter",
+      "name": "V59 v0.5 offset modal units / Esc / clear: '0.5us' → +500000 ticks with badge '+500000 ps' (fmtTime in the display unit ps, 1 ps/tick); Esc cancels without touching the offset; 清零并关闭 resets to 0, removes the badge and closes the modal",
+      "ok": true,
+      "detail": "{\"us\": {\"off\": 500000, \"badge\": \"+500000 ps\"}, \"esc\": {\"off\": 500000, \"hidden\": true}, \"clr\": {\"off\": 0, \"badge\": false, \"hidden\": true}}"
+    },
+    {
+      "suite": "counter",
+      "name": "V60 v0.11 API reset (was 全部信号 ▸ 全部重置偏移) + persistence: resetAllOffsets() zeroes every row.offset and badges; then analog+dots+128+offset −1000 on q survives reload — row.offset −1000, analog true, analogMode dots, analogH 128, DOM height 128, badge '−1000 ps', data-offset −1000, is-analog-dots + has-offset, _analogScales {mode:dots, offset:−1000}, stored rows[] carry offset/analogMode/analogH, value column reads the shifted value",
+      "ok": true,
+      "detail": "{\"off\": -1000, \"analog\": true, \"mode\": \"dots\", \"ah\": 128, \"h\": 128, \"badge\": \"−1000 ps\", \"dataOff\": \"-1000\", \"scale\": {\"mode\": \"dots\", \"offset\": -1000}, \"val\": \"8'h08\", \"exp\": \"8'h08\", \"stored\": {\"id\": \"2\", \"path\": \"tb.dut.q\", \"color\": \"#5ee6a8\", \"hidden\": false, \"radix\": null, \"analog\": true, \"analogMode\": \"dots\", \"analogH\": 128, \"offset\": -1000}}"
+    },
+    {
+      "suite": "counter",
+      "name": "V61 v0.5 analog row offset: +3000 on the dots row updates _analogScales.offset=3000 / mode=dots and the auto-range is recomputed for the shifted visible window (min 0, max 255, lo −12.75, hi 267.75 at Fit)",
+      "ok": true,
+      "detail": "{\"off\": 3000, \"scale\": {\"min\": 0, \"max\": 255, \"lo\": -12.75, \"hi\": 267.75, \"offset\": 3000, \"mode\": \"dots\"}}"
+    },
+    {
+      "suite": "counter",
+      "name": "counter-main: pageerror count == 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "suite": "counter",
+      "name": "counter-main: unexpected console errors == 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "suite": "counter",
+      "name": "N01 no 'Failed to load resource' at all on the main page",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "suite": "counter",
+      "name": "O01 HTTP 500 on changes -> row enters error state (ERR pill, has-error)",
+      "ok": true,
+      "detail": "ERR"
+    },
+    {
+      "suite": "counter",
+      "name": "O02 error toast shown with the backend message",
+      "ok": true,
+      "detail": "已添加 tb.clk [1 bit] | 加载波形失败：后端服务内部错误（500）：injected failure"
+    },
+    {
+      "suite": "counter",
+      "name": "O03 error row tooltip says retry",
+      "ok": true,
+      "detail": "加载失败：后端服务内部错误（500）：injected failure（点击重试）"
+    },
+    {
+      "suite": "counter",
+      "name": "O04 row is not stuck loading",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "O05 clicking the ERR value retries and loads the row",
+      "ok": true,
+      "detail": "val=0"
+    },
+    {
+      "suite": "counter",
+      "name": "O06 HTTP 413 -> row error code too_many_changes",
+      "ok": true,
+      "detail": "clk:,q:too_many_changes"
+    },
+    {
+      "suite": "counter",
+      "name": "O07 too_many_changes row shows ERR + warning toast about zooming in",
+      "ok": true,
+      "detail": "已添加 tb.dut.q [8 bit] | 窗口内变化过多（too_many_changes），1 个信号未加载：请缩小时间范围后重试"
+    },
+    {
+      "suite": "counter",
+      "name": "O08 too_many_changes row tooltip explains the limit",
+      "ok": true,
+      "detail": "窗口内变化过多（too_many_changes）— 点击重试或缩小时间范围"
+    },
+    {
+      "suite": "counter",
+      "name": "O09 clicking the 413 ERR row retries and succeeds once the server recovers",
+      "ok": true,
+      "detail": "8'h00"
+    },
+    {
+      "suite": "counter",
+      "name": "O10 injected failures produced no pageerror",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "O11 only the expected 500/413 resource errors were logged to console",
+      "ok": true,
+      "detail": "3 console errors: Failed to load resource: the server responded with a status of 500 (Internal Server Error); Failed to load resource: the server responded with a status of 413 (Payload Too Large); Failed to load resource: the server responded with a status of 413 (Payload Too Large)"
+    },
+    {
+      "suite": "counter",
+      "name": "P01 unreachable backend shows the error screen and hides the app",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "P02 error screen explains the connection problem + retry button",
+      "ok": true,
+      "detail": "连接被拒绝或服务已停止。请确认 `wavebridge view <run-dir>` 正在运行，并且页面地址与终端打印的 URL 一致。"
+    },
+    {
+      "suite": "counter",
+      "name": "P03 '重新连接' reloads and boots the workbench once the backend is back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "P04 no pageerror on the error screen path",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "Q01 reduced-motion media query active and animations/transitions collapsed to ~0ms",
+      "ok": true,
+      "detail": "{\"mq\": true, \"animMs\": 0.001, \"transMs\": 0.001}"
+    },
+    {
+      "suite": "counter",
+      "name": "Q02 reduced-motion page still works normally (rows + values + canvas)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "Q03 reduced-motion page has no console/page errors",
+      "ok": true,
+      "detail": "console=[] page=[]"
+    },
+    {
+      "suite": "sv",
+      "name": "S01 boot: project sv_features / demo / PASS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "sv",
+      "name": "S02 index engine pyslang",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "sv",
+      "name": "S03 four SystemVerilog source tabs",
+      "ok": true,
+      "detail": "['rtl/sv_pkg.sv', 'rtl/stream_if.sv', 'rtl/stream_proc.sv', 'tb/tb.sv']"
+    },
+    {
+      "suite": "sv",
+      "name": "S04 sv_features has 55 signals (API)",
+      "ok": true,
+      "detail": "55"
+    },
+    {
+      "suite": "sv",
+      "name": "S05 stream_proc.sv tab renders with SV tokens",
+      "ok": true,
+      "detail": "84 tokens"
+    },
+    {
+      "suite": "sv",
+      "name": "S06 SV keyword/type highlighting (always_ff, logic, …)",
+      "ok": true,
+      "detail": "{\"syn-kw\": 67, \"syn-type\": 10, \"syn-comment\": 12, \"syn-str\": 0, \"syn-num\": 41, \"syn-sys\": 0, \"syn-macro\": 1}"
+    },
+    {
+      "suite": "sv",
+      "name": "S07 SV tokens expose port + signal kinds, all draggable",
+      "ok": true,
+      "detail": "{\"port\": 20, \"signal\": 64}"
+    },
+    {
+      "suite": "sv",
+      "name": "S08 hierarchy v0.3 shows the 3 SV instances (tb, tb.dut, tb.sif) and no VCD scopes such as tb.dut.s",
+      "ok": true,
+      "detail": "tb, tb.dut, tb.sif"
+    },
+    {
+      "suite": "sv",
+      "name": "S09 hierarchy count pill shows 3 实例 · 55 信号",
+      "ok": true,
+      "detail": "3 实例 · 55 信号"
+    },
+    {
+      "suite": "sv",
+      "name": "S10 tree search 'sif' finds the tb.sif interface instance (signals are not searched)",
+      "ok": true,
+      "detail": "tb, tb.sif"
+    },
+    {
+      "suite": "sv",
+      "name": "S11 expand-all shows all 3 instance heads (no signal rows)",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "suite": "sv",
+      "name": "S12 '+' on interface instance tb.sif adds all its signals",
+      "ok": true,
+      "detail": "10/10"
+    },
+    {
+      "suite": "sv",
+      "name": "S13 deep SV signal tb.dut.work (20-bit) added (signal rows come from source tokens / add hook, not the tree)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "sv",
+      "name": "S14 click at ~150000 sets cursor",
+      "ok": true,
+      "detail": "150000"
+    },
+    {
+      "suite": "sv",
+      "name": "S15 20-bit bus hex value 20'h24f0f",
+      "ok": true,
+      "detail": "20'h24f0f"
+    },
+    {
+      "suite": "sv",
+      "name": "S16 8-bit values at t=150000: s.data=4f, result=40, unresolved=a5",
+      "ok": true,
+      "detail": "8'h4f 8'h40 8'ha5"
+    },
+    {
+      "suite": "sv",
+      "name": "S17 2-bit state_dbg hex literal shows single nibble: 2'h3",
+      "ok": true,
+      "detail": "2'h3"
+    },
+    {
+      "suite": "sv",
+      "name": "S18 UNSIGNED (dec) on 20-bit bus shows decimal 151311",
+      "ok": true,
+      "detail": "151311 vs 151311"
+    },
+    {
+      "suite": "sv",
+      "name": "S19 BIN on 20-bit bus shows 20'b00100100111100001111",
+      "ok": true,
+      "detail": "20'b00100100111100001111"
+    },
+    {
+      "suite": "sv",
+      "name": "S20 wave row jump lands on the SV declaration in stream_proc.sv",
+      "ok": true,
+      "detail": "rtl/stream_proc.sv:13 13    output state_t      state_dbg,"
+    },
+    {
+      "suite": "sv",
+      "name": "S21 日志 sheet shows the SV run's log lines",
+      "ok": true,
+      "detail": "39/39"
+    },
+    {
+      "suite": "sv",
+      "name": "S22 SV run summary: non-UVM + run passed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "sv",
+      "name": "S23 clicking the source token 'work' highlights the linked waveform row and owning instance in the hierarchy",
+      "ok": true,
+      "detail": "['tb.dut.work']"
+    },
+    {
+      "suite": "sv",
+      "name": "S24 drag an SV source token onto the waveform adds its signal",
+      "ok": true,
+      "detail": "busy -> tb.dut.state_dbg"
+    },
+    {
+      "suite": "sv",
+      "name": "sv: pageerror count == 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "suite": "sv",
+      "name": "sv: unexpected console errors == 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "suite": "xz",
+      "name": "X01 boot: project xz_demo / demo / PASS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "xz",
+      "name": "X02 21 signals in xz_demo (v0.7: + 12 metastability / tri_bit signals); hierarchy v0.3 shows only the tb instance (no signal rows)",
+      "ok": true,
+      "detail": "21 sigs"
+    },
+    {
+      "suite": "xz",
+      "name": "X03 single source tab tb.sv",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "xz",
+      "name": "X04 timescale 1ps and range 0..340000 (v0.7 xz_demo adds the metastability section 124..340 ns)",
+      "ok": true,
+      "detail": "340000"
+    },
+    {
+      "suite": "xz",
+      "name": "X05 '+' on root scope adds all 21 signals",
+      "ok": true,
+      "detail": "21"
+    },
+    {
+      "suite": "xz",
+      "name": "X06 no candidate menu for scope add",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "xz",
+      "name": "X07 cursor at ~5000 (all unknown window)",
+      "ok": true,
+      "detail": "5000"
+    },
+    {
+      "suite": "xz",
+      "name": "X08 HEX for 4-state: tri_bus 8'hzz, data_x 8'hxx, unknown_bit x, partial_x 2'hx",
+      "ok": true,
+      "detail": "{\"tb.tri_bus\": \"8'hzz\", \"tb.data_x\": \"8'hxx\", \"tb.unknown_bit\": \"x\", \"tb.partial_x\": \"2'hx\"}"
+    },
+    {
+      "suite": "xz",
+      "name": "X09 x/z value pills get .is-unknown styling",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "suite": "xz",
+      "name": "X10 clean 0/1 rows in the same window are not marked unknown",
+      "ok": true,
+      "detail": "8'h01 0"
+    },
+    {
+      "suite": "xz",
+      "name": "X11 canvas draws red X hatch and orange Z hatch",
+      "ok": true,
+      "detail": "{\"red\": 2888, \"orange\": 26020, \"dpr\": 1}"
+    },
+    {
+      "suite": "xz",
+      "name": "X12 BIN keeps raw x/z bits with width literal (8'bzzzzzzzz / 8'bxxxxxxxx / x / 2'b1x)",
+      "ok": true,
+      "detail": "{\"tb.tri_bus\": \"8'bzzzzzzzz\", \"tb.data_x\": \"8'bxxxxxxxx\", \"tb.unknown_bit\": \"x\", \"tb.partial_x\": \"2'b1x\"}"
+    },
+    {
+      "suite": "xz",
+      "name": "X13 DEC on unknown values renders x/z, not a number",
+      "ok": true,
+      "detail": "{\"tb.tri_bus\": \"z\", \"tb.data_x\": \"x\", \"tb.unknown_bit\": \"x\", \"tb.partial_x\": \"x\"}"
+    },
+    {
+      "suite": "xz",
+      "name": "X14 SIGNED on unknown values renders x/z",
+      "ok": true,
+      "detail": "{\"tb.tri_bus\": \"z\", \"tb.data_x\": \"x\"}"
+    },
+    {
+      "suite": "xz",
+      "name": "X15 ASCII on unknown values renders quoted x/z, not printable chars",
+      "ok": true,
+      "detail": "{\"tb.tri_bus\": \"'z'\", \"tb.data_x\": \"'x'\"}"
+    },
+    {
+      "suite": "xz",
+      "name": "X16 known window at t~62000: tri_bus ff, counter 06, bus_drv ff, bus_oe 1",
+      "ok": true,
+      "detail": "{\"tb.tri_bus\": \"8'hff\", \"tb.counter\": \"8'h06\", \"tb.bus_drv\": \"8'hff\", \"tb.bus_oe\": \"1\"}"
+    },
+    {
+      "suite": "xz",
+      "name": "X17 at t~62000 only the still-unknown rows keep .is-unknown (data_x=xx, tri_bit=z); the legacy unknown rows dropped it",
+      "ok": true,
+      "detail": "[\"tb.data_x\", \"tb.tri_bit\"]"
+    },
+    {
+      "suite": "xz",
+      "name": "X18 hover tip on an x/z segment is flagged unknown (is-unknown)",
+      "ok": true,
+      "detail": "{\"text\": \"10551 pstick 10551tri_bus = zz  (x/z)\", \"unknown\": true}"
+    },
+    {
+      "suite": "xz",
+      "name": "X19 wave row click on tb.tri_bus jumps to tb.sv declaration",
+      "ok": true,
+      "detail": "tb.sv:82 82    tri  [7:0] tri_bus;"
+    },
+    {
+      "suite": "xz",
+      "name": "X20 clear restores empty state on xz run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "xz",
+      "name": "xz: pageerror count == 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "suite": "xz",
+      "name": "xz: unexpected console errors == 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "suite": "uvm",
+      "name": "U01 boot: project uvm_hello / wb-uvm-test / PASS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "uvm",
+      "name": "U02 UVM chip E0 · F0 · W2 with is-pass",
+      "ok": true,
+      "detail": "UVM  E0 · F0 · W2"
+    },
+    {
+      "suite": "uvm",
+      "name": "U03 log drawer is NOT auto-opened for a passed run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "uvm",
+      "name": "U04 log error dot (bottom 日志 tab) hidden for a clean UVM run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "uvm",
+      "name": "U05 85 signals and 4 sources",
+      "ok": true,
+      "detail": "85 sigs"
+    },
+    {
+      "suite": "uvm",
+      "name": "U06 tree search tb_top.dut finds the counter_dut instance (+ ancestor tb_top), no uvm_pkg / unnamedblk1 / signal rows",
+      "ok": true,
+      "detail": "['tb_top', 'tb_top.dut']"
+    },
+    {
+      "suite": "uvm",
+      "name": "U07 '+' on tb_top.dut in the filtered tree adds its signals (incl. tb_top.dut.q)",
+      "ok": true,
+      "detail": "['tb_top.dut.clk', 'tb_top.dut.en', 'tb_top.dut.inc', 'tb_top.dut.q', 'tb_top.dut.rst_n']"
+    },
+    {
+      "suite": "uvm",
+      "name": "U08 UVM run waveform values render at t~60000 and match /api/wave/value",
+      "ok": true,
+      "detail": "q=8'h0c (api 00001100) inc=8'h09 (api 00001001)"
+    },
+    {
+      "suite": "uvm",
+      "name": "U09 日志 sheet renders all 80 lines",
+      "ok": true,
+      "detail": "80/80"
+    },
+    {
+      "suite": "uvm",
+      "name": "U10 UVM summary cards: E0 F0 W2 I14",
+      "ok": true,
+      "detail": "[{\"label\": \"UVM_ERROR\", \"num\": \"0\"}, {\"label\": \"UVM_FATAL\", \"num\": \"0\"}, {\"label\": \"UVM_WARNING\", \"num\": \"2\"}, {\"label\": \"UVM_INFO\", \"num\": \"14\"}]"
+    },
+    {
+      "suite": "uvm",
+      "name": "U11 UVM test name counter_smoke_test shown",
+      "ok": true,
+      "detail": "['counter_smoke_test']"
+    },
+    {
+      "suite": "uvm",
+      "name": "U12 verdict chip reads UVM PASS (is-pass)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "uvm",
+      "name": "U13 no 'summary missing' note because the report block exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "uvm",
+      "name": "U14 no log lines painted as error on a clean UVM run",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "suite": "uvm",
+      "name": "U15 errors-only returns the API's 2 lines (the 2 UVM_WARNING events; zero-count summary lines are not error/warn rows)",
+      "ok": true,
+      "detail": "2 vs api 2"
+    },
+    {
+      "suite": "uvm",
+      "name": "U16 the 2 UVM_WARNING event lines are the only errors-only rows and both are warn rows; no error rows",
+      "ok": true,
+      "detail": "[\"UVM_WARNING /home/cyyan/uvm-verilator/sr\", \"UVM_WARNING /home/cyyan/uvm-verilator/sr\"]"
+    },
+    {
+      "suite": "uvm",
+      "name": "U17 zero counters (UVM_ERROR : 0, UVM_FATAL : 0) are present in the full log and NOT highlighted red/warn; the nonzero UVM_WARNING : 2 counter stays a warn row",
+      "ok": true,
+      "detail": "[{\"text\": \"UVM_ERROR :    0\", \"cls\": \"log-line\"}, {\"text\": \"UVM_FATAL :    0\", \"cls\": \"log-line\"}]"
+    },
+    {
+      "suite": "uvm",
+      "name": "U18 grep MISMATCH on a clean run finds only the 2 '0 mismatches' summary info lines, no error rows",
+      "ok": true,
+      "detail": "2 lines: ['UVM_INFO /mnt/d/dsh/verilog仿真器/examples/uvm_hello/tb/uvm_hello_pkg.sv(', 'UVM_INFO /mnt/d/dsh/verilog仿真器/examples/uvm_hello/tb/uvm_hello_pkg.sv(']"
+    },
+    {
+      "suite": "uvm",
+      "name": "U18b grep with no match shows the empty state",
+      "ok": true,
+      "detail": "0 lines"
+    },
+    {
+      "suite": "uvm",
+      "name": "U19 grep counter_smoke_test finds running-test lines with marks",
+      "ok": true,
+      "detail": "2 lines"
+    },
+    {
+      "suite": "uvm",
+      "name": "U20 log sheet closed after Esc Esc (drawer hidden, back to 波形)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "uvm",
+      "name": "U21 UVM class package tab renders code + syntax highlight; source index reports 0 linkable tokens (known backend limit for class/package bodies)",
+      "ok": true,
+      "detail": "453 lines, 0 tokens, meta: tb/uvm_hello_pkg.svSystemVerilog无可联动 token"
+    },
+    {
+      "suite": "uvm",
+      "name": "U22 UVM package syntax highlight includes class/strings/comments",
+      "ok": true,
+      "detail": "{\"syn-kw\": 241, \"syn-type\": 77, \"syn-comment\": 86, \"syn-str\": 78, \"syn-class\": 0, \"syn-sys\": 16}"
+    },
+    {
+      "suite": "uvm",
+      "name": "U23 tb_top.sv is indexed: 7 clk tokens with target tb_top.clk",
+      "ok": true,
+      "detail": "7 tokens"
+    },
+    {
+      "suite": "uvm",
+      "name": "U24 clicking the clk token in tb_top.sv links the tb_top.clk waveform row",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "uvm",
+      "name": "U25 wave row tb_top.dut.q jumps to rtl/counter_dut.sv and flashes the q token",
+      "ok": true,
+      "detail": "rtl/counter_dut.sv:14 14  output logic [7:0] q flash=q"
+    },
+    {
+      "suite": "uvm",
+      "name": "uvm-pass: pageerror count == 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "suite": "uvm",
+      "name": "uvm-pass: unexpected console errors == 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "suite": "fail",
+      "name": "F01 boot: project uvm_hello / inject-bug run / FAIL badge",
+      "ok": true,
+      "detail": "20261222-uvm-hello-inject-bug / FAIL"
+    },
+    {
+      "suite": "fail",
+      "name": "F02 UVM chip E22 · F0 · W2, is-fail",
+      "ok": true,
+      "detail": "UVM  E22 · F0 · W2"
+    },
+    {
+      "suite": "fail",
+      "name": "F03 日志 sheet auto-opens (docked) for a failed run (with the log already loaded)",
+      "ok": true,
+      "detail": "open=True lines=102"
+    },
+    {
+      "suite": "fail",
+      "name": "F04 log error dot visible on the bottom 日志 tab",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "fail",
+      "name": "F05 failed run has wave data (85 signals)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "fail",
+      "name": "F06 drawer shows all 102 log lines",
+      "ok": true,
+      "detail": "102"
+    },
+    {
+      "suite": "fail",
+      "name": "F07 UVM summary cards: E22 F0 W2 I13 (report block)",
+      "ok": true,
+      "detail": "[\"UVM_ERROR=22\", \"UVM_FATAL=0\", \"UVM_WARNING=2\", \"UVM_INFO=13\"]"
+    },
+    {
+      "suite": "fail",
+      "name": "F08 verdict UVM FAIL + is-fail",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "fail",
+      "name": "F09 test name counter_smoke_test shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "fail",
+      "name": "F10 UVM_ERROR lines highlighted .is-error (>= 22)",
+      "ok": true,
+      "detail": "23 error rows"
+    },
+    {
+      "suite": "fail",
+      "name": "F11 UVM_WARNING lines highlighted .is-warn",
+      "ok": true,
+      "detail": "3 warn rows"
+    },
+    {
+      "suite": "fail",
+      "name": "F12 first error row is a UVM_ERROR MISMATCH with red-tinted styling",
+      "ok": true,
+      "detail": "{\"text\": \"UVM_ERROR /mnt/d/dsh/verilog仿真器/examples/uvm_hello/tb/uvm_hello_pkg.sv(266) @ 35001: uvm_test_top.env.sb [SCB] MISMATCH #1: expected q=0x01, observed "
+    },
+    {
+      "suite": "fail",
+      "name": "F12b error row uses a red-tinted background and light red text (contrast-safe, not pure #f00)",
+      "ok": true,
+      "detail": "text=rgb(244, 135, 113) bg=rgba(244, 135, 113, 0.07)"
+    },
+    {
+      "suite": "fail",
+      "name": "F12c highlighted error row text matches the backend log line for line n=48",
+      "ok": true,
+      "detail": "UVM_ERROR /mnt/d/dsh/verilog仿真器/examples/uvm_hello/tb/uvm_he"
+    },
+    {
+      "suite": "fail",
+      "name": "F13 UVM_FATAL : 0 counter line is NOT highlighted as error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "fail",
+      "name": "F14 log list scrolls to the bottom (summary visible) on open",
+      "ok": true,
+      "detail": "{\"top\": 1663, \"sh\": 1962, \"ch\": 299}"
+    },
+    {
+      "suite": "fail",
+      "name": "F15 errors-only returns the API's 24 lines (22 errors + 2 warnings; zero-count summary lines are not error/warn rows)",
+      "ok": true,
+      "detail": "24 vs api 24"
+    },
+    {
+      "suite": "fail",
+      "name": "F16 errors-only rows: 22 error rows and 2 warn rows",
+      "ok": true,
+      "detail": "err=22 warn=2"
+    },
+    {
+      "suite": "fail",
+      "name": "F17 every errors-only row is an error or warning (no info/context/zero-counter leaked)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "fail",
+      "name": "F18 errors-only count text reflects filtered/total",
+      "ok": true,
+      "detail": "显示 24 / 102 行"
+    },
+    {
+      "suite": "fail",
+      "name": "F19 grep MISMATCH with errors-only lists the 22 failing checks, highlighted",
+      "ok": true,
+      "detail": "22 lines, 22 marks"
+    },
+    {
+      "suite": "fail",
+      "name": "F20 count text shows 显示 22 / 102 行",
+      "ok": true,
+      "detail": "显示 22 / 102 行"
+    },
+    {
+      "suite": "fail",
+      "name": "F21 grep is case-insensitive and narrows to one mismatch",
+      "ok": true,
+      "detail": "1 lines"
+    },
+    {
+      "suite": "fail",
+      "name": "F22 grep with no match shows the empty state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "fail",
+      "name": "F23 empty state count shows 显示 0 / 102 行",
+      "ok": true,
+      "detail": "显示 0 / 102 行"
+    },
+    {
+      "suite": "fail",
+      "name": "F24 Esc clears the non-empty grep and keeps the drawer open on the 24 errors-only rows",
+      "ok": true,
+      "detail": "24 lines"
+    },
+    {
+      "suite": "fail",
+      "name": "F25 refresh keeps errors-only filter and returns 24 lines",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "fail",
+      "name": "F26 unchecking errors-only restores all 102 lines",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "fail",
+      "name": "F27 close button closes the log sheet on the fail run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "fail",
+      "name": "F28 L reopens the docked log sheet on the fail run",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "fail",
+      "name": "F29 failed run's waveform still renders (q/en/inc values at t~60000)",
+      "ok": true,
+      "detail": "q=8'h0c en=0"
+    },
+    {
+      "suite": "fail",
+      "name": "F30 fail-run source link still works (q -> rtl/counter_dut.sv declaration, token flashed)",
+      "ok": true,
+      "detail": "rtl/counter_dut.sv:14 14  output logic [7:0] q flash=q"
+    },
+    {
+      "suite": "fail",
+      "name": "fail: pageerror count == 0",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "suite": "fail",
+      "name": "fail: unexpected console errors == 0",
+      "ok": true,
+      "detail": "0"
+    }
+  ]
+}

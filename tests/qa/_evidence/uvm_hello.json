@@ -1,0 +1,123 @@
+﻿{
+  "schema": 1,
+  "run_id": "qa-reg-1122-uvm_hello",
+  "project": "uvm_hello",
+  "project_dir": "D:\\dsh\\verilog仿真器\\examples\\uvm_hello",
+  "run_dir": "D:\\dsh\\verilog仿真器\\examples\\uvm_hello\\runs\\qa-reg-1122-uvm_hello",
+  "top": "tb_top",
+  "backend": "script",
+  "via": "script",
+  "waveform": "vcd",
+  "wave_file": "wave.vcd",
+  "wave_error": null,
+  "log_file": "sim.log",
+  "sources": [
+    {
+      "path": "rtl/counter_dut.sv",
+      "language": "systemverilog"
+    },
+    {
+      "path": "tb/counter_if.sv",
+      "language": "systemverilog"
+    },
+    {
+      "path": "tb/uvm_hello_pkg.sv",
+      "language": "systemverilog"
+    },
+    {
+      "path": "tb/tb_top.sv",
+      "language": "systemverilog"
+    }
+  ],
+  "uvm": {
+    "is_uvm": true,
+    "tests": [
+      "counter_smoke_test"
+    ],
+    "errors": 0,
+    "fatals": 0,
+    "warnings": 2,
+    "infos": 15
+  },
+  "exit_code": 0,
+  "status": "passed",
+  "summary": "UVM PASS (UVM_ERROR 0, UVM_FATAL 0)",
+  "error": null,
+  "command": [
+    "wsl.exe",
+    "-e",
+    "bash",
+    "/mnt/d/dsh/verilog仿真器/examples/uvm_hello/run.sh"
+  ],
+  "compile_command": null,
+  "run_command": null,
+  "uvm_home": "/home/cyyan/uvm-verilator",
+  "started_at": "2026-12-22T11:29:14+08:00",
+  "finished_at": "2026-12-22T11:35:17+08:00",
+  "duration_s": 363.712,
+  "wavebridge_version": "0.1.0",
+  "backend_version": "Verilator 5.054 2026-11-01 rev conda-forge build ",
+  "compile_log_file": "compile.log",
+  "compile_seconds": 359.335,
+  "sim_seconds": 0.16,
+  "build_cached": false,
+  "compile_rc": 0,
+  "seed": 1,
+  "num_random": 16,
+  "inject_bug": false,
+  "uvm_library": {
+    "name": "chipsalliance/uvm-verilator",
+    "repo": "https://github.com/chipsalliance/uvm-verilator",
+    "branch": "uvm-2020-3.2-vlt",
+    "commit": "1eab10a7995c7846dcad7305b995ddb265880433",
+    "version": "Accellera:1800.2:UVM:2020.3.2",
+    "license": "Apache-2.0",
+    "home": "/home/cyyan/uvm-verilator"
+  },
+  "verilator_flags": [
+    "--binary",
+    "--timing",
+    "--trace",
+    "-DUVM_NO_DPI",
+    "--timescale",
+    "1ns/1ps",
+    "-Wno-fatal",
+    "-I/home/cyyan/uvm-verilator/src",
+    "--top-module",
+    "tb_top",
+    "-j",
+    "16",
+    "--Mdir",
+    "/home/cyyan/.cache/wavebridge/uvm_hello_build/obj_dir",
+    "-o",
+    "Vtb_hello"
+  ],
+  "waveform_check": {
+    "ok": true,
+    "file": "wave.vcd",
+    "size_bytes": 7457,
+    "timescale": "1ps",
+    "signal_count": 76,
+    "end_time_ps": 237000,
+    "checks": {
+      "has_tb_clock": true,
+      "has_dut_q": true,
+      "dut_q_toggles": true,
+      "has_reset_and_enable": true,
+      "reset_released": true,
+      "en_toggles": true,
+      "has_inc_bus": true,
+      "non_empty": true
+    },
+    "dut": {
+      "q_path": "tb_top.dut.q",
+      "q_transitions": 13,
+      "q_distinct_values": 13,
+      "clk_path": "tb_top.dut.clk",
+      "clk_transitions": 47,
+      "rst_n_path": "tb_top.vif.rst_n",
+      "en_path": "tb_top.vif.en",
+      "inc_path": "tb_top.vif.inc"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+build/
+dist/
+
+# WaveBridge run artefacts.
+# v0.14.3: examples/ is LOCAL source-checkout debug material only — it is
+# NOT tracked by git and NOT bundled with the release app (build_desktop.py
+# strips it from dist/).  Keep your own copy on disk.
+/examples/
+*.vvp
+*.vcd.tmp
+
+# tool scratch
+.tmp/
+web/_dev/.pydeps/
+web/_dev/node_modules/
+.DS_Store
+Thumbs.db
+
+# v0.14: e2e_full recreates this GTKWave clone dir at test time (removed from git)
+web/_dev/_runs/
+
+# xsim scratch
+xelab.log
+xvlog.log
+xsim.log
+xsim.jou
+*.pb
+
+release/
+
+# v0.17.2: docs are local dev notes only, no longer in the repository
+/docs/

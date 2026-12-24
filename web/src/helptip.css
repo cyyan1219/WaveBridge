@@ -1,0 +1,61 @@
+/* WaveBridge viewer — v0.11 hover usage tips (#help-tip).
+   A single fixed-position tooltip layer rendered by src/helptip.js for
+   elements carrying [data-tip].  Described in prose by its own module so the
+   viewer's verbose always-on instructions can live in hover tips and in the
+   full help dialog instead of cluttering the workbench.
+
+   The layer is appended to <body> once and reused; `.is-open` toggles it.
+   z-index sits above the log drawer (50), modals (60) and toasts (90). */
+
+.help-tip {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(380px, calc(100vw - 16px));
+  margin: 0;
+  padding: 8px 11px;
+  background: #252526;
+  color: #e0e0e0;
+  border: 1px solid #454545;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  font-family: var(--ui, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif);
+  font-size: 12px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.65;
+  letter-spacing: 0.1px;
+  text-align: left;
+  text-transform: none;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.12s ease-out;
+}
+
+/* Open tips accept the pointer: the mouse may travel onto the tip (it stays
+   open and its text is selectable), and a click on the tip itself does not
+   dismiss it.  A click anywhere else closes it (mousedown handler). */
+.help-tip.is-open {
+  visibility: visible;
+  opacity: 1;
+  /* v0.11 fix: the tip must NEVER intercept clicks/hover — it sits right under
+     the anchor and could otherwise cover tree rows, menus and buttons. */
+  pointer-events: none !important;
+}
+
+/* Keep the tip readable in forced-colours / high-contrast environments. */
+@media (forced-colors: active) {
+  .help-tip { border-color: CanvasText; background: Canvas; color: CanvasText; }
+}
+
+/* A small accent tick on the left edge ties the tooltip to the current theme. */
+.help-tip.is-open { border-left: 3px solid var(--accent, #5ee6a8); padding-left: 9px; }

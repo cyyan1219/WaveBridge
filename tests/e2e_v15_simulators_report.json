@@ -1,0 +1,95 @@
+{
+  "generated_at": "2026-12-24 13:31:35",
+  "elapsed_s": 18.5,
+  "url": "http://127.0.0.1:8765/",
+  "viewport": {
+    "width": 1600,
+    "height": 960
+  },
+  "total": 15,
+  "passed": 15,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 top-level menus: 文件 / 仿真 / 设置 / 视图 / 帮助 (new 设置 menu for simulator settings)",
+      "ok": true,
+      "detail": "[['mb-file', '文件'], ['mb-sim', '仿真'], ['mb-settings', '设置'], ['mb-view', '视图'], ['mb-help', '帮助']]"
+    },
+    {
+      "name": "A02 仿真 menu has exactly ONE item: 运行仿真 (F5) — the old 用 Icarus / 用 Verilator / 仿真环境 entries are gone",
+      "ok": true,
+      "detail": "[{'label': '运行仿真', 'shortcut': 'F5', 'disabled': True}]"
+    },
+    {
+      "name": "A03 设置 menu lists 仿真器… (and 语言 since v0.16)",
+      "ok": true,
+      "detail": "['仿真器…', '语言']"
+    },
+    {
+      "name": "A04 设置 → 仿真器 opens a second-level modal with an 自动 option plus the 6 simulators: Icarus Verilog, Verilator, Vivado XSim, Cadence Incisive/Xcelium, Synopsys VCS, ModelSim/Questa",
+      "ok": true,
+      "detail": "{'open': True, 'hidden': False, 'cards': [{'id': 'iverilog', 'name': 'Icarus Verilog', 'state': '可用 · Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)', 'path': '', 'available': True}, {'id': 'verilator', 'name': 'Verilator', 'state': '未找到（缺 verilator）', 'path': '', 'available': False}, {'id': 'xsim', 'name': 'Vivado XSim', 'state': '可用 · Vivado Simulator v2024.2.0', 'path': '', 'available': True}, {'id': 'irun', 'name': 'Cadence Incisive / Xcelium', 'state': '未找到（缺 irun）', 'path': '', 'available': False}, {'id': 'vcs', 'name': 'Synopsys VCS', 'state': '未找到（缺 vcs）', 'path': '', 'available': False}, {'id': 'modelsim', 'name': 'ModelSim / Questa', 'state': '未找到（缺 vlib / vlog / vsim）', 'path': '', 'available': False}], 'radios': 7, 'auto': True, 'checked': 'auto', 'scan': True,"
+    },
+    {
+      "name": "A05 selecting Vivado XSim marks its card (is-selected) and the radio is checked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A06 保存 persists the selection: message '已保存：默认仿真器 = Vivado XSim'",
+      "ok": true,
+      "detail": "已保存：默认仿真器 = Vivado XSim"
+    },
+    {
+      "name": "A07 GET /api/simulators reports selected=xsim and the saved install path (configured=true)",
+      "ok": true,
+      "detail": "{'selected': 'xsim', 'path': 'D:\\\\program\\\\vivado\\\\Vivado\\\\2024.2\\\\bin', 'configured': True}"
+    },
+    {
+      "name": "A08 closing and reopening 设置 → 仿真器 shows the saved choice (xsim checked, path refilled from disk)",
+      "ok": true,
+      "detail": "{'checked': 'xsim', 'path': 'D:\\\\program\\\\vivado\\\\Vivado\\\\2024.2\\\\bin'}"
+    },
+    {
+      "name": "A09 扫描已安装仿真器 runs an auto-scan and reports what it found",
+      "ok": true,
+      "detail": "扫描到 2 个可用仿真器：Icarus Verilog、Vivado XSim"
+    },
+    {
+      "name": "A10 selecting 自动 + clearing the path + 保存 restores selected=auto and forgets the configured path",
+      "ok": true,
+      "detail": "{'msg': '已保存：默认仿真器 = 自动（按项目配置）', 'after': {'selected': 'auto', 'xp': ''}}"
+    },
+    {
+      "name": "A11 the modal closes cleanly (cancel) and no page error was raised",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "B01 at 150% DPI the xterm cell height is a whole CSS pixel (was 18.6667 CSS / 28 device px → 1px painted seam between rows → opencode looked like scanlines / every other line)",
+      "ok": true,
+      "detail": "{'dpr': 1.5, 'lineHeight': 1.326086956521739, 'cellCss': 20, 'cellDev': 30, 'charDev': 23, 'cols': 90, 'rows': 44}"
+    },
+    {
+      "name": "B02 pixel check: the PTY background at DPR 1.5 has no repeating lighter 1px seam (0 colour transitions on a blank column; before the fix: 18)",
+      "ok": true,
+      "detail": "{'seam_transitions': 0}"
+    },
+    {
+      "name": "B03 the tuned cell still fits exactly the xterm screen height (cols/rows integer, PTY grid == xterm)",
+      "ok": true,
+      "detail": "{'cellCss': 20, 'cellDev': 30}"
+    },
+    {
+      "name": "B04 at 100% DPI the lineHeight stays 1.25 and the cell is already integral (13.75 → 14 CSS px)",
+      "ok": true,
+      "detail": "{'dpr': 1, 'lineHeight': 1.25, 'cellCss': 18}"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v27_shots\\107-v15-simulator-settings.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v27_shots\\107b-v15-simulator-scan.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v27_shots\\108-v15-opencode-dpr15-lineheight.png"
+  ]
+}

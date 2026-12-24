@@ -1,0 +1,203 @@
+# WaveBridge（波形桥）
+
+**开源 Verilog / SystemVerilog 仿真 · 波形查看 · 源码联动调试的一体化工作台。**
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-%E2%89%A53.10-blue.svg)](pyproject.toml)
+
+WaveBridge 把「写 RTL → 编译仿真 → 看波形 → 回到源码」串成一个界面：一条命令跑仿真，一个窗口看波形；
+点击层级或波形能直接跳到源码声明 / 赋值来源；支持多种开源与商用仿真器、中英文界面、AI Agent MCP 接口。
+
+> **English (short):** WaveBridge is an open-source (MIT) Verilog/SystemVerilog simulation, waveform viewer and
+> source-linked debugging workbench. It drives Icarus Verilog, Verilator and vendor simulators (Vivado XSim,
+> Cadence irun/xrun, Synopsys VCS, ModelSim/Questa), renders VCD/FST/GHW waveforms, links them to the RTL source
+> in both directions, ships a bilingual (中文 / English) UI and an MCP server for AI agents.
+
+---
+
+## 功能
+
+- **仿真编排**：`iverilog`、`verilator`（原生或 WSL）、`verilator-uvm`、`script`（项目自带 `run.sh`），
+  以及 **Vivado XSim**、**Cadence irun/xrun**、**Synopsys VCS**、**ModelSim/Questa** 后端。
+- **仿真器设置**（桌面版「设置 → 仿真器…」）：选择默认仿真器、填写安装路径 / 额外参数、
+  「扫描已安装仿真器」；保存在 `~/.wavebridge/simulators.json`，CLI 共用。`仿真` 菜单只有一个
+  **运行仿真 (F5)** 按钮。
+- **波形查看**：VCD / FST / GHW（FSDB 需本机 Verdi 的 `fsdb2vcd` 转换）、多层次信号树、信号搜索、
+  按位展开、模拟波形（折线 / 阶梯 / 点阵 / 柱状）、时间偏移、逻辑运算派生波形、数值搜索、
+  游标 A/B、缩放平移、大波形磁盘索引（>24 MB 自动启用）。
+- **源码联动**：设计层级树（实例 / 模块徽标 → 打开源码；可设为 top；列出源码里但不在 top 内的「仅源码」模块）、
+  源代码高亮 / 编辑 / 保存、信号 token 拖到波形、双击 token 追踪赋值来源（信号追踪）、波形行 ↔ 声明互跳。
+- **底部面板与终端**：日志 / 编译 / 信号追踪 sheet；右侧终端侧栏（PowerShell 或 bash，可拖拽调宽，
+  交互终端基于 xterm.js + ConPTY/POSIX pty），可直接跑 `opencode` / `claude` / `vim` 等全屏程序。
+- **界面语言**：简体中文 / English 可切换；`language/` 目录放 `<code>.json` 即可新增语种（无需改代码）。
+- **AI MCP 工作台**：`wavebridge mcp` 提供 22 个工具（列 run、跑仿真、查日志、查信号 / 源码、采样波形等）。
+- **桌面软件**：Windows 免安装 exe（内置 Icarus Verilog）或 `wavebridge desktop`（pywebview）；
+  也可 `wavebridge view` 用浏览器访问（Linux / WSL 可用）。
+
+## 安装
+
+需要 **Python ≥ 3.10**（核心仅标准库）。至少一个仿真器：Icarus Verilog 或 Verilator（UVM 还需 Verilator 5.x
++ 用户自备 `UVM_HOME`），或上面列出的商用仿真器。
+
+```powershell
+# 可编辑安装（安装后得到 wavebridge 命令）
+python -m pip install -e .
+
+# 可选增强：精准源码索引 pyslang（需 Python ≥ 3.11）+ MCP
+python -m pip install -e ".[slang,mcp]"
+
+# 开发 / 测试
+python -m pip install -e ".[test,slang,mcp]"
+```
+
+不安装直接用源码：
+
+```powershell
+$env:PYTHONPATH = "<仓库>\src"; $env:PYTHONIOENCODING = "utf-8"
+python -m wavebridge doctor
+```
+
+```bash
+export PYTHONPATH="$PWD/src"     # Linux / macOS / WSL
+python -m wavebridge doctor
+```
+
+## 编译桌面版（Windows exe）
+
+```powershell
+pip install pyinstaller pywebview
+python tools/build_desktop.py          # → dist/WaveBridge/WaveBridge.exe
+python tools/build_desktop.py --onefile  # 单文件 exe（启动稍慢）
+```
+
+- 打包内容：WaveBridge 核心 + 查看器资源 + pywebview（WebView2）+ 可选 pyslang；把本机 Icarus Verilog
+  （默认 `iverilog/bin`）复制到 `dist/WaveBridge/tools/iverilog/` 一并分发，并附带 `licenses/`
+  （Icarus GPL-2.0 文本与源码获取说明）以及 `LICENSE` / `NOTICE` / `THIRD_PARTY.md` / `language/`。
+- `dist/WaveBridge/` 是 onedir 目录，压成 zip 即可分发（不包含 `examples/`）。
+- 修改了 `web/` 前端后先运行 `python tools/sync_web_assets.py` 同步到 `src/wavebridge/web_assets/`。
+
+## 使用
+
+### 1. 命令行
+
+```powershell
+wavebridge doctor                                   # 查看工具链与后端可用性
+wavebridge run  <项目目录> [--top tb] [--backend auto|iverilog|verilator|verilator-uvm|xsim|irun|vcs|modelsim]
+                              [--wave vcd|fst] [--timeout 秒] [--run-id ID] [--json]
+wavebridge view <run 目录> [--port 8765] [--no-browser]   # 启动查看器（浏览器）
+wavebridge open <项目或 run> [--exe]                # 打开项目 / run（桌面版 exe 或浏览器）
+wavebridge desktop [run 目录]                       # 原生桌面窗口（需 pip install "wavebridge[desktop]"）
+wavebridge list | info <run> | log <run> | src <run> | wave <run> summary|signals|value|edges|stats|sample|changes|dump
+wavebridge mcp [--transport stdio|sse|streamable-http] [--port 8766]
+```
+
+典型流程：
+
+```powershell
+wavebridge run examples\counter --run-id demo
+wavebridge view examples\counter\runs\demo
+```
+
+`run` 在 `<项目>/runs/<run_id>/` 生成 `run.json`、`sim.log`、`wave.vcd`（或 `wave.fst`）。
+`wavebridge doctor` 失败时先检查仿真器是否在 PATH，或在「设置 → 仿真器…」里填安装路径。
+
+### 2. 桌面软件
+
+双击 `WaveBridge.exe`（欢迎页可「打开项目文件夹… / 添加 RTL 文件… / 打开波形文件… / 打开 filelist…」），
+或 `wavebridge open <项目> --exe` 直接打开。界面：左上设计层级、右上源码、下方波形；底部页签
+「波形 / 日志 / 编译 / 信号追踪」，右侧终端侧栏。
+
+- **仿真**：`仿真 → 运行仿真 (F5)` 用「设置 → 仿真器…」里选中的仿真器（默认「自动（按项目配置）」）。
+- **设置 → 语言**：切换中文 / English；新语种放进 `language/<code>.json` 即可出现在菜单里。
+- **项目设置**（`文件 → 项目设置…`，Ctrl+P）：改 top、增删 RTL、挂 filelist、换波形。
+- 快捷键：`?` 帮助、`/` 搜索层级、`F` 适应全部、`L` 日志、`T` 主色调、`Ctrl+S` 保存源码编辑、`Esc` 关闭。
+
+### 3. 项目配置 `wavebridge.json`
+
+放在项目目录（也可用 `wavebridge.toml`）；不写 `sources` 时会自动扫描目录下 `.v/.sv`：
+
+```json
+{
+  "name": "counter",
+  "top": "tb",
+  "backend": "iverilog",
+  "sources": ["rtl/counter.v", "tb/tb.v"],
+  "include_dirs": ["rtl"],
+  "defines": ["SOME_DEFINE=1"],
+  "wave": "vcd",
+  "timeout": 60
+}
+```
+
+- `backend`：`auto | iverilog | verilator | verilator-uvm | script | xsim | irun | vcs | modelsim`；
+  `script` 时由 `runner`（如 `run.sh`）负责整个流程，环境变量 `WAVEBRIDGE_RUN_DIR` 指向输出目录。
+- `wave`：`vcd`（默认）或 `fst`。`uvm: true` 会启用 UVM 日志解析与 `verilator-uvm` 后端。
+- 优先级：命令行 `--backend` > 「设置 → 仿真器…」选中的仿真器 > `wavebridge.json` 的 `backend` > 自动探测。
+
+### 4. 仿真器路径与自动扫描
+
+桌面版 `设置 → 仿真器…` 可填 **Icarus Verilog / Verilator / Vivado XSim / Cadence irun(xrun) /
+Synopsys VCS / ModelSim(Questa)** 的安装路径（可执行文件、`bin` 目录或安装根目录均可）与附加参数，
+并「扫描已安装仿真器」。设置保存在 `~/.wavebridge/simulators.json`：
+
+```json
+{ "selected": "xsim", "paths": { "xsim": "D:\\Xilinx\\Vivado\\2024.2\\bin" }, "args": {} }
+```
+
+也可用环境变量 `WAVEBRIDGE_IVERILOG` / `WAVEBRIDGE_VVP` / `WAVEBRIDGE_VERILATOR` 指定可执行文件。
+
+### 5. 界面语言
+
+`language/` 下每种语言一个 JSON（`zh-CN.json`、`en-US.json`），复制 `en-US.json` 改成
+`ja-JP.json` 并翻译 `strings` 的值即可，详见 `language/README.md`。也可以放到
+`~/.wavebridge/languages/`。选择保存在 `~/.wavebridge/preferences.json`。
+
+### 6. MCP（AI Agent）
+
+```json
+{
+  "mcpServers": {
+    "wavebridge": { "command": "wavebridge", "args": ["mcp"] }
+  }
+}
+```
+
+需要 `pip install -e ".[mcp]"`；传输默认 stdio（也可 `--transport sse|streamable-http --port 8766`）。
+
+## 目录结构
+
+```text
+src/wavebridge/         核心 Python 包（run / server / desktop / indexer / vcd …）
+  web_assets/           查看器前端（由 web/ 同步而来，pip 包使用）
+web/                    浏览器前端源码（原生 ES Modules，无构建步骤）
+  src/                  wave / hierarchy / source / shell / i18n / simsettings …
+  src/vendor/xterm/     xterm.js 6.0.0 + addon-fit 0.11.0（MIT，随许可证）
+tests/                  单元测试（test_*.py）与浏览器 e2e 脚本（e2e_*.py）
+tools/                  打包与工具：build_desktop.py、sync_web_assets.py …
+language/               zh-CN.json / en-US.json / README.md（如何新增语种）
+licenses/               Icarus Verilog GPL-2.0 文本与打包说明
+LICENSE  NOTICE  THIRD_PARTY.md
+```
+
+## 测试
+
+```powershell
+python -m pytest tests/test_core.py tests/test_v15_simulators.py tests/test_v16_i18n.py -q
+```
+
+浏览器 e2e 需要先启动对应的 viewer，例如 `wavebridge view examples\counter\runs\demo --port 8765 --no-browser`，
+再运行 `python tests/e2e_viewer.py`（或 `tests/e2e_v14.py` 等）。`examples/` 只是本地调试素材，不随仓库分发。
+
+## 已知限制
+
+- FSDB 不原生解析：需要本机 Verdi 的 `fsdb2vcd` / `vcd2fsdb`，作为外部进程调用。
+- Verilator + UVM 需要用户自备 `UVM_HOME`（如 chipsalliance/uvm-verilator），环境布置见项目文档与 `examples/uvm_hello/README.md`。
+- Linux / WSL 下用浏览器 + `wavebridge view`（`wavebridge desktop` 需系统具备 pywebview 所需的 GTK/WebKit）。
+- 大波形按磁盘索引 + 可见窗口加载，适合中小到较大仿真；超大波形请缩小 dump 范围。
+
+## 许可证
+
+WaveBridge 自身以 **MIT License** 发布，见 [LICENSE](LICENSE)。
+第三方组件（Icarus Verilog、Verilator、GTKWave、UVM、pyslang、xterm.js 等）的许可证与使用边界见
+[THIRD_PARTY.md](THIRD_PARTY.md) 与 [NOTICE](NOTICE)。Windows 桌面包内置的 Icarus Verilog 二进制遵循
+GPL-2.0（文本与源码获取说明见 `licenses/`）。

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>WaveBridge — 波形与源码联动工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c1118'/%3E%3Cpath d='M4 17h5l3-9 6 17 3-8h7' fill='none' stroke='%235ee6a8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+  <style>/* v0.11: the long usage hints are CSS-hidden; a run without waveform data still shows its message */ #wave-empty.no-wave .empty-sub { display: block !important; } #wave-empty.no-wave .empty-help-btn { display: none !important; }</style>
+</head>
+<body>
+<div id="app" class="app" aria-busy="true">
+
+  <!-- ============ APP MENU BAR + run meta + timescale / side / help ========= -->
+  <!-- v0.13: the old 36px brand row (logo + tagline) is gone; the run meta and -->
+  <!-- the right-side controls now live at the far right of the menubar.       -->
+  <nav id="menubar" class="menubar" role="menubar" aria-label="应用菜单">
+    <div class="menubar-right" id="menubar-right">
+      <div class="run-meta" aria-label="当前运行">
+        <span class="run-project" id="run-project" title="项目">…</span>
+        <span class="run-sep" aria-hidden="true">/</span>
+        <code class="run-id" id="run-id" title="run id">…</code>
+        <span class="badge badge-loading" id="status-badge" title="仿真状态">加载中</span>
+        <span class="uvm-chip" id="uvm-chip" hidden></span>
+      </div>
+      <div class="top-actions">
+        <span class="ts-chip" id="timescale-chip" title="波形时间单位"><span class="ts-k">timescale</span><span id="wave-timescale">—</span></span>
+        <button class="btn btn-icon" id="btn-side" type="button" data-tip="终端 / AI 助手侧边栏&#10;打开即在本机项目目录自动启动 PowerShell；可运行命令或 AI agent CLI；关闭侧栏进程不结束，重开仍是同一会话。&#10;「交互终端」切换到 ConPTY + xterm.js 全屏终端（可直接在侧栏运行 opencode / claude / vim / top）；「新窗口」打开独立交互式 PowerShell；「停止」结束会话。" title="终端 / AI 助手侧边栏（启动 PowerShell）" aria-label="终端侧边栏" aria-pressed="false"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x="1.6" y="2.4" width="12.8" height="11.2" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4.2 6l2.2 2-2.2 2M7.8 10.4h3.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="btn btn-icon" id="btn-help" type="button" data-tip="快捷键与完整操作指南&#10;点击或按 ? 打开；悬停界面元素约半秒也会显示用法提示。" title="快捷键与帮助 (?)" aria-label="帮助">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6.1 6.2a1.95 1.95 0 0 1 3 1.65c-.75.45-1.1.9-1.1 1.65M8 11.35v.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================== WORKBENCH ============================== -->
+  <main class="workbench" id="workbench">
+
+    <!-- --------------------- HIERARCHY (top-left) ----------------------- -->
+    <section class="panel tree-panel" id="tree-panel" aria-label="设计层级">
+      <div class="panel-head">
+        <div class="panel-title" data-tip="层级（只显示设计实例）&#10;· 双击实例 / 模块徽标：打开源码并定位&#10;· 单击选中：显示该实例信号&#10;· ＋：添加该层级全部信号&#10;· /：搜索实例；方向键：展开 / 折叠">
+          <span class="panel-ico" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 2.1l5.7 3L8 8.1l-5.7-3z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M2.3 8L8 11l5.7-3M2.3 10.7L8 13.7l5.7-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+          <span>层级</span>
+          <span class="count-pill" id="tree-count" title="实例数 · 信号数"></span>
+        </div>
+        <div class="panel-tools">
+          <button class="mini-btn" id="btn-tree-expand" type="button" title="展开全部层级">展开</button>
+          <button class="mini-btn" id="btn-tree-collapse" type="button" title="折叠全部层级">折叠</button>
+        </div>
+      </div>
+      <div class="tree-search">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.3 10.3l3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input id="tree-search" type="search" placeholder="搜索实例 / 模块 / 路径…" autocomplete="off" spellcheck="false" aria-label="搜索设计实例">
+        <kbd title="按 / 聚焦搜索">/</kbd>
+      </div>
+      <div id="tree-root" class="tree-root" role="tree" aria-label="设计实例层级"></div>
+      <div class="panel-foot tree-foot">
+        <span class="hint-text">仅显示设计实例 · 双击 / 点模块徽标打开定义 · ＋ 添加该层级全部信号</span>
+      </div>
+    </section>
+
+    <div class="splitter splitter-v" id="split-tree" role="separator" aria-orientation="vertical" aria-label="调整层级与源码宽度" aria-valuemin="200" aria-valuemax="1200" aria-valuenow="264" tabindex="0" title="拖动调整层级宽度 · 双击恢复默认 · ←/→ 微调"><span class="splitter-grip" aria-hidden="true"></span></div>
+
+    <!-- ----------------------------- SOURCE ----------------------------- -->
+    <section class="panel source-panel" id="source-panel" aria-label="源码">
+      <div class="panel-head">
+        <div class="panel-title" data-tip="源码（按需打开）&#10;· 拖拽 token 到波形（Alt+拖拽改选来源实例）&#10;· Ctrl+点击 token：添加全部实例&#10;· 双击 token：跳到当前游标数据的赋值来源；Shift+双击看全部出处&#10;· 点击波形行：跳到声明&#10;· 「编辑」：实时语法高亮，Ctrl+S 保存，Esc 取消">
+          <span class="panel-ico" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M5.4 4.4L1.9 8l3.5 3.6M10.6 4.4L14.1 8l-3.5 3.6M9.2 2.8L6.8 13.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span>源码</span>
+          <span class="panel-hint">拖拽 / Ctrl+点击加波形 · 双击追踪出处 · Alt+双击候选</span>
+        </div>
+        <div class="panel-tools">
+          <button class="mini-btn" id="btn-source-files" type="button" title="打开任意源文件（不自动打开全部）" aria-haspopup="menu">源文件 ▾</button>
+          <button class="mini-btn" id="btn-source-close-all" type="button" title="关闭全部源码标签页">关闭全部</button>
+          <button class="mini-btn" id="btn-source-edit" type="button" data-tip="编辑当前源文件&#10;编辑时实时语法高亮（任意行数）；Tab 缩进 2 空格；Ctrl+S 保存；Esc 取消。" title="编辑当前源文件（打开一个源文件后可用）">编辑</button>
+          <button class="mini-btn btn-save" id="btn-source-save" type="button" data-tip="保存当前源文件（Ctrl+S）：原子写盘并重建代码索引。" title="保存当前源文件（Ctrl+S）" hidden>保存</button>
+          <button class="mini-btn" id="btn-source-cancel" type="button" title="取消编辑并恢复原文（Esc）" hidden>取消</button>
+          <span class="code-dirty" id="source-dirty" role="status" title="源码有未保存的修改（Ctrl+S 保存）" hidden>● 未保存</span>
+          <span class="src-ctx" id="src-context" hidden></span>
+          <span class="count-pill" id="source-count" title="已打开 / 可用源文件数">0 / 0</span>
+        </div>
+      </div>
+      <div id="source-tabs" class="source-tabs" role="tablist" aria-label="源文件"></div>
+      <div id="source-meta" class="source-meta"></div>
+      <div id="code-scroll" class="code-scroll" tabindex="-1">
+        <div id="code-view" class="code-view" aria-label="源代码">
+          <!-- v0.6: source opens on demand only — guide placeholder until the user
+               double-clicks a hierarchy instance / module badge, clicks a waveform
+               row, follows a ?file= link, or picks 源文件 ▾. -->
+          <div class="code-empty" id="code-empty">
+            <div class="code-empty-ico" aria-hidden="true"><svg class="ico" width="30" height="30" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 1.8h5.1l3 3v9.4H4z"/><path d="M9 1.8v3.1h3.1"/></svg></div>
+            <div class="code-empty-title" data-tip="在左侧「层级」中双击实例或点击模块徽标，即可打开对应源码；点击波形行可跳到信号声明；也可用上方「源文件 ▾」打开任意文件。" data-i18n>尚未打开源码文件</div>
+            <div class="code-empty-sub">在左侧『层级』中双击实例或点击模块徽标，即可打开对应模块的源码；点击波形行可跳转到信号声明。</div>
+            <div class="code-empty-tip">也可以点击上方「源文件 ▾」手动打开任意文件（package / interface 等没有实例层级的文件）。</div>
+            <button class="btn btn-soft btn-sm code-empty-btn" id="btn-source-empty-open" type="button" data-tip="打开任意源文件（package / interface 等没有实例层级的文件）。" data-i18n>打开源文件 ▾</button>
+          </div>
+        </div>
+        <!-- v0.7: edit mode — plain-text textarea + synced line-number gutter
+             (shown instead of the highlighted #code-view while editing). -->
+        <div id="code-editor-wrap" class="code-edit-wrap" hidden>
+          <div class="code-edit-ln" id="code-editor-ln" aria-hidden="true"><div class="code-edit-ln-inner" id="code-editor-ln-inner"></div></div>
+          <textarea id="code-editor" class="code-editor" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="编辑源代码（Ctrl+S 保存，Esc 取消）"></textarea>
+        </div>
+      </div>
+      <div class="panel-foot source-foot">
+        <span class="src-legend">
+          <span class="legend-item"><i class="lg lg-drag"></i>信号/端口可拖拽</span>
+          <span class="legend-item"><i class="lg lg-add"></i>已在波形中</span>
+        </span>
+        <button id="btn-source-copy" class="mini-btn" type="button" title="复制当前文件相对路径">复制路径</button>
+      </div>
+    </section>
+
+    <div class="splitter splitter-h" id="split-main" role="separator" aria-orientation="horizontal" aria-label="调整上排与波形高度" aria-valuemin="150" aria-valuemax="800" aria-valuenow="360" tabindex="0" title="拖动调整上排高度 · 双击恢复默认 · ↑/↓ 微调"><span class="splitter-grip" aria-hidden="true"></span></div>
+
+    <!-- ----------------------------- WAVE ------------------------------- -->
+    <section class="panel wave-panel" id="wave-panel" aria-label="波形">
+      <div class="wave-head">
+        <div class="panel-title" data-tip="波形&#10;· 单击行：跳到源码声明&#10;· 双击行名：多 bit 展开 / 折叠位；1-bit 行跳到数据来源&#10;· 把行名拖到左侧「源码」面板：跳到该信号在源码中的声明&#10;· Ctrl+点击行：多选 → 右键批量设置进制 / 符号 / 模拟 / 偏移 / 隐藏 / 移除，或「逻辑运算」&#10;· 右键行：搜索数值、逻辑运算、进制、模拟、偏移…&#10;· 滚轮滚动 · Ctrl+滚轮缩放 · 拖拽平移 · 左键 A 游标 · 中键 B 游标&#10;· 大波形（>24MB）：取自磁盘索引，只加载可见时间窗口；视图变化多时自动抽稀（状态栏有提示）">
+          <span class="panel-ico" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M1.3 8h2.5l1.7-5 3.4 10 1.7-5h4.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span>波形</span>
+          <span class="count-pill" id="wave-row-count">0 行</span>
+        </div>
+        <label class="time-unit" for="time-unit-select" title="显示时间单位（仅换算显示，不改变内部 tick、缩放与游标计算）">
+          <span class="tu-k">时间单位</span>
+          <select id="time-unit-select" aria-label="显示时间单位"></select>
+        </label>
+        <div id="cursor-readout" class="cursor-readout" role="group" aria-label="游标读数（A 主游标 / B 副游标 / Δ 时间差 / 1/Δ 频率）" title="左键设置 A · 中键或 Shift+单击设置 B · Alt+单击不吸附跳变沿">
+          <span class="cur-item cur-item-a"><span class="cur-k">A</span><span class="cur-a" id="cur-a">—</span></span>
+          <span class="cur-item cur-item-b"><span class="cur-k">B</span><span class="cur-b" id="cur-b">—</span></span>
+          <span class="cur-item cur-item-delta"><span class="cur-k">Δ</span><span class="cur-delta" id="cur-delta">—</span></span>
+          <span class="cur-item cur-item-freq"><span class="cur-k">1/Δ</span><span class="cur-freq" id="cur-freq">—</span></span>
+        </div>
+        <span class="head-spacer"></span>
+        <div class="wave-tools">
+          <button class="tool-btn" id="btn-zoom-out" type="button" title="缩小 (Ctrl+滚轮下 / -)" aria-label="缩小"><svg viewBox="0 0 16 16" width="15" height="15"><circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.2 10.2l3.4 3.4M5.1 7h3.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+          <button class="tool-btn" id="btn-zoom-in" type="button" title="放大 (-)" aria-label="放大"><svg viewBox="0 0 16 16" width="15" height="15"><circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.2 10.2l3.4 3.4M7 5.1v3.8M5.1 7h3.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+          <button class="tool-btn tool-btn-text" id="btn-fit" type="button" title="适应全部范围 (F)">Fit</button>
+          <button class="tool-btn tool-btn-text" id="btn-clear-waves" type="button" title="清空全部波形行">清空</button>
+        </div>
+      </div>
+
+      <div id="wave-body" class="wave-body">
+        <div class="wave-colhead" aria-hidden="true">
+          <div class="colh-label">信号 <span class="colh-sub">名称 · 层次 · 位宽</span></div>
+          <div class="colh-val"><span id="value-cursor-label">@ —</span></div>
+        </div>
+        <div id="wave-scroll" class="wave-scroll">
+          <div id="wave-labels" class="wave-labels" role="list" aria-label="已添加信号"></div>
+          <div id="wave-plot" class="wave-plot">
+            <div id="ruler-wrap" class="ruler-wrap"><canvas id="ruler-canvas"></canvas></div>
+            <canvas id="wave-canvas" aria-label="波形画布"></canvas>
+          </div>
+        </div>
+        <div id="split-labels" class="wave-label-split" role="separator" aria-orientation="vertical" aria-label="调整信号列宽度" aria-valuemin="160" aria-valuemax="640" aria-valuenow="322" aria-valuetext="信号列宽度 322 像素" tabindex="0" title="拖动调整信号列宽度 · 双击恢复默认 · ←/→ 微调（Shift 加速）· Home/End 最小/最大 · Enter 复位"><span class="splitter-grip" aria-hidden="true"></span></div>
+
+        <div id="wave-empty" class="wave-empty">
+          <div class="empty-art" aria-hidden="true">
+            <svg viewBox="0 0 220 96" width="220" height="96">
+              <defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ee6a8"/><stop offset="1" stop-color="#4cc9f0"/></linearGradient></defs>
+              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 20h46l10 40h38l10-40h52l10 40h38" stroke="rgba(140,170,210,.28)" stroke-width="1.4" stroke-dasharray="3 4"/>
+                <path d="M8 62h32l8-22 14 44 14-58 14 36h14" stroke="url(#eg)" stroke-width="2.4"/>
+                <path d="M124 62h22l8-30 14 56 14-40 10 14h20" stroke="#c792ea" stroke-width="2.2"/>
+              </g>
+            </svg>
+          </div>
+          <div class="empty-title" data-i18n>还没有添加信号</div>
+          <div class="empty-sub">从右上方 <b>源码</b> 拖拽高亮的信号 token 到这里（同名信号按当前实例自动判断）· 双击 token 打开「代码追踪」列出全部出处与对应信号 · Ctrl+点击 token 添加全部实例 · Alt+双击候选添加<br>左上方 <b>层级</b> 只显示设计实例：双击实例打开源码定义，点实例上的 ＋ 可添加该层级全部信号；<br>添加信号后：左键放 A 游标 · 中键放 B 游标 · 滚轮滚动 · Ctrl+滚轮缩放 · 右键 → 进制 / 有符号无符号 / 模拟波形<br>也可以试试下面的快捷添加：</div>
+          <div class="empty-suggest" id="empty-suggest"></div>
+          <div class="empty-drop-hint"><kbd>拖拽</kbd> 信号到此处松开即可显示波形</div>
+          <button class="btn btn-soft btn-sm empty-help-btn" id="empty-help" type="button" data-tip="添加信号的方法&#10;· 从「层级」点实例的 ＋ 或右键添加&#10;· 从「源码」拖拽 token 到波形&#10;· 点击上面的建议芯片&#10;· 完整说明见帮助弹框 (?)" title="如何添加信号？(?)" data-i18n>如何添加信号？</button>
+        </div>
+      </div>
+
+      <div class="wave-status" role="status">
+        <span class="sb-item sb-a"><span class="sb-k">游标 A</span><span class="sb-v" id="sb-cursor">—</span></span>
+        <span class="sb-item sb-b"><span class="sb-k">游标 B</span><span class="sb-v" id="sb-cursor-b">—</span></span>
+        <span class="sb-item sb-delta"><span class="sb-k">Δ</span><span class="sb-v" id="sb-delta">—</span><button class="sb-clear" id="sb-delta-clear" type="button" title="清除副游标" hidden>×</button></span>
+        <span class="sb-item"><span class="sb-k">1/Δ</span><span class="sb-v" id="sb-freq">—</span></span>
+        <span class="sb-spacer"></span>
+        <span class="sb-hint">左键 A · 中键 B · 滚轮滚动 · Ctrl+滚轮缩放 · Shift+滚轮平移 · Alt+单击不吸附</span>
+        <span class="sb-item sb-view"><span class="sb-k">视图</span><span class="sb-v" id="sb-view">—</span></span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottombar">
+    <span class="bb-left">
+      <button class="bb-help" id="bb-help" type="button" data-tip="快捷键与完整操作指南&#10;点击或按 ? 打开帮助弹框；悬停界面元素约半秒会显示用法提示。" title="快捷键与帮助 (?)">? 快捷键与帮助</button>
+    </span>
+    <span class="bb-right">
+      <span class="bb-engine" id="index-engine" title="源码索引引擎">index: —</span>
+      <span class="bb-sep">·</span>
+      <span class="bb-brand">WaveBridge <span id="app-version">v0.17.1</span></span>
+    </span>
+  </footer>
+</div>
+
+<!-- ============================== LOG DRAWER ============================== -->
+<div id="drawer-scrim" class="scrim" hidden></div>
+<aside id="log-drawer" class="drawer" aria-label="仿真日志" aria-hidden="true" hidden>
+  <div class="drawer-head">
+    <div class="drawer-title">
+      <span class="drawer-ico" aria-hidden="true"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M2.5 3.2h11v9.6h-11z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5 6.2l2 1.7-2 1.7M8.3 9.8h2.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span>仿真日志</span>
+      <code class="drawer-path" id="log-path">sim.log</code>
+    </div>
+    <button class="tool-btn" id="log-close" type="button" title="关闭 (Esc)" aria-label="关闭日志"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M3.6 3.6l8.8 8.8M12.4 3.6l-8.8 8.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="drawer-body">
+    <div class="uvm-summary" id="uvm-summary"></div>
+    <div class="log-toolbar">
+      <div class="log-search">
+        <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="7" cy="7" r="4.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.3 10.3l3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input id="log-grep" type="search" placeholder="过滤日志（子串，大小写不敏感）…" autocomplete="off" spellcheck="false" aria-label="过滤日志">
+      </div>
+      <label class="chk"><input id="log-errors-only" type="checkbox"><span>仅错误/警告</span></label>
+      <button class="mini-btn" id="log-refresh" type="button">刷新</button>
+    </div>
+    <div class="log-meta"><span id="log-count">—</span><span class="log-legend"><i class="lg lg-err"></i>错误 <i class="lg lg-warn"></i>警告</span></div>
+    <div class="log-lines" id="log-lines" tabindex="0"></div>
+  </div>
+</aside>
+
+<!-- ============================== HELP MODAL ============================== -->
+<div id="help-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title" id="help-title">快捷键与操作指南</div>
+      <button class="tool-btn" id="help-close" type="button" aria-label="关闭帮助"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M3.6 3.6l8.8 8.8M12.4 3.6l-8.8 8.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="help-grid">
+        <div class="help-col">
+          <h4>快捷键</h4>
+          <ul class="help-list">
+            <li><span>聚焦层级搜索</span><kbd>/</kbd></li>
+            <li><span>适应全部范围</span><kbd>F</kbd></li>
+            <li><span>运行仿真</span><kbd>F5</kbd></li>
+            <li><span>项目设置</span><kbd>Ctrl+P</kbd></li>
+            <li><span>日志 / UVM 报告</span><kbd>L</kbd></li>
+            <li><span>界面配置（主色调）</span><kbd>T</kbd></li>
+            <li><span>本帮助</span><kbd>?</kbd></li>
+            <li><span>保存源码编辑</span><kbd>Ctrl+S</kbd></li>
+            <li><span>微调游标（Shift 加速）</span><kbd>← →</kbd></li>
+            <li><span>删除选中的波形行</span><kbd>Del</kbd></li>
+            <li><span>关闭弹窗 / 取消</span><kbd>Esc</kbd></li>
+          </ul>
+        </div>
+        <div class="help-col">
+          <h4>常用操作</h4>
+          <ul class="help-list">
+            <li><span>添加信号：源码里拖拽信号 token 到波形；Ctrl+点击 token 添加全部实例</span></li>
+            <li><span>双击信号 token → 代码追踪（全部出处）；多候选时弹出「信号追踪」</span></li>
+            <li><span>编辑源码：源码面板 →「编辑」→ 修改 →「保存」（Ctrl+S）</span></li>
+            <li><span>双击层级实例或模块徽标 → 打开模块定义；点 ＋ 添加该层级全部信号；方向键展开 / 折叠</span></li>
+            <li><span>单击波形行 → 跳到 RTL 声明；双击信号名 → 按位展开 / 折叠（如 q[7]…q[0]），1-bit 行双击 = 跳转数据来源；位行可单独设 offset / 进制 / 隐藏 / 删除（删父行会级联删除其位行）；模拟波形行双击仍跳 RTL 声明</span></li>
+            <li><span>右键波形行 → 逻辑运算、搜索数值、进制（HEX / BIN / ASCII）、有符号 / 无符号、模拟波形、时间偏移（Offset）</span></li>
+            <li><span>游标：左键 = 主游标 A，中键 / Shift+单击 = 副游标 B；滚轮滚动，Ctrl+滚轮缩放</span></li>
+            <li><span>底部面板：波形 / 日志 / 编译 / 信号追踪（点标签切换，右侧 ▾ 收起）；终端侧边栏可运行命令或 AI CLI</span></li>
+            <li><span>拖动分隔条调整面板大小（双击复位）；时间单位在波形标题栏选择</span></li>
+            <li><span>仿真器与界面语言：设置 → 仿真器… / 语言</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="help-note">Esc 或点击空白处关闭。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== TRACE MODAL ============================== -->
+<!-- v0.7: code tracing — opened by double-clicking a source token. Lists every
+     occurrence (declaration first) and the waveform signals the token maps to.
+     Content is rendered by web/src/source.js (traceToken / _renderTraceBody). -->
+<div id="trace-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="trace-title">
+  <div class="modal-card trace-card" id="trace-card" tabindex="-1">
+    <div class="modal-head">
+      <div class="modal-title" id="trace-title">代码追踪</div>
+      <button class="tool-btn" id="trace-close" type="button" aria-label="关闭代码追踪"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M3.6 3.6l8.8 8.8M12.4 3.6l-8.8 8.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body trace-body" id="trace-body"></div>
+  </div>
+</div>
+
+<!-- ============================== OFFSET MODAL ============================== -->
+<div id="offset-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="offset-title">
+  <div class="modal-card modal-card-sm">
+    <div class="modal-head">
+      <div class="modal-title" id="offset-title">时间偏移</div>
+      <button class="tool-btn" id="offset-close" type="button" aria-label="关闭时间偏移"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M3.6 3.6l8.8 8.8M12.4 3.6l-8.8 8.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="offset-meta"><span id="offset-current">当前偏移：无偏移（0）</span></div>
+      <label class="offset-label" for="offset-input">偏移量（正值右移 / 负值左移）</label>
+      <input id="offset-input" class="offset-input" type="text" autocomplete="off" spellcheck="false" placeholder="例如 100ns、-1ns、0.5us、2 ms" aria-describedby="offset-hint">
+      <div id="offset-hint" class="offset-hint">正值 = 右移（延后显示），负值 = 左移（提前显示）；仅影响显示，不修改数据。<br>无单位时按当前显示单位（<span id="offset-unit">ns</span>）解析；也支持 ps / ns / us / ms / s，例如 <code>100</code>、<code>-1ns</code>、<code>0.5us</code>、<code>2 ms</code>。</div>
+      <div id="offset-error" class="offset-error" role="alert" hidden></div>
+      <div class="offset-actions">
+        <button id="offset-apply" class="btn btn-primary" type="button">应用</button>
+        <button id="offset-clear" class="btn" type="button">清零并关闭</button>
+        <button id="offset-cancel" class="btn" type="button">取消</button>
+        <span class="offset-keys"><kbd>Enter</kbd> 应用 · <kbd>Esc</kbd> 取消</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== ERROR SCREEN ============================== -->
+<!-- v0.7 逻辑运算对话框（派生波形） -->
+<div id="logic-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="logic-title">
+  <div class="modal-card modal-card-logic">
+    <div class="modal-head">
+      <div class="modal-title" id="logic-title">信号逻辑运算</div>
+      <button class="tool-btn" id="logic-close" type="button" aria-label="关闭信号逻辑运算"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3.6 3.6l8.8 8.8M12.4 3.6l-8.8 8.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body logic-body">
+      <div class="logic-desc">选择一个或多个当前波形中的信号，编写逻辑公式，把运算结果作为新的<strong>派生波形</strong>加入波形区。支持位运算与逻辑运算 <code>&amp;</code> <code>|</code> <code>^</code> <code>~</code> <code>!</code> <code>&amp;&amp;</code> <code>||</code>、比较 <code>==</code> <code>!=</code> <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code>、括号，以及常量 <code>8'hFF</code>、<code>1'b0</code>、<code>0x1F</code>、<code>0</code>、<code>1</code>。</div>
+      <div class="logic-grid">
+        <div class="logic-col logic-col-sig">
+          <div class="logic-sec-title"><span>输入信号（当前波形）</span><span class="logic-sec-count" id="logic-sig-count"></span></div>
+          <div id="logic-signals" class="logic-signals" role="group" aria-label="选择参与逻辑运算的输入信号"></div>
+          <div id="logic-empty" class="logic-empty" hidden>请先把信号加入波形</div>
+        </div>
+        <div class="logic-col logic-col-expr">
+          <div class="logic-sec-title"><span>可用信号（公式别名 → 信号路径）</span></div>
+          <div id="logic-aliases" class="logic-aliases" aria-live="polite"></div>
+          <label class="logic-label" for="logic-expr">逻辑表达式</label>
+          <input id="logic-expr" class="logic-input" type="text" autocomplete="off" spellcheck="false" placeholder="例如 (q &amp; en) | ~rst_n" aria-describedby="logic-preview logic-error logic-hint">
+          <div class="logic-ops" id="logic-ops" role="toolbar" aria-label="运算符快捷插入（点一下插入到光标处）">
+            <button type="button" class="logic-op" data-op="&amp;" title="按位与 AND（a &amp; b）" aria-label="按位与 AND">&amp;</button>
+            <button type="button" class="logic-op" data-op="|" title="按位或 OR（a | b）" aria-label="按位或 OR">|</button>
+            <button type="button" class="logic-op" data-op="^" title="按位异或 XOR（a ^ b）" aria-label="按位异或 XOR">^</button>
+            <button type="button" class="logic-op" data-op="~" title="按位取反 NOT（~a，宽度不变，x/z → x）" aria-label="按位取反 NOT">~</button>
+            <button type="button" class="logic-op" data-op="!" title="逻辑非 NOT（!a，结果 1 bit）" aria-label="逻辑非 NOT">!</button>
+            <button type="button" class="logic-op" data-op="&amp;&amp;" title="逻辑与 AND（a &amp;&amp; b，结果 1 bit）" aria-label="逻辑与 AND">&amp;&amp;</button>
+            <button type="button" class="logic-op" data-op="||" title="逻辑或 OR（a || b，结果 1 bit）" aria-label="逻辑或 OR">||</button>
+            <button type="button" class="logic-op" data-op="==" title="等于 EQ（a == b，结果 1 bit；按无符号零扩展后逐位相等）" aria-label="等于 EQ">==</button>
+            <button type="button" class="logic-op" data-op="!=" title="不等于 NE（a != b，结果 1 bit）" aria-label="不等于 NE">!=</button>
+            <button type="button" class="logic-op" data-op="&gt;" title="大于 GT（无符号比较，结果 1 bit）" aria-label="大于 GT">&gt;</button>
+            <button type="button" class="logic-op" data-op="&lt;" title="小于 LT（无符号比较，结果 1 bit）" aria-label="小于 LT">&lt;</button>
+            <button type="button" class="logic-op" data-op="&gt;=" title="大于等于 GE（无符号比较，结果 1 bit）" aria-label="大于等于 GE">&gt;=</button>
+            <button type="button" class="logic-op" data-op="&lt;=" title="小于等于 LE（无符号比较，结果 1 bit）" aria-label="小于等于 LE">&lt;=</button>
+            <button type="button" class="logic-op logic-op-paren" data-op="(" title="左括号（改变优先级）" aria-label="左括号">(</button>
+            <button type="button" class="logic-op logic-op-paren" data-op=")" title="右括号" aria-label="右括号">)</button>
+            <button type="button" class="logic-op logic-op-num" data-op="0" title="常量 0（无位宽常量，随另一操作数位宽）" aria-label="常量 0">0</button>
+            <button type="button" class="logic-op logic-op-num" data-op="1" title="常量 1（无位宽常量，随另一操作数位宽）" aria-label="常量 1">1</button>
+          </div>
+          <div id="logic-preview" class="logic-preview" role="status" aria-live="polite">输入公式后实时预览结果位宽</div>
+          <div id="logic-error" class="offset-error logic-error" role="alert" hidden></div>
+          <div id="logic-hint" class="logic-hint">优先级（由高到低）：<code>!</code> <code>~</code>（一元）→ 比较 <code>== != &gt; &lt; &gt;= &lt;=</code> → <code>&amp;</code> → <code>^</code> → <code>|</code> → <code>&amp;&amp;</code> → <code>||</code>。位运算与比较建议加括号，如 <code>(q &amp; 8'h0F) == 8'h08</code>。</div>
+          <div class="logic-actions">
+            <button id="logic-apply" class="btn btn-primary" type="button" disabled>添加波形</button>
+            <button id="logic-cancel" class="btn" type="button">取消</button>
+            <span class="offset-keys"><kbd>Enter</kbd> 添加 · <kbd>Esc</kbd> 取消</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- v0.7 数值搜索对话框 -->
+<div id="search-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="search-title">
+  <div class="modal-card modal-card-search">
+    <div class="modal-head">
+      <div class="modal-title" id="search-title">搜索数值</div>
+      <button class="tool-btn" id="search-close" type="button" aria-label="关闭搜索数值"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3.6 3.6l8.8 8.8M12.4 3.6l-8.8 8.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body search-body">
+      <div class="search-sub" id="search-sub">—</div>
+      <label class="offset-label" for="search-value">要搜索的数值</label>
+      <input id="search-value" class="offset-input search-input" type="text" autocomplete="off" spellcheck="false" placeholder="例如 8'h08、0x08、8、8'b00001000、x、z" aria-describedby="search-hint search-error">
+      <div id="search-hint" class="offset-hint search-hint">支持 <code>0x1F</code>、<code>0b1010</code>、<code>8'h1F</code>、<code>31</code>（纯数字恒按十进制）、<code>x</code> / <code>z</code>（任意含 x / z 的段）、<code>'A'</code>；按信号当前位宽与当前进制解释。<code>8'h..</code> / <code>0x..</code> 按十六进制，<code>0b..</code> 按二进制，<code>8'd..</code> 按十进制。负值（如 <code>-1</code>）仅在 SIGNED 有符号进制下按补码位模式匹配；其余进制报「超出范围」。匹配 = 该段起始时刻的值，每段计一处。</div>
+      <div id="search-error" class="offset-error search-error" role="alert" hidden></div>
+      <div class="search-bar">
+        <span id="search-count" class="search-count" role="status" aria-live="polite">—</span>
+        <span class="search-nav">
+          <button id="search-prev" class="btn btn-sm" type="button" title="上一处匹配 (Shift+Enter)" disabled>↑ 上一处</button>
+          <button id="search-next" class="btn btn-sm btn-primary" type="button" title="下一处匹配 (Enter)" disabled>↓ 下一处</button>
+        </span>
+      </div>
+      <div id="search-results" class="search-results" role="listbox" aria-label="匹配位置"></div>
+      <div class="search-foot"><kbd>Enter</kbd> 下一处 · <kbd>Shift+Enter</kbd> 上一处 · <kbd>Esc</kbd> 关闭并清除标记 · 点击结果直接跳转</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== ERROR SCREEN ============================== -->
+<div id="error-screen" class="error-screen" hidden>
+  <div class="error-card">
+    <div class="error-art" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 3l9.5 17H2.5z" fill="none" stroke="#ffb454" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v5M12 17.2v.4" stroke="#ffb454" stroke-width="1.9" stroke-linecap="round"/></svg>
+    </div>
+    <div class="error-title">无法连接 WaveBridge 后端</div>
+    <div class="error-msg" id="error-msg">—</div>
+    <div class="error-hint">请在终端运行：</div>
+    <pre class="error-cmd" id="error-cmd">wavebridge view &lt;run-dir&gt;</pre>
+    <button class="btn btn-primary" id="error-retry" type="button">重新连接</button>
+  </div>
+</div>
+
+<div id="toast-host" class="toast-host" aria-live="polite"></div>
+
+<!-- ============================== SIM PROGRESS ============================== -->
+<div id="sim-progress" class="sim-progress" hidden role="status" aria-live="polite">
+  <div class="sim-progress-card">
+    <span class="sim-spinner" aria-hidden="true"></span>
+    <div class="sim-progress-main">
+      <div class="sim-progress-title"><span id="sim-progress-phase">正在编译 / 仿真…</span><span class="sim-progress-elapsed" id="sim-progress-elapsed"></span></div>
+      <div class="sim-progress-msg" id="sim-progress-msg"></div>
+    </div>
+  </div>
+</div>
+<script type="module" src="/src/arraypanel.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

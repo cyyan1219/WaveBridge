@@ -1,0 +1,13 @@
+{
+  "file_bytes": 486683,
+  "stored_changes": 50025,
+  "signals": 50,
+  "parse_s": 0.124,
+  "build_s": 0.0,
+  "changes_in_all_s": 0.0,
+  "stats_all_s": 0.001,
+  "api_session_cold_s": 0.099,
+  "api_changes_all_s": 0.058,
+  "api_stats_all_s": 0.077,
+  "api_413_s": 0.003
+}

@@ -1,0 +1,284 @@
+{
+  "generated_at": "2026-12-24 13:30:01",
+  "elapsed_s": 47.6,
+  "total": 42,
+  "passed": 42,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 session is served from the disk store in windowed mode (storage=disk, windowed=true, changes_total=168, end=171000)",
+      "ok": true,
+      "detail": "{'windowed': True, 'storage': 'disk', 'total': 168, 'end': 171000}"
+    },
+    {
+      "name": "A02 rows load through the window path: each row has series + win{t0=0,t1=end,raw,decimated=false}; series length == raw (exact, whole range is visible)",
+      "ok": true,
+      "detail": "[{'path': 'tb.clk', 'id': ')', 'n': 35, 'raw': 35, 'dec': False, 't0': 0, 't1': 171000, 'budget': 4000, 'loading': False, 'err': None, 'val': '0', 'decVal': None}, {'path': 'tb.dut.q', 'id': '2', 'n': 14, 'raw': 14, 'dec': False, 't0': 0, 't1': 171000, 'budget': 4000, 'loading': False, 'err': None, 'val': \"8'h00\", 'decVal': None}, {'path': 'tb.en', 'id': '*', 'n': 3, 'raw': 3, 'dec': False, 't0': 0, 't1': 171000, 'budget': 4000, 'loading': False, 'err': None, 'val': '0', 'decVal': None}]"
+    },
+    {
+      "name": "A03 windowed rows carry the exact same counts as the memory parser (tb.clk 35 changes, tb.dut.q 14, tb.en 3) and correct values at cursor 0",
+      "ok": true,
+      "detail": "[(35, '0'), (14, \"8'h00\"), (3, '0')]"
+    },
+    {
+      "name": "A04 status strip shows the window-loading badge (大波形 · 仅加载窗口) in windowed mode",
+      "ok": true,
+      "detail": "{'text': '大波形 · 仅加载窗口', 'hidden': False}"
+    },
+    {
+      "name": "A05 cursor 25000 → tb.dut.q value column 8'h01 (window value lookup)",
+      "ok": true,
+      "detail": "8'h01"
+    },
+    {
+      "name": "A06 bit expansion works on windowed rows: 8 bit rows derived from the parent window series, non-empty",
+      "ok": true,
+      "detail": "[{'p': 'tb.dut.q[7]', 'n': 3}, {'p': 'tb.dut.q[6]', 'n': 3}, {'p': 'tb.dut.q[5]', 'n': 3}]"
+    },
+    {
+      "name": "A07 logic calculator still works in windowed mode: derived row q & 8'h0F computed from the window series (14 values, first 00000000→00000001 @25000)",
+      "ok": true,
+      "detail": "{'n': 14, 'err': None, 'first': [[0, '00000000'], [25000, '00000001'], [35000, '00000010']]}"
+    },
+    {
+      "name": "A08 value search in windowed mode runs on the SERVER over the full series: 8'h00 on tb.dut.q → 2 matches @ [0, 125000] (server:true)",
+      "ok": true,
+      "detail": "{'total': 2, 'n': 2, 'server': True, 'ticks': [0, 125000], 'index': -1, 'page': 0}"
+    },
+    {
+      "name": "A09 clicking a result / 下一处 jumps the cursor to the match ticks (0 → 125000); marks cover both matches",
+      "ok": true,
+      "detail": "(0, {'cursor': 125000, 'idx': 1, 'marks': 2})"
+    },
+    {
+      "name": "A10 zoom to 25% then cursor → 150000 (outside the view): the loaded window is re-fetched to cover view ∪ cursor (win.t0 ≤ 150000 ≤ win.t1)",
+      "ok": true,
+      "detail": "{'view': {'t0': 114312.5, 't1': 119656.25}, 'cursor': 150000, 'rows': [{'p': 'tb.clk', 'n': 35, 'raw': 35, 't0': 0, 't1': 171000, 'dec': False}, {'p': 'tb.dut.q', 'n': 14, 'raw': 14, 't0': 0, 't1': 171000, 'dec': False}, {'p': 'tb.en', 'n': 3, 'raw': 3, 't0': 0, 't1': 171000, 'dec': False}]}"
+    },
+    {
+      "name": "A11 drag a wave row name back to the source panel still jumps to its declaration in windowed mode (tb.dut.q → rtl/counter.v:16)",
+      "ok": true,
+      "detail": "({'file': 'rtl/counter.v', 'line': 16, 'col': 28, 'end_col': 29}, {'file': 'rtl/counter.v', 'line': 16, 'dom': 16})"
+    },
+    {
+      "name": "B01 big run session: storage=disk, windowed=true, changes_total=24,870,020, 40 signals, 0..30,011,995,000 ps (1ps)",
+      "ok": true,
+      "detail": "{'windowed': True, 'storage': 'disk', 'total': 24870020, 'start': 0, 'end': 30011995000, 'signalCount': 40, 'ts': '1ps'}"
+    },
+    {
+      "name": "B02 boot (page loaded + app ready) for the 290 MB / 24.87M-change run is fast (< 6 s; previously the in-memory parse took ~52 s and ~3 GB RAM)",
+      "ok": true,
+      "detail": "2.49s"
+    },
+    {
+      "name": "B03 six signals added and their first window is on screen in < 12 s (fit view of 30 ms; record actual)",
+      "ok": true,
+      "detail": "1.16s"
+    },
+    {
+      "name": "B04 fit view is a decimated overview: every row's series.length ≤ 2×budget+2 while raw window changes are millions (loaded events ≪ raw changes)",
+      "ok": true,
+      "detail": "{'raw_total': 11124005, 'events_loaded': 39943, 'rows': [('tb_big.clk', 4000, 6002400, 4000), ('tb_big.mem_addr', 7994, 811201, 4000), ('tb_big.rvfi_insn', 7966, 626401, 4000), ('tb_big.u_mon.probe_addr', 7994, 811200, 4000), ('tb_big.rvfi_valid', 3995, 1250401, 4000), ('tb_big.mem_valid', 7994, 1622402, 4000)]}"
+    },
+    {
+      "name": "B05 only a tiny fraction of the trace is in memory: loaded events / total changes < 0.3% (24.87M total)",
+      "ok": true,
+      "detail": "39943/24870020 = 0.161%"
+    },
+    {
+      "name": "B06 status strip badge reports the decimated overview with the raw change count of the window (窗口抽稀（原始 … 变化）)",
+      "ok": true,
+      "detail": "大波形 · 窗口抽稀（原始 4310404 变化）"
+    },
+    {
+      "name": "B07 /api/wave/store: sidecar exists for the 290.8 MB VCD (≈371 MB binary index), cache stays within the 48 MB budget after the fit load",
+      "ok": true,
+      "detail": "{'storage': 'disk', 'cache': {'entries': 6, 'bytes': 4171143, 'budget_bytes': 50331648, 'hits': 3, 'misses': 6, 'slices': 6, 'decoded_events': 39943, 'last_window': {'id': '%', 'start': 0, 'end': 30011995000, 'events': 7994, 'raw': 1622402, 'decimated': True, 'cached': True}}}"
+    },
+    {
+      "name": "B08 server process memory after loading the whole 30 ms fit view is modest (RSS < 900 MB; the old in-memory load peaked at ~2.9 GB)",
+      "ok": true,
+      "detail": "{'rss_mb': 149.0, 'private_mb': 42.0, 'peak_mb': 152.6}"
+    },
+    {
+      "name": "B09 decimated fit view: the cursor value column is bit-exact — decVal == /api/wave/value for mem_addr/rvfi_insn/probe_addr @1.5e9, and the displayed hex shows the same low nibbles",
+      "ok": true,
+      "detail": "{'api': {'tb_big.mem_addr': '10011100', 'tb_big.rvfi_insn': '00100011', 'tb_big.u_mon.probe_addr': '10011100'}, 'page': [('tb_big.mem_addr', '00000000000000000000001110011100', \"32'h0000039c\"), ('tb_big.rvfi_insn', '00000000011001000010000000100011', \"32'h00642023\"), ('tb_big.u_mon.probe_addr', '00000000000000000000001110011100', \"32'h0000039c\")]}"
+    },
+    {
+      "name": "B10 zoom in to a 0.02% window (≈6 ms at 1.5 ms): windows are re-fetched EXACT (decimated=false, series.length == raw), covering the view",
+      "ok": true,
+      "detail": "{'view': {'t0': 1499700000, 't1': 1505702399}, 'rows': [('tb_big.clk', 1322, 1322, 1499399880, 1506002519), ('tb_big.mem_addr', 167, 167, 1499399880, 1506002519), ('tb_big.rvfi_insn', 128, 128, 1499399880, 1506002519), ('tb_big.u_mon.probe_addr', 167, 167, 1499399880, 1506002519), ('tb_big.rvfi_valid', 252, 252, 1499399880, 1506002519), ('tb_big.mem_valid', 333, 333, 1499399880, 1506002519)]}"
+    },
+    {
+      "name": "B11 exact zoom reload is fast (< 2 s) and loaded events drop to a few thousand (clk 1322, mem_addr 167, rvfi_insn 128, …)",
+      "ok": true,
+      "detail": "{'s': 0.08, 'n': [1322, 167, 128, 167, 252, 333]}"
+    },
+    {
+      "name": "B12 badge switches back to exact-window text (仅加载窗口, no is-decimated class) when the zoomed window is exact",
+      "ok": true,
+      "detail": "{'text': '大波形 · 仅加载窗口', 'dec': False}"
+    },
+    {
+      "name": "B13 zoomed exact rows show values at cursor 1.5e9 (mem_addr 32'h0000039c, rvfi_insn 32'h00642023, probe_addr 32'h0000039c)",
+      "ok": true,
+      "detail": "[{'p': 'tb_big.clk', 'val': '0'}, {'p': 'tb_big.mem_addr', 'val': \"32'h0000039c\"}, {'p': 'tb_big.rvfi_insn', 'val': \"32'h00642023\"}, {'p': 'tb_big.u_mon.probe_addr', 'val': \"32'h0000039c\"}, {'p': 'tb_big.rvfi_valid', 'val': '0'}, {'p': 'tb_big.mem_valid', 'val': '0'}]"
+    },
+    {
+      "name": "B14 panning by 2 windows re-fetches EXACT windows for the new view (view ≈ 1511.7–1517.7 ms): win covers view ∪ cursor A at 1.5e9 (win.t0 ≈ 1499.1 ms, win.t1 ≈ 1518.6 ms), decimated=false, series.length == raw",
+      "ok": true,
+      "detail": "{'view': {'t0': 1511704798, 't1': 1517707197}, 'rows': [(1499114640, 1518592557, 3897, 3897), (1499114640, 1518592557, 558, 558), (1499114640, 1518592557, 430, 430)]}"
+    },
+    {
+      "name": "B15 Fit (whole 30 ms) reloads the decimated overview quickly (< 3 s) — no 413, no full materialisation",
+      "ok": true,
+      "detail": "0.12s"
+    },
+    {
+      "name": "B16 server-side search over 24.87M changes: rvfi_insn = 0x0000006f → 1200 matches (all kept), 60 pages of 20, first @ 25005000, in < 15 s",
+      "ok": true,
+      "detail": "{'total': 1200, 'n': 1200, 'server': True, 'page': 0, 'pages': 60, 'first': {'tick': 25005000, 'raw': '00000000000000000000000001101111'}, 'ticks': [25005000, 50015000, 75025000, 100035000], 's': 4.11}"
+    },
+    {
+      "name": "B17 search dialog shows the paged result list: count 共 1200 处匹配, 20 rows on page 1, pager 第 1 / 60 页",
+      "ok": true,
+      "detail": "('共 1200 处匹配', '第 1 / 60 页')"
+    },
+    {
+      "name": "B18 click the first match → cursor 25005000, view jumps to a span of full/8 around it (0..3.75 ms), overview rows re-fetch (decimated, bounded) and the cursor value stays bit-exact (/api/wave/value)",
+      "ok": true,
+      "detail": "{'cursor': 25005000, 'view': {'t0': 0, 't1': 3751499375}, 'rows': [[4001, 787815, True, 0, 3939074344], [7878, 106434, True, 0, 3939074344], [7043, 82197, True, 0, 3939074344], [7878, 106434, True, 0, 3939074344], [7813, 164077, True, 0, 3939074344], [7885, 212869, True, 0, 3939074344]], 'tv': ['tb_big.rvfi_insn', '00000000000000000000000001101111', \"32'h0000006f\"], 'api': '00000000000000000000000001101111'}"
+    },
+    {
+      "name": "B19 上一处/下一处 across matches on the big trace: 3× next → index 3, cursor == matches[3].tick, still page 1",
+      "ok": true,
+      "detail": "{'cursor': 100035000, 'idx': 3, 'page': 0, 'tick': 100035000}"
+    },
+    {
+      "name": "B20 jumping to match #25 flips the list to page 2 (第 2 / 60 页, first row is global #21) while the cursor follows the match (matches[25].tick = 650255000)",
+      "ok": true,
+      "detail": "{'page': 1, 'idx': 25, 'firstIdx': '20', 'firstSeq': '21', 'cursor': 650255000, 'tick': 650255000, 'info': '第 2 / 60 页', 'count': '共 1200 处匹配 · 当前 26 / 1200'}"
+    },
+    {
+      "name": "B21 after fit + zoom + pan + search + jumps the decode cache is still bounded by the 48 MB budget and the server RSS stays < 900 MB",
+      "ok": true,
+      "detail": "{'cache': {'entries': 24, 'bytes': 9573924, 'budget_bytes': 50331648, 'hits': 9, 'misses': 24, 'slices': 24, 'decoded_events': 92225, 'last_window': {'id': '%', 'start': 0, 'end': 3939074344, 'events': 7885, 'raw': 212869, 'decimated': True, 'cached': False}}, 'mem': {'rss_mb': 165.8, 'private_mb': 52.4, 'peak_mb': 168.6}}"
+    },
+    {
+      "name": "C01 legacy exact fetch of clk over the full 30 ms is refused with 413 too_many_changes (6,002,400 > 500,000) — large windows must use decimate",
+      "ok": true,
+      "detail": "(413, 'too_many_changes')"
+    },
+    {
+      "name": "C02 decimate=1&budget=3000 returns a bounded overview for clk: ≤ 6002 events, counts.clk = 6,002,400 raw, decimated=true, storage=disk",
+      "ok": true,
+      "detail": "(200, 3000, {'\"': 6002400})"
+    },
+    {
+      "name": "C03 a 100 ms window of clk is exact without decimation: 20,001 events (10,000 cycles × 2 edges), value at window start carried in",
+      "ok": true,
+      "detail": "(200, 20001)"
+    },
+    {
+      "name": "C04 /api/wave/search rvfi_insn=0x0000006f → valid, total 1200, all 1200 returned, first tick 25005000, truncated=false",
+      "ok": true,
+      "detail": "(200, 1200, 1200)"
+    },
+    {
+      "name": "C05 /api/wave/search on clk=1 stops at the cap: 2000 matches returned, truncated=true (no hang scanning 6M records)",
+      "ok": true,
+      "detail": "(200, 2000, True)"
+    },
+    {
+      "name": "C06 /api/wave/search with an unparsable value → ok, valid=false + error message (the dialog shows it), not a 500",
+      "ok": true,
+      "detail": "(200, False, '无法解析数值 \"not-a-number\"（支持 0x1F、0b1010、8\\'h1F、31、-1、x、z）')"
+    },
+    {
+      "name": "C07 /api/wave/value at a point in the 24.87M trace is O(log n) over the mmap: correct bit string (0x00642023) in well under 1 s",
+      "ok": true,
+      "detail": "00000000011001000010000000100011"
+    },
+    {
+      "name": "D01 zero pageerrors across the windowed + big runs",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "D02 zero unexpected console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "D03 screenshots written: 83-v12-big-fit.png (fit overview + source + badge), 84-v12-big-zoomed.png (exact zoom), 85-v12-windowed-counter.png, 86-v12-big-search.png",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "metrics": {
+    "big_boot_s": 2.49,
+    "big_first_window_s": 1.16,
+    "fit_raw_total": 11124005,
+    "fit_events_loaded": 39943,
+    "store": {
+      "path": "C:\\Users\\yanch\\.wavebridge\\cache\\wavestore\\wave-80dc7e42f1c76b9960a76c46.wbw",
+      "bytes": 371124395,
+      "vcd_bytes": 290752367,
+      "total_changes": 24870020,
+      "build_seconds": 57.11,
+      "signals": 39
+    },
+    "cache": {
+      "entries": 6,
+      "bytes": 4171143,
+      "budget_bytes": 50331648,
+      "hits": 3,
+      "misses": 6,
+      "slices": 6,
+      "decoded_events": 39943,
+      "last_window": {
+        "id": "%",
+        "start": 0,
+        "end": 30011995000,
+        "events": 7994,
+        "raw": 1622402,
+        "decimated": true,
+        "cached": true
+      }
+    },
+    "server_mem": {
+      "rss_mb": 149.0,
+      "private_mb": 42.0,
+      "peak_mb": 152.6
+    },
+    "zoom_reload_s": 0.08,
+    "fit_reload_s": 0.12,
+    "search_6f_s": 4.11,
+    "server_mem_after": {
+      "rss_mb": 165.8,
+      "private_mb": 52.4,
+      "peak_mb": 168.6
+    },
+    "cache_after": {
+      "entries": 24,
+      "bytes": 9573924,
+      "budget_bytes": 50331648,
+      "hits": 9,
+      "misses": 24,
+      "slices": 24,
+      "decoded_events": 92225,
+      "last_window": {
+        "id": "%",
+        "start": 0,
+        "end": 3939074344,
+        "events": 7885,
+        "raw": 212869,
+        "decimated": true,
+        "cached": false
+      }
+    }
+  },
+  "page_errors": [],
+  "console_errors": []
+}

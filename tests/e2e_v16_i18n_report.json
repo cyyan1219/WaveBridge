@@ -1,0 +1,121 @@
+{
+  "generated_at": "2026-12-24 13:31:16",
+  "elapsed_s": 10.4,
+  "url": "http://127.0.0.1:8765/",
+  "total": 21,
+  "passed": 21,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 language API lists the built-in zh-CN and en-US files (language/ folder) and the current language zh-CN",
+      "ok": true,
+      "detail": "[{'code': 'en-US', 'name': 'English', 'nativeName': 'English', 'count': 449, 'dir': ''}, {'code': 'zh-CN', 'name': '简体中文', 'nativeName': '简体中文', 'count': 63, 'dir': ''}]"
+    },
+    {
+      "name": "A02 the language directories include the repo/exe language/ folder and the user ~/.wavebridge/languages folder",
+      "ok": true,
+      "detail": "['D:\\\\dsh\\\\verilog仿真器\\\\language', 'D:\\\\dsh\\\\verilog仿真器\\\\src\\\\wavebridge\\\\language', 'C:\\\\Users\\\\yanch\\\\.wavebridge\\\\languages']"
+    },
+    {
+      "name": "B01 dropping a new JSON into ~/.wavebridge/languages makes it appear in the language list without a restart",
+      "ok": true,
+      "detail": "[{'code': '_wb_e2e_test-language', 'name': 'Testish', 'nativeName': 'Testish', 'count': 5, 'dir': ''}, {'code': 'en-US', 'name': 'English', 'nativeName': 'English', 'count': 449, 'dir': ''}, {'code': 'zh-CN', 'name': '简体中文', 'nativeName': '简体中文', 'count': 63, 'dir': ''}]"
+    },
+    {
+      "name": "C01 设置 menu now has 仿真器… and 语言",
+      "ok": true,
+      "detail": "['仿真器…', '语言']"
+    },
+    {
+      "name": "C02 语言 submenu lists the language files (English / 简体中文)",
+      "ok": true,
+      "detail": "['English', '简体中文']"
+    },
+    {
+      "name": "C03 after picking English the page reloads with translated top-level menus: File / Simulate / Settings / View / Help",
+      "ok": true,
+      "detail": "['File', 'Simulate', 'Settings', 'View', 'Help']"
+    },
+    {
+      "name": "C04 dock tab labels are translated: Waveform / Log / Compile / Signal trace",
+      "ok": true,
+      "detail": "['Waveform', 'Log', 'Compile', 'Signal trace']"
+    },
+    {
+      "name": "C05 toolbar buttons are translated: Expand / Files ▾ / Edit / Copy path / Fit / Clear",
+      "ok": true,
+      "detail": "['Expand', 'Files ▾', 'Edit', 'Copy path', 'Fit', 'Clear']"
+    },
+    {
+      "name": "C06 File menu is in English: Open project folder… / Open project and run… / Project settings… / Open waveform file… / Exit",
+      "ok": true,
+      "detail": "['Open project folder…', 'Open project and run…', 'Open filelist…', 'Project settings…', 'New blank project…', 'Convert waveform (VCD ⇄ FSDB)…', 'Open run…', 'Open waveform file…', 'Open RTL files…', 'Close current run', 'Exit']"
+    },
+    {
+      "name": "C07 none of the translated menu items is clipped horizontally or vertically (longer English labels wrap / widen the menu instead)",
+      "ok": true,
+      "detail": "[{'t': 'Open project folder…', 'clipW': False, 'clipH': False, 'w': 252, 'h': 28}, {'t': 'Open project and run…', 'clipW': False, 'clipH': False, 'w': 252, 'h': 28}, {'t': 'Open filelist…', 'clipW': False, 'clipH': False, 'w': 252, 'h': 28}, {'t': 'Project settings…', 'clipW': False, 'clipH': False, 'w': 252, 'h': 28}, {'t': 'New blank project…', 'clipW': False, 'clipH': False, 'w': 252, 'h': 28}, {'t': 'Convert waveform (VCD ⇄ FSDB)…', 'clipW': False, 'clipH': False, 'w': 252, 'h': 28}, {'t': 'Open run…', 'clipW': False, 'clipH': False, 'w': 252, 'h': 28}, {'t': 'Open waveform file…', 'clipW': False, 'clipH': False, 'w': 252, 'h': 28}, {'t': 'Open RTL files…', 'clipW': False, 'clipH': False, 'w': 252, 'h': 28}, {'t': 'Close current run', 'clipW': False, 'clipH': False, 'w': 252, 'h': 28},"
+    },
+    {
+      "name": "C08 the dropdown menu widens to fit the English text (width > the old 244px min) and still fits in the viewport",
+      "ok": true,
+      "detail": "{'w': 262, 'r': 268, 'vw': 1600}"
+    },
+    {
+      "name": "C09 v0.17: in English mode the visible UI has no leftover Chinese (text nodes, titles, placeholders, aria-labels, data-tips; code/log/path content excluded) — was ~400 strings before",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "C10 v0.17 declutter: the hierarchy instance/signal counters are hidden in the header (#tree-count) and on every row (.tree-scope-count)",
+      "ok": true,
+      "detail": "{'tc': 'none', 'sc': 'none', 'shown': 0}"
+    },
+    {
+      "name": "C11 v0.17 concise help (English): Shortcuts + Common actions sections, ≤ 24 list items, < 2600 chars (the old verbose guide was 60+ lines / > 6000 chars)",
+      "ok": true,
+      "detail": "{'len': 1527, 'items': 21, 'has': {'keys': True, 'ops': True, 'logic': True, 'save': True}}"
+    },
+    {
+      "name": "D01 picking 简体中文 switches back: 文件 / 仿真 / 设置 / 视图 / 帮助",
+      "ok": true,
+      "detail": "['文件', '仿真', '设置', '视图', '帮助']"
+    },
+    {
+      "name": "D02 dock tabs back to 波形 / 日志 / 编译 / 信号追踪",
+      "ok": true,
+      "detail": "['波形', '日志', '编译', '信号追踪']"
+    },
+    {
+      "name": "D03 the choice persists server-side (~/.wavebridge/preferences.json): /api/languages current == zh-CN",
+      "ok": true,
+      "detail": "zh-CN"
+    },
+    {
+      "name": "D04 仿真 menu still has exactly one item 运行仿真",
+      "ok": true,
+      "detail": "['运行仿真']"
+    },
+    {
+      "name": "D05 no page-level JS error occurred during language switching",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "D06 中文帮助也精简：快捷键 + 常用操作 两栏，≤ 24 条，< 2600 字（旧的冗长 help 已移除：大波形/URL 参数/拖拽细节/长段落）",
+      "ok": true,
+      "detail": "{'len': 682, 'items': 21, 'has': {'keys': True, 'ops': True, 'logic': True, 'save': True, 'old': False}}"
+    },
+    {
+      "name": "D07 v0.17: with the counters hidden the ＋ button stays at the right edge (margin-left:auto) so clicking the middle of a row selects it — it does not add all 40 signals",
+      "ok": true,
+      "detail": "{'countHidden': True, 'hw': 264, 'plusR': 258, 'plusL': 240, 'center': 132}"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v27_shots\\111-v16-english-menu.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v27_shots\\114-v17-help-concise-en.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v27_shots\\115-v17-help-concise-zh.png"
+  ]
+}

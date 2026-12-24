@@ -1,0 +1,56 @@
+﻿{
+  "schema": 1,
+  "run_id": "qa-reg-1122-sv_features",
+  "project": "sv_features",
+  "project_dir": "D:\\dsh\\verilog仿真器\\examples\\sv_features",
+  "run_dir": "D:\\dsh\\verilog仿真器\\examples\\sv_features\\runs\\qa-reg-1122-sv_features",
+  "top": "tb",
+  "backend": "verilator",
+  "via": "wsl",
+  "waveform": "vcd",
+  "wave_file": "wave.vcd",
+  "wave_error": null,
+  "log_file": "sim.log",
+  "sources": [
+    {
+      "path": "rtl/sv_pkg.sv",
+      "language": "systemverilog"
+    },
+    {
+      "path": "rtl/stream_if.sv",
+      "language": "systemverilog"
+    },
+    {
+      "path": "rtl/stream_proc.sv",
+      "language": "systemverilog"
+    },
+    {
+      "path": "tb/tb.sv",
+      "language": "systemverilog"
+    }
+  ],
+  "uvm": {
+    "is_uvm": false,
+    "tests": [],
+    "errors": 0,
+    "fatals": 0,
+    "warnings": 0,
+    "infos": 0
+  },
+  "exit_code": 0,
+  "status": "passed",
+  "summary": "PASS",
+  "error": null,
+  "command": [
+    "wsl.exe",
+    "bash",
+    "D:\\dsh\\verilog仿真器\\examples\\sv_features\\runs\\qa-reg-1122-sv_features\\_verilator\\run_in_wsl.sh"
+  ],
+  "compile_command": null,
+  "run_command": null,
+  "uvm_home": null,
+  "started_at": "2026-12-22T11:29:14+08:00",
+  "finished_at": "2026-12-22T11:30:35+08:00",
+  "duration_s": 81.906,
+  "wavebridge_version": "0.1.0"
+}

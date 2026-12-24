@@ -1,0 +1,347 @@
+/* WaveBridge v0.9/v0.10 — live syntax highlight overlay for the source editor.
+ * Scoped strictly to #code-editor-wrap.is-live so the read-only code view and
+ * every other panel are untouched.  Loaded on demand by src/editlive.js.
+ *
+ * v0.10: no line limit.  src/editlive.js paints only the visible window of
+ * lines; each visible line is an absolutely positioned `.eh-line` row inside
+ * the (relative) <code> block, whose height spans the whole logical file so
+ * the overlay's scroll range equals the textarea's.
+ *
+ * Stacking inside #code-editor-wrap:
+ *   z-index 1  <pre id="code-editor-hl">  token-coloured text (pointer-events:none)
+ *   z-index 2  <textarea id="code-editor"> real input: transparent glyphs,
+ *                                          visible caret / selection / IME
+ * The textarea must stay on top so input, caret and selection keep working
+ * natively; only its glyphs are hidden (the overlay draws them underneath). */
+
+#code-editor-wrap.is-live { background: #0b1017; }
+
+#code-editor-wrap.is-live .code-editor {
+  position: relative;
+  z-index: 2;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--accent, #5ee6a8);
+  background: transparent;
+}
+
+/* Selection: tinted background on the textarea (top layer); since the glyphs
+ * are transparent the coloured overlay text remains readable through it. */
+#code-editor-wrap.is-live .code-editor::selection {
+  background: rgba(76, 201, 240, 0.32);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* The overlay: identical metrics to .code-editor (padding / font / line-height
+ * / tab-size / white-space), painted underneath the textarea. */
+#code-editor-wrap.is-live .code-edit-hl {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  padding: 6px 24px 22px 12px;
+  border: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: #0b1017;
+  color: #d5e2f0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  text-indent: 0;
+  tab-size: 4;
+  -moz-tab-size: 4;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+  scrollbar-width: none;
+}
+
+#code-editor-wrap.is-live .code-edit-hl::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+#code-editor-wrap.is-live .code-edit-hl-code {
+  display: block;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  white-space: inherit;
+  tab-size: inherit;
+}
+
+/* One painted line.  Height / line-height / top are set inline by editlive.js
+ * from the textarea's computed line-height, so the overlay tracks the theme. */
+#code-editor-wrap.is-live .code-edit-hl .eh-line {
+  position: absolute;
+  left: 0;
+  right: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+  background: transparent;
+  pointer-events: none;
+}
+
+/* Token colours come from the shared `.syn-kw / .syn-type / .syn-num /
+ * .syn-comment / .syn-str / .syn-macro / .syn-sys` rules in style.css (the
+ * same classes the read-only code view uses), so the editor always matches
+ * the current theme.  `.tok` is deliberately not used in the overlay. */
+
+/* Narrow screens: keep the same metrics as the textarea (it keeps its padding). */
+@media (max-width: 720px) {
+  #code-editor-wrap.is-live .code-edit-hl { font-size: 12px; line-height: 20px; }
+}
+
+/* ==========================================================================
+ * v0.9 trace modal — "信号追踪（数据）" view + tabs.
+ * Delivered in this file (loaded once by source.js on panel construction) so
+ * style.css does not need to change.  All selectors are new `.trace-*` /
+ * `.trace-src*` classes; the v0.7 `.trace-occ*` / `.trace-sig*` rules are
+ * untouched and still style the "全部出处" view.
+ * ========================================================================== */
+
+.trace-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 14px;
+  border-bottom: 1px solid #18273a;
+  background: #0c141e;
+}
+.trace-tabs[hidden] { display: none !important; }
+.trace-tab {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: #8da4bc;
+  font-family: var(--ui);
+  font-size: 12px;
+  padding: 9px 10px 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.trace-tab:hover { color: #dbe7f4; }
+.trace-tab:focus-visible { outline: 1px solid var(--accent, #5ee6a8); outline-offset: -2px; border-radius: 3px; }
+.trace-tab.is-active { color: #eaf3fc; border-bottom-color: var(--accent, #5ee6a8); }
+.trace-tab-ico { font-size: 9px; opacity: 0.85; }
+.trace-tab-meta { margin-left: auto; font-family: var(--mono); font-size: 10px; color: #6f93b3; white-space: nowrap; }
+
+.trace-data-wrap { gap: 9px; }
+.trace-data-summary { align-items: baseline; row-gap: 2px; }
+.trace-data-cursor { color: #dbe7f4; font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
+.trace-data-trans { color: #a9c0d8; }
+.trace-data-trans.is-nojump { color: #f6c177; }
+.trace-data-signal { color: #9ff0cf; font-family: var(--mono); font-size: 11.5px; }
+.trace-data-counts { color: #f6c177; }
+.trace-data-sep { color: #4c6179; }
+
+.trace-multi-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(246, 193, 119, 0.08);
+  border: 1px solid rgba(246, 193, 119, 0.28);
+  color: #f0d2a2;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.trace-multi-ico { color: #f6c177; font-size: 9px; margin-top: 2px; }
+
+.trace-src-scroll {
+  max-height: min(58vh, 500px);
+  overflow: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.trace-src-group { flex: none; border: 1px solid #172637; border-radius: 7px; background: #0c141e; overflow: hidden; }
+.trace-src-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: #0e1824;
+  border-bottom: 1px solid #18273a;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.trace-src-group-path { color: #eaf3fc; font-weight: 650; }
+.trace-src-group-width { font-size: 9.5px; color: #6b8299; }
+.trace-src-group-trans { color: #8fc7ef; font-size: 10px; }
+.trace-src-group-count { margin-left: auto; color: #9db9d6; font-size: 10px; white-space: nowrap; }
+.trace-src-none { padding: 9px 10px; color: #7f95ac; font-size: 11px; line-height: 1.6; }
+
+.trace-src {
+  position: relative;
+  margin: 6px;
+  padding: 7px 9px 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #1a2c40;
+  border-left: 3px solid #31465c;
+  background: #0a1119;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.trace-src:hover { background: #0d1722; border-color: #25405a; }
+.trace-src:focus-visible { outline: 1px solid var(--accent, #5ee6a8); outline-offset: -1px; }
+.trace-src.is-cand { opacity: 0.88; }
+.trace-src.is-cand:hover { opacity: 1; }
+.trace-src.is-match { border-left-color: #5ee6a8; background: rgba(94, 230, 168, 0.035); }
+.trace-src.is-best {
+  border-color: rgba(94, 230, 168, 0.45);
+  border-left-color: #5ee6a8;
+  background: rgba(94, 230, 168, 0.075);
+  box-shadow: inset 0 0 0 1px rgba(94, 230, 168, 0.12);
+}
+.trace-src.is-active { box-shadow: inset 0 0 0 1px rgba(94, 230, 168, 0.5), 0 0 0 1px rgba(94, 230, 168, 0.12); }
+.trace-src.is-cand.is-active { box-shadow: inset 0 0 0 1px rgba(76, 201, 240, 0.45); }
+
+.trace-src-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10.5px; }
+.trace-src-badge {
+  flex: none;
+  font-family: var(--ui);
+  font-size: 10px;
+  font-weight: 650;
+  border-radius: 8px;
+  padding: 1px 7px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.trace-src-badge.is-best { color: #04120c; background: var(--accent, #5ee6a8); }
+.trace-src-badge.is-match { color: #b9ffe6; background: rgba(94, 230, 168, 0.14); border: 1px solid rgba(94, 230, 168, 0.35); }
+.trace-src-badge.is-cand { color: #9db9d6; background: #111e2c; border: 1px solid #24384f; }
+.trace-src-loc { color: #8fc7ef; font-size: 11px; }
+.trace-src.is-best .trace-src-loc { color: #c8ffe9; }
+.trace-src-op {
+  color: #c792ea;
+  background: #161226;
+  border: 1px solid #2b2344;
+  border-radius: 4px;
+  padding: 0 5px;
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+.trace-src-score { margin-left: auto; color: #6f93b3; font-size: 9.5px; white-space: nowrap; }
+
+.trace-src-stmt {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: #dbe7f4;
+  background: #070d14;
+  border: 1px solid #142233;
+  border-radius: 4px;
+  padding: 4px 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.trace-src.is-best .trace-src-stmt { border-color: rgba(94, 230, 168, 0.25); }
+.trace-src-rhs { color: #f6a06a; background: rgba(246, 160, 106, 0.13); border-radius: 2px; padding: 0 1px; font-weight: 600; }
+
+.trace-src-block { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10px; color: #8da4bc; min-width: 0; }
+.trace-src-block-label { flex: none; font-family: var(--ui); font-size: 9.5px; color: #5d7893; }
+.trace-src-block-code { color: #9db9d6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.trace-src-block-line {
+  flex: none;
+  color: #f6c177;
+  font-size: 9.5px;
+  background: rgba(246, 193, 119, 0.08);
+  border: 1px solid rgba(246, 193, 119, 0.22);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+.trace-src-conds { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.trace-src-conds.is-empty { color: #6b8299; font-size: 10px; }
+.trace-cond {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.6;
+  border-radius: 4px;
+  padding: 1px 6px;
+  border: 1px solid #21344a;
+  background: #0e1824;
+}
+.trace-cond.is-ok { border-color: rgba(94, 230, 168, 0.32); background: rgba(94, 230, 168, 0.06); }
+.trace-cond.is-bad { border-color: rgba(255, 122, 138, 0.32); background: rgba(255, 122, 138, 0.07); }
+.trace-cond.is-unk { border-color: rgba(246, 193, 119, 0.3); background: rgba(246, 193, 119, 0.06); }
+.trace-cond-mark { font-family: var(--ui); font-size: 9.5px; font-weight: 650; white-space: nowrap; }
+.trace-cond.is-ok .trace-cond-mark { color: #7ff0c4; }
+.trace-cond.is-bad .trace-cond-mark { color: #ff8a98; }
+.trace-cond.is-unk .trace-cond-mark { color: #f6c177; }
+.trace-cond-text { color: #dbe7f4; font-family: var(--mono); font-size: 10.5px; }
+.trace-cond-val { color: #6f93b3; font-size: 9.5px; }
+
+.trace-src-rhsval { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 10.5px; color: #c6d5e6; font-family: var(--mono); }
+.trace-src-rhsval-main { color: #f6a06a; font-weight: 600; }
+.trace-src-rhsval.is-unknown .trace-src-rhsval-main { color: #f6c177; }
+.trace-src-evaltick { color: #6f93b3; font-size: 9.5px; }
+
+.trace-src-reasons { margin: 0; padding: 0 0 0 16px; display: flex; flex-direction: column; gap: 1px; font-size: 10.5px; line-height: 1.55; color: #9db9d6; }
+.trace-src-reasons li { list-style: disc; }
+.trace-src.is-match .trace-src-reason:first-child { color: #a9e9ce; }
+.trace-src-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1px; }
+.trace-src-actions .btn { font-size: 10.5px; padding: 2px 8px; }
+.trace-src-actions .trace-src-jump { color: #c8ffe9; }
+
+.trace-data-siglist { max-height: min(58vh, 500px); }
+.trace-data-sig { display: flex; flex-direction: column; gap: 3px; padding: 6px 8px; }
+.trace-data-sig.is-focus { border-color: rgba(94, 230, 168, 0.35); }
+.trace-data-sig.has-match { background: rgba(94, 230, 168, 0.04); }
+.trace-data-sig-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.trace-data-sig-top .trace-sig-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #dbe7f4;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.trace-data-sig-val {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #9ff0cf;
+  background: rgba(94, 230, 168, 0.12);
+  border: 1px solid rgba(94, 230, 168, 0.3);
+  border-radius: 3px;
+  padding: 0 5px;
+  line-height: 1.6;
+  font-weight: 650;
+}
+.trace-data-sig-meta { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--mono); font-size: 10px; color: #7f95ac; }
+.trace-data-sig-trans { color: #8fc7ef; }
+.trace-data-sig-counts { color: #8da4bc; }

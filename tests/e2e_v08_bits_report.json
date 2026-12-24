@@ -1,0 +1,659 @@
+{
+  "generated_at": "2026-12-24 13:10:00",
+  "elapsed_s": 80.0,
+  "total": 128,
+  "passed": 128,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 boot: app ready (aria-busy=false), empty wave (rows 0, '0 行')",
+      "ok": true,
+      "detail": "0 行"
+    },
+    {
+      "name": "A02 v0.17 concise help still documents 双击信号名 → 按位展开 / 折叠 (q[7]…q[0]), 位行可单独 offset, 删除父行级联位行, 1-bit 行双击 = 跳转数据来源, 模拟波形行双击仍跳 RTL 声明",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "A03 add tb.dut.q + tb.en → 2 rows, values loaded (q=8'h00, en=0 at t=0)",
+      "ok": true,
+      "detail": "[('tb.dut.q', 14), ('tb.en', 3)]"
+    },
+    {
+      "name": "A04 q row has .row-bits-toggle (▸, aria-expanded=false, title 展开为位), no has-bits / is-bit-row; en (1-bit) has no toggle",
+      "ok": true,
+      "detail": "({'text': '▸', 'aria': 'false', 'title': '展开为位（双击行名，共 8 位）'}, None)"
+    },
+    {
+      "name": "A05 parent row title tells the user: 双击行名：展开为 8 位",
+      "ok": true,
+      "detail": "tb.dut.q\n8 bit · reg\n双击行名：展开为 8 位\n右键：进制 / 有符号·无符号 / 模拟显示 / 时间偏移 / 逻辑运算 / 搜索数值 / 隐藏 / 移除"
+    },
+    {
+      "name": "A06 1-bit row single click (immediate) opens source at en declaration (baseline for no-jump tests)",
+      "ok": true,
+      "detail": "{'file': 'tb/tb.v', 'line': 14, 'text': '14    reg              en;', 'flash': 'en'}"
+    },
+    {
+      "name": "B01 double-click q name → 8 bit rows inserted right below: rows 10 (q + 8 bits + en), ids 2#b7…2#b0, parent first then en",
+      "ok": true,
+      "detail": "['2', '2#b7', '2#b6', '2#b5', '2#b4', '2#b3', '2#b2', '2#b1', '2#b0', '*']"
+    },
+    {
+      "name": "B02 row order is MSB→LSB: q[7] … q[0] (paths + names), 8 rows carry .is-bit-row / data-bit 7..0",
+      "ok": true,
+      "detail": "[('tb.dut.q[7]', '7', '2', 'tb.dut.q'), ('tb.dut.q[6]', '6', '2', 'tb.dut.q')]"
+    },
+    {
+      "name": "B03 parent row: .has-bits, bitsOpen=true, expandedBits()=['2'], toggle becomes ▾ aria-expanded=true; parent height 36",
+      "ok": true,
+      "detail": "('wave-row has-bits is-selected', {'text': '▾', 'aria': 'true', 'title': '折叠位（再次双击行名）'}, 36)"
+    },
+    {
+      "name": "B04 bit DOM (v0.13): 1b width, no range, 36px high, scope 'tb.dut · bit k', no offset badge, name q[k]",
+      "ok": true,
+      "detail": "[('tb.dut · bit 7', '1b', 36), ('tb.dut · bit 6', '1b', 36)]"
+    },
+    {
+      "name": "B05 row count pill '10 行'; bit rows in wave.ids()/rowById, NOT in signalById; data-path tb.dut.q[k]",
+      "ok": true,
+      "detail": "10 行"
+    },
+    {
+      "name": "B06 bit row model: width 1, msb=lsb=k, direction/type 'bit', src copied from parent (rtl/counter.v:16), parentRef {id,name,path}",
+      "ok": true,
+      "detail": "[('q[7]', 7, 7, 'bit', 'rtl/counter.v'), ('q[6]', 6, 6, 'bit', 'rtl/counter.v')]"
+    },
+    {
+      "name": "B07 bit row fields: isBit, bitOf='2', bitIndex=k, color === parent color, analog=false, radix=null, offset=0 (inherited), not expr",
+      "ok": true,
+      "detail": "[('q[7]', '#ffd166', 0, None), ('q[6]', '#ffd166', 0, None), ('q[5]', '#ffd166', 0, None)]"
+    },
+    {
+      "name": "B08 double-click did NOT jump to source: active file/line still tb/tb.v en declaration, no pending click timer",
+      "ok": true,
+      "detail": "('tb/tb.v', 14, 'tb/tb.v', 14)"
+    },
+    {
+      "name": "B09 expand toast: 已展开 tb.dut.q 为 8 位",
+      "ok": true,
+      "detail": "已添加 tb.en  [1 bit] | 已展开 tb.dut.q 为 8 位"
+    },
+    {
+      "name": "C01 t=95000 q=8'h08 → q[3]=1 (is-high), q[7]=q[4]=q[2]=q[1]=q[0]=0",
+      "ok": true,
+      "detail": "{'tb.dut.q[7]': '0', 'tb.dut.q[4]': '0', 'tb.dut.q[3]': '1', 'tb.dut.q[2]': '0', 'tb.dut.q[1]': '0', 'tb.dut.q[0]': '0'}"
+    },
+    {
+      "name": "C02 t=105000 q=0xfe → q[7..1]=1, q[0]=0 (q[7], q[4], q[1] checked explicitly)",
+      "ok": true,
+      "detail": "{'tb.dut.q[7]': '1', 'tb.dut.q[6]': '1', 'tb.dut.q[5]': '1', 'tb.dut.q[4]': '1', 'tb.dut.q[3]': '1', 'tb.dut.q[2]': '1', 'tb.dut.q[1]': '1', 'tb.dut.q[0]': '0'}"
+    },
+    {
+      "name": "C03 t=0 q=8'h00 → all 8 bit rows show 0",
+      "ok": true,
+      "detail": "{'tb.dut.q[7]': '0', 'tb.dut.q[6]': '0', 'tb.dut.q[5]': '0', 'tb.dut.q[4]': '0', 'tb.dut.q[3]': '0', 'tb.dut.q[2]': '0', 'tb.dut.q[1]': '0', 'tb.dut.q[0]': '0'}"
+    },
+    {
+      "name": "C04 t=115000 q=0xff → q[3]=q[0]=q[7]=q[1]=1",
+      "ok": true,
+      "detail": "{'tb.dut.q[3]': '1', 'tb.dut.q[0]': '1', 'tb.dut.q[7]': '1', 'tb.dut.q[1]': '1'}"
+    },
+    {
+      "name": "C05 bit series only records changes: q[3]=[[0,'0'],[95000,'1'],[125000,'0']]; q[7]=q[4]=[[0,'0'],[105000,'1'],[125000,'0']]",
+      "ok": true,
+      "detail": "([[0, '0'], [95000, '1'], [125000, '0']], [[0, '0'], [105000, '1'], [125000, '0']], [[0, '0'], [105000, '1'], [125000, '0']])"
+    },
+    {
+      "name": "C06 q[0] series has all 13 changes of the LSB (25000→1, 115000→1, 135000→1, 145000→0 …)",
+      "ok": true,
+      "detail": "[[0, '0'], [25000, '1'], [35000, '0'], [45000, '1'], [55000, '0'], [65000, '1'], [75000, '0'], [85000, '1'], [95000, '0'], [115000, '1'], [125000, '0'], [135000, '1'], [145000, '0']]"
+    },
+    {
+      "name": "C07 all 8 bit series: start at t=0, 1-char raws in 01xz, no consecutive duplicate values, non-empty",
+      "ok": true,
+      "detail": "[('tb.dut.q[7]', 3), ('tb.dut.q[6]', 3), ('tb.dut.q[5]', 3), ('tb.dut.q[4]', 3), ('tb.dut.q[3]', 3), ('tb.dut.q[2]', 5), ('tb.dut.q[1]', 8), ('tb.dut.q[0]', 13)]"
+    },
+    {
+      "name": "D01 single click on expandable q name → delayed (~230ms) source jump to rtl/counter.v q declaration; selectedId='2'; timer cleared",
+      "ok": true,
+      "detail": "{'file': 'rtl/counter.v', 'line': 16, 'text': '16    output reg  [WIDTH-1:0] q,', 'flash': 'q'}"
+    },
+    {
+      "name": "D02 double-click parent again → collapse: rows 2, bitsOpen=false, expandedBits=[], no bit DOM / has-bits; toggle back to ▸",
+      "ok": true,
+      "detail": "['2', '*']"
+    },
+    {
+      "name": "D03 collapse does NOT jump to source: active line unchanged (still rtl/counter.v q declaration) and toast 已折叠 tb.dut.q 的位",
+      "ok": true,
+      "detail": "({'file': 'rtl/counter.v', 'line': 16, 'text': '16    output reg  [WIDTH-1:0] q,', 'flash': 'q'}, '已折叠 tb.dut.q 的位')"
+    },
+    {
+      "name": "D04 clicking the ▸ button expands (rows 10, expandedBits ['2'], toggle ▾) WITHOUT jumping / changing selection (no timer)",
+      "ok": true,
+      "detail": "('rtl/counter.v', 16)"
+    },
+    {
+      "name": "D05 420ms after the button click the active source line is still unchanged (no delayed jump)",
+      "ok": true,
+      "detail": "{'file': 'rtl/counter.v', 'line': 16, 'text': '16    output reg  [WIDTH-1:0] q,', 'flash': None}"
+    },
+    {
+      "name": "D06 clicking the ▾ button collapses again (rows 2, no bit DOM, active line unchanged)",
+      "ok": true,
+      "detail": "{'file': 'rtl/counter.v', 'line': 16, 'text': '16    output reg  [WIDTH-1:0] q,', 'flash': None}"
+    },
+    {
+      "name": "D07 parent row menu on collapsed q: row-bits-expand '展开为 8 位' (enabled, unchecked); no row-bits-collapse",
+      "ok": true,
+      "detail": "{'row-bits-expand': ('展开为 8 位', False, 'false')}"
+    },
+    {
+      "name": "D08 menu 展开为 8 位 expands (rows 10, bitsOpen true, expandedBits ['2'])",
+      "ok": true,
+      "detail": "10"
+    },
+    {
+      "name": "D09 parent row menu when open: row-bits-collapse '折叠位' (checked, enabled); no row-bits-expand",
+      "ok": true,
+      "detail": "{'row-bits-collapse': ('折叠位', False, 'true')}"
+    },
+    {
+      "name": "D10 menu 折叠位 collapses (rows 2, bitsOpen false, expandedBits [])",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "D11 switching an expanded row to analog (setRowAnalog true) auto-closes its bit rows (rows 2, analog=true, bitsOpen=false)",
+      "ok": true,
+      "detail": "[('tb.dut.q', True, False), ('tb.en', False, False)]"
+    },
+    {
+      "name": "D12 analog multi-bit row: double-click keeps the old jump to source (no expansion; rows still 2; active switches tb/tb.v → rtl/counter.v)",
+      "ok": true,
+      "detail": "('tb/tb.v', 'rtl/counter.v', 16)"
+    },
+    {
+      "name": "D13 analog row menu: row-bits-expand disabled with hint '模拟波形行不可展开', label '展开为位'",
+      "ok": true,
+      "detail": "{'row-bits-expand': ('展开为位', True, '模拟波形行不可展开')}"
+    },
+    {
+      "name": "D14 v0.10 1-bit row (tb.en) double-click = 跳转数据来源: cursor 25000 → auto-jumps to tb/tb.v:88 (en = 1'b1); #trace-modal stays hidden; bottom 「信号追踪」 sheet auto-shows (data-sheet=trace) with 2 .tsrc origins (best tb/tb.v:88), mode data, badge 2; no bits added",
+      "ok": true,
+      "detail": "({'open': False, 'title': '代码追踪', 'line': 88, 'file': 'tb/tb.v', 'cards': 2, 'sheetShown': True, 'dataSheet': 'trace', 'best': True, 'bestFile': 'tb/tb.v', 'bestLine': '88', 'sheetText': \"  ◎信号追踪 · 数据来源  “en” · 游标 A = 25000 ps · 2 个候选来源    追踪选中行  全部出处…    ✓ 已自动跳转到最佳来源 tb/tb.v:88 — RHS 求值 = 1，与游标处新值一致 再次跳转游标处 tb.en  0 → 1 @ 20000 ps （最近跳变；游标 25000 ps 在其后 5000 ps）发现 2 个候选源头（1 个匹配）——已自动跳到最佳来源；其余来源如下，点击可跳转：tb.en 1 bit 过渡 0 → 1 @ 20000 ps 1 匹配 / 2 候选★ 最佳来源tb/tb.v:88:8=RHS = 1en = 1'b1RHS 求值 = 1，与游标处新值一致候选tb/tb.v:75:8=RHS = 0en = 1'b0RHS 求值 = 0，与游标处新值 1 不一致tb.dut.en 1 bit · 没有找到该信号的赋值语句tb.u_small.en"
+    },
+    {
+      "name": "D15 1-bit row menu: row-bits-expand disabled, hint '1-bit 信号无需展开', label '展开为位'; no row-bits-collapse",
+      "ok": true,
+      "detail": "{'row-bits-expand': ('展开为位', True, '1-bit 信号无需展开')}"
+    },
+    {
+      "name": "D16 after analog is turned off, double-click expands q again (rows 10, expandedBits ['2'])",
+      "ok": true,
+      "detail": "10"
+    },
+    {
+      "name": "D17 single click on real bit row q[3] jumps IMMEDIATELY (no 230ms delay) to the parent's declaration rtl/counter.v:16 (sig.src copied from parent); selectedId '2#b3'",
+      "ok": true,
+      "detail": "('tb/tb.v', 'rtl/counter.v', 16, 'q')"
+    },
+    {
+      "name": "D18 keyboard Enter on focused bit row q[4] → onRowActivate: active source is still rtl/counter.v q declaration, selectedId '2#b4'",
+      "ok": true,
+      "detail": "('rtl/counter.v', 16, 'q')"
+    },
+    {
+      "name": "E01 bit row menu: row-offset / row-search / row-logic / row-radix / toggle-hidden present; remove-row label '移除该位'; jump-src enabled; row-bits-collapse '折叠到父信号（q）'",
+      "ok": true,
+      "detail": "{'jump-src': ('跳转源码声明', False), 'row-search': ('搜索数值…', False), 'row-logic': ('逻辑运算', False), 'row-bits-collapse': ('折叠到父信号（q）', False), 'row-offset': ('时间偏移 (Offset)', False), 'remove-row': ('移除该位', False)}"
+    },
+    {
+      "name": "E02 setRowOffset(q[3], +25000): bit offset 25000 only; parent offset 0; sibling q[2] offset 0; badge '+25000 ps' data-offset 25000; parent has no badge",
+      "ok": true,
+      "detail": "(25000, '+25000 ps', '25000', 0)"
+    },
+    {
+      "name": "E03 offset display values: t=95000 → q[3] reads 70000 (q=0x06) = 0; t=120000 → reads 95000 (0x08) = 1; t=105000 → reads 80000 (0x07) = 0",
+      "ok": true,
+      "detail": "('0', '1', '0')"
+    },
+    {
+      "name": "E04 sibling / parent unaffected at 105000 (q=8'hfe): q[2]=1, q[1]=1, parent 8'hfe while shifted q[3] reads 0 (no offset on them)",
+      "ok": true,
+      "detail": "('1', '1', \"8'hfe\")"
+    },
+    {
+      "name": "E05 edge snap uses the bit row's own offset: _nearestEdgeTick(q[3], 120000)=95000; _resolveSnap → tick 120000 / original 95000 / offset 25000 / rowId 2#b3",
+      "ok": true,
+      "detail": "{'near': 95000, 'sn': {'tick': 120000, 'originalTick': 95000, 'offset': 25000, 'rowId': '2#b3', 'value': '1', 'valueText': '1'}}"
+    },
+    {
+      "name": "E06 row menu 时间偏移 ▸ 右移 +一步: q[3].offset 25000 → 25000+offsetStep() (33550), badge '+33550 ps'; parent stays 0",
+      "ok": true,
+      "detail": "(33550, 8550, '+33550 ps')"
+    },
+    {
+      "name": "E07 row menu 重置偏移 (0): q[3].offset back to 0, badge gone, has-offset removed",
+      "ok": true,
+      "detail": "(0, None, 'wave-row is-bit-row is-selected')"
+    },
+    {
+      "name": "F01 hide parent q: parent hidden + .is-hidden-row; all 8 bit rows stay visible (hidden=false, no is-hidden-row)",
+      "ok": true,
+      "detail": "[('tb.dut.q', True), ('tb.dut.q[7]', False), ('tb.dut.q[6]', False)]"
+    },
+    {
+      "name": "F02 show parent again: parent hidden=false; bit rows still visible; parent's offset still 0 (only the bit has +25000)",
+      "ok": true,
+      "detail": "(False, 25000)"
+    },
+    {
+      "name": "F03 hide a single bit q[7]: q[7].hidden=true + .is-hidden-row; parent & other bits not hidden; hidden bit still shows value 1 at t=105000",
+      "ok": true,
+      "detail": "(True, '1')"
+    },
+    {
+      "name": "G01 logic dialog input list includes all 8 bit rows (q[7]…q[0], 1 bit, path tb.dut.q[k]) + q parent + en = 10, no derived",
+      "ok": true,
+      "detail": "[('q[7]', '1 bit', 'tb.dut.q[7]'), ('q[6]', '1 bit', 'tb.dut.q[6]'), ('q[5]', '1 bit', 'tb.dut.q[5]')]"
+    },
+    {
+      "name": "G02 select q[3] + en → aliases sanitised: 可用信号：q_3（tb.dut.q[3]） / en（tb.en）; q[3] item shows '= q_3'; en keeps its name (no alias span)",
+      "ok": true,
+      "detail": "('可用信号：q_3（tb.dut.q[3]）en（tb.en）', '= q_3', None)"
+    },
+    {
+      "name": "G03 formula q_3 & en validates: 结果位宽：1 bit + 游标处示例, error hidden, apply enabled",
+      "ok": true,
+      "detail": "结果位宽：1 bit · 游标处示例：1"
+    },
+    {
+      "name": "G04 screenshot 52-bits-logic.png written (logic dialog with bit inputs, q_3 alias, formula q_3 & en)",
+      "ok": true,
+      "detail": "158181"
+    },
+    {
+      "name": "G05 apply → derived row expr:1 'ƒ q_3 & en' (1 bit, inputs q_3→tb.dut.q[3], en→tb.en), rows 11; not a bit row / no toggle; src null",
+      "ok": true,
+      "detail": "[('2#b0', 'tb.dut.q[0]'), ('*', 'tb.en'), ('expr:1', 'expr:1')]"
+    },
+    {
+      "name": "G06 q_3 & en evaluates on the bit series: 0→0, 60000→0 (q[3]=0), 95000→1 (q[3]=1,en=1), 110000→1, 130000→0",
+      "ok": true,
+      "detail": "[(0, '0'), (60000, '0'), (95000, '1'), (110000, '1'), (130000, '0')]"
+    },
+    {
+      "name": "G07 derived value pill follows the cursor: t=95000 → 1 (is-high), t=60000 → 0",
+      "ok": true,
+      "detail": "('1', '0')"
+    },
+    {
+      "name": "G08 ~q_7: alias strip shows q_7（tb.dut.q[7]）; preview 1 bit; derived expr:2; values 0→1, 105000→0, 125000→1",
+      "ok": true,
+      "detail": "('可用信号：q_7（tb.dut.q[7]）', '结果位宽：1 bit · 游标处示例：1', [(0, '1'), (105000, '0'), (125000, '1')])"
+    },
+    {
+      "name": "G09 ~q_7 value pill at t=0 is 1 (is-high); derived row is 1 bit and listed after the 8 bits + en",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "G10 logic dialog still lists only non-derived rows (10 = q + 8 bits + en), no expr:1 / expr:2",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "G11 add tb.u_small.q (4 bit) + double-click → 4 bit rows q[3]…q[0] (ids 8#b3…8#b0), rows 17",
+      "ok": true,
+      "detail": "['8#b3', '8#b2', '8#b1', '8#b0']"
+    },
+    {
+      "name": "G12 duplicate bit name q[3] across tb.dut.q and tb.u_small.q → aliases dut_q_3 / u_small_q_3 (in strip + on the items)",
+      "ok": true,
+      "detail": "('可用信号：dut_q_3（tb.dut.q[3]）u_small_q_3（tb.u_small.q[3]）', '= dut_q_3', '= u_small_q_3')"
+    },
+    {
+      "name": "G13 removing parent tb.u_small.q via row menu cascades to its 4 bit rows: rows 12, no u_small rows left; q's 8 bits + derived rows intact",
+      "ok": true,
+      "detail": "['tb.dut.q', 'tb.dut.q[7]', 'tb.dut.q[6]', 'tb.dut.q[5]', 'tb.dut.q[4]', 'tb.dut.q[3]', 'tb.dut.q[2]', 'tb.dut.q[1]', 'tb.dut.q[0]', 'tb.en', 'expr:1', 'expr:2']"
+    },
+    {
+      "name": "H01 add derived 8-bit row  ƒ q & 8'h0F  (q parent as input): rows 13, width 8, has .row-bits-toggle ▸, no has-bits",
+      "ok": true,
+      "detail": "('expr:3', 8, \"结果位宽：8 bit · 游标处示例：8'h00\")"
+    },
+    {
+      "name": "H02 double-click derived row → 8 bit rows expr:N#b7…expr:N#b0 below it (rows 21), names ƒ q & 8'h0F[k], scope 'expr · bit k', src=null",
+      "ok": true,
+      "detail": "[(\"ƒ q & 8'h0F[7]\", 'expr', None), (\"ƒ q & 8'h0F[6]\", 'expr', None)]"
+    },
+    {
+      "name": "H03 derived bit values at t=105000 (q & 0x0F = 0x0e): [3]=1 [2]=1 [1]=1 [0]=0 [7]=0",
+      "ok": true,
+      "detail": "{7: '0', 3: '1', 2: '1', 1: '1', 0: '0'}"
+    },
+    {
+      "name": "H04 clicking a derived bit row jumps nowhere (src=null): toast 派生信号没有源码位置, source file unchanged",
+      "ok": true,
+      "detail": "('已展开 expr:3 为 8 位 | 派生信号没有源码位置', 'rtl/counter.v', 'rtl/counter.v')"
+    },
+    {
+      "name": "H05 double-click derived parent again → collapses its 8 bit rows (rows 13 = q+8 qbits+en+2 derived+expr:N, no bitOf expr:N left, bitsOpen false)",
+      "ok": true,
+      "detail": "13"
+    },
+    {
+      "name": "H06 removeRow(derived expr:N) removes the derived row (rows 12, no expr q & 8'h0F), other derived rows still OK)",
+      "ok": true,
+      "detail": "12"
+    },
+    {
+      "name": "H07 screenshot 51-bits-expanded.png written (q expanded 8 bits, q[3] +25000 ps offset badge, hidden q[7], en + 2 derived rows)",
+      "ok": true,
+      "detail": "133512"
+    },
+    {
+      "name": "I01 right-click q[0] → 搜索数值…: title 在 q[0] 中搜索数值, sub 'tb.dut.q[0] · 1 bit', prefill '0' at cursor 95000",
+      "ok": true,
+      "detail": "('在 q[0] 中搜索数值', 'tb.dut.q[0] · 1 bit · 当前进制 HEX', '0')"
+    },
+    {
+      "name": "I02 search '1' in q[0] → 共 6 处匹配 at 25000/45000/65000/85000/115000/135000, each sr-val '1'",
+      "ok": true,
+      "detail": "('共 6 处匹配', [25000, 45000, 65000, 85000, 115000, 135000])"
+    },
+    {
+      "name": "I03 clicking the 3rd result (65000 ps) jumps cursor A to 65000, view contains it, marks ticks = all 6 with index 2",
+      "ok": true,
+      "detail": "(65000, {'ticks': [25000, 45000, 65000, 85000, 115000, 135000], 'index': 2}, {'t0': 54312.5, 't1': 75687.5})"
+    },
+    {
+      "name": "I04 Esc closes search and clears marks (open=false, wave._searchMarks=null)",
+      "ok": true,
+      "detail": "(False, None)"
+    },
+    {
+      "name": "I05 search '0' in q[0] → 共 7 处匹配 at 0/35000/55000/75000/95000/125000/145000",
+      "ok": true,
+      "detail": "('共 7 处匹配', [0, 35000, 55000, 75000, 95000, 125000, 145000])"
+    },
+    {
+      "name": "I06 offset-aware search on q[3] (offset +25000): '1' matches at DISPLAY tick 120000 (95000+25000), 共 1 处匹配, sub '消息' includes 1 bit",
+      "ok": true,
+      "detail": "('共 1 处匹配', [{'idx': 0, 'tick': 120000, 'time': '120000 ps', 'val': '1'}])"
+    },
+    {
+      "name": "I07 clicking the q[3] match jumps cursor A to 120000 and marks [120000]",
+      "ok": true,
+      "detail": "(120000, {'ticks': [120000], 'index': 0})"
+    },
+    {
+      "name": "J01 row menu 移除该位 on q[5]: removes only that bit (rows 11, q[5] gone, q[4]/q[6] kept, parent has-bits + bitsOpen true, 7 bit rows left)",
+      "ok": true,
+      "detail": "['tb.dut.q[7]', 'tb.dut.q[6]', 'tb.dut.q[4]', 'tb.dut.q[3]', 'tb.dut.q[2]', 'tb.dut.q[1]', 'tb.dut.q[0]']"
+    },
+    {
+      "name": "J02 deleting q[5] does not disturb the logic rows: q_3 & en / ~q_7 still error-free with series",
+      "ok": true,
+      "detail": "(None, None)"
+    },
+    {
+      "name": "J03 select bit q[2] (click) + Del → only q[2] removed (selectedId was 2#b2, now null; rows 10; parent bitsOpen stays true; 6 bit rows)",
+      "ok": true,
+      "detail": "('2#b2', 10, ['tb.dut.q[7]', 'tb.dut.q[6]', 'tb.dut.q[4]', 'tb.dut.q[3]', 'tb.dut.q[1]', 'tb.dut.q[0]'])"
+    },
+    {
+      "name": "J04 collapse parent with 6 bits left: rows 4 (q, en, 2 derived); bitsOpen false; expandedBits []",
+      "ok": true,
+      "detail": "[('2', 'tb.dut.q'), ('*', 'tb.en'), ('expr:1', 'expr:1'), ('expr:2', 'expr:2')]"
+    },
+    {
+      "name": "J05 derived rows that depended on deleted bits now error: '输入信号已移除：q_3（tb.dut.q[3]）' / '…q_7（tb.dut.q[7]）', series null, loading false",
+      "ok": true,
+      "detail": "('输入信号已移除：q_3（tb.dut.q[3]）', '输入信号已移除：q_7（tb.dut.q[7]）')"
+    },
+    {
+      "name": "J06 errored derived row DOM: value pill '—' with is-error, row has-error, title 派生波形不可用：输入信号已移除…",
+      "ok": true,
+      "detail": "('—', 'row-val is-error', True, '派生波形不可用：输入信号已移除：q_3（tb.dut.q[3]）')"
+    },
+    {
+      "name": "J07 re-expand parent → all 8 bit rows rebuilt with the same ids; rows 12; derived rows auto-recover (error=null, series non-null)",
+      "ok": true,
+      "detail": "(12, None, None)"
+    },
+    {
+      "name": "J08 recovered derived values are correct again: q_3 & en 95000→1 / 0→0; ~q_7 0→1 / 105000→0",
+      "ok": true,
+      "detail": "('1', '0', '1', '0')"
+    },
+    {
+      "name": "J09 recovered derived rows show values in the pill again: expr:1 @95000 = 1, expr:2 @0 = 1",
+      "ok": true,
+      "detail": "('1', '1')"
+    },
+    {
+      "name": "J10 documented limitation: rebuild after collapse resets per-bit state — q[3] offset back to parent's 0 (no badge), q[7] hidden reset to false; parent offset 0",
+      "ok": true,
+      "detail": "(0, False)"
+    },
+    {
+      "name": "J11 persistence state prepared: 11 rows = q + 7 bits (q[7]…q[1]; q[0] deleted) + en + 2 derived; q[3] offset 25000; q[7] hidden; bitsOpen true",
+      "ok": true,
+      "detail": "['2', '2#b7', '2#b6', '2#b5', '2#b4', '2#b3', '2#b2', '2#b1', '*', 'expr:1', 'expr:2']"
+    },
+    {
+      "name": "K01 exportRows: parent has bitsOpen=true; bit entries carry bitOf='2', bitIndex, isBit=true, offset/hidden/color/radix/analogMode; no series persisted",
+      "ok": true,
+      "detail": "[('2', None, None, 0, False, True), ('2#b7', '2', 7, 0, True, None), ('2#b6', '2', 6, 0, False, None), ('2#b5', '2', 5, 0, False, None)]"
+    },
+    {
+      "name": "K02 localStorage view state: 11 rows incl. bit rows; q parent bitsOpen true; q[3] bitOf/bitIndex/offset 25000; q[7] hidden; no q[0]",
+      "ok": true,
+      "detail": "[('2', None, True), ('2#b7', '2', None), ('2#b6', '2', None), 11]"
+    },
+    {
+      "name": "K03 reload: 11 rows restored in the saved order; parent bitsOpen + expandedBits ['2']; 7 .is-bit-row (q[7]…q[1]), q[0] not resurrected",
+      "ok": true,
+      "detail": "['2', '2#b7', '2#b6', '2#b5', '2#b4', '2#b3', '2#b2', '2#b1', '*', 'expr:1', 'expr:2']"
+    },
+    {
+      "name": "K04 restored per-bit state: q[3].offset 25000 + badge '+25000 ps' data-offset 25000; q[7].hidden true + .is-hidden-row; others not hidden; parent hidden=false/offset=0",
+      "ok": true,
+      "detail": "(25000, '+25000 ps', True, '▾')"
+    },
+    {
+      "name": "K05 restored bit rows recomputed from parent series: all 7 bits have series; parent q has series; colour equals parent; src copied from parent",
+      "ok": true,
+      "detail": "[('2', 14), ('2#b7', 3), ('2#b6', 3)]"
+    },
+    {
+      "name": "K06 restored series are recomputed correctly: q[3] == [[0,'0'],[95000,'1'],[125000,'0']]; q[1] == original 8 transitions; series unaffected by offset",
+      "ok": true,
+      "detail": "[[0, '0'], [95000, '1'], [125000, '0']]"
+    },
+    {
+      "name": "K07 restored offset still shifts the displayed bit: t=105000 q[3] reads 80000 → 0 while unshifted siblings q[2]/q[4]/q[7] are 1; t=120000 q[3] reads 95000 → 1; t=95000 q[3] reads 70000 → 0, q[2]=0",
+      "ok": true,
+      "detail": "({'q7': '1', 'q4': '1', 'q3': '0', 'q2': '1', 'q1': '1'}, {'q3': '1', 'q4': '1'}, {'q3': '0', 'q2': '0'})"
+    },
+    {
+      "name": "K08 no API request ever asks for bit-row ids: reload requests contain no '#b' / '%23b'; ids params only real signals/paths",
+      "ok": true,
+      "detail": "['ids=2%2C*&start=0&end=171000&max=500000']"
+    },
+    {
+      "name": "K09 derived rows restored (expr:1 / expr:2) and recomputed after the bit rows: errors null; q_3 & en 95000→1, 0→0; ~q_7 0→1, 105000→0",
+      "ok": true,
+      "detail": "(None, None, [(0, '0'), (95000, '1')])"
+    },
+    {
+      "name": "K10 restored derived value pills: expr:1 @95000 = 1, expr:2 @0 = 1; row count pill '11 行'; 11 DOM rows",
+      "ok": true,
+      "detail": "('1', '1', '11 行')"
+    },
+    {
+      "name": "L01 rowAtClientY hits every row incl. bit rows (parent + 7 bits + en + 2 derived), scrollTop 0",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "L02 row heights (v0.13): bit rows 36px (DOM == rowHeight), parent 36px, 1-bit en 36px, derived 1-bit 36px",
+      "ok": true,
+      "detail": "[('2', 36, 36), ('2#b7', 36, 36), ('2#b6', 36, 36), ('2#b5', 36, 36), ('2#b4', 36, 36), ('2#b3', 36, 36), ('2#b2', 36, 36), ('2#b1', 36, 36), ('*', 36, 36), ('expr:1', 36, 36)]"
+    },
+    {
+      "name": "L03 rowAtLocalY(bit row center) → 2#b3 (bit rows occupy 36px in the canvas geometry too)",
+      "ok": true,
+      "detail": "{'hit': '2#b3', 'expect': '2#b3'}"
+    },
+    {
+      "name": "L04 v0.11: 全部信号 submenu removed — no all-signals / all-* entries in the canvas or row context menu",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "L05 全部折叠位 now lives only behind the collapseAllBits() API: it collapses every open parent's bit rows",
+      "ok": true,
+      "detail": "(7, 7)"
+    },
+    {
+      "name": "L06 全部折叠位 collapses every expanded parent: rows 4 (q, en, 2 derived), bitsOpen false, no bit rows, expandedBits []",
+      "ok": true,
+      "detail": "[('2', 'tb.dut.q'), ('*', 'tb.en'), ('expr:1', 'expr:1'), ('expr:2', 'expr:2')]"
+    },
+    {
+      "name": "L07 清除所有信号 clears everything including bit rows and derived rows (rows 0, '0 行', no .is-bit-row, expandedBits [], empty state shown, toast 已清空)",
+      "ok": true,
+      "detail": "(12, 0, '已展开 tb.dut.q 为 8 位 | 已清空 12 个波形')"
+    },
+    {
+      "name": "M01 xz: double-click tb.meta_bus (4 bit) → 4 bit rows meta_bus[3]…[0] (ids ,#b3…,#b0), rows 7; names & data-bit correct",
+      "ok": true,
+      "detail": "[(',#b3', 'meta_bus[3]'), (',#b2', 'meta_bus[2]'), (',#b1', 'meta_bus[1]'), (',#b0', 'meta_bus[0]')]"
+    },
+    {
+      "name": "M02 t=130000 meta_bus=1x0x → meta_bus[3]='1', [2]='x' (is-unknown), [1]='0', [0]='x' (is-unknown)",
+      "ok": true,
+      "detail": "{0: ('x', 'row-val is-unknown'), 1: ('0', 'row-val'), 2: ('x', 'row-val is-unknown'), 3: ('1', 'row-val is-high')}"
+    },
+    {
+      "name": "M03 xz parent value pill at 130000 is 4'hx with .is-unknown (parent untouched; only bit rows split the x's)",
+      "ok": true,
+      "detail": "{'text': \"4'hx\", 'cls': 'row-val is-unknown', 'title': 'tb.meta_bus @ 130000 ps'}"
+    },
+    {
+      "name": "M04 meta_bus[2] series keeps the x segments: [[0,'0'],[125000,'x'],[155000,'0'],[215000,'x'],[235000,'0']]",
+      "ok": true,
+      "detail": "[[0, '0'], [125000, 'x'], [155000, '0'], [215000, 'x'], [235000, '0']]"
+    },
+    {
+      "name": "M05 meta_bus[3] / [1] / [0] series preserve x/z and only record changes",
+      "ok": true,
+      "detail": "([[0, '0'], [125000, '1'], [185000, '0'], [215000, '1'], [275000, '0']], [[0, '1'], [125000, '0'], [155000, '1'], [215000, '0'], [235000, '1']])"
+    },
+    {
+      "name": "M06 t=160000 meta_bus=1010 → [3..0] = 1,0,1,0; t=220000 (1x0x again) → [2] and [0] are x with is-unknown",
+      "ok": true,
+      "detail": "(['1', '0', '1', '0'], {2: ('x', 'row-val is-unknown'), 0: ('x', 'row-val is-unknown')})"
+    },
+    {
+      "name": "M07 xz: double-click tb.data_x (8 bit) → 8 bit rows data_x[7]…[0], rows 15",
+      "ok": true,
+      "detail": "['data_x[7]', 'data_x[6]', 'data_x[5]', 'data_x[4]', 'data_x[3]', 'data_x[2]', 'data_x[1]', 'data_x[0]']"
+    },
+    {
+      "name": "M08 t=5000 data_x=xxxxxxxx → all 8 bit rows show x with .is-unknown",
+      "ok": true,
+      "detail": "[('x', 'row-val is-unknown'), ('x', 'row-val is-unknown')]"
+    },
+    {
+      "name": "M09 data_x bit series: [0] and [7] == [[0,'x'],[12000,'0'],[52000,'x'],[92000,'1']]; [6] == [[0,'x'],[12000,'1'],[52000,'x'],[92000,'1']]",
+      "ok": true,
+      "detail": "([[0, 'x'], [12000, '0'], [52000, 'x'], [92000, '1']], [[0, 'x'], [12000, '1'], [52000, 'x'], [92000, '1']])"
+    },
+    {
+      "name": "M10 data_x bits at t=12000 (0x5a=01011010) → 7..0 = 0,1,0,1,1,0,1,0; at t=92000 (0xc3=11000011) → 1,1,0,0,0,0,1,1",
+      "ok": true,
+      "detail": "({7: '0', 6: '1', 5: '0', 4: '1', 3: '1', 2: '0', 1: '1', 0: '0'}, {7: '1', 6: '1', 5: '0', 4: '0', 3: '0', 2: '0', 1: '1', 0: '1'})"
+    },
+    {
+      "name": "M11 xz: double-click tb.tri_bus (8 bit) → 8 bit rows tri_bus[7]…[0], rows 23",
+      "ok": true,
+      "detail": "['tri_bus[7]', 'tri_bus[6]', 'tri_bus[5]', 'tri_bus[4]', 'tri_bus[3]', 'tri_bus[2]', 'tri_bus[1]', 'tri_bus[0]']"
+    },
+    {
+      "name": "M12 t=5000 tri_bus=zzzzzzzz → all 8 bit rows show z with .is-unknown",
+      "ok": true,
+      "detail": "[('z', 'row-val is-unknown'), ('z', 'row-val is-unknown')]"
+    },
+    {
+      "name": "M13 tri_bus bit series: [0] and [7] and [3] start with z, turn to 1/0 at 22000/32000, z again at 42000; [3] at 300000 = 1, 310000 = 0, 320000 = z",
+      "ok": true,
+      "detail": "([[0, 'z'], [22000, '1'], [32000, '0'], [42000, 'z'], [62000, '1'], [72000, 'z'], [300000, '1'], [310000, '0'], [320000, 'z']], [[0, 'z'], [22000, '1'], [32000, '0'], [42000, 'z'], [62000, '1'], [72000, 'z'], [300000, '0'], [310000, '1'], [320000, 'z']])"
+    },
+    {
+      "name": "M14 tri_bus bits at t=22000 (0xa5=10100101) → 1,0,1,0,0,1,0,1; at t=320000 (zzzzzzzz) → all z",
+      "ok": true,
+      "detail": "(['1', '0', '1', '0', '0', '1', '0', '1'], ['z', 'z', 'z', 'z', 'z', 'z', 'z', 'z'])"
+    },
+    {
+      "name": "M15 xz logic: add meta_bus_3 & meta_bus_2 from two bit rows (aliases meta_bus_3 / meta_bus_2 valid), 1 bit; values 0→0, 130000→x, 160000→0, 220000→x",
+      "ok": true,
+      "detail": "('结果位宽：1 bit · 游标处示例：0', [(0, '0'), (130000, 'x'), (160000, '0'), (220000, 'x')])"
+    },
+    {
+      "name": "M16 x propagation shows in the value pill: meta_bus_3 & meta_bus_2 at t=130000 → 'x' with .is-unknown",
+      "ok": true,
+      "detail": "{'text': 'x', 'cls': 'row-val is-unknown', 'title': 'expr:1 @ 130000 ps'}"
+    },
+    {
+      "name": "M17 search 'x' in meta_bus[2] → 共 2 处匹配 at 125000 and 215000, each sr-val 'x'; sub 'tb.meta_bus[2] · 1 bit'",
+      "ok": true,
+      "detail": "('在 meta_bus[2] 中搜索数值', '共 2 处匹配', [{'idx': 0, 'tick': 125000, 'time': '125000 ps', 'val': 'x'}, {'idx': 1, 'tick': 215000, 'time': '215000 ps', 'val': 'x'}])"
+    },
+    {
+      "name": "M18 clicking the 2nd x match jumps cursor A to 215000 and marks [125000, 215000]",
+      "ok": true,
+      "detail": "(215000, {'ticks': [125000, 215000], 'index': 1})"
+    },
+    {
+      "name": "M19 screenshot 53-bits-xz.png written: meta_bus expanded 4 bits, t=130000 values 1 / x / 0 / x, 3 .is-unknown pills (parent 1x0x + bits [2] and [0]); view 90000–180000",
+      "ok": true,
+      "detail": "(93374, ['1', 'x', '0', 'x'])"
+    },
+    {
+      "name": "N01 counter page: no pageerror",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "N02 counter page: no unexpected console errors (known pending /api/arrays recorded separately: 0)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "N03 xz page: no pageerror / no unexpected console error",
+      "ok": true,
+      "detail": "([], [])"
+    },
+    {
+      "name": "N04 screenshots 51–53 written to docs/screenshots, 1600×960 viewport captures, non-trivial size",
+      "ok": true,
+      "detail": "[('51-bits-expanded.png', True, 133512, (1600, 960)), ('52-bits-logic.png', True, 158181, (1600, 960)), ('53-bits-xz.png', True, 93374, (1600, 960))]"
+    }
+  ],
+  "console_errors": [],
+  "known_pending_console": [],
+  "page_errors": [],
+  "xz_console_errors": [],
+  "xz_page_errors": [],
+  "screenshots": [
+    "52-bits-logic.png",
+    "51-bits-expanded.png",
+    "53-bits-xz.png"
+  ]
+}
