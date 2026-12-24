@@ -5,6 +5,10 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-%E2%89%A53.10-blue.svg)](pyproject.toml)
 
+![WaveBridge 界面截图：左侧设计层级、右上源码、下方波形（counter 演示）](assets/screenshot-counter.png)
+
+<sub>截图：counter 演示——左侧设计层级、右上源码（`tb.v`）、下方波形与游标 A/B；中英文界面可一键切换（English UI: [screenshot-counter-en.png](assets/screenshot-counter-en.png)）。</sub>
+
 WaveBridge 把「写 RTL → 编译仿真 → 看波形 → 回到源码」串成一个界面：一条命令跑仿真，一个窗口看波形；
 点击层级或波形能直接跳到源码声明 / 赋值来源；支持多种开源与商用仿真器、中英文界面、AI Agent MCP 接口。
 
