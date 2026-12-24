@@ -91,6 +91,13 @@ class WaveBridgeHTTPServer(ThreadingHTTPServer):
         self.session_lock = threading.Lock()
         super().__init__(addr, WaveBridgeHandler)
 
+    def switch_session(self, run_dir: str) -> RunSession:
+        """v0.19.0: serve another run on the SAME port (desktop window reloads the page)."""
+        new = RunSession(run_dir)
+        with self.session_lock:
+            self.session = new
+        return new
+
 
 class WaveBridgeHandler(BaseHTTPRequestHandler):
     server: WaveBridgeHTTPServer  # type: ignore[assignment]

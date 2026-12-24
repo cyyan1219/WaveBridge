@@ -41,6 +41,9 @@ async def _scenario(tmp_path, results):
     env = dict(os.environ)
     env["PYTHONPATH"] = str(SRC)
     env["PYTHONIOENCODING"] = "utf-8"
+    # v0.19.0: the stdio MCP process would otherwise prefer the desktop GUI window
+    # (open_project's default); force the browser-viewer path so URL assertions hold.
+    env["WAVEBRIDGE_MCP_NO_GUI"] = "1"
     params = mcp_client.StdioServerParameters(
         command=sys.executable, args=["-m", "wavebridge", "mcp"], env=env, cwd=str(ROOT),
     )

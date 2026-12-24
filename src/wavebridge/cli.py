@@ -331,6 +331,21 @@ def cmd_open(args) -> int:
         print("[WaveBridge] --no-browser 只做解析/建会话；加 --exe 或去掉 --no-browser 才会打开界面。")
         return 0
     if args.exe:
+        # v0.19.0: one desktop window only.  If it is already running, ask it to
+        # switch to this run (guictl command file) — same window, same port.
+        try:
+            from . import guictl
+
+            _st = guictl.read_state()
+        except Exception:
+            _st = None
+        if _st and int(_st.get("pid") or 0) != os.getpid():
+            try:
+                guictl.send_open(run_dir)
+                print(f"[WaveBridge] 已切换到正在运行的桌面窗口 (pid {_st.get('pid')})，端口不变")
+                return 0
+            except Exception:
+                pass
         # prefer the built desktop exe (one command → app window); fall back to
         # the pywebview desktop main when no exe is present (source checkout
         # without a build / non-Windows).

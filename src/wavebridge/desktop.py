@@ -519,10 +519,18 @@ class DesktopApp:
         run_dir = os.path.abspath(run_dir)
         if not os.path.isfile(os.path.join(run_dir, "run.json")):
             return {"ok": False, "error": f"该目录不是 WaveBridge run（缺少 run.json）：{run_dir}"}
+        reused_server = self.server is not None
         try:
-            srv, base = serve_background(run_dir, port=0)
-            # force-load so the title can show project / status
-            s = srv.session
+            if reused_server:
+                # v0.19.0: same window + SAME port — swap the served session in place
+                # (the old code spun up a new HTTP server on every run switch).
+                srv = self.server
+                s = srv.switch_session(run_dir)
+                base = self.base_url.rstrip("/")
+            else:
+                srv, base = serve_background(run_dir, port=0)
+                # force-load so the title can show project / status
+                s = srv.session
             w = s.wave
             info = {
                 "run_dir": run_dir,
@@ -557,13 +565,41 @@ class DesktopApp:
                         fh.write("  diag: pyslang import FAILED:\n" + _tb.format_exc() + "\n")
         except Exception:
             pass
-        if old is not None:
+        if old is not None and not reused_server:
             try:
                 old.shutdown()
                 old.server_close()
             except Exception:
                 pass
+        # v0.19.0: publish this GUI instance (pid + url) for MCP / CLI "open in the
+        # running window" (guictl.read_state / send_open).
+        try:
+            from . import guictl
+
+            guictl.write_state(pid=os.getpid(), url=self.base_url, run_dir=run_dir,
+                               run_id=info.get("run_id") or "", project=info.get("project") or "")
+        except Exception:
+            pass
         return {"ok": True, "run": info, "url": self.base_url}
+
+    def _focus_window(self) -> None:
+        """v0.19.0: bring the existing window to the front (after an MCP/CLI switch)."""
+        try:
+            if os.name == "nt":
+                import ctypes
+
+                h = _win32_find_window()
+                if h:
+                    u = ctypes.windll.user32
+                    if u.IsIconic(h):
+                        u.ShowWindow(h, 9)  # SW_RESTORE only when minimized (keeps maximized layout)
+                    u.SetForegroundWindow(h)
+                    return
+            w = self.window
+            if w is not None:
+                w.restore()
+        except Exception:
+            pass
 
     def _title(self) -> str:
         if self.run:
@@ -1237,6 +1273,35 @@ class DesktopApp:
             print(f"[WaveBridge] ({type(e).__name__}: {e})  仍可使用 `wavebridge view <run>` 在浏览器中查看。", file=sys.stderr)
             return 2
 
+        # v0.19.0: one desktop window per machine.  If one is already running, hand
+        # the requested run to it (guictl command file) and exit — no 2nd window,
+        # no 2nd server/port.
+        try:
+            from . import guictl
+
+            other = guictl.read_state()
+        except Exception:
+            other = None
+        if other and int(other.get("pid") or 0) != os.getpid():
+            try:
+                guictl.send_open(self.initial_run)
+            except Exception:
+                pass
+            try:
+                if os.name == "nt":
+                    import ctypes
+
+                    h = _win32_find_window()
+                    if h:
+                        u = ctypes.windll.user32
+                        if u.IsIconic(h):
+                            u.ShowWindow(h, 9)
+                        u.SetForegroundWindow(h)
+            except Exception:
+                pass
+            print(f"[WaveBridge] 桌面窗口已在运行 (pid {other.get('pid')})，已让它打开该 run。")
+            return 0
+
         state = _load_desktop_state()
         # geometry from saved state / args; clamp to the primary screen and
         # centre the first window there (multi-monitor / HiDPI setups).
@@ -1290,6 +1355,41 @@ class DesktopApp:
             text_select=True, zoomable=False, confirm_close=False,
         )
         self.window = window
+        self._gui_closing = False
+        try:
+            from . import guictl
+
+            guictl.write_state(pid=os.getpid(), url=self.base_url or "",
+                               run_dir=(self.run or {}).get("run_dir") or "")
+        except Exception:
+            pass
+
+        def _watch_gui_commands():
+            # v0.19.0: guictl.send_open(...) → switch this window to that run.
+            try:
+                from . import guictl
+            except Exception:
+                return
+            try:
+                c0 = guictl.read_cmd()
+                last_seq = c0.get("seq") if c0 else None
+            except Exception:
+                last_seq = None
+            while not getattr(self, "_gui_closing", False):
+                try:
+                    cmd = guictl.read_cmd()
+                    if cmd and cmd.get("seq") != last_seq:
+                        last_seq = cmd.get("seq")
+                        rd = cmd.get("run_dir") or ""
+                        if rd and os.path.isfile(os.path.join(rd, "run.json")):
+                            self.open_run(rd)
+                        if cmd.get("focus", True):
+                            self._focus_window()
+                except Exception:
+                    pass
+                time.sleep(0.4)
+
+        threading.Thread(target=_watch_gui_commands, daemon=True, name="wb-gui-watch").start()
 
         def on_loaded():
             try:
@@ -1374,6 +1474,13 @@ class DesktopApp:
             print("[WaveBridge] 可改用 `wavebridge view <run>` 在浏览器中查看。", file=sys.stderr)
             return 2
         finally:
+            self._gui_closing = True
+            try:
+                from . import guictl
+
+                guictl.clear_state(os.getpid())
+            except Exception:
+                pass
             if self.server is not None:
                 try:
                     self.server.shutdown()

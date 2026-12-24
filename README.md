@@ -34,7 +34,7 @@ WaveBridge 把「写 RTL → 编译仿真 → 看波形 → 回到源码」串�
 - **底部面板与终端**：日志 / 编译 / 信号追踪 sheet；右侧终端侧栏（PowerShell 或 bash，可拖拽调宽，
   交互终端基于 xterm.js + ConPTY/POSIX pty），可直接跑 `opencode` / `claude` / `vim` 等全屏程序。
 - **界面语言**：简体中文 / English 可切换；`language/` 目录放 `<code>.json` 即可新增语种（无需改代码）。
-- **AI MCP 工作台**：`wavebridge mcp` 提供 23 个工具（`open_project` 一键打开项目/波形并启动查看器，以及列 run、跑仿真、查日志、查信号 / 源码、采样波形等）。
+- **AI MCP 工作台**：`wavebridge mcp` 提供 23 个工具（`open_project` 一键打开项目/波形，以及列 run、跑仿真、查日志、查信号 / 源码、采样波形等）。`open_project(viewer=True)` 在 Windows 上直接唤醒**同一个** WaveBridge 桌面窗口（已在运行就切换 run，不另开端口/浏览器）；`gui=False` 才启动浏览器 viewer 并返回 URL。
 - **桌面软件**：Windows 免安装 exe（内置 Icarus Verilog）或 `wavebridge desktop`（pywebview）；
   也可 `wavebridge view` 用浏览器访问（Linux / WSL 可用）。
 

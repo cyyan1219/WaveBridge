@@ -307,6 +307,38 @@ def _looks_like_signal_arg(w: WaveData, name: str) -> Optional[str]:
 # server factory
 # --------------------------------------------------------------------------
 
+def _open_in_gui(run_dir: str) -> dict:
+    """v0.19.0: show ``run_dir`` in the single desktop GUI window (no new HTTP port).
+
+    If a desktop window is already running (guictl.read_state), send it a switch
+    command; otherwise launch WaveBridge.exe with the run dir.  Returns
+    {"ok": True, "mode": "desktop", "reused": bool} or an error dict.
+    """
+    from . import guictl
+
+    rd = os.path.abspath(run_dir)
+    st = guictl.read_state()
+    if st:
+        guictl.send_open(rd)
+        return {"ok": True, "mode": "desktop", "reused": True, "run_dir": rd,
+                "pid": st.get("pid"),
+                "detail": "the running WaveBridge window switched to this run (same window, no new port)"}
+    exe = guictl.desktop_exe()
+    if not exe:
+        return {"ok": False, "mode": "desktop",
+                "error": "no WaveBridge desktop exe found",
+                "hint": "pass gui=False for the browser viewer, or set WAVEBRIDGE_EXE"}
+    try:
+        import subprocess
+
+        subprocess.Popen([exe, rd], cwd=os.path.dirname(exe) or None,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "mode": "desktop", "error": f"failed to start the desktop GUI: {e}"}
+    return {"ok": True, "mode": "desktop", "reused": False, "run_dir": rd,
+            "detail": "opened the WaveBridge desktop window (single window; no browser port URL)"}
+
+
 def create_server(default_run_dir: Optional[str] = None):
     try:
         from mcp.server.mcpserver import MCPServer
@@ -333,12 +365,12 @@ def create_server(default_run_dir: Optional[str] = None):
         ),
         instructions=(
             "WaveBridge is a local RTL simulation + waveform analysis toolbox. Typical agent workflow:\n"
-            "0. ONE-CALL OPEN: `open_project(project_dir=..., run=True|False)` opens sources + top + waveform and starts the viewer, returning a URL.\n"
+            "0. ONE-CALL OPEN: `open_project(project_dir=..., run=True|False)` opens sources + top + waveform. viewer=True (default) shows it in the single WaveBridge desktop window (on Windows; no per-call port) — result.viewer.mode == \"desktop\". Pass gui=False for a browser URL (port=0 → free port).\n"
             "1. `list_runs` to see existing runs; or `run_project(project_dir=...)` to simulate.\n"
             "2. `get_run_info` for status/UVM counters; `get_log` / `search_log` for errors.\n"
             "3. `search_signals` or `get_hierarchy` to find signals; `get_signal_source` for RTL location.\n"
             "4. `sample_wave`, `get_edges`, `get_wave_stats`, `find_first`, `get_wave_changes` to analyse timing/value problems.\n"
-            "5. `launch_viewer` starts the browser UI (source ↔ waveform drag & drop) and returns its URL.\n"
+            "5. `launch_viewer` starts a browser viewer server (new 127.0.0.1 port) and returns its URL — use it only when a browser URL is wanted.\n"
             "Times are integer simulation ticks in the run's timescale (see wave.timescale); use `end` from get_run_info as the default window end.\n"
             "All tools return JSON; prefer narrow time windows / few signals for large waveforms."
         ),
@@ -840,18 +872,25 @@ def create_server(default_run_dir: Optional[str] = None):
         timeout_s: Optional[float] = None,
         viewer: bool = True,
         port: int = 0,
+        gui: Optional[bool] = None,
     ) -> dict:
-        """One-click open a project: sources + top + waveform, and optionally launch the viewer.
+        """One-click open a project: sources + top + waveform, and optionally show it in the GUI.
 
         This is the short path for an agent: call it once, get back the current run
-        (sources, top, waveform range/signal count) and a viewer URL.
+        (sources, top, waveform range/signal count) and — with viewer=True — the GUI.
 
         project_dir: a project directory (with wavebridge.json, or with .v/.sv + testbench),
                      or a path to a run directory / filelist / waveform / RTL file.
         run=True runs a fresh simulation first; run=False (default) reuses the latest
         run / existing waveform (or opens a manual project with the sources only).
-        viewer=True starts the local source-linked web viewer and returns its URL
-        (port=0 picks a free port; an existing viewer for the same run is reused).
+
+        viewer=True (default) shows the run in the GUI without taking a new port:
+        on Windows the *single* WaveBridge desktop window is used — if it is already
+        running it switches to this run (result.viewer = {mode: "desktop", reused: true}),
+        otherwise the exe is started.  No browser URL / HTTP server is created by MCP.
+        gui=False → start the local browser viewer server instead and return its URL
+        (port=0 picks a free port).  gui=True → force the desktop window (error if
+        no exe is available).  WAVEBRIDGE_MCP_NO_GUI=1 forces the browser path.
         """
         from . import projects
 
@@ -905,19 +944,30 @@ def create_server(default_run_dir: Optional[str] = None):
                "sources": [x.get("path") for x in (s.run.get("sources") or [])],
                "next": "search_signals / get_signal_source / get_source / get_wave_changes / sample_wave"}
         if viewer:
+            # v0.19.0: prefer the single desktop window → no per-call HTTP port.
+            gui_try = (os.name == "nt") if gui is None else bool(gui)
+            if gui_try and not os.environ.get("WAVEBRIDGE_MCP_NO_GUI"):
+                g = _open_in_gui(rd)
+                out["viewer"] = g
+                if g.get("ok") or gui is True:
+                    return out
+            if gui is True:
+                out["viewer"] = {"ok": False, "mode": "desktop",
+                                 "error": "desktop GUI is not available on this machine"}
+                return out
             from .server import serve_background
             with _LOCK:
                 cur = _STATE.get("viewer")
                 if cur and cur.get("run_dir") == rd and not cur.get("closed"):
-                    out["viewer"] = {"url": cur["url"], "reused": True}
+                    out["viewer"] = {"mode": "web", "url": cur["url"], "reused": True}
                 else:
                     try:
                         srv, url = serve_background(rd, port=port)
                         _STATE["viewer"] = {"server": srv, "url": url, "run_dir": rd, "closed": False}
-                        out["viewer"] = {"url": url, "reused": False,
+                        out["viewer"] = {"mode": "web", "url": url, "reused": False,
                                          "hint": "Open the URL in a browser; the viewer already shows this project's sources and waveform."}
                     except Exception as e:
-                        out["viewer"] = {"error": f"{type(e).__name__}: {e}"}
+                        out["viewer"] = {"mode": "web", "error": f"{type(e).__name__}: {e}"}
         return out
 
     @mcp.tool()
