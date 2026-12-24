@@ -35,8 +35,7 @@ WaveBridge 把「写 RTL → 编译仿真 → 看波形 → 回到源码」串�
   交互终端基于 xterm.js + ConPTY/POSIX pty），可直接跑 `opencode` / `claude` / `vim` 等全屏程序。
 - **界面语言**：简体中文 / English 可切换；`language/` 目录放 `<code>.json` 即可新增语种（无需改代码）。
 - **AI MCP 工作台**：`wavebridge mcp` 提供 23 个工具（`open_project` 一键打开项目/波形，以及列 run、跑仿真、查日志、查信号 / 源码、采样波形等）。`open_project(viewer=True)` 在 Windows 上直接唤醒**同一个** WaveBridge 桌面窗口（已在运行就切换 run，不另开端口/浏览器）；`gui=False` 才启动浏览器 viewer 并返回 URL。
-- **桌面软件**：Windows 免安装 exe（内置 Icarus Verilog）或 `wavebridge desktop`（pywebview）；
-  也可 `wavebridge view` 用浏览器访问（Linux / WSL 可用）。
+- **桌面软件**：Windows 免安装 exe（内置 Icarus Verilog）或 `wavebridge desktop`（pywebview）；纯桌面传输 **不监听任何端口**（WebView2 虚拟主机 + 进程内 API），中文/英文无刷新切换。也可 `wavebridge view` 用浏览器访问（Linux / WSL 可用）。
 
 ## 安装
 

@@ -464,7 +464,7 @@ def main() -> int:
         help = page.text_content("#help-modal") or ""
         R.check("H03 v0.17 concise help documents the bottom panel tabs (波形/日志/编译/信号追踪), the terminal sidebar, and T 主色调", all(k in help for k in ["编译", "信号追踪", "终端", "主色调"]), "missing: " + ",".join(k for k in ["编译", "信号追踪", "终端", "主色调"] if k not in help))
         page.keyboard.press("Escape"); page.wait_for_timeout(350)
-        R.check("H04 version chip is v0.14.x", (page.text_content("#app-version") or "").strip() in ("v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0"), page.text_content("#app-version"))
+        R.check("H04 version chip is v0.14.x", (page.text_content("#app-version") or "").strip() in ("v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1"), page.text_content("#app-version"))
         # sidebar open state persists across reload; v0.10: an open sidebar auto-starts a terminal
         page.locator("#btn-side").click(); page.wait_for_timeout(500)
         page.reload(wait_until="domcontentloaded"); wait_ready(page)

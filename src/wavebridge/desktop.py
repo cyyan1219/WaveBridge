@@ -391,6 +391,20 @@ def _icon_path() -> Optional[str]:
 # JS API exposed to the page as window.pywebview.api
 # --------------------------------------------------------------------------
 
+# v0.19.1: portless desktop transport.  On Windows the WebView2 window loads the
+# viewer from this virtual host (mapped to web/ or web_assets/) and every
+# /api/* fetch is routed through window.pywebview.api.wb_api → LocalApi —
+# no HTTP server, no TCP port.
+LOCAL_HOST = "wavebridge.local"
+LOCAL_BASE = f"https://{LOCAL_HOST}/index.html"
+DESKTOP_BOOT_HTML = (
+    "<!doctype html><html><head><meta charset='utf-8'><title>WaveBridge</title>"
+    "<style>html,body{margin:0;height:100%;background:#06090d;color:#7c8ea3;"
+    "font:13px 'Segoe UI',sans-serif;display:flex;align-items:center;"
+    "justify-content:center}</style></head><body><div>WaveBridge …</div></body></html>"
+)
+
+
 class DesktopApi:
     """Methods callable from the page via ``window.pywebview.api.*``."""
 
@@ -479,6 +493,28 @@ class DesktopApi:
             pass
         return info
 
+    def wb_api(self, method: str, path: str, body: Optional[str] = None) -> dict:
+        """v0.19.1: in-process API call from the desktop page (portless transport).
+
+        The page's fetch("/api/...") is routed here by src/desktop-bridge.js.
+        Returns {ok, status, body (JSON text), content_type} — the JS bridge
+        turns it into a Response.
+        """
+        app = self._app
+        try:
+            from .server import LocalApi
+
+            srv = app.server
+            if not isinstance(srv, LocalApi):
+                return {"ok": False, "status": 503,
+                        "body": '{"ok":false,"error":"local API is not active"}',
+                        "content_type": "application/json; charset=utf-8"}
+            return srv.dispatch(method, path, body)
+        except Exception as e:  # noqa: BLE001
+            return {"ok": False, "status": 500,
+                    "body": json.dumps({"ok": False, "error": f"{type(e).__name__}: {e}"}),
+                    "content_type": "application/json; charset=utf-8"}
+
     def quit(self) -> None:
         try:
             self._app.window.destroy()
@@ -512,6 +548,79 @@ class DesktopApp:
         self._last_sim: Optional[dict] = None
 
     # ---- server lifecycle -------------------------------------------------
+    def _use_local_transport(self) -> bool:
+        """v0.19.1: True → no HTTP server / no port (WebView2 virtual host + wb_api)."""
+        mode = os.environ.get("WAVEBRIDGE_DESKTOP_TRANSPORT", "").strip().lower()
+        if mode in ("http", "server", "port"):
+            return False
+        if mode in ("local", "virtual", "portless", "auto", "1", "true"):
+            return os.name == "nt"
+        return os.name == "nt"
+
+    def _ensure_virtual_host(self) -> bool:
+        """Serve https://wavebridge.local/* from the viewer folder inside WebView2.
+
+        v0.19.1: SetVirtualHostNameToFolderMapping raises NotImplementedException on
+        the installed WebView2 runtime (SDK/runtime interface mismatch), so we
+        install a WebResourceRequested handler that answers the request with a
+        CreateWebResourceResponse MemoryStream.  Still no TCP socket/port.
+        """
+        if getattr(self, "_virtual_host_ready", False):
+            return True
+        try:
+            from Microsoft.Web.WebView2.Core import CoreWebView2WebResourceContext
+            from System.IO import MemoryStream
+
+            from .paths import safe_join, web_dir
+        except Exception:
+            return False
+        win = self.window
+        if win is None:
+            return False
+        try:
+            bf = getattr(win, "native", None)
+            chrome = getattr(bf, "browser", None)
+            wv = getattr(chrome, "webview", None) or getattr(bf, "webview", None)
+            core = getattr(wv, "CoreWebView2", None) if wv is not None else None
+            if core is None:
+                return False
+            web_root = web_dir()
+            mime = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+                    ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+                    ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
+                    ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon",
+                    ".woff2": "font/woff2", ".map": "application/json; charset=utf-8"}
+
+            def handler(sender, args):
+                try:
+                    import urllib.parse as _up
+
+                    pu = _up.urlsplit(str(args.Request.Uri))
+                    if pu.hostname != LOCAL_HOST:
+                        return
+                    rel = _up.unquote(pu.path).lstrip("/") or "index.html"
+                    fp = safe_join(web_root, rel)
+                    if not fp or not os.path.isfile(fp):
+                        fp = os.path.join(web_root, "index.html")
+                    with open(fp, "rb") as fh:
+                        data = fh.read()
+                    ext = os.path.splitext(fp)[1].lower()
+                    ct = mime.get(ext, "application/octet-stream")
+                    stream = MemoryStream(data)
+                    args.Response = core.Environment.CreateWebResourceResponse(
+                        stream, 200, "OK", f"Content-Type: {ct}")
+                except Exception:
+                    pass
+
+            core.AddWebResourceRequestedFilter(f"https://{LOCAL_HOST}/*",
+                                               CoreWebView2WebResourceContext.All)
+            core.WebResourceRequested += handler
+            self._virtual_host_handler = handler  # keep the delegate alive
+            self._virtual_host_ready = True
+            return True
+        except Exception:
+            return False
+
     def _start_for_run(self, run_dir: str) -> dict:
         from .server import serve_background
         from .session import RunSession
@@ -519,9 +628,23 @@ class DesktopApp:
         run_dir = os.path.abspath(run_dir)
         if not os.path.isfile(os.path.join(run_dir, "run.json")):
             return {"ok": False, "error": f"该目录不是 WaveBridge run（缺少 run.json）：{run_dir}"}
+        local = self._use_local_transport()
         reused_server = self.server is not None
         try:
-            if reused_server:
+            if local:
+                # v0.19.1: no socket at all — in-process API + WebView2 virtual host
+                from .server import LocalApi
+
+                if isinstance(self.server, LocalApi):
+                    srv = self.server
+                    s = srv.switch_session(run_dir)
+                    reused_server = True
+                else:
+                    srv = LocalApi(RunSession(run_dir))
+                    s = srv.session
+                    reused_server = False
+                base = LOCAL_BASE
+            elif reused_server:
                 # v0.19.0: same window + SAME port — swap the served session in place
                 # (the old code spun up a new HTTP server on every run switch).
                 srv = self.server
@@ -545,7 +668,7 @@ class DesktopApp:
             return {"ok": False, "error": f"无法打开 run：{type(e).__name__}: {e}"}
         old = self.server
         self.server = srv
-        self.base_url = base.rstrip("/") + "/"
+        self.base_url = base if base.endswith("index.html") else base.rstrip("/") + "/"
         self.run = info
         try:
             self.project_dir = s.project_dir
@@ -613,6 +736,8 @@ class DesktopApp:
                 return res
             if self.window is not None:
                 try:
+                    if self._use_local_transport() and not self._ensure_virtual_host():
+                        return {"ok": False, "error": "无法启用 WebView2 虚拟主机（portless 模式）"}
                     self.window.load_url(self.base_url)
                     self.window.set_title(self._title())
                 except Exception as e:  # noqa: BLE001
@@ -1348,8 +1473,15 @@ class DesktopApp:
             url = None
 
         title = self._title()
+        # v0.19.1: portless mode — the window starts on a tiny placeholder, then
+        # (on first loaded) the virtual host is mapped and the real page loads
+        # from https://wavebridge.local/index.html.
+        virtual_pending = bool(url is not None and self._use_local_transport())
+        win_url = "" if (url is None or virtual_pending) else url
+        win_html = (DESKTOP_BOOT_HTML if virtual_pending
+                    else (None if url is not None else self._landing_page()))
         window = webview.create_window(
-            title, url if url is not None else "", html=None if url is not None else self._landing_page(),
+            title, win_url, html=win_html,
             js_api=api, width=width, height=height, x=x, y=y,
             min_size=(1024, 680), resizable=True, background_color="#06090d",
             text_select=True, zoomable=False, confirm_close=False,
@@ -1402,6 +1534,14 @@ class DesktopApp:
                     self._pending_error = None
             except Exception:
                 pass
+            # v0.19.1: first load is the placeholder → enable the virtual host and
+            # load the real viewer from https://wavebridge.local/index.html (no port).
+            if virtual_pending and not getattr(self, "_virtual_host_ready", False):
+                try:
+                    if self._ensure_virtual_host() and self.base_url:
+                        window.load_url(self.base_url)
+                except Exception:
+                    pass
             # NOTE (v0.3): the page now has its own application menu bar
             # (File → 打开 Run/波形文件/RTL 文件, 仿真 → 运行…), so the old
             # injected "打开 Run…" top-bar button is no longer added here.

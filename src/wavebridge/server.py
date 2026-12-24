@@ -10,6 +10,7 @@ The MCP server reuses :class:`RunSession` for the same run directory.
 
 from __future__ import annotations
 
+import io
 import json
 import mimetypes
 import os
@@ -965,6 +966,107 @@ def serve_view(
 
 
 def serve_background(run_dir: str, host: str = "127.0.0.1", port: int = 0, max_changes: Optional[int] = None) -> Tuple[WaveBridgeHTTPServer, str]:
+    """Start the viewer in a daemon thread; returns (server, base_url)."""
+    srv = make_server(run_dir, host, port, max_changes=max_changes)
+    t = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True)
+    t.start()
+    return srv, f"http://{host}:{srv.server_address[1]}"
+
+
+# --------------------------------------------------------------------------
+# v0.19.1 — portless desktop transport: the same API routing, no socket at all
+# --------------------------------------------------------------------------
+
+class _LocalHandler(WaveBridgeHandler):
+    """A WaveBridgeHandler that never touches a socket: one API request →
+    (status, body, headers).  The HTTP plumbing (send_response/send_header/
+    end_headers) is replaced by recording the values instead of writing them."""
+
+    def send_response(self, code, message=None):  # noqa: D401
+        self._status = int(code)
+
+    def send_header(self, key, value):
+        self._resp_headers[key] = value
+
+    def end_headers(self):
+        pass
+
+    def log_message(self, fmt, *args):  # silence
+        pass
+
+
+class LocalApi:
+    """In-process replacement for ``WaveBridgeHTTPServer`` used by the portless
+    Windows desktop build.
+
+    It exposes the same attributes the handler code reads (``session``,
+    ``session_lock``, ``web_root``) and the same lifecycle methods
+    (``switch_session``/``shutdown``/``server_close``), so the desktop app and
+    the WaveBridgeHandler routing can be reused unchanged — but no TCP socket is
+    ever opened and no port number exists.
+    """
+
+    def __init__(self, session: RunSession, web_root: Optional[str] = None):
+        self.session = session
+        self.web_root = web_root or web_dir()
+        self.session_lock = threading.Lock()
+
+    def switch_session(self, run_dir: str) -> RunSession:
+        new = RunSession(run_dir)
+        with self.session_lock:
+            self.session = new
+        return new
+
+    def shutdown(self) -> None:  # parity with the HTTP server lifecycle
+        pass
+
+    def server_close(self) -> None:
+        pass
+
+    def dispatch(self, method: str, path: str, body: Any = None) -> Dict[str, Any]:
+        """Run one API request through WaveBridgeHandler's routing.
+
+        Returns ``{"ok": True, "status": int, "body": str, "content_type": str}``
+        (the JS bridge turns this into a ``Response``).
+        """
+        m = (method or "GET").upper()
+        data = b""
+        if body is not None:
+            data = body.encode("utf-8") if isinstance(body, str) else bytes(body)
+        h = _LocalHandler.__new__(_LocalHandler)
+        h.server = self
+        h.command = "POST" if m == "POST" else "GET"
+        h.path = path
+        h.request_version = "HTTP/1.1"
+        h.headers = {"Content-Length": str(len(data)), "Content-Type": "application/json"}
+        h.rfile = io.BytesIO(data)
+        h.wfile = io.BytesIO()
+        h._status = 200
+        h._resp_headers = {}
+        h.client_address = ("local", 0)
+        h.close_connection = True
+        try:
+            if h.command == "POST":
+                h.do_POST()
+            else:
+                h.do_GET()
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            h._status = 500
+            h.wfile = io.BytesIO(json.dumps({"ok": False, "error": f"{type(e).__name__}: {e}"}).encode("utf-8"))
+            h._resp_headers = {"Content-Type": "application/json; charset=utf-8"}
+        return {
+            "ok": True,
+            "status": int(getattr(h, "_status", 200)),
+            "body": h.wfile.getvalue().decode("utf-8", "replace"),
+            "content_type": h._resp_headers.get("Content-Type", "application/json; charset=utf-8"),
+        }
+
+
+def make_local_api(run_dir: str, max_changes: Optional[int] = None) -> LocalApi:
+    """Portless equivalent of ``make_server``: in-process API for one run."""
+    return LocalApi(RunSession(run_dir, max_changes=max_changes))
+
     """Start the viewer in a daemon thread; returns (server, base_url)."""
     srv = make_server(run_dir, host, port, max_changes=max_changes)
     t = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True)
