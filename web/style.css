@@ -349,16 +349,6 @@ body.is-resizing.resize-row, body.is-resizing.resize-row * { cursor: row-resize 
 .panel-tools { display: flex; align-items: center; gap: 5px; }
 .count-pill { font-family: var(--mono); font-size: 10px; font-weight: 400; color: var(--dim); padding: 1px 6px; border-radius: 8px; background: #0b1219; border: 1px solid #182432; white-space: nowrap; }
 
-.panel-foot {
-  flex: none;
-  display: flex; align-items: center; justify-content: space-between;
-  height: 28px; padding: 0 10px;
-  border-top: 1px solid var(--line2);
-  background: #0b1118;
-  font-size: 10.5px; color: var(--dim);
-  white-space: nowrap; overflow: hidden;
-}
-
 .mini-btn {
   height: 22px; padding: 0 7px;
   border: 1px solid #223142; border-radius: 5px;
@@ -555,7 +545,6 @@ body.is-resizing.resize-row, body.is-resizing.resize-row * { cursor: row-resize 
 .lg-add { background: var(--accent); box-shadow: 0 0 5px rgba(var(--accent-rgb), 0.6); border-radius: 50%; width: 6px; height: 6px; }
 .lg-err { background: var(--red); }
 .lg-warn { background: var(--amber); margin-left: 6px; }
-.source-foot .mini-btn { height: 20px; }
 
 /* ==========================================================================
    v0.7 — source editing (edit / save / cancel / dirty) + code tracing modal
@@ -805,7 +794,6 @@ body.is-resizing.resize-row, body.is-resizing.resize-row * { cursor: row-resize 
 .tree-empty-ico { color: #4f6378; }
 .tree-empty-title { font-size: 12.5px; font-weight: 600; color: #b9c8da; }
 .tree-empty-sub { font-size: 11px; color: var(--dim); line-height: 1.5; }
-.tree-foot { font-size: 10px; }
 .hint-text { overflow: hidden; text-overflow: ellipsis; }
 
 .tree-panel.is-drop-target, .wave-panel.is-drop-target {
@@ -1836,8 +1824,7 @@ body.is-resizing .wave-label-split .splitter-grip { opacity: 1; background: var(
   .topbar { gap: 8px; padding: 0 8px; }
   .brand-text { display: none; }
   .panel-hint { display: none; }
-  .tree-foot .hint-text { font-size: 9.5px; }
-}
+  }
 /* Short window: trim the vertical minimums so 上排 + separator + 波形 still fit. */
 @media (max-height: 640px) {
   .workbench {
@@ -1998,7 +1985,7 @@ body.is-resizing .wave-label-split .splitter-grip { opacity: 1; background: var(
 .tree-empty-ico { color: #8499b0; }
 .tree-empty-title { color: #d7e2ee; }
 .tree-empty-sub { color: #93a7bd; }
-.tree-foot .hint-text, .hint-text { font-size: 10px; color: #93a7bd; }
+.hint-text { font-size: 10px; color: #93a7bd; }
 
 /* waveform labels / column head */
 .colh-label { color: #93a7bd; }
@@ -2542,13 +2529,6 @@ kbd {
   padding: 0 4px; border-radius: 2px; background: #2d2d30; border: 1px solid transparent;
 }
 .source-panel .count-pill { background: #2d2d30; }
-.panel-foot {
-  height: 26px; padding: 0 10px;
-  background: transparent;
-  border-top: 1px solid #2d2d30;
-  font-size: 10px; color: #9d9d9d;
-}
-.tree-foot .hint-text { color: #9d9d9d; }
 
 .mini-btn {
   height: 22px; padding: 0 8px;
@@ -2560,7 +2540,6 @@ kbd {
 .mini-btn:hover { background: #4a4a4a; border-color: transparent; color: #ffffff; }
 .mini-btn:disabled { opacity: 0.45; }
 .mini-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
-.source-foot .mini-btn { height: 20px; }
 
 /* --------------------------------------------------------------------------
    Hierarchy tree (VS Code explorer list)
@@ -3358,8 +3337,7 @@ kbd {
   .topbar { gap: 8px; padding: 0 8px; }
   .brand-text { display: none; }
   .panel-hint { display: none; }
-  .tree-foot .hint-text { font-size: 9.5px; }
-}
+  }
 @media (max-height: 820px) {
   .empty-art svg { width: 172px; height: 75px; }
 }
@@ -3550,8 +3528,6 @@ kbd {
    verbose always-on instructions are hidden.  #help-modal keeps the full
    text; [data-tip] + helptip.css render the short per-control hints.
    NB: .bb-left is NOT hidden — v0.11 keeps the "? 快捷键与帮助" button there. */
-.tree-foot .hint-text,
-.source-foot .src-legend,
 #source-panel .panel-hint,
 .wave-status .sb-hint,
 .bottombar .bb-left .bb-item,
@@ -3908,3 +3884,6 @@ html:not([lang="zh-CN"]) #tree-count.count-pill { white-space: normal; overflow-
 #help-modal .help-grid { gap: 22px; }
 #help-modal .help-list li { line-height: 1.55; }
 #help-modal .help-note { margin-top: 10px; }
+
+/* v0.18.1: the empty panel-foot bars (source legend + hierarchy hint, both hidden since v0.13)
+   were removed from index.html; their CSS rules are gone too. panel-foot class is kept for any subclass. */

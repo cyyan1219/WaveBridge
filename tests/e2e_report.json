@@ -1,7 +1,7 @@
 {
   "url": "http://127.0.0.1:8765/",
   "uvm_url": "http://127.0.0.1:8768/",
-  "uvm_ran": false,
+  "uvm_ran": true,
   "results": [
     {
       "name": "boot: app ready",
@@ -304,9 +304,9 @@
       "detail": "9 rows (added 8)"
     },
     {
-      "name": "hierarchy v0.3: tree has no draggable signal rows (and no drop-target hint in the tree foot)",
+      "name": "hierarchy v0.3: tree has no draggable signal rows (and the empty tree footer is gone in v0.18.1)",
       "ok": true,
-      "detail": "仅显示设计实例 · 双击 / 点模块徽标打开定义 · ＋ 添加该层级全部信号"
+      "detail": "tree-foot count=0"
     },
     {
       "name": "hierarchy v0.3: '＋' on tb.dut adds all 12 signals of that instance to the waveform",
@@ -1200,6 +1200,41 @@
     },
     {
       "name": "console: no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uvm layout: count pill = 3 实例 · 85 信号 (instances only)",
+      "ok": true,
+      "detail": "3 实例 · 85 信号"
+    },
+    {
+      "name": "uvm hierarchy v0.3: instances only — tb_top, tb_top.dut (counter_dut), tb_top.vif; uvm_pkg / unnamedblk1 NOT shown",
+      "ok": true,
+      "detail": "[{\"path\": \"tb_top\", \"kind\": \"instance\", \"tag\": \"\"}, {\"path\": \"tb_top.dut\", \"kind\": \"instance\", \"tag\": \"\"}, {\"path\": \"tb_top.vif\", \"kind\": \"instance\", \"tag\": \"\"}]"
+    },
+    {
+      "name": "uvm hierarchy: double-click tb_top.dut opens rtl/counter_dut.sv:9 (module counter_dut) and flashes the module name",
+      "ok": true,
+      "detail": "rtl/counter_dut.sv:9 flash='counter_dut'"
+    },
+    {
+      "name": "uvm layout: waveform rows render with the UVM run (>= 4 rows, values loaded)",
+      "ok": true,
+      "detail": "5 rows"
+    },
+    {
+      "name": "uvm layout: log drawer shows the UVM summary (E0 F0 W2 I14) + verdict",
+      "ok": true,
+      "detail": "['UVM_ERROR=0', 'UVM_FATAL=0', 'UVM_WARNING=2', 'UVM_INFO=14']"
+    },
+    {
+      "name": "uvm console: no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "uvm console: no console errors",
       "ok": true,
       "detail": ""
     },

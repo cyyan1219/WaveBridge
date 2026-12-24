@@ -58,6 +58,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import shutil
 import sys
@@ -1104,6 +1105,7 @@ def main() -> int:
                 const r = rows.find((n) => Number(n.dataset.line) === 8);
                 const tr = ta.getBoundingClientRect(); const rr = r ? r.getBoundingClientRect() : null;
                 return { ta: ta.scrollTop, pre: pre.scrollTop, taX: ta.scrollLeft, preX: pre.scrollLeft,
+                         vh: ta.clientHeight,
                          taSh: ta.scrollHeight, preSh: pre.scrollHeight, rows: rows.length,
                          first: rows.length ? Number(rows[0].dataset.line) : 0,
                          last: rows.length ? Number(rows[rows.length - 1].dataset.line) : 0,
@@ -1111,11 +1113,12 @@ def main() -> int:
                          gutter: document.querySelector('#code-editor-ln-inner').style.transform || '' }; }""")
             sc_lines = (orig_text + APPEND).split("\n")
             exp_first = 1
-            exp_last = min(len(sc_lines), 45)
+            # v0.18.1: window = visible rows + 24 buffer lines above/below (editlive.js windowRange).
+            exp_last = min(len(sc_lines), math.ceil((150 + sc["vh"] - 6) / 20) + 24 + 1)
             check("I12 ta.scrollTop=150 + scroll event → overlay.scrollTop=150, equal scroll heights, gutter translateY(-150px); window starts at line 1 (line 8 repainted at top = 6+7*20-150 = -4px) and reaches the last visible line + 24 buffer",
                   sc["ta"] == 150 and sc["pre"] == 150
                   and sc["taSh"] == sc["preSh"] and sc["gutter"] == "translateY(-150px)"
-                  and sc["first"] == exp_first and 43 <= sc["last"] <= 47 and sc["rows"] == sc["last"]
+                  and sc["first"] == exp_first and sc["last"] == exp_last and sc["rows"] == sc["last"]
                   and sc["row8"] == sc_lines[7]
                   and sc["row8Offset"] is not None and abs(sc["row8Offset"] - (6 + 7 * 20 - 150)) <= 1.5,
                   (sc, "exp_last", exp_last))
@@ -1280,15 +1283,18 @@ def main() -> int:
                 const lines = ta.value.split('\\n');
                 const r2001 = rows.find((n) => Number(n.dataset.line) === 2001);
                 const r2002 = rows.find((n) => Number(n.dataset.line) === 2002);
-                return { taTop: ta.scrollTop, preTop: pre.scrollTop, rows: rows.length,
+                return { taTop: ta.scrollTop, preTop: pre.scrollTop, rows: rows.length, vh: ta.clientHeight,
                          first: rows.length ? Number(rows[0].dataset.line) : 0, last: rows.length ? Number(rows[rows.length - 1].dataset.line) : 0,
                          row2001: r2001 ? r2001.textContent : null, line2001: lines[2000],
                          row2002: r2002 ? r2002.textContent : null, line2002: lines[2001],
                          kw: pre.querySelectorAll('.syn-kw').length, num: pre.querySelectorAll('.syn-num').length, comment: pre.querySelectorAll('.syn-comment').length,
                          taSh: ta.scrollHeight, preSh: pre.scrollHeight }; }""")
-            check("I18b scroll to line 2001 of 4002: overlay.scrollTop == textarea.scrollTop (40000), window ≈ lines 1976..2038 (62-64 rows, contiguous), painted line 2001/2002 text == textarea lines, colours still painted",
+            # v0.18.1: window = visible rows + 24 buffer lines above/below (editlive.js windowRange).
+            exp_first_18 = math.floor((40000 - 6) / 20) - 24 + 1   # windowRange: floor((st - padTop)/lh) - 24
+            exp_rows_18 = math.ceil((40000 + big_sc["vh"] - 6) / 20) + 24 - (math.floor((40000 - 6) / 20) - 24) + 1
+            check("I18b scroll to line 2001 of 4002: overlay.scrollTop == textarea.scrollTop (40000), window = visible rows + 24 buffer lines (contiguous), painted line 2001/2002 text == textarea lines, colours still painted",
                   big_sc["taTop"] == 40000 and big_sc["preTop"] == 40000
-                  and 1970 <= big_sc["first"] <= 1980 and 62 <= big_sc["rows"] <= 64
+                  and big_sc["first"] == exp_first_18 and big_sc["rows"] == exp_rows_18
                   and big_sc["last"] == big_sc["first"] + big_sc["rows"] - 1
                   and big_sc["row2001"] == big_sc["line2001"] and big_sc["row2002"] == big_sc["line2002"]
                   and big_sc["row2001"].startswith("// line 2000 block comment") and big_sc["row2002"].startswith("module m2001;")

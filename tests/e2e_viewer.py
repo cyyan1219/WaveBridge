@@ -639,10 +639,10 @@ def main() -> int:
 
         # ---- hierarchy v0.3: no signal rows / no tree drag payload; ＋ adds the whole instance ----
         rows_before = page.locator("#wave-labels .wave-row").count()
-        check("hierarchy v0.3: tree has no draggable signal rows (and no drop-target hint in the tree foot)",
+        check("hierarchy v0.3: tree has no draggable signal rows (and the empty tree footer is gone in v0.18.1)",
               page.locator("#tree-root .tree-sig").count() == 0 and page.locator("#tree-root .tree-scope-head[draggable='true']").count() == 0
-              and "拖拽" not in (page.text_content(".tree-foot") or ""),
-              (page.text_content(".tree-foot") or "").strip()[:80])
+              and page.locator(".tree-foot").count() == 0,
+              f"tree-foot count={page.locator('.tree-foot').count()}")
         page.locator('#tree-root .tree-scope-head[data-path="tb.dut"] .tree-mini').click()
         page.wait_for_timeout(1000)
         rows_after = page.evaluate("() => window.__wavebridge.app.wave.rows.map(r => r.sig.path)")

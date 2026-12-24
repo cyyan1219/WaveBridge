@@ -239,7 +239,7 @@ def main() -> int:
                 brand["right"] and brand["right"]["l"] > max(brand["menus"]) and brand["right"]["r"] <= 1599 and brand["right"]["t"] == 0 and 24 <= brand["right"]["b"] <= 26
                 and brand["runMeta"]["w"] > 60 and brand["proj"] == "counter" and brand["badge"] == "PASS" and brand["ts"] == "1ps"
                 and brand["chip"]["b"] <= 26 and brand["side"]["b"] <= 26 and brand["help"]["b"] <= 26 and brand["help"]["r"] <= 1599
-                and brand["bar"]["h"] == 26 and (brand["ver"] or "").strip() in ("v0.9.0", "v0.10.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0"), brand)
+                and brand["bar"]["h"] == 26 and (brand["ver"] or "").strip() in ("v0.9.0", "v0.10.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1"), brand)
 
         tree = css(page, ".tree-panel", ["backgroundColor", "backgroundImage", "borderRadius", "boxShadow"])
         R.check("A07 .tree-panel = sidebar: rgb(37,37,38), flat, radius ≤ 6px, no glow",
@@ -281,7 +281,7 @@ def main() -> int:
                 and bb["_h"] <= 28 and bb["_h"] >= 20 and bb["borderTopColor"] == "rgb(94, 230, 168)", bb)
         bbc = page.evaluate("""() => { const e = document.querySelector('#index-engine'); const c = getComputedStyle(e); const v = document.querySelector('#app-version'); return { engine: e.textContent.trim(), ec: c.color, ver: (v.textContent || '').trim(), vc: getComputedStyle(v).color }; }""")
         R.check("A17 status bar keeps #index-engine + #app-version readable in ink on the accent bar",
-                bbc["engine"].startswith("index:") and bbc["ec"] == "rgb(4, 21, 14)" and bbc["ver"] in ("v0.9.0", "v0.10.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0") and bbc["vc"] == "rgb(4, 21, 14)", bbc)
+                bbc["engine"].startswith("index:") and bbc["ec"] == "rgb(4, 21, 14)" and bbc["ver"] in ("v0.9.0", "v0.10.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1") and bbc["vc"] == "rgb(4, 21, 14)", bbc)
 
         R.check("A18 status bar help button (#bb-help) is an ink-on-translucent-black chip inside the accent bar",
                 page.evaluate("""() => { const k = document.getElementById('bb-help'); if (!k) return false; const c = getComputedStyle(k); return c.color === 'rgb(4, 21, 14)' && c.backgroundColor.startsWith('rgba(0, 0, 0') && c.borderRadius === '2px'; }"""))
@@ -418,8 +418,8 @@ def main() -> int:
                 not bad2, bad2 or {k: c2[k]["ratio"] for k in sec})
         page.keyboard.press("Escape")
         page.wait_for_timeout(350)
-        c3 = contrast(page, [".ctx-item", ".source-tab", ".row-scope", ".sb-k", ".bb-engine", ".tree-foot", ".source-foot"])
-        R.check("B03 secondary contrast holds with the menu closed: .row-scope / .sb-k / status-bar chips / visible panel feet / inactive source tab ≥ 4.5",
+        c3 = contrast(page, [".ctx-item", ".source-tab", ".row-scope", ".sb-k", ".bb-engine"])  # v0.18.1: empty panel feet removed
+        R.check("B03 secondary contrast holds with the menu closed: .row-scope / .sb-k / status-bar chips / inactive source tab ≥ 4.5",
                 not failed(c3, [".row-scope", ".sb-k", ".bb-engine", ".source-tab"], 4.5), {k: (c3[k]["ratio"] if c3.get(k) else None) for k in c3})
 
         # help modal contrast

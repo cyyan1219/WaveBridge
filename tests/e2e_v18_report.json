@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-24 17:26:35",
-  "elapsed_s": 13.6,
+  "generated_at": "2026-12-24 19:30:05",
+  "elapsed_s": 14.0,
   "url": "http://127.0.0.1:8765/",
-  "total": 18,
-  "passed": 18,
+  "total": 20,
+  "passed": 20,
   "failed": 0,
   "checks": [
     {
@@ -35,6 +35,16 @@
       "name": "B02 no '复制路径' text remains inside #source-panel",
       "ok": true,
       "detail": ""
+    },
+    {
+      "name": "B03 v0.18.1: the empty source footer bar is removed and the code area now reaches the panel bottom (no 26px gap)",
+      "ok": true,
+      "detail": "{'srcFoot': False, 'treeFoot': False, 'codeBottom': 409, 'panelBottom': 409, 'codeH': 297, 'treeBottom': 409}"
+    },
+    {
+      "name": "B04 v0.18.1: the empty hierarchy footer bar is removed too (tree rows reach the panel bottom)",
+      "ok": true,
+      "detail": "{'srcFoot': False, 'treeFoot': False, 'codeBottom': 409, 'panelBottom': 409, 'codeH': 297, 'treeBottom': 409}"
     },
     {
       "name": "C01 right-click a hierarchy instance → menu contains 复制路径 (and 复制源码路径)",

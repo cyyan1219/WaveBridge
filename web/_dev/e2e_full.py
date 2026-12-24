@@ -822,9 +822,9 @@ def suite_counter(browser, R: Runner, base: str, opts):
     R.check("B23h hierarchy v0.3: no .tree-sig rows / no draggable heads (signals come from source tokens)",
             page.locator("#tree-root .tree-sig").count() == 0 and page.locator("#tree-root [draggable='true']").count() == 0,
             f"{page.locator('#tree-root .tree-sig').count()} rows")
-    R.check("B24h hierarchy v0.3: tree foot hint no longer says 拖拽 (points to ＋ adding all signals)",
-            "拖拽" not in (page.text_content(".tree-foot") or "") and "＋" in (page.text_content(".tree-foot") or ""),
-            (page.text_content(".tree-foot") or "").strip()[:80])
+    R.check("B24h v0.18.1: the empty tree footer (old 拖拽 hint) is removed entirely",
+            page.locator(".tree-foot").count() == 0 and page.locator("#tree-root .tree-scope-head .tree-mini").count() >= 1,
+            f"tree-foot={page.locator('.tree-foot').count()}")
 
     # Regression: tb.load_value's VCD short id is "," (comma) — it used to be
     # dropped by the comma-joined `ids` query parameter and ended up as ERR.

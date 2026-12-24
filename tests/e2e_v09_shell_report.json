@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24 17:15:58",
-  "elapsed_s": 53.4,
+  "generated_at": "2026-12-24 19:18:15",
+  "elapsed_s": 52.3,
   "total": 77,
   "passed": 77,
   "failed": 0,
@@ -273,7 +273,7 @@
     {
       "name": "G03 opening the sidebar auto-starts a real PowerShell session (no click needed): id set, alive, powershell.exe, cwd = …\\examples\\counter",
       "ok": true,
-      "detail": "{\"id\": \"t2cdd4ef611\", \"alive\": true, \"cwd\": \"D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter\", \"shell\": \"powershell.exe\"}"
+      "detail": "{\"id\": \"t6b3277eff0\", \"alive\": true, \"cwd\": \"D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter\", \"shell\": \"powershell.exe\"}"
     },
     {
       "name": "G04 plain terminal look: no big start card / '启动 PowerShell' button visible; #term-start hidden (only a one-line retry bar when needed); prompt shows PS + short cwd; 停止 button visible while running",
@@ -313,7 +313,7 @@
     {
       "name": "G11 closing the sidebar hides it and restores the wave width, while the PowerShell process stays alive (id kept)",
       "ok": true,
-      "detail": "{\"hidden\": true, \"waveW\": 1600, \"alive\": true, \"id\": \"t2cdd4ef611\", \"active\": false}"
+      "detail": "{\"hidden\": true, \"waveW\": 1600, \"alive\": true, \"id\": \"t6b3277eff0\", \"active\": false}"
     },
     {
       "name": "G12 reopening the sidebar shows the same running session with its output intact",
@@ -368,7 +368,7 @@
     {
       "name": "H04 version chip is v0.14.x",
       "ok": true,
-      "detail": "v0.17.1"
+      "detail": "v0.18.1"
     },
     {
       "name": "H05 sidebar open state persists across reload (shell.v1.sideOpen) and the auto-started terminal comes back (new session auto-starts, alive)",

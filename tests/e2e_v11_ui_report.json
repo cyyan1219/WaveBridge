@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24 17:26:35",
-  "elapsed_s": 55.9,
+  "generated_at": "2026-12-24 19:14:36",
+  "elapsed_s": 56.1,
   "total": 95,
   "passed": 95,
   "failed": 0,
@@ -56,9 +56,9 @@
       "detail": "{'contrast': 8.94}"
     },
     {
-      "name": "A09-azure 预设 azure（青蓝）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 221,193 px / 14.40%）",
+      "name": "A09-azure 预设 azure（青蓝）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 221,227 px / 14.40%）",
       "ok": true,
-      "detail": "{'preset': 'azure', 'diff_px': 221193, 'pct': 14.4, 'contrast': 8.94}"
+      "detail": "{'preset': 'azure', 'diff_px': 221227, 'pct': 14.4, 'contrast': 8.94}"
     },
     {
       "name": "A07-violet 预设 violet（紫罗兰）：--accent #a78bfa，bottombar / dock active = rgb(167, 139, 250) + ink rgb(18, 10, 46)，menubar/panel-head 为同色 accent 洗色（.topbar 已移除）",
@@ -278,7 +278,7 @@
     {
       "name": "C02 .tree-foot .hint-text (\"仅显示设计实例 · 双击…\") is hidden or removed",
       "ok": true,
-      "detail": "none"
+      "detail": "missing"
     },
     {
       "name": "C03 #source-panel .panel-hint (\"拖拽 / Ctrl+点击加波形…\") is hidden or removed",
@@ -288,7 +288,7 @@
     {
       "name": "C04 .source-foot .src-legend is hidden or removed",
       "ok": true,
-      "detail": "none"
+      "detail": "missing"
     },
     {
       "name": "C05 bottom bar: the 7 old shortcut hints (.bb-item) are gone/hidden; #bb-help is the only visible item in .bb-left",
@@ -443,22 +443,22 @@
     {
       "name": "E01 screenshot 73-v11-theme-violet.png written (> 30KB, 1600×960): violet workbench with 3 wave rows, active source tab, selected tree + wave row, no toasts, no overflow",
       "ok": true,
-      "detail": "{'size': 109993, 'state': {'accent': '#a78bfa', 'bar': 'rgb(167, 139, 250)', 'rows': 3, 'src': True, 'treeSel': True, 'waveSel': True, 'toasts': 0, 'scrollW': 1600}}"
+      "detail": "{'size': 110813, 'state': {'accent': '#a78bfa', 'bar': 'rgb(167, 139, 250)', 'rows': 3, 'src': True, 'treeSel': True, 'waveSel': True, 'toasts': 0, 'scrollW': 1600}}"
     },
     {
       "name": "E02 screenshot 74-v11-submenu.png written: 视图 → 主色调 flyout visible, left == dropdown.right + 2 (±6), top ≈ item.top (±8), fully inside 1600×960",
       "ok": true,
-      "detail": "{'size': 109211, 'geo': {'dd': {'l': 126, 't': 29, 'r': 370, 'b': 253, 'w': 244, 'h': 224}, 'sub': {'l': 372, 't': 69, 'r': 616, 'b': 284, 'w': 244, 'h': 215}, 'row': {'l': 131, 't': 71, 'r': 365, 'b': 99, 'w': 234, 'h': 28}, 'position': 'fixed', 'place': 'right', 'labels': ['翠绿', '青蓝', '紫罗兰', '琥珀', '玫红', '冰青', '自定义颜色…'], 'items': 7, 'subs': 1, 'vw': 1600, 'vh': 960}}"
+      "detail": "{'size': 109791, 'geo': {'dd': {'l': 126, 't': 29, 'r': 370, 'b': 253, 'w': 244, 'h': 224}, 'sub': {'l': 372, 't': 69, 'r': 616, 'b': 284, 'w': 244, 'h': 215}, 'row': {'l': 131, 't': 71, 'r': 365, 'b': 99, 'w': 234, 'h': 28}, 'position': 'fixed', 'place': 'right', 'labels': ['翠绿', '青蓝', '紫罗兰', '琥珀', '玫红', '冰青', '自定义颜色…'], 'items': 7, 'subs': 1, 'vw': 1600, 'vh': 960}}"
     },
     {
       "name": "E03 screenshot 75-v11-tooltip.png written: #help-tip open under #btn-help, 2 lines, inside 1600×960, accent left tick",
       "ok": true,
-      "detail": "{'size': 114170, 'tip': {'open': True, 'vis': 'visible', 'opacity': '1', 'text': '快捷键与完整操作指南\\n点击或按 ? 打开；悬停界面元素约半秒也会显示用法提示。', 'role': 'tooltip', 'id': 'help-tip', 'w': 338.765625, 'h': 57.59375, 'l': 1253, 't': 32, 'r': 1591.765625, 'b': 89.59375, 'vw': 1600, 'vh': 960}}"
+      "detail": "{'size': 114825, 'tip': {'open': True, 'vis': 'visible', 'opacity': '1', 'text': '快捷键与完整操作指南\\n点击或按 ? 打开；悬停界面元素约半秒也会显示用法提示。', 'role': 'tooltip', 'id': 'help-tip', 'w': 338.765625, 'h': 57.59375, 'l': 1253, 't': 32, 'r': 1591.765625, 'b': 89.59375, 'vw': 1600, 'vh': 960}}"
     },
     {
       "name": "E04 screenshot 76-v11-emerald.png written: reset → emerald; full content (rows + source) violet-vs-emerald screenshot diff > 80,000 px (actual reported)",
       "ok": true,
-      "detail": "{'diff_px': 312426, 'pct': 20.34}"
+      "detail": "{'diff_px': 312402, 'pct': 20.34}"
     },
     {
       "name": "E05 post-screenshot state: emerald restored, 3 rows still shown, no toasts, no page overflow",
@@ -492,7 +492,7 @@
       },
       {
         "preset": "azure",
-        "diff_px": 221193,
+        "diff_px": 221227,
         "pct": 14.4,
         "contrast": 8.94
       },
@@ -530,7 +530,7 @@
       },
       {
         "preset": "azure",
-        "diff_px": 221193,
+        "diff_px": 221227,
         "pct": 14.4,
         "contrast": 8.94
       },
@@ -802,7 +802,7 @@
       "vw": 420,
       "vh": 800
     },
-    "violet_vs_emerald_full_content_diff": 312426,
+    "violet_vs_emerald_full_content_diff": 312402,
     "page_errors": [],
     "console_errors": []
   },

@@ -97,6 +97,17 @@ def main() -> int:
         check("B01 the source-panel 复制路径 button (#btn-source-copy) is gone", page.locator("#btn-source-copy").count() == 0)
         check("B02 no '复制路径' text remains inside #source-panel", "复制路径" not in (page.locator("#source-panel").inner_text() or ""))
 
+        # ------------------------------------------------------------ B2. 底部空栏已删除
+        foot = page.evaluate("""() => { const c = document.querySelector('#code-scroll'); const p = document.querySelector('#source-panel').getBoundingClientRect(); const cr = c.getBoundingClientRect();
+            const t = document.querySelector('#tree-root'); const tr = t.getBoundingClientRect();
+            return { srcFoot: !!document.querySelector('.source-foot'), treeFoot: !!document.querySelector('.tree-foot'),
+                     codeBottom: Math.round(cr.bottom), panelBottom: Math.round(p.bottom), codeH: Math.round(cr.height),
+                     treeBottom: Math.round(tr.bottom), treeFoot: !!document.querySelector('.tree-foot') }; }""")
+        check("B03 v0.18.1: the empty source footer bar is removed and the code area now reaches the panel bottom (no 26px gap)",
+              not foot["srcFoot"] and foot["codeBottom"] == foot["panelBottom"], foot)
+        check("B04 v0.18.1: the empty hierarchy footer bar is removed too (tree rows reach the panel bottom)",
+              not foot["treeFoot"] and foot["treeBottom"] == foot["panelBottom"], foot)
+
         # ------------------------------------------------------------ C. 层级右键复制路径
         head = page.locator('#tree-root .tree-scope-head[data-path="tb.dut"]').first
         head.click(button="right")
