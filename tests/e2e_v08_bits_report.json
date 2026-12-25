@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24 22:24:10",
-  "elapsed_s": 82.8,
+  "generated_at": "2026-12-25 10:50:12",
+  "elapsed_s": 80.4,
   "total": 128,
   "passed": 128,
   "failed": 0,
@@ -273,7 +273,7 @@
     {
       "name": "G04 screenshot 52-bits-logic.png written (logic dialog with bit inputs, q_3 alias, formula q_3 & en)",
       "ok": true,
-      "detail": "154076"
+      "detail": "153697"
     },
     {
       "name": "G05 apply → derived row expr:1 'ƒ q_3 & en' (1 bit, inputs q_3→tb.dut.q[3], en→tb.en), rows 11; not a bit row / no toggle; src null",
@@ -338,7 +338,7 @@
     {
       "name": "H04 clicking a derived bit row jumps nowhere (src=null): toast 派生信号没有源码位置, source file unchanged",
       "ok": true,
-      "detail": "('派生信号没有源码位置', 'rtl/counter.v', 'rtl/counter.v')"
+      "detail": "('已展开 expr:3 为 8 位 | 派生信号没有源码位置', 'rtl/counter.v', 'rtl/counter.v')"
     },
     {
       "name": "H05 double-click derived parent again → collapses its 8 bit rows (rows 13 = q+8 qbits+en+2 derived+expr:N, no bitOf expr:N left, bitsOpen false)",
@@ -353,7 +353,7 @@
     {
       "name": "H07 screenshot 51-bits-expanded.png written (q expanded 8 bits, q[3] +25000 ps offset badge, hidden q[7], en + 2 derived rows)",
       "ok": true,
-      "detail": "131115"
+      "detail": "130772"
     },
     {
       "name": "I01 right-click q[0] → 搜索数值…: title 在 q[0] 中搜索数值, sub 'tb.dut.q[0] · 1 bit', prefill '0' at cursor 95000",
@@ -623,7 +623,7 @@
     {
       "name": "M19 screenshot 53-bits-xz.png written: meta_bus expanded 4 bits, t=130000 values 1 / x / 0 / x, 3 .is-unknown pills (parent 1x0x + bits [2] and [0]); view 90000–180000",
       "ok": true,
-      "detail": "(89673, ['1', 'x', '0', 'x'])"
+      "detail": "(89273, ['1', 'x', '0', 'x'])"
     },
     {
       "name": "N01 counter page: no pageerror",
@@ -643,7 +643,7 @@
     {
       "name": "N04 screenshots 51–53 written to docs/screenshots, 1600×960 viewport captures, non-trivial size",
       "ok": true,
-      "detail": "[('51-bits-expanded.png', True, 131115, (1600, 960)), ('52-bits-logic.png', True, 154076, (1600, 960)), ('53-bits-xz.png', True, 89673, (1600, 960))]"
+      "detail": "[('51-bits-expanded.png', True, 130772, (1600, 960)), ('52-bits-logic.png', True, 153697, (1600, 960)), ('53-bits-xz.png', True, 89273, (1600, 960))]"
     }
   ],
   "console_errors": [],

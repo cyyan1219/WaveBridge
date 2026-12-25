@@ -913,6 +913,14 @@ async function ensureXterm() {
  * device and CSS pixels.
  */
 function tuneXtermLineHeight() {
+  // v0.22.0: keep the row on a whole CSS pixel AND tight — the cell height is
+  // ceil(char height), not "nearest to 1.25".  The old loop picked 20 CSS px
+  // for a 12.5px font at 150%/175% DPI (char ~15.4 CSS px) → opencode's TUI
+  // (box drawing / block characters) looked double-spaced with gaps.
+  //   DPR 1.0 : char 15    dev → 15 CSS (lh 1.0)
+  //   DPR 1.5 : char 23    dev → 16 CSS (lh 1.043)
+  //   DPR 1.75: char 27    dev → 16 CSS (lh 1.037)
+  //   DPR 2.0 : char 30    dev → 15 CSS (lh 1.0)
   const t = state.term;
   const x = t.xterm;
   if (!x || !t.fitAddon) return;
@@ -922,18 +930,17 @@ function tuneXtermLineHeight() {
     const ch = dims.device.char.height;
     if (!ch) return;
     const dpr = window.devicePixelRatio || 1;
-    const cellCss = (dims.css && dims.css.cell && dims.css.cell.height) || (dims.device.cell.height / dpr);
-    if (Math.abs(cellCss - Math.round(cellCss)) < 0.02) return;   // already crisp
-    let best = null;
-    for (let h = Math.ceil(ch * 1.05); h <= Math.floor(ch * 1.6); h++) {
-      const css = h / dpr;
-      if (Math.abs(css - Math.round(css)) < 1e-6) {
-        if (best == null || Math.abs(h - ch * 1.25) < Math.abs(best - ch * 1.25)) best = h;
-      }
-    }
-    if (best == null) return;
-    const lh = Math.min(2, Math.max(1, (best + 0.5) / ch));
-    if (Math.abs((x.options.lineHeight || 0) - lh) < 0.005) return;
+    const charCss = ch / dpr;
+    // smallest whole CSS pixel row that still fits the glyph box
+    let cssCell = Math.ceil(charCss - 1e-6);
+    if (cssCell < charCss - 1e-6) cssCell = charCss;
+    // device pixels must also be an integer (no seam at fractional scale)
+    let devCell = Math.round(cssCell * dpr);
+    if (devCell < Math.ceil(ch - 1e-6)) devCell = Math.ceil(ch - 1e-6);
+    let lh = (devCell + 1e-6) / ch;   // +epsilon: floor(ch*lh) must land exactly on devCell
+    if (lh < 1) lh = 1;
+    if (lh > 1.25) lh = 1.25;
+    if (Math.abs((x.options.lineHeight || 0) - lh) < 0.0005) return;
     x.options.lineHeight = lh;
     t._lhTuned = lh;
     try { t.fitAddon.fit(); } catch { /* ignore */ }

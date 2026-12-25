@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-24 22:27:03",
-  "elapsed_s": 24.3,
+  "generated_at": "2026-12-25 10:41:00",
+  "elapsed_s": 18.6,
   "url": "http://127.0.0.1:8765/",
   "viewport": {
     "width": 1600,
     "height": 960
   },
-  "total": 15,
-  "passed": 15,
+  "total": 17,
+  "passed": 17,
   "failed": 0,
   "checks": [
     {
@@ -68,7 +68,12 @@
     {
       "name": "B01 at 150% DPI the xterm cell height is a whole CSS pixel (was 18.6667 CSS / 28 device px → 1px painted seam between rows → opencode looked like scanlines / every other line)",
       "ok": true,
-      "detail": "{'dpr': 1.5, 'lineHeight': 1.326086956521739, 'cellCss': 20, 'cellDev': 30, 'charDev': 23, 'cols': 90, 'rows': 44}"
+      "detail": "{'dpr': 1.5, 'lineHeight': 1.0434783043478262, 'cellCss': 16, 'cellDev': 24, 'charDev': 23, 'cols': 90, 'rows': 55}"
+    },
+    {
+      "name": "B01b v0.22.0: the cell stays tight at 150% DPI — 16 CSS / 24 device for char 23 device (no 20 CSS px rows)",
+      "ok": true,
+      "detail": "{'dpr': 1.5, 'lineHeight': 1.0434783043478262, 'cellCss': 16, 'cellDev': 24, 'charDev': 23, 'cols': 90, 'rows': 55}"
     },
     {
       "name": "B02 pixel check: the PTY background at DPR 1.5 has no repeating lighter 1px seam (0 colour transitions on a blank column; before the fix: 18)",
@@ -78,18 +83,23 @@
     {
       "name": "B03 the tuned cell still fits exactly the xterm screen height (cols/rows integer, PTY grid == xterm)",
       "ok": true,
-      "detail": "{'cellCss': 20, 'cellDev': 30}"
+      "detail": "{'cellCss': 16, 'cellDev': 24}"
     },
     {
-      "name": "B04 at 100% DPI the lineHeight stays 1.25 and the cell is already integral (13.75 → 14 CSS px)",
+      "name": "B05 v0.22.0: at 150% DPI the row is tight — cellCss == ceil(charCss) == 16 (was 20: 12.5px font got 20px rows → opencode double-spaced), lineHeight ≈ 1.043",
       "ok": true,
-      "detail": "{'dpr': 1, 'lineHeight': 1.25, 'cellCss': 18}"
+      "detail": "{'cellCss': 16, 'charCss': 15.333333333333334, 'lineHeight': 1.0434783043478262, 'rows': 55}"
+    },
+    {
+      "name": "B04 v0.22.0 at 100% DPI the row is tight: whole CSS px = char height = 15px (lineHeight 1.0), not the old 18px (1.25)",
+      "ok": true,
+      "detail": "{'dpr': 1, 'lineHeight': 1.0000000666666666, 'cellCss': 15, 'charCss': 15, 'rows': 58}"
     }
   ],
   "page_errors": [],
   "screenshots": [
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v38_shots\\107-v15-simulator-settings.png",
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v38_shots\\107b-v15-simulator-scan.png",
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v38_shots\\108-v15-opencode-dpr15-lineheight.png"
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v39_shots\\107-v15-simulator-settings.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v39_shots\\107b-v15-simulator-scan.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v39_shots\\108-v15-opencode-dpr15-lineheight.png"
   ]
 }

@@ -121,7 +121,7 @@
     {
       "name": "hierarchy: instance rows rendered with module badge + total signal count",
       "ok": true,
-      "detail": "[{\"path\": \"tb\", \"kind\": \"instance\", \"module\": \"tb\", \"open\": \"true\", \"label\": \"tb\", \"mod\": \"tb\", \"count\": \"40\"}, {\"path\": \"tb.dut\", \"kind\": \"instance\", \"module\": \"counter\", \"open\": \"true\", \"label\": \"dut\", \"mod\": \"counter\", \"count\": \"12\"}, {\"path\": \"tb.u_small\", \"kind\": \"instance\", \"module\": \"counter\", \"open\": \"true\", \"label\": \"u_small\", \"mod\": \"counter\", \"count\": \"12\"}]"
+      "detail": "[{\"path\": \"tb\", \"kind\": \"instance\", \"module\": \"tb\", \"open\": \"true\", \"label\": \"tb\", \"mod\": \"\", \"count\": \"40\"}, {\"path\": \"tb.dut\", \"kind\": \"instance\", \"module\": \"counter\", \"open\": \"true\", \"label\": \"dut\", \"mod\": \"counter\", \"count\": \"12\"}, {\"path\": \"tb.u_small\", \"kind\": \"instance\", \"module\": \"counter\", \"open\": \"true\", \"label\": \"u_small\", \"mod\": \"counter\", \"count\": \"12\"}]"
     },
     {
       "name": "hierarchy: 'tb.dut' node exists (data-module=counter) and root tb total is 40",
@@ -151,7 +151,7 @@
     {
       "name": "hierarchy v0.3: tree shows instance name + module badge + subtree signal count",
       "ok": true,
-      "detail": "[[\"tb\", \"tb\", \"tb\", \"40\"], [\"tb.dut\", \"dut\", \"counter\", \"12\"], [\"tb.u_small\", \"u_small\", \"counter\", \"12\"]]"
+      "detail": "[[\"tb\", \"tb\", \"\", \"40\"], [\"tb.dut\", \"dut\", \"counter\", \"12\"], [\"tb.u_small\", \"u_small\", \"counter\", \"12\"]]"
     },
     {
       "name": "v0.6 source on-demand: boot opens no file — 0 tabs, 0 code lines, 0 tokens, activeFile=null, openFiles=[]",

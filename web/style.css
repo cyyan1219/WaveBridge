@@ -3887,3 +3887,13 @@ html:not([lang="zh-CN"]) #tree-count.count-pill { white-space: normal; overflow-
 
 /* v0.18.1: the empty panel-foot bars (source legend + hierarchy hint, both hidden since v0.13)
    were removed from index.html; their CSS rules are gone too. panel-foot class is kept for any subclass. */
+
+/* v0.22.0: hierarchy top-level name readability.
+   - the header chip may use the whole header width (was capped at 60% → "top: tb_picorv…")
+   - the instance name wins over the module badge: the badge shrinks / ellipsizes first
+   - hierarchy.js no longer renders a module badge that merely repeats the instance name
+     (top row tb_picorv32_sv had name == module → both were clipped) */
+#tree-top-chip.tree-top-chip { max-width: 100%; }
+.tree-scope-head .tree-scope-name { flex: 0 0 auto; max-width: 100%; }
+.tree-scope-head .hier-module { flex: 0 1 auto; min-width: 0; flex-shrink: 1000; }
+.tree-scope-head { overflow: hidden; }

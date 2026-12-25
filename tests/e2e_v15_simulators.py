@@ -204,6 +204,8 @@ def main() -> int:
         check("B01 at 150% DPI the xterm cell height is a whole CSS pixel (was 18.6667 CSS / 28 device px → 1px painted seam between rows → opencode looked like scanlines / every other line)",
               lh["dpr"] == 1.5 and abs(lh["cellCss"] - round(lh["cellCss"])) < 0.02 and lh["cellDev"] == round(lh["cellDev"])
               and lh["lineHeight"] != 1.25 and lh["rows"] >= 40, lh)
+        check("B01b v0.22.0: the cell stays tight at 150% DPI — 16 CSS / 24 device for char 23 device (no 20 CSS px rows)",
+              abs(lh["cellCss"] - 16) < 0.01 and lh["cellDev"] == 24, lh)
 
         # pixel proof: a blank column of the terminal background must not alternate 10/20
         png = os.path.join(shots_dir or os.environ.get("TEMP", "."), "_wb_v15_dpr15_pty.png")
@@ -237,9 +239,14 @@ def main() -> int:
         lh1 = page.evaluate("""() => { const t = window.__wavebridgeShell.state.term; const d = t.xterm._core._renderService.dimensions; return { cellCss: d.css.cell.height, cellDev: d.device.cell.height }; }""")
         check("B03 the tuned cell still fits exactly the xterm screen height (cols/rows integer, PTY grid == xterm)",
               page.evaluate("() => { const t = window.__wavebridgeShell.state.term; return t.xterm.cols === t.ptyCols && t.xterm.rows === t.ptyRows; }"), lh1)
+        # v0.22.0: the cell must be TIGHT (ceil(char height)), not "nearest to 1.25 lineHeight"
+        lh_t = page.evaluate("""() => { const t = window.__wavebridgeShell.state.term; const d = t.xterm._core._renderService.dimensions; return { cellCss: d.css.cell.height, charCss: d.device.char.height / window.devicePixelRatio, lineHeight: t.xterm.options.lineHeight, rows: t.xterm.rows }; }""")
+        check("B05 v0.22.0: at 150% DPI the row is tight — cellCss == ceil(charCss) == 16 (was 20: 12.5px font got 20px rows → opencode double-spaced), lineHeight ≈ 1.043",
+              abs(lh_t["cellCss"] - 16) < 0.01 and lh_t["cellCss"] <= lh_t["charCss"] + 1.0 and lh_t["lineHeight"] < 1.1,
+              lh_t)
         ctx.close()
 
-        # DPR 1 keeps the classic 1.25 line height (no unnecessary change on a normal screen)
+        # DPR 1: v0.22.0 tight row too — 15 CSS px (char height 15) instead of the old 18 (lineHeight 1.25)
         ctx = browser.new_context(viewport={"width": 1600, "height": 960})
         page = ctx.new_page()
         page.goto(base, wait_until="domcontentloaded")
@@ -248,9 +255,10 @@ def main() -> int:
         page.wait_for_timeout(500)
         page.evaluate("() => window.__wavebridgeShell.term.enterPty()")
         page.wait_for_timeout(2500)
-        lh0 = page.evaluate("""() => { const t = window.__wavebridgeShell.state.term; const d = t.xterm._core._renderService.dimensions; return { dpr: window.devicePixelRatio, lineHeight: t.xterm.options.lineHeight, cellCss: d.css.cell.height }; }""")
-        check("B04 at 100% DPI the lineHeight stays 1.25 and the cell is already integral (13.75 → 14 CSS px)",
-              lh0["dpr"] == 1 and abs(lh0["cellCss"] - round(lh0["cellCss"])) < 0.02 and abs(lh0["lineHeight"] - 1.25) < 0.01, lh0)
+        lh0 = page.evaluate("""() => { const t = window.__wavebridgeShell.state.term; const d = t.xterm._core._renderService.dimensions; return { dpr: window.devicePixelRatio, lineHeight: t.xterm.options.lineHeight, cellCss: d.css.cell.height, charCss: d.device.char.height / window.devicePixelRatio, rows: t.xterm.rows }; }""")
+        check("B04 v0.22.0 at 100% DPI the row is tight: whole CSS px = char height = 15px (lineHeight 1.0), not the old 18px (1.25)",
+              lh0["dpr"] == 1 and abs(lh0["cellCss"] - round(lh0["cellCss"])) < 0.02 and abs(lh0["cellCss"] - 15) < 0.01
+              and abs(lh0["lineHeight"] - 1.0) < 0.01 and lh0["cellCss"] <= lh0["charCss"] + 1.0, lh0)
         ctx.close()
 
         browser.close()

@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-12-25 10:42:05",
+  "elapsed_s": 3.7,
+  "url": "http://127.0.0.1:8765/",
+  "long_url": "http://127.0.0.1:8771/",
+  "total": 9,
+  "passed": 9,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 counter: the tree top chip is not clipped (scrollWidth <= clientWidth) — max-width 100% instead of 60%",
+      "ok": true,
+      "detail": "{'text': 'top: tb', 'clip': False, 'maxW': '100%'}"
+    },
+    {
+      "name": "A02 counter top row: name 'tb' is not clipped and there is NO module badge repeating the instance name (module == name)",
+      "ok": true,
+      "detail": "{'path': 'tb', 'name': 'tb', 'clip': False, 'mod': None, 'modClip': None, 'nameKey': 'tb', 'modKey': ''}"
+    },
+    {
+      "name": "A03 other rows keep their module badge (tb.dut → counter), not clipped",
+      "ok": true,
+      "detail": "{'path': 'tb.dut', 'name': 'dut', 'clip': False, 'mod': 'counter', 'modClip': False, 'nameKey': 'dut', 'modKey': 'counter'}"
+    },
+    {
+      "name": "A04 when the hierarchy is narrow the instance names still win over module badges: .tree-scope-name flex-shrink 0, .hier-module flex-shrink 1000",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "B01 picorv32_uvm: top chip shows the full top name, no clip",
+      "ok": true,
+      "detail": "{'text': 'top: tb_top', 'clip': False, 'maxW': '100%'}"
+    },
+    {
+      "name": "B02 no hierarchy name is clipped anywhere (was: tb_top / genblk1.pcpi_mul / top chip)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "B03 top row tb_top has no duplicate module badge (module == name)",
+      "ok": true,
+      "detail": "{'path': 'tb_top', 'name': 'tb_top', 'clip': False, 'mod': None, 'modClip': None, 'nameKey': 'tb_top', 'modKey': ''}"
+    },
+    {
+      "name": "B04 rows whose module differs keep a badge (e.g. u_dut → picorv32); badges may ellipsize but names never do",
+      "ok": true,
+      "detail": "['tb_top.u_soc', 'tb_top.u_soc.u_bus_tap', 'tb_top.u_soc.u_core']"
+    },
+    {
+      "name": "C01 no page-level JS error occurred",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "page_errors": []
+}

@@ -880,7 +880,7 @@ export class HierarchyTree {
       el('span', { class: 'tree-scope-ico', html: icon(isSrcOnly ? 'code' : 'layers', 13), attrs: { 'aria-hidden': 'true' } }),
       el('span', { class: 'tree-scope-name' }, ...highlightedText(node.name, q)),
       isSrcOnly ? el('span', { class: 'hier-scope-tag hier-src-only', text: '仅源码', attrs: { title: '在源文件列表中，但不在当前 top 的实例层级内（未实例化，或属于其它模块）— 双击看源码，右键可设为 top' } })
-        : (isInst && modText ? el('span', {
+        : (isInst && modText && modText !== node.name ? el('span', {
         class: 'hier-module' + (missingSrc ? ' is-missing' : ''), attrs: { title: modTitle, 'aria-label': modTitle },
         text: modText,
       }) : (isInst ? null : el('span', { class: 'hier-scope-tag', text: '仅实例', attrs: { title: '后端没有 /api/hierarchy：由 VCD scope 去重得到的仅实例视图' } }))),

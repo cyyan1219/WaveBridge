@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24 22:10:10",
-  "elapsed_s": 51.9,
+  "generated_at": "2026-12-25 10:44:46",
+  "elapsed_s": 51.3,
   "total": 84,
   "passed": 84,
   "failed": 0,
@@ -56,9 +56,9 @@
       "detail": "{'contrast': 8.94}"
     },
     {
-      "name": "A09-azure 预设 azure（青蓝）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 223,582 px / 14.56%）",
+      "name": "A09-azure 预设 azure（青蓝）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 223,239 px / 14.53%）",
       "ok": true,
-      "detail": "{'preset': 'azure', 'diff_px': 223582, 'pct': 14.56, 'contrast': 8.94}"
+      "detail": "{'preset': 'azure', 'diff_px': 223239, 'pct': 14.53, 'contrast': 8.94}"
     },
     {
       "name": "A07-violet 预设 violet（紫罗兰）：--accent #a78bfa，bottombar / dock active = rgb(167, 139, 250) + ink rgb(18, 10, 46)，menubar/panel-head 为同色 accent 洗色（.topbar 已移除）",
@@ -71,9 +71,9 @@
       "detail": "{'contrast': 6.96}"
     },
     {
-      "name": "A09-violet 预设 violet（紫罗兰）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 223,836 px / 14.57%）",
+      "name": "A09-violet 预设 violet（紫罗兰）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 223,485 px / 14.55%）",
       "ok": true,
-      "detail": "{'preset': 'violet', 'diff_px': 223836, 'pct': 14.57, 'contrast': 6.96}"
+      "detail": "{'preset': 'violet', 'diff_px': 223485, 'pct': 14.55, 'contrast': 6.96}"
     },
     {
       "name": "A07-amber 预设 amber（琥珀）：--accent #fbbf24，bottombar / dock active = rgb(251, 191, 36) + ink rgb(36, 22, 0)，menubar/panel-head 为同色 accent 洗色（.topbar 已移除）",
@@ -116,9 +116,9 @@
       "detail": "{'contrast': 10.07}"
     },
     {
-      "name": "A09-ice 预设 ice（冰青）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 223,697 px / 14.56%）",
+      "name": "A09-ice 预设 ice（冰青）：整页截图 vs 默认翠绿 不同像素 > 80,000（实测 223,347 px / 14.54%）",
       "ok": true,
-      "detail": "{'preset': 'ice', 'diff_px': 223697, 'pct': 14.56, 'contrast': 10.07}"
+      "detail": "{'preset': 'ice', 'diff_px': 223347, 'pct': 14.54, 'contrast': 10.07}"
     },
     {
       "name": "A10 reset() → emerald again (#5ee6a8), bottombar solid rgb(94,230,168), ink rgb(4,21,14)",
@@ -388,22 +388,22 @@
     {
       "name": "E01 screenshot 73-v11-theme-violet.png written (> 30KB, 1600×960): violet workbench with 3 wave rows, active source tab, selected tree + wave row, no toasts, no overflow",
       "ok": true,
-      "detail": "{'size': 108835, 'state': {'accent': '#a78bfa', 'bar': 'rgb(167, 139, 250)', 'rows': 3, 'src': True, 'treeSel': True, 'waveSel': True, 'toasts': 0, 'scrollW': 1600}}"
+      "detail": "{'size': 108274, 'state': {'accent': '#a78bfa', 'bar': 'rgb(167, 139, 250)', 'rows': 3, 'src': True, 'treeSel': True, 'waveSel': True, 'toasts': 0, 'scrollW': 1600}}"
     },
     {
       "name": "E02 screenshot 74-v11-submenu.png written: 视图 → 主色调 flyout visible, left == dropdown.right + 2 (±6), top ≈ item.top (±8), fully inside 1600×960",
       "ok": true,
-      "detail": "{'size': 107902, 'geo': {'dd': {'l': 126, 't': 29, 'r': 370, 'b': 216, 'w': 244, 'h': 187}, 'sub': {'l': 372, 't': 69, 'r': 616, 'b': 284, 'w': 244, 'h': 215}, 'row': {'l': 131, 't': 71, 'r': 365, 'b': 99, 'w': 234, 'h': 28}, 'position': 'fixed', 'place': 'right', 'labels': ['翠绿', '青蓝', '紫罗兰', '琥珀', '玫红', '冰青', '自定义颜色…'], 'items': 7, 'subs': 1, 'vw': 1600, 'vh': 960}}"
+      "detail": "{'size': 107384, 'geo': {'dd': {'l': 126, 't': 29, 'r': 370, 'b': 216, 'w': 244, 'h': 187}, 'sub': {'l': 372, 't': 69, 'r': 616, 'b': 284, 'w': 244, 'h': 215}, 'row': {'l': 131, 't': 71, 'r': 365, 'b': 99, 'w': 234, 'h': 28}, 'position': 'fixed', 'place': 'right', 'labels': ['翠绿', '青蓝', '紫罗兰', '琥珀', '玫红', '冰青', '自定义颜色…'], 'items': 7, 'subs': 1, 'vw': 1600, 'vh': 960}}"
     },
     {
       "name": "E03 screenshot 75-v11-tooltip.png written: no custom #help-tip layer; #btn-help keeps its native title 快捷键与帮助 (?)",
       "ok": true,
-      "detail": "{'size': 109015, 'tip': {'tip': False, 'count': 0, 'title': '快捷键与帮助 (?)'}}"
+      "detail": "{'size': 108521, 'tip': {'tip': False, 'count': 0, 'title': '快捷键与帮助 (?)'}}"
     },
     {
       "name": "E04 screenshot 76-v11-emerald.png written: reset → emerald; full content (rows + source) violet-vs-emerald screenshot diff > 80,000 px (actual reported)",
       "ok": true,
-      "detail": "{'diff_px': 314813, 'pct': 20.5}"
+      "detail": "{'diff_px': 314818, 'pct': 20.5}"
     },
     {
       "name": "E05 post-screenshot state: emerald restored, 3 rows still shown, no toasts, no page overflow",
@@ -437,14 +437,14 @@
       },
       {
         "preset": "azure",
-        "diff_px": 223582,
-        "pct": 14.56,
+        "diff_px": 223239,
+        "pct": 14.53,
         "contrast": 8.94
       },
       {
         "preset": "violet",
-        "diff_px": 223836,
-        "pct": 14.57,
+        "diff_px": 223485,
+        "pct": 14.55,
         "contrast": 6.96
       },
       {
@@ -461,8 +461,8 @@
       },
       {
         "preset": "ice",
-        "diff_px": 223697,
-        "pct": 14.56,
+        "diff_px": 223347,
+        "pct": 14.54,
         "contrast": 10.07
       }
     ],
@@ -475,14 +475,14 @@
       },
       {
         "preset": "azure",
-        "diff_px": 223582,
-        "pct": 14.56,
+        "diff_px": 223239,
+        "pct": 14.53,
         "contrast": 8.94
       },
       {
         "preset": "violet",
-        "diff_px": 223836,
-        "pct": 14.57,
+        "diff_px": 223485,
+        "pct": 14.55,
         "contrast": 6.96
       },
       {
@@ -499,8 +499,8 @@
       },
       {
         "preset": "ice",
-        "diff_px": 223697,
-        "pct": 14.56,
+        "diff_px": 223347,
+        "pct": 14.54,
         "contrast": 10.07
       }
     ],
@@ -747,7 +747,7 @@
       "vw": 420,
       "vh": 800
     },
-    "violet_vs_emerald_full_content_diff": 314813,
+    "violet_vs_emerald_full_content_diff": 314818,
     "page_errors": [],
     "console_errors": []
   },
