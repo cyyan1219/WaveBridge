@@ -223,8 +223,128 @@ def _find_declarators(node, out: List[Any], depth: int = 0) -> None:
 # syntax → design model
 # ---------------------------------------------------------------------------
 
-def parse_file_model(path: str, text: str) -> dict:
+_PP_DEF_RE = re.compile(r"^\s*`define\s+([A-Za-z_][A-Za-z0-9_$]*)")
+_PP_UNDEF_RE = re.compile(r"^\s*`undef\s+([A-Za-z_][A-Za-z0-9_$]*)")
+_PP_INC_RE = re.compile(r'^\s*`include\s+"([^"]+)"')
+_PP_IF_RE = re.compile(r"^\s*`(ifdef|ifndef|elsif|else|endif)\b\s*([A-Za-z_][A-Za-z0-9_$]*)?")
+
+
+def _norm_define_names(defines) -> set:
+    out = set()
+    for d in (defines or []):
+        t = str(d).strip()
+        for pre in ("-D", "+define+", "+define"):
+            if t.startswith(pre):
+                t = t[len(pre):]
+        t = t.split("=", 1)[0].strip()
+        if re.match(r"^[A-Za-z_][A-Za-z0-9_$]*$", t):
+            out.add(t)
+    return out
+
+
+def _collect_include_defines(text: str, base_dir: str, incdirs, defined: set, depth: int = 0) -> None:
+    """Collect `define names from `include'd headers (recursive, depth ≤ 4)."""
+    if depth > 4:
+        return
+    for l in text.split("\n"):
+        m = _PP_INC_RE.match(l)
+        if not m:
+            continue
+        inc = m.group(1).replace("\\", "/")
+        cands = [os.path.join(base_dir, inc)] + [os.path.join(d, inc) for d in (incdirs or [])]
+        for cand in cands:
+            try:
+                if not os.path.isfile(cand):
+                    continue
+                with open(cand, "r", encoding="utf-8", errors="replace") as fh:
+                    sub = fh.read()
+            except OSError:
+                continue
+            for sl in sub.split("\n"):
+                dm = _PP_DEF_RE.match(sl)
+                if dm:
+                    defined.add(dm.group(1))
+            _collect_include_defines(sub, os.path.dirname(cand), incdirs, defined, depth + 1)
+            break
+
+
+def preprocess_text(path: str, text: str, defines=None, incdirs=None) -> str:
+    """Line-preserving `` `ifdef / `ifndef / `elsif / `else / `endif `` filter.
+
+    v0.31.0: the standalone file parser used to hand raw text to pyslang, so
+    every `` `ifdef `` whose macro came from an included ``defines.v`` was
+    treated as undefined — instances / assignments inside those branches were
+    silently missing (E203: 62 ifdefs in e203_biu.v alone, e.g. the
+    ``sirv_gnrl_dffr dtcm_active_dffr`` instance in e203_clk_ctrl.v).  We now
+    collect macros from run defines + `include'd headers and blank the
+    inactive lines — line numbers and columns of active lines stay identical,
+    so source jumps remain exact.
+    """
+    if "`" not in text:
+        return text
+    defined = _norm_define_names(defines)
+    try:
+        _collect_include_defines(text, os.path.dirname(path) or ".", incdirs, defined)
+    except Exception:
+        pass
+    lines = text.split("\n")
+    out: List[str] = []
+    # each frame: [parent_active, any_branch_taken, this_branch_active]
+    stack: List[list] = []
+    active = True
+    for l in lines:
+        m = _PP_IF_RE.match(l)
+        if m:
+            kw, name = m.group(1), (m.group(2) or "")
+            if kw == "ifdef":
+                cond = name in defined
+                stack.append([active, cond, active and cond])
+                active = active and cond
+            elif kw == "ifndef":
+                cond = name not in defined
+                stack.append([active, cond, active and cond])
+                active = active and cond
+            elif kw == "elsif":
+                if stack:
+                    fr = stack[-1]
+                    cond = (name in defined) if name else False
+                    newact = fr[0] and (not fr[1]) and cond
+                    fr[1] = fr[1] or cond
+                    fr[2] = newact
+                    active = newact
+            elif kw == "else":
+                if stack:
+                    fr = stack[-1]
+                    newact = fr[0] and not fr[1]
+                    fr[1] = True
+                    fr[2] = newact
+                    active = newact
+            elif kw == "endif":
+                if stack:
+                    active = stack.pop()[0]
+            out.append("")
+            continue
+        if not active:
+            out.append("")
+            continue
+        dm = _PP_DEF_RE.match(l)
+        if dm:
+            defined.add(dm.group(1))
+        um = _PP_UNDEF_RE.match(l)
+        if um:
+            defined.discard(um.group(1))
+        out.append(l)
+    return "\n".join(out)
+
+
+def parse_file_model(path: str, text: str, defines=None, incdirs=None) -> dict:
     """Parse one source file into modules / ports / instances / assignments."""
+    # v0.31.0: apply the compile context (ifdef/ifndef/include) first — line
+    # numbers of the active code are preserved.
+    try:
+        text = preprocess_text(path, text, defines, incdirs)
+    except Exception:
+        pass
     try:
         import pyslang as ps
     except Exception:
@@ -658,6 +778,8 @@ def parse_file_model(path: str, text: str) -> dict:
                         continue
                     conns: Dict[str, str] = {}
                     pos: List[str] = []
+                    conn_lines: Dict[str, dict] = {}
+                    pos_lines: List[dict] = []
                     try:
                         rawconns = list(getattr(hi, "connections", None) or [])
                     except Exception:
@@ -669,6 +791,15 @@ def parse_file_model(path: str, text: str) -> dict:
                         ck = _kind(c)
                         ex_node = getattr(c, "expr", None)
                         etxt = _clean(_raw(ex_node)) if ex_node is not None else ""
+                        # v0.31.0: record WHERE this connection is written
+                        # (`.port(expr)` line), so a port-connection origin can
+                        # jump to the exact connection line instead of the
+                        # instance header line (which looked like a wrong jump).
+                        try:
+                            cline, ccol0 = ctx.loc(c)
+                        except Exception:
+                            cline, ccol0 = iline, 0
+                        cline_text = lines[cline - 1].strip() if 0 < cline <= len(lines) else ""
                         if "Named" in ck:
                             pn = _tok_text(getattr(c, "name", None))
                             if not pn:
@@ -676,6 +807,9 @@ def parse_file_model(path: str, text: str) -> dict:
                                 pn = mm.group(1) if mm else ""
                             if pn:
                                 conns[pn] = etxt
+                                ccol = ctx.name_col(cline, ccol0, pn)
+                                conn_lines[pn] = {"line": cline, "col": ccol,
+                                                  "end_col": ccol + len(pn), "line_text": cline_text}
                                 last_named = pn
                         elif "Ordered" in ck or "Positional" in ck:
                             # empty positional connection: text may hold only ',' tokens
@@ -684,13 +818,17 @@ def parse_file_model(path: str, text: str) -> dict:
                                 pos.append(etxt)
                             else:
                                 pos.append("")
+                            pos_lines.append({"line": cline, "col": ccol0, "end_col": ccol0 + max(1, len(etxt)),
+                                              "line_text": cline_text})
                             last_named = None
                         elif "Wildcard" in ck:
                             conns["*"] = "*"
                     mod["instances"].append({
                         "parent_module": name, "instance": iname, "module": typ,
                         "file": path, "line": iline, "col": icol, "end_col": icol + len(typ),
-                        "connections": conns, "positional": pos, "line_text": ltext,
+                        "connections": conns, "positional": pos,
+                        "conn_lines": conn_lines, "pos_lines": pos_lines,
+                        "line_text": ltext,
                         "parent_line": iline,
                     })
             except Exception:
@@ -721,17 +859,19 @@ def _safe_line(ctx: _FileCtx, node) -> int:
         return 0
 
 
-def file_model(path: str, text: str) -> dict:
+def file_model(path: str, text: str, defines=None, incdirs=None) -> dict:
+    dkey = tuple(_norm_define_names(defines))
+    ikey = tuple(str(x) for x in (incdirs or []))
     try:
         st = os.stat(path)
-        key = (os.path.normcase(os.path.abspath(path)), st.st_mtime_ns, st.st_size)
+        key = (os.path.normcase(os.path.abspath(path)), st.st_mtime_ns, st.st_size, dkey, ikey)
     except OSError:
-        key = (os.path.normcase(os.path.abspath(path)), 0, len(text))
+        key = (os.path.normcase(os.path.abspath(path)), 0, len(text), dkey, ikey)
     with _FILE_CACHE_LOCK:
         hit = _FILE_CACHE.get(key)
     if hit is not None:
         return hit
-    model = parse_file_model(path, text)
+    model = parse_file_model(path, text, defines=defines, incdirs=incdirs)
     with _FILE_CACHE_LOCK:
         if len(_FILE_CACHE) > _FILE_CACHE_MAX:
             try:
@@ -765,6 +905,9 @@ class Design:
         self._modules_cache: Dict[str, List[dict]] = {}
         self._ref_files: Optional[Dict[str, set]] = None
         self._rev: object = None
+        # v0.31.0: compile context for the standalone ifdef/include filter
+        self.defines = list(session.run.get("defines") or [])
+        self.incdirs = list(session.run.get("incdirs") or [])
 
     # ---- texts / models ---------------------------------------------------
     def text(self, rel: str) -> str:
@@ -800,7 +943,7 @@ class Design:
         if rel in self._models:
             return self._models[rel]
         txt = self.text(rel)
-        m = file_model(self.abs_path(rel), txt)
+        m = file_model(self.abs_path(rel), txt, defines=self.defines, incdirs=self.incdirs)
         # normalise file/module.file to the project-relative spelling
         m = dict(m)
         m["file"] = rel
@@ -1089,6 +1232,32 @@ def clear_caches() -> None:
 # ---------------------------------------------------------------------------
 
 _RADIX_BITS = {"b": 1, "o": 3, "h": 4}
+
+_VERILOG_KW = {
+    "wire", "reg", "logic", "bit", "input", "output", "inout", "assign", "always", "always_comb",
+    "always_ff", "always_latch", "initial", "begin", "end", "if", "else", "case", "casez", "casex",
+    "endcase", "default", "posedge", "negedge", "or", "and", "not", "signed", "unsigned", "localparam",
+    "parameter", "module", "endmodule", "generate", "endgenerate", "for", "genvar",
+}
+
+
+def _expr_identifiers(expr: str) -> List[str]:
+    """Identifiers referenced by a connection/guard expression (literals stripped)."""
+    s = re.sub(r"\d*\s*'\s*[sS]?[bBoOdDhH]\s*[0-9a-fA-FxXzZ_?]+", " ", expr or "")
+    s = re.sub(r"'[01xXzZ]", " ", s)
+    out: List[str] = []
+    for m in re.finditer(r"[A-Za-z_][A-Za-z0-9_$]*", s):
+        nm = m.group(0)
+        if nm in _VERILOG_KW:
+            continue
+        if nm not in out:
+            out.append(nm)
+    return out
+
+
+def _is_constant_expr(expr: str) -> bool:
+    """True when the expression only references literals/operators (no identifiers)."""
+    return not _expr_identifiers(expr)
 
 
 def _pattern_bits(text: str) -> Optional[str]:
@@ -1483,6 +1652,18 @@ class _Tracer:
     def _transition(self, sid: str) -> Optional[dict]:
         if self.wave is None or self.tick is None:
             return None
+        # v0.31.0: lazy (huge VCD) signal not extracted yet → do NOT scan 13 GB
+        # synchronously inside this request.  Signal "pending" so the caller can
+        # return static candidates immediately, kick a background extraction and
+        # let the UI poll again.
+        try:
+            store = getattr(self.wave, "store", None)
+            if store is not None and getattr(store, "lazy", False):
+                ref = self.wave._store_ref(sid)
+                if not store.has_cached(ref):
+                    return {"pending": True}
+        except Exception:
+            pass
         try:
             start = int(self.wave.start_time)
             end = int(self.wave.end_time)
@@ -1818,6 +1999,26 @@ class _Tracer:
                 pass
         return None
 
+    def _site_conn_loc(self, site: dict, port: str, child_module: Optional[dict]) -> dict:
+        """Location of the ``.port (expr)`` connection text (v0.31.0).
+
+        Falls back to the instance-header location for old/cached models that
+        have no ``conn_lines`` (or for wildcard connections ``.*``)."""
+        cl = (site.get("conn_lines") or {}).get(port)
+        if cl:
+            return cl
+        lines = site.get("pos_lines") or []
+        pos = site.get("positional") or []
+        if pos and lines and child_module is not None:
+            try:
+                idx = child_module.get("port_order", []).index(port)
+                if idx < len(lines):
+                    return lines[idx]
+            except Exception:
+                pass
+        return {"line": site.get("line"), "col": site.get("col"),
+                "end_col": site.get("end_col"), "line_text": site.get("line_text", "")}
+
     def _trace_driver(self, spec: dict, transition: Optional[dict], module_override: Optional[dict] = None) -> dict:
         """Return {'origins': [...], 'chain': [...], 'transition':..., 'notes':...}."""
         wave = self.wave
@@ -1863,32 +2064,117 @@ class _Tracer:
                         if expr is not None:
                             expr_c = expr.strip()
                             expr_c = re.sub(r"^\((.*)\)$", r"\1", expr_c).strip()
+                            # v0.31.0: jump to the CONNECTION line (`.port(expr)`)
+                            # not the instance header line.  The header line made
+                            # the jump look like "it landed on a module
+                            # instantiation" (wrong place in the user's eyes).
+                            cloc = self._site_conn_loc(site, sig_name, module)
+                            cfile = site["file"]
+                            cline = cloc.get("line") or site["line"]
+                            ccol = cloc.get("col") if cloc.get("col") is not None else site["col"]
+                            cend = cloc.get("end_col") if cloc.get("end_col") is not None else site["end_col"]
+                            cltext = cloc.get("line_text") or site.get("line_text") or ""
                             if _SIMPLE_REF_RE.match(expr_c):
                                 new_path = (parent_path + "." + expr_c) if parent_path and not expr_c.startswith(parent_path + ".") else expr_c
                                 if expr_c == parent_path.split(".")[-1] + "." + sig_name:
                                     new_path = parent_path + "." + sig_name
                                 chain.append({"kind": "port-input", "port": sig_name, "from": full_path,
-                                              "to": new_path, "expr": expr_c, "file": site["file"],
-                                              "line": site["line"], "col": site["col"],
-                                              "end_col": site["end_col"], "parent_module": parent_module.get("name"),
-                                              "line_text": site["line_text"]})
+                                              "to": new_path, "expr": expr_c, "file": cfile,
+                                              "line": cline, "col": ccol,
+                                              "end_col": cend, "parent_module": parent_module.get("name"),
+                                              "line_text": cltext})
                                 full_path = new_path
                                 continue
-                            # driven by a constant / expression at the instantiation site
+                            # ---- expression or constant connection ------------
+                            # v0.31.0 (after GPT-6.3 review):
+                            #  * constant binding (`.port(1'b0)`, `2'b0`) → origin at
+                            #    the connection line, labelled "父实例常量驱动";
+                            #  * expression (`.reset(~rst_n)`, `{a,b}`, `x[3:0]`):
+                            #    keep the connection as an intermediate hop and
+                            #    FOLLOW the identifier whose value changed at the
+                            #    same tick (value matching only ranks candidates,
+                            #    it never proves causality).
+                            idents = _expr_identifiers(expr_c)
+                            if idents and wave is not None:
+                                cand_paths = []
+                                for ident in idents:
+                                    p = (parent_path + "." + ident) if parent_path else ident
+                                    try:
+                                        sg = wave._by_path.get(p)
+                                    except Exception:
+                                        sg = None
+                                    if sg is None:
+                                        continue
+                                    # lazy store: never force a scan for an auxiliary
+                                    # operand just to rank/choose a candidate
+                                    try:
+                                        if not self.can_read_value(sg):
+                                            continue
+                                    except Exception:
+                                        pass
+                                    cand_paths.append((ident, p, sg))
+                                follow = None
+                                if len(cand_paths) == 1:
+                                    follow = cand_paths[0]
+                                elif len(cand_paths) > 1:
+                                    tt = transition.get("t") if transition else None
+                                    if tt is not None:
+                                        for cand in cand_paths:
+                                            try:
+                                                ctr = wave.last_change(cand[2].id, tt)
+                                            except Exception:
+                                                ctr = None
+                                            if ctr is not None and int(ctr.get("t", -1)) == int(tt):
+                                                follow = cand
+                                                break
+                                    if follow is None:
+                                        follow = cand_paths[0]
+                                if follow is not None:
+                                    _ident, new_path, _sg = follow
+                                    chain.append({"kind": "expression", "port": sig_name, "expr": expr_c,
+                                                  "from": full_path, "to": new_path, "ident": _ident,
+                                                  "file": cfile, "line": cline, "col": ccol,
+                                                  "end_col": cend, "parent_module": parent_module.get("name"),
+                                                  "line_text": cltext})
+                                    full_path = new_path
+                                    # v0.31.0: the followed identifier has its OWN value
+                                    # transition (e.g. ~a: n 1→0 @T but a 0→1 @T).  Re-base the
+                                    # transition on it, otherwise the driver assignment of a
+                                    # would be compared with n's new value and never match.
+                                    try:
+                                        w2 = getattr(_sg, "width", None)
+                                        if w2:
+                                            width = w2
+                                        new_tr = self._transition(_sg.id)
+                                        if new_tr and not new_tr.get("pending"):
+                                            transition = new_tr
+                                    except Exception:
+                                        pass
+                                    continue
+                            is_const = _is_constant_expr(expr_c)
+                            reason = (
+                                "输入端口 %s 由父实例在实例化处接常量 `%s` 驱动（本模块内无赋值语句）" % (sig_name, expr_c)
+                                if is_const else
+                                "输入端口 %s 由父模块实例化连接表达式 `%s` 驱动（位于实例化处；依赖：%s）"
+                                % (sig_name, expr_c, ", ".join(idents) or "—")
+                            )
                             origin = {
-                                "id": "%s@%s:%s:%s" % (full_path, site["file"], site["line"], site["col"]),
+                                "id": "%s@%s:%s:%s" % (full_path, cfile, cline, ccol),
                                 "signal_path": full_path, "signal_name": sig_name, "signal_bit": None,
                                 "name": sig_name, "kind": "port-connection", "op": "connection",
-                                "file": site["file"], "line": site["line"], "col": site["col"],
-                                "end_col": site["end_col"], "line_text": site["line_text"],
+                                "file": cfile, "line": cline, "col": ccol,
+                                "end_col": cend, "line_text": cltext,
                                 "stmt_text": ".%s (%s)" % (sig_name, expr_c), "rhs": expr_c,
                                 "lhs": sig_name, "module": parent_module.get("name") if parent_module else "",
                                 "block": (parent_module.get("name") if parent_module else "") + " 实例化",
                                 "block_line": None, "conds": [], "eval_tick": transition["t"] if transition else None,
                                 "rhs_value": None, "rhs_width": None, "rhs_known": False,
-                                "match": False, "active": True, "executed": True, "constant": False,
+                                "match": False, "active": True, "executed": True, "constant": bool(is_const),
+                                "via": "constant" if is_const else "expression",
+                                "deps": idents,
                                 "score": 1000, "order": 0,
-                                "reasons": ["输入端口 %s 由父模块实例化连接表达式 `%s` 驱动（不是本模块内赋值）" % (sig_name, expr_c)],
+                                "reasons": [reason],
+                                "confidence": "high",
                             }
                             origins = [origin]
                             decl_info = None
@@ -2030,10 +2316,25 @@ class _Tracer:
         sig_out: List[dict] = []
         best = None
         any_static = False
+        pending_any = False
+        pending_signal = None
         for spec in specs:
             transition = None
+            pending_here = False
             if spec["id"] is not None and self.tick is not None:
                 transition = self._transition(spec["id"])
+                if transition is not None and transition.get("pending"):
+                    # v0.31.0: lazy-store signal not extracted yet — return the
+                    # static candidates NOW (no 13 GB scan in-request), start the
+                    # background extraction, and mark pending so the UI can poll.
+                    pending_here = True
+                    pending_any = True
+                    pending_signal = spec["path"]
+                    transition = None
+                    try:
+                        self.session.request_signal_async(spec["id"])
+                    except Exception:
+                        pass
             static_mode = transition is None
             any_static = any_static or static_mode
             res = self._trace_driver(spec, transition, static_module if spec.get("from") == "static" else None)
@@ -2046,7 +2347,10 @@ class _Tracer:
                     "id": "%s@decl:%s:%s" % (spec["path"], decl.get("file"), decl.get("line")),
                     "signal_path": spec["path"], "signal_name": spec["name"], "signal_bit": None,
                     "name": spec["name"], "kind": "declaration", "op": "",
-                    "file": self.file or (static_module or {}).get("file", ""), "line": decl.get("line"),
+                    # v0.31.0: the declaration knows its own file — never emit an
+                    # empty best.file (it made the jump a no-op).
+                    "file": decl.get("file") or self.file or (static_module or {}).get("file", ""),
+                    "line": decl.get("line"),
                     "col": decl.get("col"), "end_col": decl.get("end_col"), "line_text": decl.get("line_text", ""),
                     "stmt_text": decl.get("line_text", ""), "rhs": "", "lhs": spec["name"],
                     "module": (static_module or {}).get("name"), "block": None, "block_line": None,
@@ -2058,7 +2362,7 @@ class _Tracer:
                 origins = [o]
             # signal entry (v0.9-compatible shape)
             try:
-                raw_now = wave.value_at(spec["id"], self.tick) if (wave is not None and spec["id"] is not None and self.tick is not None) else None
+                raw_now = wave.value_at(spec["id"], self.tick) if (wave is not None and spec["id"] is not None and self.tick is not None and not pending_here) else None
             except Exception:
                 raw_now = None
             if transition is not None:
@@ -2090,6 +2394,8 @@ class _Tracer:
             if static_mode:
                 self.notes.append("游标 A 处之前没有发生数值跳变 → 已定位到第一个赋值位置" if spec["id"] is not None
                                   else "未载入波形 → 已定位到第一个赋值位置")
+                if pending_here:
+                    self.notes[-1] = "该信号尚未按需提取（大 VCD）→ 已先在后台提取，这里先显示第一个赋值；提取完成后会自动重试"
         base["signals"] = sig_out
         base["origins"] = all_origins
         base["best"] = best
@@ -2125,6 +2431,8 @@ class _Tracer:
             reason = "无法在游标前最近一次变化处判定实际执行的赋值语句"
         base["status"] = status
         base["confidence"] = conf
+        base["pending"] = bool(pending_any)
+        base["pending_signal"] = pending_signal
         base["primary"] = best
         base["candidates"] = all_origins
         base["reason"] = reason
@@ -2139,6 +2447,11 @@ class _Tracer:
             "delay": bool(best_o and best_o.get("delay")),
             "static": any_static,
         }
+        if pending_any:
+            # the static answer is only provisional — the real (dynamic) trace
+            # runs once the background extraction finishes.
+            base["status"] = "pending"
+            base["reason"] = "信号尚未按需提取（大 VCD）→ 正在后台提取，完成后自动重新追踪"
         if not all_origins:
             base["notes"].append("没有找到可用的赋值语句")
         return base
@@ -2166,7 +2479,10 @@ def trace_data(session, text: str, file: str = "", line: int = 0, col: int = 0,
         t = _Tracer(session, text, file=file, line=line, col=col, tick=tick,
                     signal_path=signal_path, instance=instance)
         res = t.run()
-        if key is not None:
+        # v0.31.0: a "pending" result is only a provisional static answer (the
+        # lazy signal is being extracted in the background) → never cache it,
+        # otherwise the client's retry poll would keep seeing "pending".
+        if key is not None and not res.get("pending"):
             _cache_put(key, res)
         return res
     except Exception as e:  # noqa: BLE001 — never break the UI on a trace

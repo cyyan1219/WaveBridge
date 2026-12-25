@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 23:51:59",
-  "elapsed_s": 36.0,
+  "generated_at": "2026-12-26 00:44:10",
+  "elapsed_s": 35.5,
   "total": 39,
   "passed": 39,
   "failed": 0,
@@ -8,12 +8,12 @@
     {
       "name": "A01 viewer (counter) starts with v0.29.0+",
       "ok": true,
-      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.30.0', 'run_id': 'demo'}"
+      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.31.0', 'run_id': 'demo'}"
     },
     {
       "name": "A02 GET /api/boot answers immediately (<2s, non-blocking) with stage/progress/text/done",
       "ok": true,
-      "detail": "{'dt': 0.01, 'd': {'ok': True, 'stage': 'project', 'text': '正在读取项目…', 'progress': 4, 'done': False, 'error': None, 'detail': '', 'started': 1798213884.5342677, 'elapsed': 0.0, 'signals': 0, 'engine': ''}}"
+      "detail": "{'dt': 0.02, 'd': {'ok': True, 'stage': 'project', 'text': '正在读取项目…', 'progress': 4, 'done': False, 'error': None, 'detail': '', 'started': 1798217016.6118486, 'elapsed': 0.0, 'signals': 0, 'engine': ''}}"
     },
     {
       "name": "A03 /api/boot reaches done=true, progress=100, reports engine/signals; progress is monotonic",
@@ -33,7 +33,7 @@
     {
       "name": "A06 UI shows v0.29.0+",
       "ok": true,
-      "detail": "v0.30.0"
+      "detail": "v0.31.0"
     },
     {
       "name": "C01 opening a waveform puts cursor A at the wave start and cursor B is empty",
@@ -93,7 +93,7 @@
     {
       "name": "D05 input port `en` in counter.v @20000 → follows the parent connection tb.dut.en ← tb.en and jumps to the driver in tb/tb.v:88 (`en = 1'b1;`), sheet shows the 驱动链",
       "ok": true,
-      "detail": "{'file': 'tb/tb.v', 'line': 88, 'bestText': \"★ 已执行 · 最近变化tb/tb.v:88:8=RHS = 1en = 1'b1initial阻塞赋值已执行 · RHS 求值 = 1，与变化后的新值一致 · 无分支条件（无条件赋值）\", 'listText': \"✓ 已跳转到最近一次数值变化的赋值语句 tb/tb.v:88 — 已执行 · RHS 求值 = 1 再次跳转判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 1，等于变化后的新值（0 → 1）驱动链 ↳ tb.dut.en 由父模块实例化连接 .en (en) 驱动 → tb.en @ tb/tb.v:25最近变化 tb.dut.en 0 → 1 @ 20000 pstb.dut.en 1 bit 过渡 0 → 1 @ 20000 ps 3 个赋值语句 · 1 个已执行★ 已执行 · 最近变化tb/tb.v:88:8=RHS = 1en = 1'b1initial阻塞赋值已执行 · RHS 求值 = 1，与变化后的新值一致 · 无分支条件（无条件赋值）候选tb/tb.v:75:8=RHS = 0en = 1'b0initial阻塞赋值RHS 求值 = 0，与变化后的新值不一致 · 无分支条件（无条件赋值）候选tb/tb.v:119:8=RHS = 0en = 1'b0initial阻塞赋值RHS 求值 = 0，与变化后的新值不一致 · 无分支条件（无条\"}"
+      "detail": "{'file': 'tb/tb.v', 'line': 88, 'bestText': \"★ 已执行 · 最近变化tb/tb.v:88:8=RHS = 1en = 1'b1initial阻塞赋值已执行 · RHS 求值 = 1，与变化后的新值一致 · 无分支条件（无条件赋值）\", 'listText': \"✓ 已跳转到最近一次数值变化的赋值语句 tb/tb.v:88 — 已执行 · RHS 求值 = 1 再次跳转判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 1，等于变化后的新值（0 → 1）驱动链 ↳ tb.dut.en 由父模块实例化连接 .en (en) 驱动 → tb.en @ tb/tb.v:28最近变化 tb.dut.en 0 → 1 @ 20000 pstb.dut.en 1 bit 过渡 0 → 1 @ 20000 ps 3 个赋值语句 · 1 个已执行★ 已执行 · 最近变化tb/tb.v:88:8=RHS = 1en = 1'b1initial阻塞赋值已执行 · RHS 求值 = 1，与变化后的新值一致 · 无分支条件（无条件赋值）候选tb/tb.v:75:8=RHS = 0en = 1'b0initial阻塞赋值RHS 求值 = 0，与变化后的新值不一致 · 无分支条件（无条件赋值）候选tb/tb.v:119:8=RHS = 0en = 1'b0initial阻塞赋值RHS 求值 = 0，与变化后的新值不一致 · 无分支条件（无条\"}"
     },
     {
       "name": "E01 .modref titles now say 双击跳转到模块 <name> 的实例化位置 (still naming the definition)",
@@ -178,17 +178,17 @@
     {
       "name": "H01 /api/boot answers immediately on the 30 MB VCD run while the classic index build is in progress",
       "ok": true,
-      "detail": "{'dt': 0.01, 'd': {'stage': 'project', 'text': '正在读取项目…', 'progress': 4, 'detail': ''}}"
+      "detail": "{'dt': 0.0, 'd': {'stage': 'project', 'text': '正在读取项目…', 'progress': 4, 'detail': ''}}"
     },
     {
       "name": "H02 while the 30 MB VCD is indexed the overlay stays visible and reports real progress: '正在解析波形并建立磁盘索引…' with intermediate percents (10→86%)",
       "ok": true,
-      "detail": "{'seen': [('正在读取项目…', '0%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '12%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '17%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '22%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '25%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '30%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '35%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '41%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '44%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '50%')], 'pcts': [0, 12, 17, 22, 25, 30, 35, 41, 44, 50, 56, 100]}"
+      "detail": "{'seen': [('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '12%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '18%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '24%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '27%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '32%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '39%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '45%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '48%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '54%'), ('正在构建信号树与源码面板…', '99%')], 'pcts': [12, 18, 24, 27, 32, 39, 45, 48, 54, 99]}"
     },
     {
-      "name": "H03 the overlay hides and the app becomes interactive (aria-busy=false) after the load finishes (2.7s)",
+      "name": "H03 the overlay hides and the app becomes interactive (aria-busy=false) after the load finishes (2.4s)",
       "ok": true,
-      "detail": "{'ready_s': 2.7}"
+      "detail": "{'ready_s': 2.4}"
     },
     {
       "name": "H04 after the slow load the app is usable: cursor A at start, full time range and signal list present",

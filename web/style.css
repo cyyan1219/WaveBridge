@@ -4006,3 +4006,9 @@ html:not([lang="zh-CN"]) #tree-count.count-pill { white-space: normal; overflow-
 .wb-sites-row:hover .wb-sites-go, .wb-sites-row.is-active .wb-sites-go, .wb-sites-row:focus-visible .wb-sites-go { opacity: 1; }
 .wb-sites-foot { padding: 8px 16px 10px; font-size: 11px; color: #6c8197; border-top: 1px solid rgba(140, 165, 190, 0.12); }
 .wb-sites-empty { padding: 20px; text-align: center; color: #8fa3b8; font-size: 12px; }
+
+/* v0.31.0 — source navigation history (← / →) buttons in the source panel toolbar */
+.panel-tools .hist-btn { width: 24px; height: 24px; border-radius: 2px; flex: none; }
+.panel-tools .hist-btn svg { display: block; }
+#btn-source-back:disabled, #btn-source-forward:disabled { opacity: 0.32; cursor: not-allowed; }
+#btn-source-back:disabled:hover, #btn-source-forward:disabled:hover { background: transparent; color: #cccccc; border-color: transparent; }

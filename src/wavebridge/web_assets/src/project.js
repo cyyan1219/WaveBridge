@@ -365,26 +365,42 @@ export function initProjectUI({ api, toast, getSession, onSession }) {
   async function apply(patch, { keepModal = false } = {}) {
     const status = $('#pm-status');
     if (status) status.textContent = '保存中…';
+    // v0.31.0: show the progress overlay IMMEDIATELY (before the POST) and ask
+    // the server to skip building the session payload (`payload:false`): the
+    // heavy load (huge VCD header / .wbw index / source index) then happens in
+    // the reloaded page's boot tracker with a visible progress overlay, instead
+    // of making the overlay appear only after the POST returns.
+    const overlay = (t, x) => { try { if (window.__wbShowSwitchOverlay) window.__wbShowSwitchOverlay(t, x); } catch { /* ignore */ } };
+    const hideOverlay = () => { try { if (window.__wbHideSwitchOverlay) window.__wbHideSwitchOverlay(); } catch { /* ignore */ } };
+    overlay('正在应用项目设置…', '正在切换项目 / 波形…');
     try {
-      const res = await api.projectUpdate(patch);
+      const res = await api.projectUpdate(Object.assign({}, patch, { payload: false }));
       if (!res || !res.ok) throw new Error((res && res.error) || '保存失败');
       // v0.14.5: a top-only change never needs a page reload.  Apply the new
       // session in place (no flash: scroll / expanded tree / open tabs stay)
       // and re-render the project modal from it (it stays open, like before).
-      if (keepModal && res.session && Object.keys(patch).length === 1 && 'top' in patch) {
-        updateSession(res.session);
-        if (typeof onSession === 'function') onSession(res.session);
-        toast(`已将 top 设为 ${res.session.top || '(空)'}`, 'success', { timeout: 1600, key: 'project' });
+      if (keepModal && Object.keys(patch).length === 1 && 'top' in patch) {
+        hideOverlay();
+        // the fast path has no payload → fetch the (top-only) session on demand
+        let sess = res.session || null;
+        if (!sess) { try { sess = await api.getSession(); } catch { sess = null; } }
+        if (sess) {
+          updateSession(sess);
+          if (typeof onSession === 'function') onSession(sess);
+          toast(`已将 top 设为 ${sess.top || (sess.run && sess.run.top) || '(空)'}`, 'success', { timeout: 1600, key: 'project' });
+        }
         openProjectModal();
         return;
       }
+      // keep the overlay up across the reload (the new page paints #boot-overlay
+      // from its first byte and /api/boot reports the real stages)
       toast('已更新项目，正在重新加载…', 'success', { timeout: 1400, key: 'project' });
-      // reload with ?project=1 so the project modal comes back with fresh data
       const u = new URL(location.href);
       u.searchParams.set('project', '1');
       if (keepModal) u.searchParams.set('project', '1');
       location.href = u.toString();
     } catch (err) {
+      hideOverlay();
       const msg = String((err && err.message) || err);
       if (status) { status.textContent = '✗ ' + msg; status.classList.add('is-err'); }
       toast(`更新项目失败：${msg}`, 'error', { timeout: 4200, key: 'project' });

@@ -416,6 +416,8 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
             with self.server.session_lock:
                 s.reload_wave()
             self._json({"ok": True, "wave": s.wave.summary() if s.wave else None, "wave_error": s.wave_error})
+        elif path == "/api/wave/close":
+            self._api_wave_close()
         elif path == "/api/project/update":
             self._api_project_update()
         elif path == "/api/project/open":
@@ -1061,15 +1063,33 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
             data = s.save_source(f, text)
         self._json(data)
 
-    def _swap_session(self, run_dir: str) -> dict:
-        """Replace the server's RunSession with one for ``run_dir`` (manual projects)."""
+    def _swap_session(self, run_dir: str, payload: bool = True) -> Optional[dict]:
+        """Replace the server's RunSession with one for ``run_dir`` (manual projects).
+
+        v0.31.0: ``payload=False`` returns immediately after the swap — the new
+        page's ``/api/boot`` boot tracker then does the heavy load (wave header /
+        .wbw build / source index) with a visible progress overlay, instead of
+        blocking this POST (which used to make the overlay appear only after
+        several seconds).  The session payload is no longer built while holding
+        ``session_lock``.
+        """
         from .session import RunSession
 
         new = RunSession(run_dir)
         with self.server.session_lock:
             self.server.session = new
-            payload = new.session_payload()
-        return payload
+        try:
+            self.server.boot.reset()
+        except Exception:
+            pass
+        try:
+            from .sigtrace import clear_caches as _clear_trace_caches
+            _clear_trace_caches()
+        except Exception:
+            pass
+        if not payload:
+            return None
+        return new.session_payload()
 
     def _api_project_update(self) -> None:
         """v0.14: edit the current project (add/remove RTL, top, waveform, filelist).
@@ -1114,11 +1134,18 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
                 raise ApiError(str(exc), 400, "bad_project")
             except OSError as exc:
                 raise ApiError(f"写入项目失败: {exc}", 500, "io_error")
-        payload = self._swap_session(pj["_dir"])
-        self._json({
+        # v0.31.0: the UI passes payload:false → return immediately after the
+        # swap; the reloaded page's /api/boot builds the session with a visible
+        # progress overlay.  API callers that want the payload keep working.
+        fast = body.get("payload") is False
+        payload = self._swap_session(pj["_dir"], payload=not fast)
+        out = {
             "ok": True, "run_dir": pj["_dir"], "reload": True,
-            "project": _projects.project_summary(pj), "session": payload,
-        })
+            "project": _projects.project_summary(pj),
+        }
+        if not fast:
+            out["session"] = payload
+        self._json(out)
 
     def _api_project_open(self) -> None:
         """v0.14: open a project/run directory (or a .f / waveform file) by path."""
@@ -1138,8 +1165,41 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
         if not res.get("run_dir"):
             self._json({"ok": True, "run_dir": None, "project": False})
             return
-        payload = self._swap_session(res["run_dir"])
-        self._json({"ok": True, "run_dir": res["run_dir"], "project": bool(res.get("project")), "reload": True, "session": payload})
+        fast = body.get("payload") is False
+        payload = self._swap_session(res["run_dir"], payload=not fast)
+        out = {"ok": True, "run_dir": res["run_dir"], "project": bool(res.get("project")), "reload": True}
+        if not fast:
+            out["session"] = payload
+        self._json(out)
+
+    def _api_wave_close(self) -> None:
+        """v0.31.0: detach the loaded waveform (in-memory) so the user can open
+        another waveform file.  Returns the new (lightweight) session payload."""
+        # Drain the POST body: with HTTP/1.1 keep-alive an unread body ("{}")
+        # would otherwise prefix the next request line ("{}GET …" → 501).
+        try:
+            self._body_json()
+        except Exception:
+            pass
+        s = self.server.session
+        with self.server.session_lock:
+            res = s.close_wave()
+        try:
+            self.server.boot.reset()
+        except Exception:
+            pass
+        try:
+            from .sigtrace import clear_caches as _clear_trace_caches
+            _clear_trace_caches()
+        except Exception:
+            pass
+        out = {"ok": True, "closed": bool(res.get("closed"))}
+        try:
+            with self.server.session_lock:
+                out["session"] = s.session_payload()
+        except Exception:
+            pass
+        self._json(out)
 
     def _api_convert(self) -> None:
         """v0.14: convert a waveform file (VCD <-> FSDB / FST / GHW)."""

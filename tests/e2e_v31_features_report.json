@@ -1,0 +1,129 @@
+{
+  "generated_at": "2026-12-26 00:46:41",
+  "elapsed_s": 15.0,
+  "total": 22,
+  "passed": 22,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "V01 viewer (counter) starts with v0.31.0",
+      "ok": true,
+      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.31.0', 'run_id': 'demo'}"
+    },
+    {
+      "name": "H01 source toolbar has ← / → history buttons (before 源文件) and both start disabled",
+      "ok": true,
+      "detail": "{'b': True, 'f': True, 'bd': True, 'fd': True, 'inTools': True, 'srcIdx': 0, 'svg': 1}"
+    },
+    {
+      "name": "H02 trace q@55000 → line 45; history records [16 (clicked token), 45]; ← enabled, → disabled; tooltip shows 第 2 / 2 步",
+      "ok": true,
+      "detail": "{'lines': [16, 45], 'cursor': 1, 'bd': False, 'fd': True, 'bt': '返回上一位置（第 2 / 2 步） → rtl/counter.v:16 · Alt+←', 'ft': '前进到下一位置（第 2 / 2 步）'}"
+    },
+    {
+      "name": "H03 ← returns to the clicked token line 16; ← disabled at start, → enabled",
+      "ok": true,
+      "detail": "{'cursor': 0, 'bd': True, 'fd': False}"
+    },
+    {
+      "name": "H04 → goes forward again to line 45",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "H05 Alt+← also navigates back to line 16",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "H06 cross-file module-site jump is recorded (tb/tb.v:41) and ← returns to rtl/counter.v",
+      "ok": true,
+      "detail": "{'jump': {'file': 'tb/tb.v', 'lines': ['rtl/counter.v:16', 'tb/tb.v:41'], 'cursor': 1}, 'back': {'file': 'rtl/counter.v', 'cursor': 0}}"
+    },
+    {
+      "name": "O01 switch overlay can be shown immediately / hidden again (pre-POST feedback)",
+      "ok": true,
+      "detail": "{'src': {'show': 'function', 'hide': 'function'}, 'ov': {'hidden': False, 'title': '正在应用项目设置…', 'text': '测试', 'pct': '…'}, 'hidden2': True}"
+    },
+    {
+      "name": "O02 clicking 应用波形 shows the overlay BEFORE the slow POST returns (visible within ~350 ms, while the POST is still pending)",
+      "ok": true,
+      "detail": "{'samples': [{'t': 24, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 41, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 61, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 82, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 100, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 121, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 141, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 161, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 181, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 201, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 221, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 241, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 261, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 281, 'hidden': False, 'title': '正在应用项目设置…'}], 'wave': 'wave.vcd'}"
+    },
+    {
+      "name": "O03 after the reload the app is ready again with the wave loaded and the overlay hidden",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "O04 POST /api/project/update with payload:false returns fast without building 'session'",
+      "ok": true,
+      "detail": "{'dt': 0.04, 'keys': ['ok', 'run_dir', 'reload', 'project']}"
+    },
+    {
+      "name": "C01 关闭波形 button is visible in the wave toolbar when a wave is loaded",
+      "ok": true,
+      "detail": "{'text': '关闭波形', 'hidden': False, 'w': 62}"
+    },
+    {
+      "name": "C02 关闭波形 → session has no wave (wave_closed=true), 「已关闭波形」 empty state with 打开波形文件… and 项目设置…; 关闭波形 button hidden",
+      "ok": true,
+      "detail": "{'wave': False, 'closed': True, 'title': '已关闭波形', 'sub': '当前会话的波形已卸载（没有删除任何文件，也没有修改 run.json / project.json）。载入一个新的波形文件继续查看：\\n打开波形文件…\\n项目设置…', 'openBtn': True, 'closeHidden': True, 'sigs': 0}"
+    },
+    {
+      "name": "C03 run.json on disk is untouched by 关闭波形 (file only detached in memory)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C04 加载新波形（loadPath → /api/project/update payload:false）：wave back (40 signals), closed=false, 关闭波形 visible again, overlay hidden",
+      "ok": true,
+      "detail": "{'elapsed': 1.6, 'c4': {'wave': True, 'closed': False, 'sigs': 40, 'closeHidden': False, 'ovHidden': True, 'hasOpen': False}}"
+    },
+    {
+      "name": "C05 loading a new wave shows the progress overlay immediately (within 150 ms of the request)",
+      "ok": true,
+      "detail": "{'hidden': False, 'title': '正在载入波形…', 'text': '正在切换波形文件…'}"
+    },
+    {
+      "name": "Z01 zero page-level JS errors in the counter run (history / overlay / close-wave)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "T01 constant binding `.p(1'b0)` jumps to the connection LINE (not the `leaf u_c(` instance header)",
+      "ok": true,
+      "detail": "{'line': 21, 'want': 21, 'header': 20, 'text': \"21\\n        .p(1'b0),\", 'best': {'signal_path': 'tb.dut.u_c.p', 'file': 'rtl/m.v', 'line': 21, 'col': 9, 'end_col': 10, 'origin_id': 'tb.dut.u_c.p@rtl/m.v:21:9', 'match': False, 'executed': True, 'score': 1000, 'kind': 'port-connection', 'reason': \"输入端口 p 由父实例在实例化处接常量 `1'b0` 驱动（本模块内无赋值语句）\"}}"
+    },
+    {
+      "name": "T02 sheet marks it as 父实例常量驱动 (not an assignment) with the constant expression",
+      "ok": true,
+      "detail": "{'reasons': \"输入端口 p 由父实例在实例化处接常量 `1'b0` 驱动（本模块内无赋值语句）\", 'status': '判定 候选（未确认） 置信度 高 — 没有可用波形跳变 → 按源码顺序给出第一个赋值（启发式，全部候选已列出）'}"
+    },
+    {
+      "name": "T03 expression connection `.n(~a)` follows the changing identifier `a` to its driver `assign a = d;`",
+      "ok": true,
+      "detail": "{'line': 18, 'want': 18, 'text': '18\\n    assign a = d;'}"
+    },
+    {
+      "name": "T04 the sheet shows the expression hop (驱动链 mentions ~a → tb.dut.a)",
+      "ok": true,
+      "detail": "{'chain': '驱动链 ↳ tb.dut.u_leaf.n 由父模块实例化连接 .n (~a) 驱动 → tb.dut.a @ rtl/m.v:19', 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 1，等于变化后的新值（1 → 0）'}"
+    },
+    {
+      "name": "Z02 zero page-level JS errors in the conn run (const/expression trace)",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "v31-01-trace-history.png",
+    "v31-02-history-back.png",
+    "v31-03-switch-overlay.png",
+    "v31-04-wave-closed.png",
+    "v31-05-const-binding.png",
+    "v31-06-expr-follow.png"
+  ],
+  "note": "v0.31.0: history buttons / immediate overlay / connection-line trace / close-wave"
+}

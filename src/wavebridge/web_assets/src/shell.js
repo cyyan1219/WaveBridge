@@ -638,7 +638,8 @@ function renderSigtraceSheet(data) {
     // class (existing code/tests query the first `.tsheet-trans` for the change).
     st.className = 'tsheet-status tsheet-status-' + data.status;
     const label = data.status === 'inferred' ? '推断（波形回放）'
-      : data.status === 'candidate' ? '候选（未确认）' : '无法判定';
+      : data.status === 'candidate' ? '候选（未确认）'
+      : data.status === 'pending' ? '按需提取中（暂为静态候选）' : '无法判定';
     const confLabel = data.confidence === 'high' ? '高' : data.confidence === 'medium' ? '中' : '低';
     let html = `<span class="tsheet-k">判定</span> <span class="tsheet-status-badge">${label}</span>`
       + ` <span class="tsheet-k">置信度</span> ${confLabel}`;

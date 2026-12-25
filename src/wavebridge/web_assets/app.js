@@ -909,13 +909,25 @@ function setupEmptyState() {
   const emptyBox = $('#wave-empty');
   if (emptyBox) emptyBox.classList.toggle('no-wave', !hasWave);
   if (!hasWave) {
+    const closed = !!(session && session.wave_closed);
     const title = document.querySelector('#wave-empty .empty-title');
     const sub = document.querySelector('#wave-empty .empty-sub');
-    if (title) title.textContent = '本次运行没有可用的波形';
+    if (title) title.textContent = closed ? '已关闭波形' : '本次运行没有可用的波形';
     if (sub) {
       sub.textContent = '';
-      const msg = (session && session.wave_error) || '没有找到波形文件。请确认 testbench 中调用了 $dumpfile / $dumpvars（或 Verilator 使用 --trace）。';
+      const msg = closed
+        ? '当前会话的波形已卸载（没有删除任何文件，也没有修改 run.json / project.json）。载入一个新的波形文件继续查看：'
+        : ((session && session.wave_error) || '没有找到波形文件。请确认 testbench 中调用了 $dumpfile / $dumpvars（或 Verilator 使用 --trace）。也可以直接载入一个波形文件：');
       sub.appendChild(el('span', { text: msg }));
+      // v0.31.0: no-wave / closed-wave state → 打开波形文件… / 项目设置…
+      const row = el('div', { class: 'empty-wave-actions', style: 'margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;' });
+      const bOpen = el('button', { class: 'btn btn-soft btn-sm', id: 'btn-open-wave', type: 'button', text: '打开波形文件…' });
+      bOpen.addEventListener('click', () => openWaveFile());
+      row.appendChild(bOpen);
+      const bProj = el('button', { class: 'btn btn-soft btn-sm', id: 'btn-open-wave-project', type: 'button', text: '项目设置…' });
+      bProj.addEventListener('click', () => { if (window.__wbOpenProject) window.__wbOpenProject(); });
+      row.appendChild(bProj);
+      sub.appendChild(row);
     }
     const hint = document.querySelector('#wave-empty .empty-drop-hint');
     if (hint) hint.hidden = true;
@@ -1330,6 +1342,8 @@ function setupTopButtons() {
     const n = wave.clearRows();
     if (n) toast(`已清空 ${n} 个波形`, 'info', { timeout: 1800, key: 'clear' });
   });
+  // v0.31.0: 关闭波形（卸载当前波形 → 空状态 → 可载入新的波形文件）
+  on('btn-close-wave', () => closeWave());
   on('sb-delta-clear', () => wave && wave.clearSecondary());
   syncPanButtons();
 }
@@ -1494,26 +1508,95 @@ async function runCurrent(backend) {
  */
 async function openProjectPath({ pick = 'pick_project' } = {}) {
   if (desktopApiReady() && typeof window.pywebview !== 'undefined') {
+    // v0.31.0: the desktop picker blocks inside the native dialog, so show the
+    // overlay right before calling it; _start_for_run no longer force-loads the
+    // wave/index, and the reloaded page's /api/boot reports the real progress.
+    switchUI.show('正在打开项目…', '正在切换项目 / 波形…');
     const fn = { pick_project: 'pick_project', pick_filelist: 'pick_filelist', new_project: 'new_project' }[pick] || 'pick_project';
     try {
       const r = await window.pywebview.api[fn]();
-      if (r && r.ok) { if (r.reload) location.reload(); return r; }
+      if (r && r.ok) { if (r.reload) location.reload(); else switchUI.hide(); return r; }
+      switchUI.hide();
       return r;
-    } catch (err) { toast('打开失败：' + ((err && err.message) || err), 'error'); return null; }
+    } catch (err) { switchUI.hide(); toast('打开失败：' + ((err && err.message) || err), 'error'); return null; }
   }
   const hint = pick === 'new_project'
     ? '输入项目文件夹的绝对路径（作为新项目根目录；可留空 = 当前目录）：'
     : (pick === 'pick_filelist' ? '输入 filelist (.f) 的绝对路径：' : '输入项目文件夹的绝对路径：');
   const p = window.prompt(hint, '');
   if (p === null) return null;
+  switchUI.show('正在打开项目…', '正在切换项目 / 波形…');
   try {
-    const r = await api.projectOpen(p.trim() || null, pick === 'new_project' ? { force_project: true } : {});
-    if (r && r.ok) { if (r.run_dir && r.reload) location.reload(); return r; }
+    // payload:false → the server swaps the session and returns at once; the
+    // reloaded page's /api/boot does the heavy load with a visible progress bar.
+    const r = await api.projectOpen(p.trim() || null, Object.assign({ payload: false }, pick === 'new_project' ? { force_project: true } : {}));
+    if (r && r.ok) { if (r.run_dir && r.reload) location.reload(); else switchUI.hide(); return r; }
     throw new Error((r && r.error) || '无法打开');
   } catch (err) {
+    switchUI.hide();
     toast('打开失败：' + ((err && err.message) || err), 'error', { timeout: 4000 });
     return null;
   }
+}
+
+/* ==========================================================================
+ * v0.31.0 — 关闭波形 / 打开新的波形文件
+ *
+ * closeWave(): POST /api/wave/close detaches the waveform from the session
+ * (in memory only — run.json / project.json are NOT modified), then the page
+ * reloads into the "已关闭波形" empty state with 「打开波形文件…」.
+ * loadWaveFileByPath(): /api/project/update {wave_file} keeps the current RTL
+ * and top (seeds a manual project for the run) and swaps the wave; with
+ * payload:false the POST returns at once and the reloaded page's boot tracker
+ * loads the new wave behind the progress overlay.
+ * ========================================================================== */
+async function closeWave() {
+  if (!hasWave) return false;
+  switchUI.show('正在关闭波形…', '正在卸载当前波形（不会删除文件）…');
+  try {
+    const res = await api.waveClose();
+    if (!res || res.ok === false) throw new Error((res && res.error) || '关闭失败');
+    location.reload();
+    return true;
+  } catch (err) {
+    switchUI.hide();
+    toast(`关闭波形失败：${(err && err.message) || err}`, 'error', { timeout: 3600, key: 'wave-close' });
+    return false;
+  }
+}
+
+async function loadWaveFileByPath(p) {
+  if (!p) return false;
+  switchUI.show('正在载入波形…', '正在切换波形文件…');
+  try {
+    const res = await api.projectUpdate({ wave_file: p, payload: false });
+    if (!res || !res.ok) throw new Error((res && res.error) || '载入失败');
+    location.reload();
+    return true;
+  } catch (err) {
+    switchUI.hide();
+    toast(`载入波形失败：${(err && err.message) || err}`, 'error', { timeout: 4600, key: 'wave-open' });
+    return false;
+  }
+}
+
+async function openWaveFile() {
+  let p = null;
+  try {
+    if (desktopApiReady() && window.pywebview && window.pywebview.api && typeof window.pywebview.api.pick_wave_file === 'function') {
+      const r = await window.pywebview.api.pick_wave_file();
+      if (r && r.cancelled) return false;
+      if (r && r.ok && r.path) p = r.path;
+      else if (r && r.error) { toast('打开失败：' + r.error, 'error', { timeout: 3600, key: 'wave-open' }); return false; }
+    } else {
+      p = window.prompt('输入波形文件路径（VCD / FSDB / FST / GHW / VPD / WLF …）：', '');
+    }
+  } catch (err) {
+    toast('打开失败：' + ((err && err.message) || err), 'error', { timeout: 3600, key: 'wave-open' });
+    return false;
+  }
+  if (!p) return false;
+  return loadWaveFileByPath(p);
 }
 
 function setupMenubar() {
@@ -1632,6 +1715,15 @@ function setupKeyboard() {
     }
     if (ev.defaultPrevented) return;
     if (isEditable(ev.target)) return;
+    // v0.31.0: Alt+← / Alt+→ = source navigation history (back / forward)
+    if (ev.altKey && !ev.ctrlKey && !ev.metaKey && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+      const src = window.__wavebridge && window.__wavebridge.app && window.__wavebridge.app.source;
+      if (src && typeof src.histGo === 'function') {
+        ev.preventDefault();
+        src.histGo(key === 'ArrowLeft' ? -1 : 1);
+      }
+      return;
+    }
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (!wave) return;
 
@@ -2033,6 +2125,43 @@ const bootUI = (() => {
   };
 })();
 
+/* ==========================================================================
+ * v0.31.0 — immediate "switching" overlay
+ *
+ * The overlay used to appear only after POST /api/project/update|open returned
+ * (the server built the whole session payload — 13 GB header read / .wbw index
+ * / pyslang source index — inside the POST), so opening a big waveform sat on
+ * the old page for several seconds before the progress bar showed up.  Now the
+ * overlay is painted BEFORE the request; the POST returns as soon as the
+ * session is swapped (`payload:false`) and the reloaded page's boot tracker
+ * reports the real stages.
+ * ========================================================================== */
+const switchUI = {
+  show(title, text) {
+    const ov = document.getElementById('boot-overlay');
+    if (!ov) return;
+    ov.classList.remove('is-hidden', 'is-done', 'is-error');
+    ov.removeAttribute('aria-hidden');
+    const set = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
+    set('boot-title', title || '正在切换项目…');
+    set('boot-text', text || '正在准备工作区…');
+    set('boot-detail', '');
+    set('boot-elapsed', '');
+    set('boot-pct', '…');
+    const fill = document.getElementById('boot-bar-fill');
+    if (fill) { fill.style.width = '6%'; fill.style.transition = 'none'; }
+    const err = document.getElementById('boot-err'); if (err) { err.hidden = true; err.textContent = ''; }
+    const hint = document.getElementById('boot-hint'); if (hint) hint.style.display = '';
+    document.querySelectorAll('#boot-stage i').forEach((n) => n.classList.remove('is-on', 'is-active'));
+  },
+  hide() {
+    const ov = document.getElementById('boot-overlay');
+    if (ov) { ov.classList.add('is-hidden'); ov.setAttribute('aria-hidden', 'true'); }
+  },
+};
+window.__wbShowSwitchOverlay = (title, text) => switchUI.show(title, text);
+window.__wbHideSwitchOverlay = () => switchUI.hide();
+
 async function boot() {
   showError(null);
   bootUI.start();
@@ -2255,6 +2384,8 @@ async function boot() {
   $('#app').setAttribute('aria-busy', 'false');
   bootUI.hide();
   syncPanButtons();
+  // v0.31.0: only offer 关闭波形 when a waveform is actually loaded
+  try { const cw = document.getElementById('btn-close-wave'); if (cw) cw.hidden = !hasWave; } catch { /* ignore */ }
   // v0.9 shell: dock sheets / collapsible wave dock / terminal sidebar
   try { initShell({ api, toast, getWave: () => wave, getSource: () => source, getSession: () => session }); } catch (e) { console.error('[shell] init failed', e); }
   // v0.14: manual projects (项目设置 / filelist / top / 波形), convert modal, missing-module banner
@@ -2355,6 +2486,12 @@ window.__wavebridge = {
     openPath: (p, extra) => api.projectOpen(p, extra || {}),
     update: (patch) => api.projectUpdate(patch),
     get ui() { return projectUI; },
+  },
+  // v0.31.0: close the loaded waveform (in-memory only) / open another wave file
+  waveCtl: {
+    close: () => closeWave(),
+    openFile: () => openWaveFile(),
+    loadPath: (p) => loadWaveFileByPath(p),
   },
   // v0.9
   toast: (msg, kind = 'info', opts = {}) => toast(msg, kind, opts),

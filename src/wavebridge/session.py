@@ -57,6 +57,10 @@ class RunSession:
         self._log_text: Optional[str] = None
         self._log_mtime = 0.0
         self._missing: Optional[dict] = None
+        # v0.31.0: background extraction of lazy-store signals (huge VCDs).
+        self._extract_lock = threading.Lock()
+        self._extract_threads: Dict[str, threading.Thread] = {}
+        self._wave_closed = False
 
     # ---------------------------------------------------------------- wave
     @property
@@ -98,10 +102,79 @@ class RunSession:
     def reload_wave(self) -> None:
         self._missing = None
         with self._wave_lock:
+            self._wave_closed = False
             self._wave_loaded = False
             self._wave = None
             self._wave_error = None
             self._load_wave_locked()
+
+    # ------------------------------------------- v0.31.0 lazy extraction
+    def signal_is_cached(self, sid: str) -> bool:
+        """Whether a lazy-store signal has already been extracted (fast path)."""
+        try:
+            w = self.wave
+            store = getattr(w, "store", None)
+            if store is None or not getattr(store, "lazy", False):
+                return True
+            return bool(store.has_cached(w._store_ref(sid)))
+        except Exception:
+            return True
+
+    def request_signal_async(self, sid: str) -> bool:
+        """v0.31.0: extract one lazy-store signal in a background worker.
+
+        Never blocks the request.  Idempotent per signal (single-flight thread);
+        ``/api/trace-data`` returns ``pending: true`` meanwhile and the client
+        polls again — by then the series is cached and the real trace runs with
+        ``last_change`` (O(log N)).  Returns True when extraction is in flight.
+        """
+        try:
+            w = self.wave
+            store = getattr(w, "store", None)
+            if store is None or not getattr(store, "lazy", False):
+                return False
+            ref = w._store_ref(sid)
+            if store.has_cached(ref):
+                return False
+            end = int(w.end_time)
+        except Exception:
+            return False
+        with self._extract_lock:
+            th = self._extract_threads.get(sid)
+            if th is not None and th.is_alive():
+                return True
+
+            def _work() -> None:
+                try:
+                    store.value_at(ref, end)
+                except Exception:
+                    pass
+
+            th = threading.Thread(target=_work, daemon=True, name="wb-extract")
+            self._extract_threads[sid] = th
+            th.start()
+            return True
+
+    def close_wave(self) -> dict:
+        """v0.31.0: detach the loaded waveform from this session (in-memory).
+
+        After this the session behaves like a run without a waveform: the UI
+        shows the "未载入波形" state with an 打开波形文件… button, and the user
+        can load another waveform file (项目设置 → 应用波形, or 打开波形文件).
+        The on-disk run.json / project.json are not modified.
+        """
+        with self._wave_lock:
+            self._wave = None
+            self._wave_error = None
+            self._wave_loaded = True
+            self._wave_closed = True
+        # the shared sigtrace Design snapshot references the old wave
+        try:
+            from . import sigtrace as _st
+            _st.clear_caches()
+        except Exception:
+            pass
+        return {"ok": True, "closed": True}
 
     # ---------------------------------------------------------------- index
     @property
@@ -590,6 +663,7 @@ class RunSession:
             "run": self.run,
             "manual": manual,
             "project": project,
+            "wave_closed": bool(getattr(self, "_wave_closed", False)),
             "project_dir_effective": self.project_dir,
             "project_dir_relocated": bool(self.run.get("project_dir")) and os.path.abspath(self.run.get("project_dir")) != os.path.abspath(self.project_dir),
             "wave": wave_info,

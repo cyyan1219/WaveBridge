@@ -437,6 +437,19 @@ class DesktopApi:
         """Welcome hub → 打开波形文件 (VCD / FSDB / FST / GHW)…"""
         return self._app.pick_wave()
 
+    def pick_wave_file(self) -> dict:
+        """v0.31.0: pick a waveform file only (path returned to the page).
+
+        Used by 「关闭波形」→「打开波形文件…」 to swap the wave of the CURRENT
+        project: the page then POSTs /api/project/update {wave_file} so the RTL
+        and top stay untouched (unlike pick_wave, which opens a manual project
+        built from the file's folder)."""
+        picked = self._app._pick("open", start=self._app._start_dir(),
+                                 file_types=(_WAVE_PICKER, "所有文件 (*.*)"))
+        if not picked:
+            return {"ok": False, "cancelled": True}
+        return {"ok": True, "path": os.path.abspath(picked[0])}
+
     def pick_rtl(self) -> dict:
         """Welcome hub → 添加 RTL 文件… (create a manual project)."""
         return self._app.pick_rtl_files()
@@ -655,17 +668,27 @@ class DesktopApp:
                 base = self.base_url.rstrip("/")
             else:
                 srv, base = serve_background(run_dir, port=0)
-                # force-load so the title can show project / status
                 s = srv.session
-            w = s.wave
+            # v0.31.0: do NOT touch s.wave / s.index here.  This used to force the
+            # whole load (13 GB header / .wbw index build / pyslang source index)
+            # BEFORE the window was even told to navigate → the progress overlay
+            # only appeared after several seconds ("卡几秒才弹进度条").  The
+            # page now loads instantly, the inline #boot-overlay paints at once and
+            # BootTracker (/api/boot) drives the real stages.
+            run_meta = {}
+            try:
+                with open(os.path.join(run_dir, "run.json"), "r", encoding="utf-8") as fh:
+                    run_meta = json.load(fh) or {}
+            except Exception:
+                run_meta = {}
             info = {
                 "run_dir": run_dir,
-                "run_id": s.run.get("run_id"),
-                "project": s.run.get("project"),
-                "status": s.run.get("status"),
-                "summary": s.run.get("summary"),
-                "signals": len(w.signals) if w is not None else 0,
-                "wave_error": s.wave_error,
+                "run_id": run_meta.get("run_id"),
+                "project": run_meta.get("project"),
+                "status": run_meta.get("status"),
+                "summary": run_meta.get("summary"),
+                "signals": 0,   # filled in by the page once the load finishes
+                "wave_error": None,
             }
         except Exception as e:  # noqa: BLE001
             return {"ok": False, "error": f"无法打开 run：{type(e).__name__}: {e}"}
@@ -681,14 +704,7 @@ class DesktopApp:
             # A small local log helps diagnostics (the windowed exe has no console).
             with open(os.path.join(STATE_DIR, "desktop.log"), "a", encoding="utf-8") as fh:
                 fh.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} pid={os.getpid()} run={run_dir} url={self.base_url} "
-                         f"index={s.index.engine} signals={info['signals']} notes={s.index.notes[:2]}\n")
-                if s.index.engine != "pyslang":
-                    import traceback as _tb
-                    try:
-                        import pyslang as _ps
-                        fh.write(f"  diag: pyslang import ok {getattr(_ps, '__version__', '?')}; build_model returned None\n")
-                    except Exception:
-                        fh.write("  diag: pyslang import FAILED:\n" + _tb.format_exc() + "\n")
+                         f"(load deferred to /api/boot)\n")
         except Exception:
             pass
         if old is not None and not reused_server:

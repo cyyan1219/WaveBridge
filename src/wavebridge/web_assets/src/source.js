@@ -263,11 +263,19 @@ export class SourcePanel {
     this.traceTitle = document.querySelector('#trace-title');
     this.traceClose = document.querySelector('#trace-close');
 
+    // v0.31.0: navigation history (← 返回 / → 前进)
+    this.hist = { entries: [], cursor: -1, max: 200 };
+    this.backBtn = root.querySelector('#btn-source-back');
+    this.forwardBtn = root.querySelector('#btn-source-forward');
+    if (this.backBtn) this.backBtn.addEventListener('click', () => this.histGo(-1));
+    if (this.forwardBtn) this.forwardBtn.addEventListener('click', () => this.histGo(1));
+
     this._bind();
     this._bindEditor();
     this._bindTraceModal();
     this._installTraceDebugHook();
     this._updateEditButtons();
+    this._updateHistButtons();
   }
 
   /** v0.14.2: compare file paths ignoring slash direction. */
@@ -1036,11 +1044,36 @@ export class SourcePanel {
     const seq = ++this._traceSeq;
     const key = `${file}:${line}:${col}:${text}@${tick}`;
     let data = null;
+    // v0.31.0: instant feedback for slow traces + lazy-extraction polling.
+    //  - after 260 ms without an answer show a persistent "正在追踪…" toast;
+    //  - when the backend says `pending` (huge VCD, the signal has not been
+    //    extracted yet) it returns the static candidates immediately and
+    //    extracts in a background thread; we poll until the real answer is in
+    //    (or the user starts another trace → seq changes).
+    const call = () => this.api.traceData(text, file, line, col, tick, signalPath || '', undefined,
+      { instance: instance || this.instancePath || '', legacy: false });
+    let done = false;
+    const slowTimer = setTimeout(() => {
+      if (seq !== this._traceSeq || done) return;
+      this.onToast('正在追踪信号来源…', 'info', { timeout: 0, key: 'trace-data' });
+    }, 260);
     try {
-      data = await this.api.traceData(text, file, line, col, tick, signalPath || '', undefined,
-        { instance: instance || this.instancePath || '', legacy: false });
+      data = await call();
+      let tries = 0;
+      while (data && data.pending && seq === this._traceSeq && tries < 600) {
+        if (tries === 0) {
+          this.onToast(`正在按需提取信号 ${data.pending_signal || text} …（大 VCD 首次提取，约数秒）`, 'info', { timeout: 0, key: 'trace-data' });
+        }
+        await new Promise((r) => setTimeout(r, 420));
+        if (seq !== this._traceSeq) break;
+        tries += 1;
+        try { data = await call(); } catch { break; }
+      }
     } catch {
       data = null;
+    } finally {
+      done = true;
+      clearTimeout(slowTimer);
     }
     if (seq !== this._traceSeq) return { data, best: null, stale: true };
     // Truly no assignment found (e.g. a parameter / an input with no known
@@ -1060,7 +1093,16 @@ export class SourcePanel {
     const multi = this._traceDataIsMulti(data);
     // 1) auto-jump to the best source first (closes any previous modal)
     let jumped = false;
-    if (best && best.file) jumped = await this._jumpToLoc(best.file, best.line, best.col, best.end_col);
+    if (best && best.file) {
+      // v0.31.0: 「← 返回」 should go back to the token that was double-clicked
+      // (file:line:col of the click), not to whatever line was highlighted last.
+      const histFrom = file ? {
+        file, line: Number(line) || 1, col: col == null ? null : Number(col),
+        endCol: col == null ? null : Number(col) + String(text || '').length,
+        path: this.instancePath || null,
+      } : null;
+      jumped = await this._jumpToLoc(best.file, best.line, best.col, best.end_col, { histFrom });
+    }
     // _jumpToLoc() → closeTraceModal() bumped _traceSeq exactly once.  If a
     // newer trace started while revealing, let it own the UI.
     if (this._traceSeq !== seq + 1) return { data, best, multi, jumped, stale: true };
@@ -1128,7 +1170,9 @@ export class SourcePanel {
     // The row may belong to a file that is not the active tab: open it first so
     // both the v0.7 fallback modal and the v0.9 reveal operate on that file.
     if (file && file !== this.activeFile && this.resolveFile(file)) {
-      try { await this.showFile(file); } catch { /* ignore */ }
+      // noHist: the single history step for a row double-click is recorded by
+      // _traceDataFlow below (from = the row's source location → to = origin).
+      try { await this.showFile(file, { noHist: true }); } catch { /* ignore */ }
     }
     const inst = (opts && opts.instance)
       || (signalPath && signalPath.includes('.') ? signalPath.slice(0, signalPath.lastIndexOf('.')) : '')
@@ -2250,7 +2294,7 @@ export class SourcePanel {
   }
 
   /** Close the trace modal and reveal a source location (may switch tabs). */
-  async _jumpToLoc(file, line, col, endCol) {
+  async _jumpToLoc(file, line, col, endCol, opts = {}) {
     const path = this.instancePath || undefined;
     this.closeTraceModal({ restoreFocus: false });
     if (!file) return false;
@@ -2259,6 +2303,9 @@ export class SourcePanel {
       col: col == null || Number.isNaN(Number(col)) ? null : Number(col),
       endCol: endCol == null || Number.isNaN(Number(endCol)) ? null : Number(endCol),
       path,
+      // v0.31.0: the position we came FROM is the clicked token line (not the
+      // last highlighted line) → 「← 返回」 goes right back to it.
+      histFrom: opts.histFrom || null,
     });
     if (!ok) {
       this.onToast(`源码文件 ${file} 不在本次运行的源文件列表中`, 'warn', { timeout: 2800, key: 'src-jump' });
@@ -2407,11 +2454,23 @@ export class SourcePanel {
   }
 
   /** Switch to a file and render it. */
-  async showFile(file, { user = false } = {}) {
+  async showFile(file, { user = false, noHist = false } = {}) {
     file = this.resolveFile(file);
     if (!file) return false;
     // v0.7: switching to another file discards an in-progress edit (silently).
     if (this.editing) this.cancelEdit({ silent: true });
+    // v0.31.0: switching tabs is a navigation too → remember where we came from.
+    if (!noHist && this.active && this.active.file && !this.samePath(this.active.file, file)) {
+      this._histNavigate({
+        file, line: 1, col: null, endCol: null,
+        path: this.instanceByFile.get(file) || null,
+      }, {
+        file: this.active.file, line: this.active.line,
+        col: this.active.col == null ? null : this.active.col,
+        endCol: this.active.endCol == null ? null : this.active.endCol,
+        path: this.instancePath || null,
+      });
+    }
     // v0.6: opening on demand appends a tab (only opened files are tabbed).
     if (!this.openFiles.includes(file)) {
       this.openFiles.push(file);
@@ -2697,20 +2756,131 @@ export class SourcePanel {
     }
   }
 
+  /* ------------------------------------------------------------------------
+   * v0.31.0 — source navigation history (← 返回 / → 前进)
+   *
+   * VS Code-style "entries + cursor" array, completely independent of the
+   * browser history and of tab order.  Every jump that changes the visible
+   * position (signal trace, candidate card, module site, hierarchy instance,
+   * waveform row, tab switch) records the position we came FROM and the
+   * position we went TO; 「←」/「→」 walk that list via reveal() without
+   * recording again.  Entries carry the instance context (path) so the
+   * "来源实例" chip is restored too.
+   * ---------------------------------------------------------------------- */
+  _histKey(e) {
+    return [(e.file || '').replace(/\\/g, '/'), Number(e.line) || 0, e.col == null ? '' : Number(e.col), e.path || ''].join('|');
+  }
+
+  _histCur() {
+    return (this.hist && this.hist.entries[this.hist.cursor]) || null;
+  }
+
+  _histPush(e) {
+    if (!this.hist || !e || !e.file) return;
+    const key = this._histKey(e);
+    const cur = this._histCur();
+    if (cur && this._histKey(cur) === key) return;
+    this.hist.entries = this.hist.entries.slice(0, this.hist.cursor + 1);
+    this.hist.entries.push(e);
+    if (this.hist.entries.length > this.hist.max) {
+      this.hist.entries.shift();
+    }
+    this.hist.cursor = this.hist.entries.length - 1;
+    this._updateHistButtons();
+  }
+
+  /** Record a navigation: optional explicit `from` (e.g. the clicked token), then `to`. */
+  _histNavigate(to, from) {
+    if (!this.hist || !to || !to.file) return;
+    let cur = this._histCur();
+    let src = from || null;
+    if (!src && this.active && this.active.file) {
+      src = {
+        file: this.active.file, line: this.active.line,
+        col: this.active.col == null ? null : this.active.col,
+        endCol: this.active.endCol == null ? null : this.active.endCol,
+        path: this.instancePath || null,
+      };
+    }
+    if (src && src.file) {
+      // make the "from" the current entry (even when it was not recorded yet,
+      // e.g. the first jump right after boot, or the clicked token line)
+      const sk = this._histKey(src);
+      if (!cur || this._histKey(cur) !== sk) {
+        // an explicit `from` (clicked token) may differ from whatever was last
+        // recorded (e.g. the module header) → replace the top entry with it
+        if (from && cur && cur.file === from.file) {
+          this.hist.entries[this.hist.cursor] = { ...cur, ...src };
+        } else {
+          this.hist.entries = this.hist.entries.slice(0, this.hist.cursor + 1);
+          this.hist.entries.push(src);
+          if (this.hist.entries.length > this.hist.max) this.hist.entries.shift();
+          this.hist.cursor = this.hist.entries.length - 1;
+        }
+      }
+    }
+    this._histPush(to);
+    this._updateHistButtons();
+  }
+
+  async histGo(delta) {
+    if (!this.hist) return false;
+    const next = this.hist.cursor + delta;
+    if (next < 0 || next >= this.hist.entries.length) return false;
+    const e = this.hist.entries[next];
+    this.hist.cursor = next;
+    this._updateHistButtons();
+    if (this.editing) this.cancelEdit({ silent: true });
+    const ok = await this.reveal({
+      file: e.file, line: e.line, col: e.col == null ? null : e.col,
+      endCol: e.endCol == null ? null : e.endCol, path: e.path || undefined, noHist: true,
+    });
+    if (!ok) this.onToast?.(`无法返回到 ${e.file}:${e.line}（文件不在本次运行中）`, 'warn', { timeout: 2400, key: 'src-hist' });
+    return ok;
+  }
+
+  histBack() { return this.histGo(-1); }
+  histForward() { return this.histGo(1); }
+
+  _updateHistButtons() {
+    const h = this.hist || { entries: [], cursor: -1 };
+    const total = h.entries.length;
+    const cur = h.cursor + 1;
+    const set = (btn, enabled, dir) => {
+      if (!btn) return;
+      btn.disabled = !enabled;
+      btn.classList.toggle('is-disabled', !enabled);
+      const e = enabled ? h.entries[h.cursor + (dir === 'back' ? -1 : 1)] : null;
+      btn.title = enabled
+        ? `${dir === 'back' ? '返回上一位置' : '前进到下一位置'}（第 ${cur} / ${total} 步）${e ? ` → ${e.file}:${e.line}` : ''} · Alt+${dir === 'back' ? '←' : '→'}`
+        : `${dir === 'back' ? '返回上一位置' : '前进到下一位置'}（${total ? `第 ${cur} / ${total} 步` : '还没有跳转历史'}）`;
+      if (btn.setAttribute) btn.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+    };
+    set(this.backBtn, h.cursor > 0, 'back');
+    set(this.forwardBtn, h.cursor >= 0 && h.cursor < total - 1, 'forward');
+  }
+
   /**
    * Reveal a source location: switch tab, scroll the line into view, highlight
    * the whole line and flash the linked token.
-   * @param {{file:string,line:number,col?:number,end_col?:number,endCol?:number}} loc
+   * @param {{file:string,line:number,col?:number,end_col?:number,endCol?:number,noHist?:boolean}} loc
    */
   async reveal(loc) {
     if (!loc || !loc.file) return false;
     const file = this.resolveFile(loc.file);
     if (!file) return false;
     loc = { ...loc, file };
+    if (!loc.noHist) {
+      this._histNavigate({
+        file: loc.file, line: Number(loc.line) || 1,
+        col: loc.col ?? null, endCol: loc.endCol ?? loc.end_col ?? null,
+        path: loc.path || this.instanceByFile.get(loc.file) || null,
+      }, loc.histFrom || null);
+    }
     this.active = { file: loc.file, line: Number(loc.line) || 1, col: loc.col ?? null, endCol: loc.endCol ?? loc.end_col ?? null };
     // v0.6: remember the origin instance for this file (drag inference + chip).
     if (loc.path) this.instanceByFile.set(loc.file, loc.path);
-    await this.showFile(loc.file);
+    await this.showFile(loc.file, { noHist: true });
     this.instancePath = loc.path || this.instanceByFile.get(loc.file) || null;
     this._updateContext();
     await sleep(0);

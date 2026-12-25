@@ -294,6 +294,11 @@ export class Api {
     return this._request('/api/project/open', { method: 'POST', body: Object.assign({ path }, extra || {}), signal });
   }
 
+  /** v0.31.0: detach the loaded waveform (in-memory only) — then open another. */
+  waveClose(signal) {
+    return this._request('/api/wave/close', { method: 'POST', body: {}, signal });
+  }
+
   getProjects(signal) {
     return this._request('/api/projects', { signal });
   }

@@ -291,7 +291,7 @@ def main() -> int:
     try:
         h = wait_health(PORT_COUNTER)
         base = "http://127.0.0.1:%d/" % PORT_COUNTER
-        check("A01 viewer (counter) starts with v0.29.0+", h and h.get("version") in ("0.29.0", "0.30.0"), h)
+        check("A01 viewer (counter) starts with v0.29.0+", h and h.get("version") in ("0.29.0", "0.30.0", "0.31.0"), h)
         # --- /api/boot contract ---
         d0, dt0 = http_json(base + "api/boot")
         check("A02 GET /api/boot answers immediately (<2s, non-blocking) with stage/progress/text/done",
@@ -327,7 +327,7 @@ def main() -> int:
         check("A05 boot overlay DOM exists (percent bar + 4 stage bars) and is hidden once the app is ready",
               ov is not None and ov["hidden"] is True and ov["bar"] is True and ov["stages"] == 4, ov)
         ver = page.evaluate("() => (document.getElementById('app-version') || {}).textContent")
-        check("A06 UI shows v0.29.0+", ver in ("v0.29.0", "v0.30.0"), ver)
+        check("A06 UI shows v0.29.0+", ver in ("v0.29.0", "v0.30.0", "v0.31.0"), ver)
 
         # --- cursor A at wave start on open, and after reload even if it was moved ---
         st0 = page.evaluate("() => { const w = window.__wavebridge.app.wave; return { cursor: w.cursor, cursor2: w.cursor2, start: w.wave.start, end: w.wave.end }; }")
