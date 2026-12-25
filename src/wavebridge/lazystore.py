@@ -1,0 +1,678 @@
+"""Lazy on-demand VCD store for very large files (v0.28.0).
+
+A 13.6 GB VCD used to take ~65 minutes to open: the first open had to stream
+the whole file through the pure-Python sidecar builder (``wavestore._build_store``)
+before ``/api/session`` could answer.  This module flips that around:
+
+* **open is O(header)** — only ``$scope`` / ``$var`` / ``$timescale`` are read
+  (a few hundred ms even for 23k signals); the waveform samples are NOT read
+  and no ``.wbw`` is built.  The signal list, hierarchy, and the time range are
+  available immediately.  ``end_time`` comes from a tiny tail scan for the last
+  ``#<tick>`` marker.
+* **signal data is extracted on demand** — the first time a signal is needed
+  (``slice`` / ``value_at`` / ``count_in`` / ``iter_series``), the VCD is
+  memory-mapped and scanned for the lines ending in that signal's VCD id
+  (``bytes.find`` — a few seconds for a 13.6 GB file).  The timestamps are
+  looked up through a lazily built, persisted timestamp index (``*.ts``).
+* **extracted series are cached** — in memory (LRU, ``WAVEBRIDGE_LAZY_CACHE_MB``)
+  and on disk next to the wavestore cache (``<wbw>.lazy/sig-*.bin``), so the
+  second access is instant and survives restarts.  A signal that is never
+  looked at costs nothing.
+
+The interface mirrors :class:`wavebridge.wavestore.WaveStore` so
+:meth:`wavebridge.wave.WaveData.from_store` and the HTTP/MCP layers work
+unchanged (``storage="disk"`` → the viewer runs in windowed mode).
+
+Environment:
+
+* ``WAVEBRIDGE_LAZY_VCD=0`` — disable lazy mode (always build the ``.wbw``).
+* ``WAVEBRIDGE_LAZY_VCD_MIN`` — size threshold in bytes (default 512 MB).
+* ``WAVEBRIDGE_LAZY_CACHE_MB`` — in-memory decoded-series budget (default 192).
+"""
+
+from __future__ import annotations
+
+import bisect
+import hashlib
+import json
+import mmap
+import os
+import shutil
+import struct
+import threading
+import time
+from array import array
+from collections import OrderedDict
+from typing import Dict, Iterator, List, Optional, Tuple
+
+from .vcd import Timescale, VcdError, _normalize_vector, _parse_timescale
+
+LAZY_ENV = "WAVEBRIDGE_LAZY_VCD"
+LAZY_MIN_ENV = "WAVEBRIDGE_LAZY_VCD_MIN"
+LAZY_CACHE_MB_ENV = "WAVEBRIDGE_LAZY_CACHE_MB"
+LAZY_MIN_DEFAULT = 512 * 1024 * 1024
+DEFAULT_LAZY_CACHE_MB = 192.0
+
+_TS_MAGIC = b"WBTS1\n"
+_SIG_MAGIC = b"WBSIG2\n"   # v2: consecutive duplicates dropped like WaveStore.emit
+
+
+class LazyStoreError(VcdError):
+    """Raised when the lazy VCD reader cannot read the file."""
+
+
+# --------------------------------------------------------------------------- #
+# thresholds / small helpers
+# --------------------------------------------------------------------------- #
+
+def lazy_enabled(size: int) -> bool:
+    """True when a VCD of ``size`` bytes should be opened lazily."""
+    val = (os.environ.get(LAZY_ENV) or "1").strip().lower()
+    if val in ("0", "false", "no", "off", "never"):
+        return False
+    try:
+        thr = int(os.environ.get(LAZY_MIN_ENV) or LAZY_MIN_DEFAULT)
+    except ValueError:
+        thr = LAZY_MIN_DEFAULT
+    return size >= max(1, thr)
+
+
+def _cache_budget_bytes() -> int:
+    try:
+        mb = float(os.environ.get(LAZY_CACHE_MB_ENV, DEFAULT_LAZY_CACHE_MB))
+    except ValueError:
+        mb = DEFAULT_LAZY_CACHE_MB
+    return int(max(8.0, mb) * 1024 * 1024)
+
+
+def _sig_cache_name(vcd_id: str) -> str:
+    h = hashlib.sha1(vcd_id.encode("utf-8", "replace")).hexdigest()[:20]
+    return "sig-%s.bin" % h
+
+
+_VALID_BITS = frozenset(b"01xzXZ_")
+
+
+def _norm_value(raw: bytes, width: int) -> str:
+    """Fast path of :func:`wavebridge.vcd._normalize_vector` for extracted tokens."""
+    if width == 1 and len(raw) == 1:
+        c = raw[0]
+        if c == 48:      # '0'
+            return "0"
+        if c == 49:      # '1'
+            return "1"
+        if c in (120, 88):   # x / X
+            return "x"
+        if c in (122, 90):   # z / Z
+            return "z"
+        return "x"
+    if len(raw) == width:
+        # common case: already the exact width and only bit chars
+        if not (set(raw) - _VALID_BITS):
+            s = raw.decode("ascii").lower()
+            return s.replace("_", "")
+    return _normalize_vector(raw.decode("ascii", "replace"), width)
+
+
+# --------------------------------------------------------------------------- #
+# header parsing (shared token walker from wavestore)
+# --------------------------------------------------------------------------- #
+
+def _parse_header(path: str):
+    """Read only the VCD header (declarations + timescale).  ~0.1 s for 23k vars."""
+    from .wavestore import _read_header
+
+    with open(path, "r", encoding="utf-8", errors="replace") as fh:
+        vars_raw, timescale, date, version, header_done = _read_header(fh)
+    return vars_raw, timescale, date, version, header_done
+
+
+def _tail_end_time(mm, size: int) -> int:
+    """Last ``#<tick>`` in the file — a few ms from the tail (no full scan)."""
+    tail = 8 * 1024 * 1024
+    start = max(0, size - tail)
+    chunk = mm[start:size]
+    k = chunk.rfind(b"\n#")
+    while k >= 0:
+        e = chunk.find(b"\n", k + 2)
+        raw = chunk[k + 2:e if e >= 0 else len(chunk)].strip()
+        try:
+            return int(raw)
+        except ValueError:
+            k = chunk.rfind(b"\n#", 0, k)
+    # unusual: no newline before '#' in the tail → walk the whole file
+    pos = size
+    while pos > 0:
+        pos = max(0, pos - tail)
+        chunk = mm[pos:pos + tail]
+        k = chunk.rfind(b"\n#")
+        if k >= 0:
+            e = chunk.find(b"\n", k + 2)
+            try:
+                return int(chunk[k + 2:e if e >= 0 else len(chunk)].strip())
+            except ValueError:
+                return 0
+        if pos == 0:
+            break
+    return 0
+
+
+# --------------------------------------------------------------------------- #
+# LazyVcdStore
+# --------------------------------------------------------------------------- #
+
+class LazyVcdStore:
+    """Header-only open + on-demand per-signal extraction from a big VCD."""
+
+    lazy = True
+    version = 0
+
+    def __init__(self, vcd_path: str, sidecar_path: Optional[str] = None, cache_dir: Optional[str] = None):
+        self.path = os.path.abspath(vcd_path)
+        self._sidecar = sidecar_path  # store_path_for(vcd) — hash of abs path + size + mtime
+        try:
+            st = os.stat(self.path)
+        except OSError as exc:  # pragma: no cover - guarded by caller
+            raise LazyStoreError(f"VCD 文件不存在: {self.path}") from exc
+        self._size = st.st_size
+        self._mtime = int(st.st_mtime)
+        self._fh = open(self.path, "rb")
+        self._mm = mmap.mmap(self._fh.fileno(), 0, access=mmap.ACCESS_READ)
+        self._lock = threading.RLock()
+        t0 = time.time()
+        vars_raw, timescale, date, version, header_done = _parse_header(self.path)
+        if not header_done:
+            self.close()
+            raise LazyStoreError("VCD 缺少 $enddefinitions；文件可能损坏或不是 VCD。")
+        self._vars = vars_raw
+        self._width: Dict[str, int] = {}
+        for v in vars_raw:
+            self._width.setdefault(v["vcd_id"], v["width"])
+        self._eol = b"\r\n" if self._detect_crlf() else b"\n"
+        end_time = _tail_end_time(self._mm, self._size)
+        self.header = {
+            "version": 0,
+            "lazy": True,
+            "vcd_path": self.path,
+            "vcd_size": self._size,
+            "vcd_mtime": self._mtime,
+            "timescale": timescale.to_dict(),
+            "end_time": end_time,
+            "date": date,
+            "version_text": version,
+            "build_seconds": None,
+            "total_changes": 0,
+            "vars": vars_raw,
+            "signals": [],
+        }
+        # timestamp index (offsets + ticks), built lazily and persisted
+        self._ts_offs: Optional[array] = None
+        self._ts_vals: Optional[array] = None
+        # decoded series cache: vcd_id -> (array('q') ticks, list[str] values)
+        self._series: "OrderedDict[str, tuple]" = OrderedDict()
+        self._series_bytes = 0
+        self._id_locks: Dict[str, threading.Lock] = {}
+        self._budget = _cache_budget_bytes()
+        self._lazydir = self._lazy_dir(sidecar_path, cache_dir)
+        self._disk_known: Dict[str, str] = {}
+        self._loaded = 0
+        self.stats = {"extracts": 0, "extract_seconds": 0.0, "disk_hits": 0, "memory_hits": 0, "slices": 0}
+        self.last_window: Optional[dict] = None
+        self.hits = 0
+        self.misses = 0
+        self.decoded_events = 0
+        self.open_seconds = round(time.time() - t0, 3)
+
+    # ---- setup helpers ----------------------------------------------------
+    def _detect_crlf(self) -> bool:
+        head = self._mm[: min(self._size, 65536)]
+        return b"\r\n" in head
+
+    def _lazy_dir(self, sidecar_path: Optional[str], cache_dir: Optional[str]) -> str:
+        base = sidecar_path
+        if not base:
+            from .wavestore import store_path_for
+
+            base = store_path_for(self.path)
+        if cache_dir:
+            base = os.path.join(cache_dir, os.path.basename(base))
+        return os.path.splitext(base)[0] + ".lazy"
+
+    def _ts_path(self) -> str:
+        return os.path.join(self._lazydir, "ts.bin")
+
+    # ---- metadata (WaveStore-compatible surface) --------------------------
+    @property
+    def total_changes(self) -> int:
+        return 0          # unknown until every signal is extracted
+
+    @property
+    def end_time(self) -> int:
+        return int(self.header.get("end_time") or 0)
+
+    @property
+    def build_seconds(self) -> Optional[float]:
+        return None
+
+    def timescale(self) -> Timescale:
+        ts = self.header.get("timescale") or {}
+        return Timescale(int(ts.get("value") or 1), str(ts.get("unit") or "ns"))
+
+    def info(self) -> dict:
+        return {
+            "path": self.path,
+            "bytes": self._size,
+            "vcd_bytes": self._size,
+            "total_changes": 0,
+            "build_seconds": None,
+            "signals": len(self._width),
+            "lazy": True,
+            "mode": "lazy",
+            "open_seconds": self.open_seconds,
+            "extracted_signals": self.stats["extracts"],
+            "extract_seconds": round(self.stats["extract_seconds"], 2),
+        }
+
+    def cache_info(self) -> dict:
+        with self._lock:
+            return {
+                "entries": len(self._series), "bytes": self._series_bytes, "budget_bytes": self._budget,
+                "hits": self.hits, "misses": self.misses, "slices": self.stats["slices"],
+                "decoded_events": self.decoded_events, "last_window": self.last_window,
+                "lazy": True, "extracts": self.stats["extracts"],
+                "extract_seconds": round(self.stats["extract_seconds"], 2),
+                "disk_hits": self.stats["disk_hits"],
+            }
+
+    def clear_cache(self) -> None:
+        with self._lock:
+            self._series.clear()
+            self._series_bytes = 0
+
+    def close(self) -> None:
+        try:
+            self._mm.close()
+        except Exception:
+            pass
+        try:
+            self._fh.close()
+        except Exception:
+            pass
+
+    # ---- timestamp index ---------------------------------------------------
+    def _ts_index(self) -> Tuple[array, array]:
+        """(offsets of '#' line starts, tick values) — built once, persisted."""
+        if self._ts_offs is not None and self._ts_vals is not None:
+            return self._ts_offs, self._ts_vals
+        with self._lock:
+            if self._ts_offs is not None:
+                return self._ts_offs, self._ts_vals
+            offs = vals = None
+            p = self._ts_path()
+            try:
+                if os.path.isfile(p):
+                    with open(p, "rb") as fh:
+                        if fh.read(len(_TS_MAGIC)) == _TS_MAGIC:
+                            cnt = struct.unpack("<Q", fh.read(8))[0]
+                            o = array("Q"); o.frombytes(fh.read(cnt * 8))
+                            v = array("q"); v.frombytes(fh.read(cnt * 8))
+                            if len(o) == cnt and len(v) == cnt:
+                                offs, vals = o, v
+            except Exception:
+                offs = vals = None
+            if offs is None:
+                offs, vals = self._build_ts_index()
+                try:
+                    os.makedirs(self._lazydir, exist_ok=True)
+                    tmp = p + ".tmp"
+                    with open(tmp, "wb") as fh:
+                        fh.write(_TS_MAGIC)
+                        fh.write(struct.pack("<Q", len(offs)))
+                        fh.write(offs.tobytes())
+                        fh.write(vals.tobytes())
+                    os.replace(tmp, p)
+                except OSError:
+                    pass
+            self._ts_offs, self._ts_vals = offs, vals
+            return offs, vals
+
+    def _build_ts_index(self) -> Tuple[array, array]:
+        mm = self._mm
+        size = self._size
+        offs = array("Q")
+        vals = array("q")
+        find = mm.find
+        pos = 0
+        while True:
+            k = find(b"\n#", pos)
+            if k < 0:
+                break
+            e = find(b"\n", k + 2)
+            if e < 0:
+                e = size
+            raw = mm[k + 2:e]
+            if raw.endswith(b"\r"):
+                raw = raw[:-1]
+            try:
+                t = int(raw)
+            except ValueError:
+                pos = k + 2
+                continue
+            offs.append(k + 1)
+            vals.append(t)
+            pos = e
+        return offs, vals
+
+    # ---- extraction --------------------------------------------------------
+    def _disk_path(self, vcd_id: str) -> str:
+        return os.path.join(self._lazydir, _sig_cache_name(vcd_id))
+
+    def _load_series(self, vcd_id: str):
+        """Return (ticks, values) for a raw VCD id — memory → disk → scan."""
+        with self._lock:
+            rec = self._series.get(vcd_id)
+            if rec is not None:
+                self._series.move_to_end(vcd_id)
+                self.stats["memory_hits"] += 1
+                return rec
+            ilock = self._id_locks.get(vcd_id)
+            if ilock is None:
+                ilock = self._id_locks[vcd_id] = threading.Lock()
+        with ilock:                                   # single-flight per signal
+            with self._lock:
+                rec = self._series.get(vcd_id)
+                if rec is not None:
+                    self._series.move_to_end(vcd_id)
+                    self.stats["memory_hits"] += 1
+                    return rec
+            width = self._width.get(vcd_id)
+            if width is None:
+                return array("q"), []
+            p = self._disk_path(vcd_id)
+            rec = None
+            try:
+                if os.path.isfile(p):
+                    rec = self._read_sig_cache(p, width)
+                    if rec is not None:
+                        with self._lock:
+                            self.stats["disk_hits"] += 1
+            except Exception:
+                rec = None
+            if rec is None:
+                t = time.time()
+                rec = self._scan_signal(vcd_id, width)
+                dt = time.time() - t
+                with self._lock:
+                    self.stats["extracts"] += 1
+                    self.stats["extract_seconds"] += dt
+                self._write_sig_cache(p, rec[0], rec[1], width)
+            with self._lock:
+                cur = self._series.get(vcd_id)
+                if cur is not None:
+                    return cur
+                self._series[vcd_id] = rec
+                self._series_bytes += self._rec_bytes(rec)
+                while self._series_bytes > self._budget and len(self._series) > 1:
+                    _k, old = self._series.popitem(last=False)
+                    self._series_bytes -= self._rec_bytes(old)
+                return rec
+
+    @staticmethod
+    def _rec_bytes(rec) -> int:
+        ticks, vals = rec
+        return len(ticks) * 8 + sum(8 + len(v) + 8 for v in vals)
+
+    def _scan_signal(self, vcd_id: str, width: int) -> Tuple[array, List[str]]:
+        """Scan the mmap'd VCD for every line carrying ``vcd_id``."""
+        mm = self._mm
+        size = self._size
+        pat = vcd_id.encode("utf-8", "replace") + self._eol
+        patlen = len(pat)
+        find = mm.find
+        rfind = mm.rfind
+        offs, vals = self._ts_index()
+        nts = len(offs)
+        ticks = array("q")
+        values: List[str] = []
+        norm = _norm_value
+        # timestamp cursor: matches arrive in increasing line order → O(1) amortized
+        kk = -1
+        pos = 0
+        last: Optional[str] = None
+        while True:
+            i = find(pat, pos)
+            if i < 0:
+                break
+            pos = i + patlen
+            j = i - 1
+            if j < 0:
+                continue
+            c = mm[j]
+            if c == 32:                                   # "value id"
+                ls = rfind(b"\n", 0, j) + 1
+                raw = mm[ls + 1:j]
+                if not raw:
+                    continue
+            elif c in (48, 49, 120, 122, 88, 90):         # scalar "0id" / "1id" / ...
+                if j > 0 and mm[j - 1] not in (10, 13):
+                    continue
+                ls = j
+                raw = mm[j:j + 1]
+            else:
+                continue
+            while kk + 1 < nts and offs[kk + 1] <= ls:
+                kk += 1
+            v = norm(raw, width)
+            if v == last:
+                continue          # same as WaveStore.emit: only real value changes are stored
+            last = v
+            ticks.append(vals[kk] if kk >= 0 else 0)
+            values.append(v)
+        return ticks, values
+
+    # ---- per-signal disk cache --------------------------------------------
+    def _write_sig_cache(self, path: str, ticks: array, values: List[str], width: int) -> None:
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            tmp = path + ".tmp"
+            with open(tmp, "wb") as fh:
+                fh.write(_SIG_MAGIC)
+                fh.write(struct.pack("<IQ", width, len(ticks)))
+                fh.write(ticks.tobytes())
+                for v in values:
+                    b = v.encode("ascii", "replace")
+                    if len(b) < width:
+                        b = b + b"0" * (width - len(b))
+                    elif len(b) > width:
+                        b = b[-width:]
+                    fh.write(b)
+            os.replace(tmp, path)
+        except OSError:
+            try:
+                if os.path.exists(path + ".tmp"):
+                    os.remove(path + ".tmp")
+            except OSError:
+                pass
+
+    def _read_sig_cache(self, path: str, width: int):
+        with open(path, "rb") as fh:
+            if fh.read(len(_SIG_MAGIC)) != _SIG_MAGIC:
+                return None
+            w, cnt = struct.unpack("<IQ", fh.read(12))
+            if w != width:
+                return None
+            ticks = array("q")
+            ticks.frombytes(fh.read(cnt * 8))
+            if len(ticks) != cnt:
+                return None
+            blob = fh.read()
+        if len(blob) < cnt * width:
+            return None
+        values = [blob[i * width:(i + 1) * width].decode("ascii", "replace") for i in range(cnt)]
+        return ticks, values
+
+    # ---- record access (WaveStore-compatible) -----------------------------
+    def count(self, sid: str) -> int:
+        if sid not in self._width:
+            return 0
+        ticks, _ = self._load_series(sid)
+        return len(ticks)
+
+    def value_at(self, sid: str, t: int) -> str:
+        if sid not in self._width:
+            return "x"
+        width = self._width[sid]
+        if t < 0:
+            return "x" * width
+        ticks, vals = self._load_series(sid)
+        if not ticks:
+            return "x" * width
+        i = bisect.bisect_right(ticks, t) - 1
+        if i < 0:
+            i = 0
+        return vals[i]
+
+    def slice(self, sid: str, start: int, end: int, max_points: int = 0) -> Tuple[List[list], int, bool]:
+        """Changes in ``[start, end]`` with the carried-in value first (see WaveStore.slice)."""
+        width = self._width.get(sid)
+        if width is None:
+            return [[max(0, start), "x"]], 0, False
+        if start < 0:
+            start = 0
+        ticks, vals = self._load_series(sid)
+        n = len(ticks)
+        if n == 0:
+            return [[start, "x" * width]], 0, False
+        with self._lock:
+            self.stats["slices"] += 1
+        i1 = bisect.bisect_right(ticks, end)
+        if i1 <= 0:
+            self.last_window = {"id": sid, "start": start, "end": end, "events": 1, "raw": 0, "decimated": False, "cached": False}
+            return [[start, "x" * width]], 0, False
+        i0 = bisect.bisect_right(ticks, start) - 1
+        if i0 < 0:
+            i0 = 0
+        raw = i1 - i0
+        if max_points and raw > max_points:
+            bucket = (raw + max_points - 1) // max_points
+            ev = []
+            a = i0
+            while a < i1:
+                b = min(a + bucket, i1)
+                v_first = vals[a]
+                ev.append([ticks[a], v_first])
+                if b - 1 > a:
+                    v_last = vals[b - 1]
+                    if v_last != v_first:
+                        ev.append([ticks[b - 1], v_last])
+                a = b
+            dec = True
+        else:
+            ev = [[ticks[i], vals[i]] for i in range(i0, i1)]
+            dec = False
+        self.decoded_events += len(ev)
+        self.last_window = {"id": sid, "start": start, "end": end, "events": len(ev), "raw": raw,
+                            "decimated": dec, "cached": False}
+        return ev, raw, dec
+
+    def iter_series(self, sid: str) -> Iterator[Tuple[int, str]]:
+        if sid not in self._width:
+            return
+        ticks, vals = self._load_series(sid)
+        for i in range(len(ticks)):
+            yield ticks[i], vals[i]
+
+    def count_in(self, sid: str, start: int, end: int) -> int:
+        if sid not in self._width:
+            return 0
+        ticks, _ = self._load_series(sid)
+        if not ticks:
+            return 0
+        i0 = bisect.bisect_left(ticks, start)
+        i1 = bisect.bisect_right(ticks, end)
+        return max(0, i1 - i0)
+
+    def series_counts(self, start: int, end: int) -> Dict[str, int]:
+        """Only the already-extracted signals (a full scan of 23k signals is never worth it)."""
+        out = {}
+        for sid in list(self._series.keys()):
+            out[sid] = self.count_in(sid, start, end)
+        return out
+
+
+# --------------------------------------------------------------------------- #
+# instance cache (mirrors wavestore._instances / open_or_build)
+# --------------------------------------------------------------------------- #
+
+_lazy_lock = threading.Lock()
+_lazy_instances: Dict[str, LazyVcdStore] = {}
+
+
+def open_lazy(vcd_path: str, sidecar_path: Optional[str] = None, cache_dir: Optional[str] = None) -> LazyVcdStore:
+    """Return the shared :class:`LazyVcdStore` for a VCD (created on first use)."""
+    from .wavestore import store_path_for
+
+    ap = os.path.abspath(vcd_path)
+    key = sidecar_path or store_path_for(ap)
+    if cache_dir:
+        key = os.path.join(cache_dir, os.path.basename(key))
+    with _lazy_lock:
+        inst = _lazy_instances.get(key)
+        if inst is not None:
+            try:
+                st = os.stat(ap)
+                if inst._size == st.st_size and inst._mtime == int(st.st_mtime):
+                    return inst
+            except OSError:
+                pass
+            try:
+                inst.close()
+            except Exception:
+                pass
+            _lazy_instances.pop(key, None)
+        inst = LazyVcdStore(ap, sidecar_path=key)
+        _cleanup_stale_build(key)
+        _lazy_instances[key] = inst
+        return inst
+
+
+def _cleanup_stale_build(sidecar_path: str) -> None:
+    """Remove a leftover ``<sidecar>.build`` dir from an interrupted classic build.
+
+    Lazy mode never builds the ``.wbw`` sidecar, so a stale build directory (the
+    13.6 GB CoreMark build once left a 6.4 GB ``spool.bin`` behind) is garbage.
+    Only removed when nothing touched it for 5 minutes (an active build keeps
+    writing its spool file).
+    """
+    d = sidecar_path + ".build"
+    try:
+        if not os.path.isdir(d):
+            return
+        newest = os.path.getmtime(d)
+        for root, _dirs, files in os.walk(d):
+            for f in files:
+                try:
+                    newest = max(newest, os.path.getmtime(os.path.join(root, f)))
+                except OSError:
+                    pass
+        if time.time() - newest > 300:
+            shutil.rmtree(d, ignore_errors=True)
+    except OSError:
+        pass
+
+
+def reset_lazy_cache() -> None:
+    """Close + forget all lazy stores (tests / reload)."""
+    with _lazy_lock:
+        for s in _lazy_instances.values():
+            try:
+                s.close()
+            except Exception:
+                pass
+        _lazy_instances.clear()
+
+
+def lazy_info() -> List[dict]:
+    """Diagnostics for currently open lazy stores."""
+    with _lazy_lock:
+        return [dict(s.info(), cache=s.cache_info()) for s in _lazy_instances.values()]

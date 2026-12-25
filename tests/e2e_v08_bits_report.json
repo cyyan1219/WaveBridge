@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 17:41:25",
-  "elapsed_s": 79.4,
+  "generated_at": "2026-12-25 21:21:34",
+  "elapsed_s": 79.1,
   "total": 128,
   "passed": 128,
   "failed": 0,
@@ -78,7 +78,7 @@
     {
       "name": "B09 expand toast: 已展开 tb.dut.q 为 8 位",
       "ok": true,
-      "detail": "已添加 tb.en  [1 bit] | 已展开 tb.dut.q 为 8 位"
+      "detail": "已展开 tb.dut.q 为 8 位"
     },
     {
       "name": "C01 t=95000 q=8'h08 → q[3]=1 (is-high), q[7]=q[4]=q[2]=q[1]=q[0]=0",
@@ -273,7 +273,7 @@
     {
       "name": "G04 screenshot 52-bits-logic.png written (logic dialog with bit inputs, q_3 alias, formula q_3 & en)",
       "ok": true,
-      "detail": "154055"
+      "detail": "154108"
     },
     {
       "name": "G05 apply → derived row expr:1 'ƒ q_3 & en' (1 bit, inputs q_3→tb.dut.q[3], en→tb.en), rows 11; not a bit row / no toggle; src null",
@@ -353,7 +353,7 @@
     {
       "name": "H07 screenshot 51-bits-expanded.png written (q expanded 8 bits, q[3] +25000 ps offset badge, hidden q[7], en + 2 derived rows)",
       "ok": true,
-      "detail": "131171"
+      "detail": "131226"
     },
     {
       "name": "I01 right-click q[0] → 搜索数值…: title 在 q[0] 中搜索数值, sub 'tb.dut.q[0] · 1 bit', prefill '0' at cursor 95000",
@@ -623,7 +623,7 @@
     {
       "name": "M19 screenshot 53-bits-xz.png written: meta_bus expanded 4 bits, t=130000 values 1 / x / 0 / x, 3 .is-unknown pills (parent 1x0x + bits [2] and [0]); view 90000–180000",
       "ok": true,
-      "detail": "(89712, ['1', 'x', '0', 'x'])"
+      "detail": "(89770, ['1', 'x', '0', 'x'])"
     },
     {
       "name": "N01 counter page: no pageerror",
@@ -643,7 +643,7 @@
     {
       "name": "N04 screenshots 51–53 written to docs/screenshots, 1600×960 viewport captures, non-trivial size",
       "ok": true,
-      "detail": "[('51-bits-expanded.png', True, 131171, (1600, 960)), ('52-bits-logic.png', True, 154055, (1600, 960)), ('53-bits-xz.png', True, 89712, (1600, 960))]"
+      "detail": "[('51-bits-expanded.png', True, 131226, (1600, 960)), ('52-bits-logic.png', True, 154108, (1600, 960)), ('53-bits-xz.png', True, 89770, (1600, 960))]"
     }
   ],
   "console_errors": [],

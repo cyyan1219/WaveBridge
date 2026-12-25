@@ -98,6 +98,17 @@ class WaveData:
         want_disk = prefer in ("1", "always", "disk", "on", "true", "yes") or (
             prefer in ("auto", "", "default") and size >= _disk_threshold()
         )
+        # v0.28.0: a very large VCD opens lazily (header only) even though it is
+        # below the classic 24 MB store threshold — hmm, that only happens when
+        # WAVEBRIDGE_LAZY_VCD_MIN was lowered (tests) or the file is ≥512 MB.
+        if not want_disk and size > 0:
+            try:
+                from .lazystore import lazy_enabled
+
+                if lazy_enabled(size):
+                    want_disk = True
+            except Exception:
+                pass
         if want_disk and size > 0:
             try:
                 from .wavestore import open_or_build
@@ -106,6 +117,11 @@ class WaveData:
                 return cls.from_store(store, src_map=src_map)
             except Exception:
                 if prefer not in ("auto", "", "default"):
+                    raise
+                # v0.28.0: never fall back to the in-memory parser for a huge file —
+                # loading 13 GB into Python lists would exhaust memory instead of
+                # reporting the real error.
+                if size >= 64 * 1024 * 1024:
                     raise
                 # fall back to the in-memory parser (e.g. real/string values)
         parsed: ParsedVcd = parse_vcd(path, max_changes=max_changes)
@@ -474,6 +490,13 @@ class WaveData:
 
     def changed_signals(self, start: int, end: int, limit: int = 300) -> List[dict]:
         """Signals that transitioned inside the window (compact activity list)."""
+        if self.store is not None and getattr(self.store, "lazy", False):
+            # v0.28.0: lazy store — samples are extracted per signal on demand, so
+            # scanning all 20k+ signals here would extract the whole file.
+            raise VcdError(
+                "按需读取模式（大 VCD）不支持全信号活动统计：请先用 `wavebridge signals` 或 "
+                "/api/signals 选择信号，再单独查询 value/stats/edges。"
+            )
         res = []
         for s in self.signals:
             ev = self.values_in_window(s.id, start, end)
@@ -499,6 +522,9 @@ class WaveData:
         }
         if self.store is not None:
             info["store"] = self.store.info()
+            if getattr(self.store, "lazy", False):
+                # v0.28.0: header-only open — samples are extracted per signal on demand
+                info["lazy"] = True
         return info
 
     def store_stats(self) -> dict:

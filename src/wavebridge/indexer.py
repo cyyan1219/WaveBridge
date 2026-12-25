@@ -235,7 +235,12 @@ class SourceIndex:
         self._scope_by_last: Dict[str, List[str]] = {}
         self._target_cache: Dict[Tuple[str, str], List[str]] = {}
         self._signal_paths: set = set()
+        # v0.28.0: O(1) signal lookup by id — the old ``next(s for s in self.signals…)``
+        # scan was O(signals) per declaration and made a 22,891-signal full-VCD
+        # project take ~27 s to index (vs ~12 s with 804 signals).
+        self._sig_by_id: Dict[str, SignalInfo] = {}
         for s in self.signals:
+            self._sig_by_id.setdefault(s.id, s)
             self._by_scope_name.setdefault((s.scope, s.name), []).append(s)
             if s.scope and s.scope not in self._scopes:
                 self._scopes.append(s.scope)
@@ -504,7 +509,7 @@ class SourceIndex:
                 tok["module"] = inst["module"]
                 decl = {"file": f, "line": d["line"], "col": d["col"], "end_col": d["col"] + len(d["name"]), "name": d["name"], "kind": d["kind"]}
                 for tid in targets:
-                    sig = next((s for s in self.signals if s.id == tid), None)
+                    sig = self._sig_by_id.get(tid)
                     if sig and sig.path not in self.src_map:
                         self.src_map[sig.path] = {"file": f, "line": d["line"], "col": d["col"], "end_col": d["col"] + len(d["name"])}
 
@@ -849,7 +854,7 @@ class SourceIndex:
                         if ip not in tok["instances"]:
                             tok["instances"].append(ip)
                     for tid in tok["targets"]:
-                        sig = next((s for s in self.signals if s.id == tid), None)
+                        sig = self._sig_by_id.get(tid)
                         if sig and sig.path not in self.src_map:
                             self.src_map[sig.path] = {"file": f, "line": line, "col": col, "end_col": col + len(nm)}
             # 4) reference tokens

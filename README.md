@@ -29,6 +29,7 @@ WaveBridge 把「写 RTL → 编译仿真 → 看波形 → 回到源码」串�
 - **波形查看**：**VCD**（含 `.vcd.gz/.bz2/.xz` 压缩包，原生解析）以及通过外部工具转换后读取的 **FST**（`fst2vcd`）、**GHW**（`ghw2vcd`）、**FSDB**（Verdi `fsdb2vcd`）、**VPD**（VCS `vpd2vcd`）、**WLF**（Questa/ModelSim `wlf2vcd`）、**SHM**（Xcelium `simvisdbutil`）、**VWDB**（`vwdb2vcd`）；`wavebridge doctor` 会列出每种格式的转换工具是否可用。多层次信号树、信号搜索、
   按位展开、模拟波形（折线 / 阶梯 / 点阵 / 柱状）、时间偏移、逻辑运算派生波形、数值搜索、
   游标 A/B、缩放平移（工具栏 **← / →** 每次平移当前视图的 30%，到波形首尾自动停住并禁用）、大波形磁盘索引（>24 MB 自动启用）。
+  **超大 VCD 按需读取**（v0.28.0）：≥512 MB 且还没有 `.wbw` 索引的 VCD，打开时只读 header（秒开：信号表、层次树、时间范围立刻可用），不再先花几十分钟预建索引；某个信号第一次显示时才扫描 VCD 提取**它自己**的变化（13.6 GB / 22,891 信号实测约数秒～二十几秒），并缓存到 `~/.wavebridge/cache/wavestore/<名称>-<hash>.lazy/`（内存 LRU + 磁盘，下次秒开）。`WAVEBRIDGE_LAZY_VCD=0` 回退到预建 `.wbw`，`WAVEBRIDGE_LAZY_VCD_MIN` 调整阈值（字节）。
 - **源码联动**：设计层级树（实例 / 模块徽标 → 打开源码；可设为 top；列出源码里但不在 top 内的「仅源码」模块；右键层级实例可「复制路径 / 复制源码路径」）、
   源代码高亮 / 编辑 / 保存、信号 token 拖到波形、双击 token 追踪赋值来源（信号追踪）、波形行 ↔ 声明互跳；
   **双击源码里实例化的 module 名**（如 `counter #(...) dut (` 的 `counter`）跳到该 module 的 `module ...` 定义。
@@ -200,7 +201,7 @@ python -m pytest tests/test_core.py tests/test_v15_simulators.py tests/test_v16_
 - FSDB / VPD / WLF / SHM / VWDB 不原生解析：需要本机对应的厂商转换工具（`fsdb2vcd` / `vpd2vcd` / `wlf2vcd` / `simvisdbutil` / `vwdb2vcd`，均作为外部进程调用，`VERDI_HOME`/`VCS_HOME`/`QUESTA_HOME`/`XCELIUM_HOME` 或 `WAVEBRIDGE_<TOOL>` / `<TOOL>_BIN` 可指定路径），转换后的 VCD 会缓存到源文件旁；没有工具时会给出明确的缺失提示。`.wdb`（Vivado XSim）没有厂商 VCD 导出工具，目前不支持直接读取。
 - Verilator + UVM 需要用户自备 `UVM_HOME`（如 chipsalliance/uvm-verilator），环境布置见项目文档与 `examples/uvm_hello/README.md`。
 - Linux / WSL 下用浏览器 + `wavebridge view`（`wavebridge desktop` 需系统具备 pywebview 所需的 GTK/WebKit）。
-- 大波形按磁盘索引 + **可见窗口**加载（v0.27.0 起窗口只跟随当前视图，不再为远处的游标 A/B 把窗口拉长导致抽稀失真；游标处数值改为精确点查），适合中小到较大仿真；超大波形请缩小 dump 范围。
+- 大波形按磁盘索引 + **可见窗口**加载（v0.27.0 起窗口只跟随当前视图，不再为远处的游标 A/B 把窗口拉长导致抽稀失真；游标处数值改为精确点查），适合中小到较大仿真；超大 VCD 走按需读取（v0.28.0），首次显示每个信号时会扫描一遍 VCD（约数秒），之后从缓存读取。
 
 ## 许可证
 

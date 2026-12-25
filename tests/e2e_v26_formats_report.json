@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25 17:51:27",
+  "generated_at": "2026-12-25 21:31:11",
   "elapsed_s": 4.4,
   "url": "http://127.0.0.1:8799/",
   "total": 12,
@@ -9,7 +9,7 @@
     {
       "name": "F01 viewer runs at least v0.26.0",
       "ok": true,
-      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.27.0', 'run_id': 'v26_formats_7fd412-ee5373'}"
+      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.28.0', 'run_id': 'v26_formats_c22646-b95b83'}"
     },
     {
       "name": "F02 .vcd.gz project loads: /api/session wave has 2 signals, no wave_error, timescale 1ns",
@@ -29,7 +29,7 @@
     {
       "name": "F05 page boots on the .vcd.gz project and shows a v0.26+ version",
       "ok": true,
-      "detail": "v0.27.0"
+      "detail": "v0.28.0"
     },
     {
       "name": "F06 adding signals from the compressed VCD draws 2 waveform rows",
@@ -39,7 +39,7 @@
     {
       "name": "F07 项目设置 shows the new readable formats (VCD gz/bz2/xz, FST, GHW, FSDB, VPD, WLF, SHM, VWDB) and the current .vcd.gz path",
       "ok": true,
-      "detail": "{'sec': 'RTL 源码 1 个 | Filelist (.f) 解析 RTL、+incdir+、+define+、-v/-y、嵌套 -f；相对路径按 .f 所在目录解析 | 编译上下文（include 目录 / 宏定义） 供 pyslang 索引与 modcheck 使用；多个用 ; 或换行分隔 | Top 模块 | 波形文件 VCD (gz/bz2/xz) / FST / GHW / FSDB / VPD / WLF / SHM / VWDB', 'val': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v26_fmt_s7skx6xp\\\\design\\\\wave.vcd.gz', 'ph': '例如 /path/to/wave.vcd 或 /path/to/wave.fsdb'}"
+      "detail": "{'sec': 'RTL 源码 1 个 | Filelist (.f) 解析 RTL、+incdir+、+define+、-v/-y、嵌套 -f；相对路径按 .f 所在目录解析 | 编译上下文（include 目录 / 宏定义） 供 pyslang 索引与 modcheck 使用；多个用 ; 或换行分隔 | Top 模块 | 波形文件 VCD (gz/bz2/xz) / FST / GHW / FSDB / VPD / WLF / SHM / VWDB', 'val': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v26_fmt_ultvdqpl\\\\design\\\\wave.vcd.gz', 'ph': '例如 /path/to/wave.vcd 或 /path/to/wave.fsdb'}"
     },
     {
       "name": "F08 /api/project/update accepts a .vcd.bz2 wave (ok, session reloaded with 3 signals)",
@@ -54,12 +54,12 @@
     {
       "name": "F10 setting a .wdb wave is rejected with a clear message (Vivado XSim has no VCD export; dump VCD instead)",
       "ok": true,
-      "detail": "{'st': 400, 'msg': '波形文件不存在: C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v26_fmt_s7skx6xp\\\\design\\\\sim.wdb'}"
+      "detail": "{'st': 400, 'msg': '波形文件不存在: C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v26_fmt_ultvdqpl\\\\design\\\\sim.wdb'}"
     },
     {
       "name": "F11 after the rejected .wdb update the session still has the previous .vcd.bz2 wave (3 signals)",
       "ok": true,
-      "detail": "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v26_fmt_s7skx6xp\\design\\wave2.vcd.bz2"
+      "detail": "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v26_fmt_ultvdqpl\\design\\wave2.vcd.bz2"
     },
     {
       "name": "F12 zero page-level JS errors during the v26 formats run",

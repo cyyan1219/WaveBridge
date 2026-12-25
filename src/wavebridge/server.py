@@ -372,9 +372,12 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
                 qs = self._q1(q, "q", "").strip()
                 scope = self._q1(q, "scope", "").strip()
                 try:
-                    limit = max(1, min(20000, int(self._q1(q, "limit", "20000"))))
+                    # v0.28.0: the default cap was 20000 — a full-design dump
+                    # (22,891 signals on E203 CoreMark) silently lost its last
+                    # 2,891 signals in the signal list.  Raise to 50000.
+                    limit = max(1, min(50000, int(self._q1(q, "limit", "50000"))))
                 except ValueError:
-                    limit = 20000
+                    limit = 50000
                 matches = w.search(qs, scope, limit=len(w.signals))
                 total = len(w.signals)
                 payload = [sig.to_dict() for sig in matches[:limit]]
@@ -504,12 +507,12 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
                     raise ApiError(s.wave_error or "没有波形数据", 404, "no_wave")
                 ids = w.resolve_many([x for x in self._q1(q, "ids", "").split(",") if x.strip()])
                 t = self._int_arg(q, "t", 0)
-                vals = {}
-                for sid in ids:
-                    try:
-                        vals[sid] = w.value_at(sid, t)
-                    except KeyError:
-                        pass
+            vals = {}
+            for sid in ids:
+                try:
+                    vals[sid] = w.value_at(sid, t)
+                except KeyError:
+                    pass
             self._json({"ok": True, "t": t, "values": vals})
             return
 
@@ -521,7 +524,9 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
                 ids = w.resolve_many([x for x in self._q1(q, "ids", "").split(",") if x.strip()])
                 start = self._int_arg(q, "start", 0)
                 end = self._int_arg(q, "end", w.end_time)
-                stats = {sid: w.stats(sid, start, end) for sid in ids}
+            # v0.28.0: lazy stores scan the VCD on first access per signal — compute
+            # outside the session lock so other requests stay responsive.
+            stats = {sid: w.stats(sid, start, end) for sid in ids}
             self._json({"ok": True, "start": start, "end": end, "stats": stats})
             return
 
@@ -536,9 +541,9 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
                 kind = self._q1(q, "kind", "any")
                 if kind not in ("any", "rise", "fall"):
                     raise ApiError("参数 kind 必须是 any | rise | fall", 400, "bad_param")
-                out = {}
-                for sid in ids:
-                    out[sid] = w.edges(sid, start, end, kind=kind)
+            out = {}
+            for sid in ids:
+                out[sid] = w.edges(sid, start, end, kind=kind)
             self._json({"ok": True, "start": start, "end": end, "kind": kind, "edges": out})
             return
 
@@ -617,6 +622,13 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
             except ValueError:
                 budget = 3000
             budget = max(100, min(budget, 50_000))
+            # v0.28.0: a lazy store scans the VCD on the first request for a
+            # signal (seconds).  Don't hold the server-wide session lock while
+            # that happens — other endpoints (and other signals' requests) stay
+            # responsive; the store has its own per-signal locking.
+            lazy = bool(getattr(getattr(w, "store", None), "lazy", False))
+
+        def compute():
             series: Dict[str, list] = {}
             counts: Dict[str, int] = {}
             total = 0
@@ -642,8 +654,15 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
                         f"窗口内变化数超过上限 {max_total}（已处理 {total} 条）。请缩小时间窗口或减少信号数。",
                         413, "too_many_changes",
                     )
-            ts = w.timescale.to_dict()
-            storage = w.storage
+            return series, counts, any_dec
+
+        if lazy:
+            series, counts, any_dec = compute()
+        else:
+            with self.server.session_lock:
+                series, counts, any_dec = compute()
+        ts = w.timescale.to_dict()
+        storage = w.storage
         self._json({
             "ok": True, "start": start, "end": end,
             "timescale": ts,

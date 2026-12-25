@@ -1929,6 +1929,7 @@ async function boot() {
     wave.setWave({
       start: sw.start, end: sw.end, timescale: sw.timescale,
       windowed: !!sw.windowed, storage: sw.storage || 'memory', changesTotal: sw.changes_total || 0,
+      lazy: !!sw.lazy,
     });
   }
 

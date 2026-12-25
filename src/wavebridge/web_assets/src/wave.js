@@ -161,6 +161,9 @@ export class WaveView {
     // v0.12: large traces are served from a disk index — only the visible time
     // window (plus the cursor) is fetched; `row.series` then holds that window.
     this.windowed = false;
+    // v0.28.0: very large VCD opened header-only — samples are extracted per
+    // signal on the first request (the server sends wave.lazy: true).
+    this.lazy = false;
     this.storage = 'memory';
     this.changesTotal = 0;
     this._winSeq = 0;
@@ -252,6 +255,7 @@ export class WaveView {
   setWave(wave) {
     const w = wave || {};
     this.windowed = !!w.windowed;
+    this.lazy = !!w.lazy;
     this.storage = w.storage || (this.windowed ? 'disk' : 'memory');
     this.changesTotal = Number(w.changesTotal || 0);
     this._winLast = null;
@@ -2122,10 +2126,17 @@ export class WaveView {
         const raw = this._winLast ? this._winLast.raw : 0;
         badge.hidden = false;
         badge.classList.toggle('is-decimated', dec);
-        badge.textContent = dec ? `大波形 · 窗口抽稀（原始 ${raw} 变化）` : '大波形 · 仅加载窗口';
-        badge.title = dec
-          ? '大波形（磁盘索引）：当前视图变化太多，已按桶抽稀显示（每桶保留首/末值）；放大后会重新从磁盘精确加载。游标处的数值始终精确。'
-          : '大波形（磁盘索引）：只把当前可见时间窗口内的变化加载进内存；平移 / 缩放时按需从磁盘重新读取。';
+        if (this.lazy) {
+          // v0.28.0: header-only open; each signal's samples are scanned from
+          // the VCD on first use (a few seconds) and then cached.
+          badge.textContent = dec ? `大波形 · 按需读取（抽稀显示，原始 ${raw} 变化）` : '大波形 · 按需读取';
+          badge.title = '大波形（按需读取）：打开时只读取信号表（秒开），不预建索引、不读全部波形；某个信号第一次显示时扫描一次 VCD 提取它的变化（约数秒），之后从缓存读取。当前视图变化太多时按桶抽稀显示，放大后会自动精确加载；游标处数值始终精确。';
+        } else {
+          badge.textContent = dec ? `大波形 · 窗口抽稀（原始 ${raw} 变化）` : '大波形 · 仅加载窗口';
+          badge.title = dec
+            ? '大波形（磁盘索引）：当前视图变化太多，已按桶抽稀显示（每桶保留首/末值）；放大后会重新从磁盘精确加载。游标处的数值始终精确。'
+            : '大波形（磁盘索引）：只把当前可见时间窗口内的变化加载进内存；平移 / 缩放时按需从磁盘重新读取。';
+        }
       } else {
         badge.hidden = true;
         badge.textContent = '';
@@ -2533,7 +2544,10 @@ export class WaveView {
       } else {
         ctx.fillStyle = 'rgba(150, 170, 195, 0.6)';
         const dots = '.'.repeat(1 + (Math.floor(Date.now() / 300) % 3));
-        ctx.fillText(`${row.expr ? '正在计算派生波形' : '正在加载波形'} ${dots}`, PAD_L + 4, yTop + h / 2);
+        const loadingText = row.expr
+          ? '正在计算派生波形'
+          : (this.lazy && row.winLoading ? '正在按需提取波形（首次约数秒）' : '正在加载波形');
+        ctx.fillText(`${loadingText} ${dots}`, PAD_L + 4, yTop + h / 2);
       }
       ctx.restore();
       if (row.loading) {

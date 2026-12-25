@@ -739,8 +739,17 @@ def _valid(path: str) -> bool:
         return False
 
 
-def open_or_build(vcd_path: str, cache_dir: Optional[str] = None) -> WaveStore:
-    """Return a :class:`WaveStore` for ``vcd_path``, building the sidecar once."""
+def open_or_build(vcd_path: str, cache_dir: Optional[str] = None, *, allow_lazy: bool = True):
+    """Return a store for ``vcd_path``.
+
+    * a valid ``.wbw`` sidecar exists → the mmap'd :class:`WaveStore`;
+    * v0.28.0: the VCD is very large (``WAVEBRIDGE_LAZY_VCD_MIN``, default 512 MB)
+      and has no sidecar yet → a :class:`wavebridge.lazystore.LazyVcdStore`:
+      header-only open (instant), samples extracted per signal on demand.  The
+      13.6 GB CoreMark VCD used to block ~65 minutes in ``_build_store`` before
+      the first answer; now open is a header parse.
+    * otherwise → build the ``.wbw`` sidecar once (the classic path).
+    """
     ap = os.path.abspath(vcd_path)
     dest = store_path_for(ap)
     if cache_dir:
@@ -761,6 +770,13 @@ def open_or_build(vcd_path: str, cache_dir: Optional[str] = None) -> WaveStore:
                 store.close()
             except Exception:
                 pass
+        if allow_lazy:
+            from .lazystore import lazy_enabled, open_lazy
+
+            if lazy_enabled(st_file.st_size):
+                inst = open_lazy(ap, sidecar_path=dest)
+                _instances[dest] = inst
+                return inst
         _build_store(ap, dest)
         store = WaveStore(dest)
         _instances[dest] = store
@@ -776,3 +792,9 @@ def reset_store_cache() -> None:
             except Exception:
                 pass
         _instances.clear()
+    try:
+        from .lazystore import reset_lazy_cache
+
+        reset_lazy_cache()
+    except Exception:
+        pass

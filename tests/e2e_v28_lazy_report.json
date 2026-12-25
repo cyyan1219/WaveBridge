@@ -1,0 +1,85 @@
+{
+  "generated_at": "2026-12-25 21:32:18",
+  "elapsed_s": 4.2,
+  "url": "http://127.0.0.1:8793/",
+  "vcd_mb": 1.5,
+  "total": 14,
+  "passed": 14,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "L01 viewer runs v0.28.0",
+      "ok": true,
+      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.28.0', 'run_id': 'v28_lazy_58e327-c14372'}"
+    },
+    {
+      "name": "L02 cold open: /api/session answers in < 12 s for a 1.5 MB VCD with all 3 signals + range (wave.lazy=true, storage=disk, windowed=true)",
+      "ok": true,
+      "detail": "{'dt': 0.08, 'wave': {'signal_count': 3, 'lazy': True, 'storage': 'disk', 'windowed': True, 'end': 240000}}"
+    },
+    {
+      "name": "L03 no .wbw sidecar was built for the lazy open (opening scans the header only: store.lazy=true, build_seconds=None)",
+      "ok": true,
+      "detail": "{'wbw_exists': False, 'store': {'path': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v28_lazy_rc6ti3h3\\\\design\\\\big.vcd', 'bytes': 1536808, 'vcd_bytes': 1536808, 'total_changes': 0, 'build_seconds': None, 'signals': 3, 'lazy': True, 'mode': 'lazy', 'open_seconds': 0.001, 'extracted_signals': 0, 'extract_seconds': 0.0}}"
+    },
+    {
+      "name": "L04 /api/signals lists all 3 signals (tb.clk, tb.en, tb.q) without touching the waveform body",
+      "ok": true,
+      "detail": "['tb.clk', 'tb.en', 'tb.q']"
+    },
+    {
+      "name": "L05 /api/hierarchy works right after the lazy open (tb instance present)",
+      "ok": true,
+      "detail": "['tb']"
+    },
+    {
+      "name": "L06 first window request for tb.clk extracts just that signal from the VCD: raw=120001 transitions (init + 120000 toggles), decimated overview returned (3871 events), in 0.14s",
+      "ok": true,
+      "detail": "{'dt': 0.14, 'events': 3871, 'counts': {'!': 120001}}"
+    },
+    {
+      "name": "L07 second request for tb.clk is served from memory (0.00s, no rescan; the extraction is cached)",
+      "ok": true,
+      "detail": "{'first': 0.14, 'second': 0.0}"
+    },
+    {
+      "name": "L08 /api/wave/store reports lazy mode + exactly 1 extracted signal so far (other signals were never read)",
+      "ok": true,
+      "detail": "{'store': {'path': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v28_lazy_rc6ti3h3\\\\design\\\\big.vcd', 'bytes': 1536808, 'vcd_bytes': 1536808, 'total_changes': 0, 'build_seconds': None, 'signals': 3, 'lazy': True, 'mode': 'lazy', 'open_seconds': 0.001, 'extracted_signals': 1, 'extract_seconds': 0.11}, 'cache': {'entries': 1, 'extracts': 1, 'lazy': True, 'disk_hits': 0}}"
+    },
+    {
+      "name": "L09 the lazy cache dir holds the timestamp index (ts.bin) and one per-signal file (sig-*.bin), written next to the .wbw path",
+      "ok": true,
+      "detail": "['sig-0ab8318acaf6e678dd02.bin', 'ts.bin']"
+    },
+    {
+      "name": "L10 point values are exact (clk@2=1, clk@4=0) and the second signal tb.q extracts correctly (raw=2401 events, first value b00000000)",
+      "ok": true,
+      "detail": "{'v2': '1', 'v4': '0', 'n': 2401, 'first': [[0, '00000000']], 'last': [[240000, '01100000']]}"
+    },
+    {
+      "name": "L11 UI boots in 0.23s for the lazy waveform: app knows lazy=true, windowed=true, 3 signals, end=240000",
+      "ok": true,
+      "detail": "{'ver': 'v0.28.0', 'signals': 3, 'lazy': True, 'windowed': True, 'end': 240000}"
+    },
+    {
+      "name": "L12 after adding tb.clk the row draws from the lazy store (raw=120001, decimated overview 3871 events) and the status badge says 按需读取",
+      "ok": true,
+      "detail": "{'rows': 1, 'n': 3871, 'raw': 120001, 'dec': True, 'badge': '大波形 · 按需读取（抽稀显示，原始 120001 变化）', 'badgeCls': 'sb-item sb-store is-decimated'}"
+    },
+    {
+      "name": "L13 zero page-level JS errors during the lazy UI run",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "L14 a new viewer process on the same lazy cache serves tb.clk from the per-signal disk cache (0.03s, disk_hits=1, no rescan)",
+      "ok": true,
+      "detail": "{'dt': 0.03, 'store': {'path': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v28_lazy_rc6ti3h3\\\\design\\\\big.vcd', 'bytes': 1536808, 'vcd_bytes': 1536808, 'total_changes': 0, 'build_seconds': None, 'signals': 3, 'lazy': True, 'mode': 'lazy', 'open_seconds': 0.001, 'extracted_signals': 0, 'extract_seconds': 0.0}, 'cache': {'disk_hits': 1, 'extracts': 0}}"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "157-v28-lazy-big-vcd.png"
+  ]
+}

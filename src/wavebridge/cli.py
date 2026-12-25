@@ -544,7 +544,13 @@ def cmd_wave(args) -> int:
     sub = args.wave_cmd
     if sub == "summary":
         s, w = _open_wave(args.run_dir)
-        data = {"wave": w.summary(), "scopes": w.scopes(), "changed": w.changed_signals(0, w.end_time, limit=100)}
+        try:
+            changed = w.changed_signals(0, w.end_time, limit=100)
+        except Exception as exc:  # lazy store: no full-signal activity scan
+            changed = []
+            if not args.json:
+                print(f"note: {exc}")
+        data = {"wave": w.summary(), "scopes": w.scopes(), "changed": changed}
         if args.json:
             _print_json(data)
         else:
