@@ -521,7 +521,15 @@ class RunSession:
                         hierarchy = self.index.hierarchy_payload()
                 except Exception:
                     hierarchy = None
-                self._missing = analyze_sources(files, top=self.run.get("top"), hierarchy=hierarchy)
+                # v0.24.0: pass the run's defines so `ifdef branches are evaluated
+                # like the compiler would (macros `define'd in the sources are
+                # picked up automatically, in file order, incl. `include).
+                self._missing = analyze_sources(
+                    files,
+                    top=self.run.get("top"),
+                    hierarchy=hierarchy,
+                    defines=self.run.get("defines"),
+                )
             except Exception as exc:  # noqa: BLE001 — never break /api/session
                 self._missing = {"ok": False, "error": f"{type(exc).__name__}: {exc}", "missing": [], "missing_top": False,
                                  "top": {"name": self.run.get("top"), "defined": False, "file": None, "line": None},

@@ -172,6 +172,14 @@ const _PATTERNS = [
   [/^复制失败，请手动复制：(.+)$/, 'Copy failed, please copy manually: $1'],
   [/^复制失败：(.+)$/, 'Copy failed: $1'],
   [/^(.+)  ·  (\d+) 个信号层级$/, '$1 · $2 signal hierarchies'],
+  // v0.24.0: module instantiation name (source view → jump to module definition)
+  [/^双击跳转到模块 (.+) 的定义（(.+):(\d+)）$/, 'Double-click to jump to the definition of module $1 ($2:$3)'],
+  [/^双击跳转到模块 (.+) 的定义（未找到定义位置）$/, 'Double-click to jump to the definition of module $1 (definition location unknown)'],
+  [/^模块 (.+) 的实例化（实例 (.+)）；双击跳转到模块定义 (.+):(\d+)$/, 'Instantiation of module $1 (instance $2); double-click to jump to the module definition $3:$4'],
+  [/^模块 (.+) 的实例化；双击跳转到模块定义 (.+):(\d+)$/, 'Instantiation of module $1; double-click to jump to the module definition $2:$3'],
+  [/^未找到模块 (.+) 的定义（可能源码不在本次编译列表中）$/, 'Definition of module $1 not found (its source may not be part of this compilation)'],
+  [/^无法打开模块 (.+) 的定义：(.+) 不在本次运行的源文件列表中$/, 'Cannot open the definition of module $1: $2 is not in the source list of this run'],
+  [/^已复制模块名：(.+)$/, 'Module name copied: $1'],
 ];
 
 /** Look up a rendered zh string → English (exact, pattern, or numbers as #). */

@@ -2039,6 +2039,18 @@ async function boot() {
     else if (q.get('missing') && projectUI) setTimeout(() => projectUI.openMissing(), 120);
   } catch { /* ignore */ }
 
+  // v0.24.0: first-run onboarding wizard — pick the interface language and the
+  // default simulator (the simulator step can be skipped) before using the
+  // workbench.  The backend reports `needed: true` until it is completed or
+  // skipped once; afterwards this is a cheap no-op.  Failures never block boot.
+  try {
+    const ob = await api.onboarding();
+    if (ob && ob.needed) {
+      const mod = await import('./src/onboarding.js');
+      await mod.openOnboarding({ api, toast, info: ob });
+    }
+  } catch (e) { console.warn('[onboarding] skipped:', (e && e.message) || e); }
+
   // Failed runs: open the log sheet automatically so the error is visible.
   if (['failed', 'compile_error', 'timeout', 'error'].includes(run.status)) {
     const sh = window.__wavebridgeShell;
@@ -2095,6 +2107,12 @@ window.__wavebridge = {
   setTimeUnit: (u) => { applyTimeUnit(u); },
   desktop: { call: callDesktop, flag: desktopFlag, ready: desktopApiReady },
   api,
+  // v0.24: first-run setup wizard (language + simulator) — debug / e2e helpers
+  onboarding: {
+    status: () => api.onboarding(),
+    reset: () => api.onboardingReset(),
+    state: () => (window.__wbOnboarding && typeof window.__wbOnboarding.state === 'function') ? window.__wbOnboarding.state() : null,
+  },
   // v0.14: manual projects / convert / missing modules
   project: {
     open: () => projectUI && projectUI.openProjectModal(),

@@ -1,0 +1,173 @@
+{
+  "generated_at": "2026-12-25 13:17:20",
+  "elapsed_s": 26.9,
+  "url": "http://127.0.0.1:8796/",
+  "total": 31,
+  "passed": 31,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "O01 fresh isolated preferences → GET /api/onboarding says needed=true, done=false (no simulator probing in the status file yet: settings file absent)",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "O02 first launch shows the onboarding wizard on top of the ready workbench: #onboarding-modal.is-open, role=dialog, aria-modal=true, labelled by the step title",
+      "ok": true,
+      "detail": "选择界面语言"
+    },
+    {
+      "name": "O03 language step: title 选择界面语言, stepper 1 active / 2 pending, dialog fits the 1600×960 viewport and covers the workbench (backdrop intercepts clicks)",
+      "ok": true,
+      "detail": "{'w': 740, 'h': 345, 'inView': True, 'hitInModal': True, 'modalZ': '200', 'title': '选择界面语言', 'steps': [['1', True], ['2', False]], 'active': 'onboarding-lang-zh-CN'}"
+    },
+    {
+      "name": "O04 two language cards (English / 简体中文), the current zh-CN is checked; 下一步 + 跳过设置 + close (×) exist",
+      "ok": true,
+      "detail": "[{'code': 'en-US', 'checked': False, 'name': 'English'}, {'code': 'zh-CN', 'checked': True, 'name': '简体中文'}]"
+    },
+    {
+      "name": "O05 clicking the dimmed backdrop does not close the wizard (must finish or skip explicitly)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "O06 app-level shortcuts are blocked while the wizard is open (pressing ? does not open the help modal)",
+      "ok": true,
+      "detail": "False"
+    },
+    {
+      "name": "O07 picking English previews the translated wizard immediately (no reload): Choose your interface language / Next / Skip setup / Simulator step",
+      "ok": true,
+      "detail": "{'title': 'Choose your interface language', 'next': 'Next', 'skip': 'Skip setup', 'step2': 'Simulator', 'sub': 'The interface switches immediately; you can change it later in Settings → Language.', 'badge': 'First-time setup'}"
+    },
+    {
+      "name": "O08 the language step persists server-side immediately (preferences.json language=en-US) but does NOT finish onboarding yet",
+      "ok": true,
+      "detail": "{'language': 'en-US'}"
+    },
+    {
+      "name": "O09 switching back to 简体中文 restores the Chinese wizard text",
+      "ok": true,
+      "detail": "选择界面语言"
+    },
+    {
+      "name": "O10 Next opens step 2 选择默认仿真器 (English: Choose your default simulator): stepper 1 done / 2 active, Back + Skip + Finish + Rescan present",
+      "ok": true,
+      "detail": "[['1', False, True], ['2', True, False]]"
+    },
+    {
+      "name": "O11 simulator step lists Auto (selected by default) + all 6 simulators from /api/simulators; detected ones say 可用, missing ones 未找到",
+      "ok": true,
+      "detail": "2 available simulator(s) detected (6 total)"
+    },
+    {
+      "name": "O12 picking Icarus Verilog marks exactly that row selected (auto deselected)",
+      "ok": true,
+      "detail": "{'sim': 'iverilog', 'n': 1, 'autoSel': False}"
+    },
+    {
+      "name": "O13 choosing a missing simulator (Verilator) shows a warning hint that it can be skipped and configured later",
+      "ok": true,
+      "detail": "{'sim': 'verilator', 'warn': 'Verilator not found: you can skip for now and set its install path later in Settings → Simulators….', 'cls': 'onboarding-hint is-warn'}"
+    },
+    {
+      "name": "O14 重新扫描 re-queries the backend (busy state clears, rows rebuilt, selection kept, notice says 扫描完成…)",
+      "ok": true,
+      "detail": "{'notice': 'Scan complete — simulator statuses refreshed.', 'sim': 'iverilog', 'rows': 7, 'disabled': False}"
+    },
+    {
+      "name": "O15 上一步/Back returns to step 1 with English still selected and the title in English",
+      "ok": true,
+      "detail": "{'step': 1, 'title': 'Choose your interface language', 'lang': 'en-US', 'checked': True}"
+    },
+    {
+      "name": "O16 going forward again remembers the chosen simulator (Icarus Verilog still checked)",
+      "ok": true,
+      "detail": "{'sim': 'iverilog', 'checked': True}"
+    },
+    {
+      "name": "O17 Finish with a language change reloads once into English and the wizard is gone (html lang=en-US, menu bar in English, no #onboarding-modal)",
+      "ok": true,
+      "detail": "{'modal': False, 'htmlLang': 'en-US', 'firstMenu': 'File', 'menubar': True, 'version': 'v0.23.0'}"
+    },
+    {
+      "name": "O18 Finish persists everything: preferences onboarding_done=true / onboarding_sim=iverilog / language=en-US; simulators.json selected=iverilog; /api/simulators agrees; /api/onboarding needed=false",
+      "ok": true,
+      "detail": "{'language': 'en-US', 'onboarding_done': True, 'onboarding_version': 1, 'onboarding_at': '2026-12-25T13:17:04', 'onboarding_sim': 'iverilog', 'onboarding_language': 'en-US'}"
+    },
+    {
+      "name": "O19 the main workbench is fully usable after the wizard closes: clicking a hierarchy row selects it and ＋ adds signals",
+      "ok": true,
+      "detail": "({'sel': 1, 'rowsBefore': 0}, 12)"
+    },
+    {
+      "name": "O20 a second launch (reload) does NOT show the wizard again — onboarding_done keeps it one-time",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "O21 /api/onboarding/reset → next load shows the wizard again; it opens in the persisted language (English) at step 1",
+      "ok": true,
+      "detail": "{'title': 'Choose your interface language', 'lang': 'en-US', 'step': 1}"
+    },
+    {
+      "name": "O22 Skip on the simulator step closes the wizard without reload, marks onboarding done with onboarding_sim=skipped, and leaves simulators.json byte-identical",
+      "ok": true,
+      "detail": "{'language': 'en-US', 'onboarding_done': True, 'onboarding_version': 1, 'onboarding_at': '2026-12-25T13:17:09', 'onboarding_sim': 'skipped', 'onboarding_language': 'en-US'}"
+    },
+    {
+      "name": "O23 after Skip, a reload shows the normal workbench directly (no wizard)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "O24 the × close button on step 1 skips the whole wizard (modal closed, done, onboarding_sim=skipped, simulator settings untouched)",
+      "ok": true,
+      "detail": "{'language': 'en-US', 'onboarding_done': True, 'onboarding_version': 1, 'onboarding_at': '2026-12-25T13:17:11', 'onboarding_sim': 'skipped', 'onboarding_language': 'en-US'}"
+    },
+    {
+      "name": "O25 Esc on the wizard skips (closes, done, skipped) and does not leak to the app",
+      "ok": true,
+      "detail": "skipped"
+    },
+    {
+      "name": "O26 the 「Skip setup」 link on step 1 skips the whole wizard too (done, skipped, settings untouched)",
+      "ok": true,
+      "detail": "skipped"
+    },
+    {
+      "name": "O27 on reset the wizard can switch back to 简体中文 live (title 选择界面语言, selectedLang=zh-CN)",
+      "ok": true,
+      "detail": "{'title': '选择界面语言', 'lang': 'zh-CN', 'htmlLang': 'en-US'}"
+    },
+    {
+      "name": "O28 Finish in the same language (zh-CN, default Auto) closes without reload: onboarding_done, onboarding_sim=auto, simulators.json selected=auto",
+      "ok": true,
+      "detail": "('auto', 'auto')"
+    },
+    {
+      "name": "O29 after finishing in Chinese the reloaded workbench is Chinese again and shows no wizard",
+      "ok": true,
+      "detail": "文件"
+    },
+    {
+      "name": "O30 test isolation: the user's real ~/.wavebridge/preferences.json and simulators.json were not modified by this suite",
+      "ok": true,
+      "detail": "{'before': ('777c569775ee1d3b6aa777276d153ba0a8d9195d2b73dcbe974288aead67743b', '8a44a09677f2a408dc85ccf138a61b6f73e279637fc9e64964783133cb315a89'), 'after': ('777c569775ee1d3b6aa777276d153ba0a8d9195d2b73dcbe974288aead67743b', '8a44a09677f2a408dc85ccf138a61b6f73e279637fc9e64964783133cb315a89')}"
+    },
+    {
+      "name": "O31 zero page-level JS errors during the whole onboarding run",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "130-v24-onboarding-language-zh.png",
+    "131-v24-onboarding-language-en.png",
+    "132-v24-onboarding-simulator-en.png",
+    "133-v24-onboarding-done-en.png",
+    "134-v24-after-onboarding-zh.png"
+  ]
+}

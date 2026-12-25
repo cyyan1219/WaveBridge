@@ -33,6 +33,12 @@ def _user_dir() -> str:
 
 
 def preferences_file() -> str:
+    # v0.24.0: test/demo isolation — point the whole preferences store elsewhere
+    # (e.g. WAVEBRIDGE_PREFERENCES_FILE=<tmp>/preferences.json) without touching
+    # the user's real ~/.wavebridge/preferences.json.
+    override = os.environ.get("WAVEBRIDGE_PREFERENCES_FILE", "").strip()
+    if override:
+        return override
     return os.path.join(_user_dir(), PREFS_FILE)
 
 
@@ -45,17 +51,22 @@ def _load_prefs() -> dict:
         return {}
 
 
-def _save_prefs(patch: dict) -> dict:
-    cur = _load_prefs()
-    cur.update(patch or {})
+def _write_prefs(data: dict) -> None:
     try:
-        os.makedirs(_user_dir(), exist_ok=True)
+        parent = os.path.dirname(preferences_file()) or _user_dir()
+        os.makedirs(parent, exist_ok=True)
         tmp = preferences_file() + ".tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
-            json.dump(cur, fh, ensure_ascii=False, indent=2)
+            json.dump(data, fh, ensure_ascii=False, indent=2)
         os.replace(tmp, preferences_file())
     except Exception:
         pass
+
+
+def _save_prefs(patch: dict) -> dict:
+    cur = _load_prefs()
+    cur.update(patch or {})
+    _write_prefs(cur)
     return cur
 
 

@@ -21,6 +21,11 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "web")
 DST = os.path.join(ROOT, "src", "wavebridge", "web_assets")
+# v0.24.0: the language files also have a package copy (for wheel installs,
+# ``src/wavebridge/language/``); a stale copy there silently overrides the
+# repository ``language/`` files because later dirs win in i18n.language_dirs().
+LANG_SRC = os.path.join(ROOT, "language")
+LANG_DST = os.path.join(ROOT, "src", "wavebridge", "language")
 # Files/dirs that are part of the runtime viewer (mock server and dev tests
 # are intentionally NOT bundled).
 INCLUDE_FILES = ["index.html", "app.js", "style.css"]
@@ -40,6 +45,12 @@ def _iter_pairs():
                     sp = os.path.join(root, name)
                     rel = os.path.relpath(sp, SRC)
                     yield sp, os.path.join(DST, rel)
+    # language/*.json → src/wavebridge/language/*.json (package copy)
+    if os.path.isdir(LANG_SRC):
+        for name in sorted(os.listdir(LANG_SRC)):
+            sp = os.path.join(LANG_SRC, name)
+            if os.path.isfile(sp) and name.endswith(".json"):
+                yield sp, os.path.join(LANG_DST, name)
 
 
 def main() -> int:
@@ -62,7 +73,7 @@ def main() -> int:
     for sp, dp in pairs:
         os.makedirs(os.path.dirname(dp), exist_ok=True)
         shutil.copy2(sp, dp)
-    print(f"copied {len(pairs)} files → {os.path.relpath(DST, ROOT)}")
+    print(f"copied {len(pairs)} files → {os.path.relpath(DST, ROOT)} + {os.path.relpath(LANG_DST, ROOT)}")
     return 0
 
 

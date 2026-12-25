@@ -363,6 +363,16 @@ export class SourcePanel {
     });
 
     this.codeView.addEventListener('dblclick', (ev) => {
+      // v0.24.0: double-click a module-type name at an instantiation site
+      // (e.g. `counter #(...) dut (`) → open that module's definition source.
+      const ref = ev.target.closest && ev.target.closest('.modref');
+      if (ref && ref._modref) {
+        ev.preventDefault();
+        const sel0 = window.getSelection && window.getSelection();
+        if (sel0 && sel0.removeAllRanges) sel0.removeAllRanges();
+        this.jumpToModuleRef(ref._modref);
+        return;
+      }
       const span = ev.target.closest('.tok');
       if (!span || !span._token) return;
       ev.preventDefault();
@@ -385,6 +395,13 @@ export class SourcePanel {
 
     // v0.18.0: right-click a signal token → 复制信号层级 (waveform path, e.g. tb.dut.q).
     this.codeView.addEventListener('contextmenu', (ev) => {
+      // v0.24.0: right-click a module-type name → jump to its definition / copy name
+      const mref = ev.target.closest && ev.target.closest('.modref');
+      if (mref && mref._modref) {
+        ev.preventDefault();
+        this._showModuleRefMenu(mref._modref, ev.clientX, ev.clientY);
+        return;
+      }
       const span = ev.target.closest && ev.target.closest('.tok');
       if (!span || !span._token) return;
       ev.preventDefault();
@@ -412,6 +429,12 @@ export class SourcePanel {
     });
 
     this.codeView.addEventListener('keydown', (ev) => {
+      const mref = ev.target.closest && ev.target.closest('.modref');
+      if (mref && mref._modref && (ev.key === 'Enter' || ev.key === ' ')) {
+        ev.preventDefault();
+        this.jumpToModuleRef(mref._modref);
+        return;
+      }
       const span = ev.target.closest && ev.target.closest('.tok');
       if (!span || !span._token) return;
       if (ev.key === 'Enter') {
@@ -1874,6 +1897,55 @@ export class SourcePanel {
   }
 
   /** v0.18.0: context menu for a source signal token — copy its hierarchy path(s). */
+  /* ========================================================================
+   * v0.24.0 — module instantiation names → jump to the module definition
+   * ====================================================================== */
+
+  /**
+   * Jump to the definition of the module type at an instantiation site.
+   * `ref` is a module_refs entry: {text, module, instance, def:{file,line,col}}.
+   */
+  async jumpToModuleRef(ref) {
+    if (!ref) return false;
+    const mod = ref.module || ref.text || '';
+    const def = ref.def || {};
+    if (!def.file || !def.line) {
+      if (this.onToast) this.onToast(`未找到模块 ${mod} 的定义（可能源码不在本次编译列表中）`, 'warn', { timeout: 3200, key: 'mod-jump' });
+      return false;
+    }
+    const loc = {
+      file: def.file, line: Number(def.line) || 1, col: def.col ?? 0,
+      endCol: (def.col ?? 0) + String(mod).length,
+    };
+    const ok = await this.reveal(loc);
+    if (!ok && this.onToast) {
+      this.onToast(`无法打开模块 ${mod} 的定义：${def.file} 不在本次运行的源文件列表中`, 'warn', { timeout: 3200, key: 'mod-jump' });
+    }
+    return ok;
+  }
+
+  _showModuleRefMenu(ref, x, y) {
+    if (!ref) return;
+    const mod = ref.module || ref.text || '';
+    const def = ref.def || {};
+    const locTxt = def.file ? `${def.file}:${def.line}` : '';
+    const items = [{ header: `模块 ${mod}${ref.instance ? '  ·  实例 ' + ref.instance : ''}` }];
+    items.push({
+      label: '跳转到模块定义', icon: 'code', cmd: 'goto-module-def',
+      action: () => this.jumpToModuleRef(ref),
+    });
+    items.push({
+      label: '复制模块名', icon: 'copy', cmd: 'copy-module-name',
+      action: async () => {
+        try { await navigator.clipboard.writeText(mod); } catch { /* ignore */ }
+        if (this.onToast) this.onToast(`已复制模块名：${mod}`, 'success', { timeout: 1500, key: 'copy-mod' });
+      },
+    });
+    if (locTxt) items.push({ header: `定义位置：${locTxt}` });
+    showContextMenu({ x, y, items, label: '模块跳转' });
+  }
+
+  /** v0.18.0: context menu for a source signal token — copy its hierarchy path(s). */
   _showTokenMenu(tok, x, y) {
     if (!tok) return;
     let signals = [];
@@ -2065,7 +2137,7 @@ export class SourcePanel {
     if (cached && !force && (cached.loading || cached.loaded)) {
       return cached.promise ? cached.promise : cached;
     }
-    const entry = { loading: true, loaded: false, text: '', lines: [], tokens: [], language: '', error: null };
+    const entry = { loading: true, loaded: false, text: '', lines: [], tokens: [], moduleRefs: [], language: '', error: null };
     this.cache.set(file, entry);
     entry.promise = (async () => {
       const [codeRes, idxRes] = await Promise.allSettled([
@@ -2085,9 +2157,12 @@ export class SourcePanel {
       if (idxRes.status === 'fulfilled') {
         const data = idxRes.value || {};
         entry.tokens = Array.isArray(data.tokens) ? data.tokens.filter((t) => t && Number.isFinite(t.line)) : [];
+        // v0.24.0: module-type names at instantiation sites (jump-to-definition)
+        entry.moduleRefs = Array.isArray(data.module_refs) ? data.module_refs.filter((r) => r && Number.isFinite(r.line)) : [];
         if (!entry.language && data.language) entry.language = data.language;
       } else {
         entry.tokens = [];
+        entry.moduleRefs = [];
         entry.indexError = idxRes.reason || new Error('source index unavailable');
       }
       return entry;
@@ -2200,6 +2275,14 @@ export class SourcePanel {
       tokensByLine.get(t.line).push(t);
     }
     for (const arr of tokensByLine.values()) arr.sort((a, b) => a.col - b.col);
+    // v0.24.0: module-type names at instantiation sites → .modref spans (jump to definition)
+    const refsByLine = new Map();
+    for (const r of (entry.moduleRefs || [])) {
+      if (!r || !Number.isFinite(r.line)) continue;
+      if (!refsByLine.has(r.line)) refsByLine.set(r.line, []);
+      refsByLine.get(r.line).push(r);
+    }
+    for (const arr of refsByLine.values()) arr.sort((a, b) => a.col - b.col);
     const lines = entry.lines.length ? entry.lines : [''];
     for (let ln = 1; ln <= lines.length; ln++) {
       const text = lines[ln - 1];
@@ -2208,6 +2291,13 @@ export class SourcePanel {
       lineEl.appendChild(el('span', { class: 'ln', text: String(ln), attrs: { 'aria-hidden': 'true' } }));
       const lc = el('span', { class: 'lc' });
       const tokens = (tokensByLine.get(ln) || []).filter((t) => t.col >= 0 && t.end_col <= text.length && t.end_col > t.col);
+      // module-type refs that do not collide with a signal/port token on this line
+      const lineRefs = (refsByLine.get(ln) || [])
+        .filter((r) => r.col >= 0 && r.end_col <= text.length && r.end_col > r.col)
+        .filter((r) => !tokens.some((t) => r.col < t.end_col && t.col < r.end_col));
+      const items = tokens.map((t) => ({ tok: t, ref: null }))
+        .concat(lineRefs.map((r) => ({ tok: null, ref: r })))
+        .sort((a, b) => (a.tok ? a.tok.col : a.ref.col) - (b.tok ? b.tok.col : b.ref.col));
 
       const emitPlain = (a, b) => {
         let p = a;
@@ -2224,7 +2314,33 @@ export class SourcePanel {
       };
 
       let pos = 0;
-      for (const tok of tokens) {
+      for (const item of items) {
+        const tok = item.tok;
+        const ref = item.ref;
+        if (ref) {
+          // v0.24.0: module instantiation name — double-click (or Enter) jumps to
+          // the module definition; single click does not add/trace (stays plain text).
+          if (ref.col < pos) continue;
+          if (ref.col > pos) emitPlain(pos, ref.col);
+          const def = ref.def || {};
+          const locTxt = def.file ? `${def.file}:${def.line}` : '';
+          const mspan = el('span', {
+            class: 'modref',
+            dataset: { text: ref.text, module: ref.module || ref.text, instance: ref.instance || '', line: String(ln), col: String(ref.col) },
+            attrs: {
+              tabindex: '0', role: 'link',
+              'aria-label': `模块 ${ref.text} 的实例化${ref.instance ? '（实例 ' + ref.instance + '）' : ''}；双击跳转到模块定义${locTxt ? ' ' + locTxt : ''}`,
+              title: locTxt
+                ? `双击跳转到模块 ${ref.text} 的定义（${locTxt}）`
+                : `双击跳转到模块 ${ref.text} 的定义（未找到定义位置）`,
+            },
+          });
+          mspan._modref = ref;
+          mspan.textContent = text.slice(ref.col, ref.end_col);
+          lc.appendChild(mspan);
+          pos = ref.end_col;
+          continue;
+        }
         if (tok.col < pos) continue; // defensive: ignore overlapping tokens
         if (tok.col > pos) emitPlain(pos, tok.col);
         const addable = tok.kind === 'signal' || tok.kind === 'port';

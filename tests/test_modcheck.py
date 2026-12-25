@@ -315,12 +315,14 @@ def test_one_line_module_and_instances():
 
 
 def test_instantiation_after_various_statement_prefixes():
+    # v0.24.0: the condition is an UNKNOWN identifier so both generate branches
+    # stay active (a constant `if (1)` would make the else branch inactive).
     files = {
         "top.v": (
             "module top;\n"
             "  wire a;\n"
             "  generate\n"
-            "    if (1) fifo_core u_after_paren (.a(a));\n"
+            "    if (UNKNOWN_COND) fifo_core u_after_paren (.a(a));\n"
             "    else fifo_core u_after_else (.a(a));\n"
             "    begin : g_label\n"
             "      fifo_core u_after_label (.a(a));\n"
@@ -608,13 +610,24 @@ def test_generated_instances_inside_generate_are_found():
     }
     r = analyze_sources(files, top="top")
     entry = _by_name(r)["fifo_core"]
+    # v0.24.0: `if (1)` is constant → the else branch is inactive and dropped.
     assert [(s["line"], s["instance"], s["parent_module"]) for s in entry["sites"]] == [
         (5, "u_fifo", "top"),
         (8, "u_cond", "top"),
-        (10, "u_else", "top"),
     ]
-    assert r["instance_count"] == 3
+    assert r["instance_count"] == 2
     assert r["missing_top"] is False
+
+    # ...but an unknown condition keeps BOTH branches active (conservative).
+    unknown = files["top.v"].replace("if (1) begin : g_cond", "if (SOME_FLAG) begin : g_cond")
+    r2 = analyze_sources({"top.v": unknown}, top="top")
+    entry2 = _by_name(r2)["fifo_core"]
+    assert [(s["line"], s["instance"]) for s in entry2["sites"]] == [
+        (5, "u_fifo"),
+        (8, "u_cond"),
+        (10, "u_else"),
+    ]
+    assert r2["instance_count"] == 3
 
 
 def test_generate_instance_of_defined_module_not_missing():
@@ -1296,6 +1309,411 @@ def test_input_files_are_not_mutated():
     analyze_sources(files, top="a", hierarchy=hierarchy)
     assert files == snapshot
     assert repr(hierarchy) == h_snapshot
+
+
+
+
+# ---------------------------------------------------------------------------
+# v0.24.0 — false "missing source" reports: block labels + conditional branches
+# (E203 CoreMark report: fake_qspi0_model_top / proc_s_int_evnt / sirv_gnrl_rrobin)
+# ---------------------------------------------------------------------------
+
+
+_MINI_UNUSED_BRANCHES = (
+    "module child (\n"
+    "    input  wire clk,\n"
+    "    output wire y\n"
+    ");\n"
+    "    assign y = clk;\n"
+    "endmodule\n"
+    "\n"
+    "module mini_top (\n"
+    "    input  wire clk,\n"
+    "    output wire y,\n"
+    "    output reg  ev\n"
+    ");\n"
+    "    wire child_y;\n"
+    "\n"
+    "    child u_child (.clk(clk), .y(child_y));\n"
+    "    assign y = child_y;\n"
+    "\n"
+    "    // (A) Undefined macro: the whole block is inactive, never compiled.\n"
+    "`ifdef FAKE_FLASH_MODEL\n"
+    "    fake_qspi0_model_top u_fake_qspi0_model_top (\n"
+    "        .clk (clk)\n"
+    "    );\n"
+    "`endif\n"
+    "\n"
+    "    // (B) Inactive generate branch: ARBT_SCHEME is 0, so this is never elaborated.\n"
+    "    localparam integer ARBT_SCHEME = 0;\n"
+    "    generate\n"
+    "        if (ARBT_SCHEME == 1) begin : rrobin_arbt\n"
+    "            sirv_gnrl_rrobin u_sirv_gnrl_rrobin (\n"
+    "                .grt_vec  (),\n"
+    "                .req_vec  (),\n"
+    "                .arbt_ena (),\n"
+    "                .clk      (clk),\n"
+    "                .rst_n    (clk)\n"
+    "            );\n"
+    "        end\n"
+    "    endgenerate\n"
+    "\n"
+    "    // (C) Named always block: proc_s_int_evnt is a LABEL, not a module.\n"
+    "    reg [2:0] r_mode;\n"
+    "    always @(*) begin : proc_s_int_evnt\n"
+    "        case (r_mode)\n"
+    "            3'b000: ev = 1'b1;\n"
+    "            3'b001: ev = ~clk;\n"
+    "            default: ev = 1'b0;\n"
+    "        endcase\n"
+    "    end\n"
+    "endmodule\n"
+)
+
+
+def test_v24_e203_minimal_repro_reports_no_missing_modules():
+    """The report's mini reproducer: 3 bogus entries before v0.24.0 → 0 now."""
+    files = {"mini_unused_branches.v": _MINI_UNUSED_BRANCHES}
+    r = analyze_sources(files, top="mini_top")
+    assert r["ok"] is True
+    assert r["missing"] == [], [(m["module"], m["sites"]) for m in r["missing"]]
+    assert r["missing_top"] is False
+    # only child u_child and ... the inactive generate branch is gone; the
+    # always-block label and case are not instantiations
+    assert r["instance_count"] == 1
+    assert r["defined_modules"]["mini_top"]["line"] == 8
+
+    # same answer when the (incomplete) elaborated hierarchy is supplied
+    hierarchy = {
+        "instances": [
+            {"path": "mini_top", "module": "mini_top", "parent": None, "def": None},
+            {"path": "mini_top.u_child", "module": "child", "parent": "mini_top", "def": None},
+        ],
+        "module_defs": {},
+    }
+    r2 = analyze_sources(files, top="mini_top", hierarchy=hierarchy)
+    assert r2["missing"] == []
+
+
+def test_v24_named_block_label_before_case_is_not_an_instantiation():
+    # Bug C: `begin : label` label must not be read as a TYPE followed by `case`.
+    files = {
+        "input_stage.v": (
+            "module input_stage (input wire clk, input [2:0] r_mode, output reg ev);\n"
+            "    always @(*) begin : proc_s_int_evnt\n"
+            "        case (r_mode)\n"
+            "            3'b000: ev = 1'b1;\n"
+            "            default: ev = 1'b0;\n"
+            "        endcase\n"
+            "    end\n"
+            "    always @(posedge clk) begin : other_proc\n"
+            "        if (clk) ev <= 1'b1;\n"
+            "    end\n"
+            "endmodule\n"
+        )
+    }
+    r = analyze_sources(files, top="input_stage")
+    assert r["missing"] == []
+    assert r["instance_count"] == 0
+    # a real instantiation *after* the label is still found
+    files2 = {
+        "top.v": (
+            "module top;\n"
+            "  always @(*) begin : proc_a\n"
+            "    case (x)\n"
+            "      default: ;\n"
+            "    endcase\n"
+            "  end\n"
+            "  fifo_core u_fifo ();\n"
+            "  generate if (FLAG) begin : g\n"
+            "    fifo_core u_g ();\n"
+            "  end endgenerate\n"
+            "endmodule\n"
+        )
+    }
+    r2 = analyze_sources(files2)
+    assert [m["module"] for m in r2["missing"]] == ["fifo_core"]
+    assert [(s["instance"], s["line"]) for s in r2["missing"][0]["sites"]] == [("u_fifo", 7), ("u_g", 9)]
+
+
+def test_v24_case_casex_casez_are_keywords_not_instance_names():
+    # `case (...)` right after a statement boundary used to be accepted as an
+    # instance name because case/casex/casez were missing from _EXCLUDED.
+    files = {
+        "top.v": (
+            "module top(input [1:0] sel, output reg y);\n"
+            "  always @(*) begin\n"
+            "    case (sel)\n"
+            "      2'b00: y = 1'b0;\n"
+            "      default: y = 1'b1;\n"
+            "    endcase\n"
+            "  end\n"
+            "  always @(*) begin\n"
+            "    casex (sel)\n"
+            "      default: ;\n"
+            "    endcase\n"
+            "    casez (sel)\n"
+            "      default: ;\n"
+            "    endcase\n"
+            "  end\n"
+            "endmodule\n"
+        )
+    }
+    r = analyze_sources(files, top="top")
+    assert r["missing"] == []
+    assert r["instance_count"] == 0
+    assert "case" in _modcheck_excluded()
+
+
+def _modcheck_excluded():
+    from wavebridge import modcheck
+
+    return modcheck._EXCLUDED
+
+
+def test_v24_ifdef_undefined_branch_is_skipped_and_defined_branch_kept():
+    text = (
+        "module top;\n"
+        "  wire clk;\n"
+        "  real_ok u_ok (.clk(clk));\n"
+        "`ifdef FAKE_FLASH_MODEL\n"
+        "  fake_qspi0_model_top u_fake (.clk(clk));\n"
+        "`endif\n"
+        "`ifdef HAS_EXTRA\n"
+        "  extra_mod u_extra (.clk(clk));\n"
+        "`endif\n"
+        "endmodule\n"
+    )
+    files = {"top.v": text}
+    # without the macro: only real_ok is reported as missing
+    r = analyze_sources(files, top="top")
+    assert [m["module"] for m in r["missing"]] == ["real_ok"]
+    assert r["missing"][0]["sites"] == [
+        {"file": "top.v", "line": 3, "parent_module": "top", "instance": "u_ok"}
+    ]
+    # with HAS_EXTRA defined (run config defines) extra_mod is also reported
+    r2 = analyze_sources(files, top="top", defines=["HAS_EXTRA", "-DOTHER=1"])
+    assert [m["module"] for m in r2["missing"]] == ["extra_mod", "real_ok"]
+    # FAKE_FLASH_MODEL defined → its instance becomes active too
+    r3 = analyze_sources(files, top="top", defines=["HAS_EXTRA", "FAKE_FLASH_MODEL=1"])
+    assert [m["module"] for m in r3["missing"]] == ["extra_mod", "fake_qspi0_model_top", "real_ok"]
+    assert [s["instance"] for s in _by_name(r3)["fake_qspi0_model_top"]["sites"]] == ["u_fake"]
+
+
+def test_v24_ifdef_elsif_else_and_macros_defined_in_sources():
+    text = (
+        "`define WANT_A\n"
+        "`define WIDTH 8\n"
+        "module top;\n"
+        "`ifdef WANT_A\n"
+        "  mod_a u_a ();\n"
+        "`elsif WANT_B\n"
+        "  mod_b u_b ();\n"
+        "`else\n"
+        "  mod_c u_c ();\n"
+        "`endif\n"
+        "`ifndef NOT_DEFINED\n"
+        "  mod_d u_d ();\n"
+        "`endif\n"
+        "`ifdef WIDTH\n"
+        "  mod_e u_e ();\n"
+        "`endif\n"
+        "endmodule\n"
+    )
+    r = analyze_sources({"top.v": text}, top="top")
+    assert sorted(_by_name(r)) == ["mod_a", "mod_d", "mod_e"]
+    assert r["instance_count"] == 3
+
+
+def test_v24_ifdef_nested_and_inactive_define_ignored():
+    text = (
+        "`define OUTER\n"
+        "module top;\n"
+        "`ifdef OUTER\n"
+        "  `ifdef INNER\n"
+        "    wrong_inner u_1 ();\n"
+        "  `else\n"
+        "    right_else u_2 ();\n"
+        "  `endif\n"
+        "`else\n"
+        "  `define OUTER_FROM_DEAD_BRANCH\n"
+        "  dead_mod u_3 ();\n"
+        "`endif\n"
+        "`ifdef OUTER_FROM_DEAD_BRANCH\n"
+        "  dead_leak u_4 ();\n"
+        "`endif\n"
+        "endmodule\n"
+    )
+    r = analyze_sources({"top.v": text}, top="top")
+    assert [m["module"] for m in r["missing"]] == ["right_else"]
+    assert r["instance_count"] == 1
+
+
+def test_v24_macro_defined_by_include_and_by_earlier_file():
+    inc = "`define FEATURE_X 1\n`define FEATURE_Y\n"
+    files = {
+        "inc/defs.vh": inc,
+        "rtl/a.v": (
+            "`include \"defs.vh\"\n"
+            "module a;\n"
+            "`ifdef FEATURE_X\n"
+            "  from_x u_x ();\n"
+            "`endif\n"
+            "`ifdef FEATURE_Y\n"
+            "  from_y u_y ();\n"
+            "`endif\n"
+            "endmodule\n"
+        ),
+        "rtl/b.v": (
+            "module b;\n"
+            "`ifdef FEATURE_X\n"
+            "  b_from_x u_bx ();\n"
+            "`endif\n"
+            "endmodule\n"
+        ),
+    }
+    r = analyze_sources(files, top="a")
+    # defs.vh is included by a.v: both macros defined; a.v is scanned before b.v
+    # so FEATURE_X is visible in b.v too (single compilation unit).
+    assert sorted(_by_name(r)) == ["b_from_x", "from_x", "from_y"]
+
+
+def test_v24_generate_if_uses_module_parameters_and_else_is_inactive():
+    text = (
+        "module arb #(parameter SCHEME = 0, parameter N = 4) (input clk);\n"
+        "  generate\n"
+        "    if (SCHEME == 0) begin : prio\n"
+        "      prio_core u_prio (.clk(clk));\n"
+        "    end\n"
+        "    if (SCHEME == 1) begin : rr\n"
+        "      rr_core u_rr (.clk(clk));\n"
+        "    end\n"
+        "    if (1) begin : cond_true\n"
+        "      always_active u_yes (.clk(clk));\n"
+        "    end else begin : cond_false\n"
+        "      never_active u_no (.clk(clk));\n"
+        "    end\n"
+        "    if (N == 4) begin : n4\n"
+        "      n4_core u_n4 (.clk(clk));\n"
+        "    end\n"
+        "  endgenerate\n"
+        "endmodule\n"
+    )
+    r = analyze_sources({"arb.v": text}, top="arb")
+    assert sorted(_by_name(r)) == ["always_active", "n4_core", "prio_core"]
+    assert [s["instance"] for s in _by_name(r)["prio_core"]["sites"]] == ["u_prio"]
+    assert r["instance_count"] == 3
+
+
+def test_v24_generate_if_unknown_condition_is_conservative():
+    text = (
+        "module top #(parameter W = 8);\n"
+        "  wire [W-1:0] bus;\n"
+        "  generate\n"
+        "    if (W > 4) begin : wide\n"
+        "      wide_core u_wide (.bus(bus));\n"
+        "    end\n"
+        "    if (SOME_RUNTIME_FLAG) begin : unknown\n"
+        "      maybe_core u_maybe (.bus(bus));\n"
+        "    end else begin : unknown_else\n"
+        "      maybe_else u_else (.bus(bus));\n"
+        "    end\n"
+        "    if (i == 0) begin : gen_item\n"
+        "      item_core u_item (.bus(bus));\n"
+        "    end\n"
+        "  endgenerate\n"
+        "endmodule\n"
+    )
+    r = analyze_sources({"top.v": text}, top="top")
+    names = sorted(_by_name(r))
+    assert "wide_core" in names and "maybe_core" in names and "maybe_else" in names and "item_core" in names
+    assert r["instance_count"] == 4
+
+
+def test_v24_generate_if_parameter_override_agreement():
+    # module default SCHEME=0, but the only instance overrides it to 1 → the
+    # rrobin branch is the active one and the priority branch is inactive.
+    lib = (
+        "module arb #(parameter SCHEME = 0) (input clk);\n"
+        "  generate\n"
+        "    if (SCHEME == 0) prio_core u_prio (.clk(clk));\n"
+        "    else rr_core u_rr (.clk(clk));\n"
+        "  endgenerate\n"
+        "endmodule\n"
+    )
+    top1 = "module top(input clk);\n  arb #(.SCHEME(1)) u_arb (.clk(clk));\nendmodule\n"
+    r = analyze_sources({"arb.v": lib, "top.v": top1}, top="top")
+    assert sorted(_by_name(r)) == ["rr_core"]
+
+    top0 = "module top(input clk);\n  arb #(.SCHEME(0)) u_arb (.clk(clk));\nendmodule\n"
+    r0 = analyze_sources({"arb.v": lib, "top.v": top0}, top="top")
+    assert sorted(_by_name(r0)) == ["prio_core"]
+
+    # conflicting overrides → condition considered unknown → both branches kept
+    top2 = (
+        "module top(input clk);\n"
+        "  arb #(.SCHEME(0)) u_arb0 (.clk(clk));\n"
+        "  arb #(.SCHEME(1)) u_arb1 (.clk(clk));\n"
+        "endmodule\n"
+    )
+    r2 = analyze_sources({"arb.v": lib, "top.v": top2}, top="top")
+    assert sorted(_by_name(r2)) == ["prio_core", "rr_core"]
+
+
+def test_v24_procedural_if_is_not_treated_as_generate_if():
+    # constant procedural `if (0)` inside an always block must NOT blank the
+    # statements/instances around it; only generate-scope ifs are evaluated.
+    text = (
+        "module top(input wire clk, input wire rst_n, output reg q);\n"
+        "  reg a, b;\n"
+        "  always @(posedge clk or negedge rst_n) begin\n"
+        "    if (0) begin\n"
+        "      q <= 1'b0;\n"
+        "    end else if (1) begin\n"
+        "      q <= a;\n"
+        "    end else begin\n"
+        "      q <= b;\n"
+        "    end\n"
+        "  end\n"
+        "  initial begin\n"
+        "    if (0) begin end\n"
+        "  end\n"
+        "  always_comb begin\n"
+        "    case (a)\n"
+        "      1'b0: b = 1'b0;\n"
+        "      default: b = 1'b1;\n"
+        "    endcase\n"
+        "  end\n"
+        "  mod_x u_x (.clk(clk));\n"
+        "endmodule\n"
+    )
+    r = analyze_sources({"top.v": text}, top="top")
+    assert [m["module"] for m in r["missing"]] == ["mod_x"]
+    assert r["missing"][0]["sites"] == [
+        {"file": "top.v", "line": 21, "parent_module": "top", "instance": "u_x"}
+    ]
+    assert r["instance_count"] == 1
+
+
+def test_v24_nested_generate_if_in_true_branch_is_still_evaluated():
+    text = (
+        "module top #(parameter A = 1, parameter B = 0);\n"
+        "  generate\n"
+        "    if (A == 1) begin : outer\n"
+        "      if (B == 0) begin : inner0\n"
+        "        inner_zero u_zero ();\n"
+        "      end else begin : inner1\n"
+        "        inner_one u_one ();\n"
+        "      end\n"
+        "    end else begin : outer_else\n"
+        "      outer_never u_never ();\n"
+        "    end\n"
+        "  endgenerate\n"
+        "endmodule\n"
+    )
+    r = analyze_sources({"top.v": text}, top="top")
+    assert [m["module"] for m in r["missing"]] == ["inner_zero"]
+    assert r["instance_count"] == 1
 
 
 if __name__ == "__main__":  # pragma: no cover

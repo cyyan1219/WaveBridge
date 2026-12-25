@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c1118'/%3E%3Cpath d='M4 17h5l3-9 6 17 3-8h7' fill='none' stroke='%235ee6a8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/style.css">
   <style>/* v0.11: the long usage hints are CSS-hidden; a run without waveform data still shows its message */ #wave-empty.no-wave .empty-sub { display: block !important; } #wave-empty.no-wave .empty-help-btn { display: none !important; }</style>
-  <!-- v0.23.0: portless desktop transport bridge (no-op in a browser) -->
+  <!-- v0.24.0: portless desktop transport bridge (no-op in a browser) -->
   <script src="/src/desktop-bridge.js"></script>
 </head>
 <body>
@@ -180,7 +180,7 @@
     <span class="bb-right">
       <span class="bb-engine" id="index-engine" title="源码索引引擎">index: —</span>
       <span class="bb-sep">·</span>
-      <span class="bb-brand">WaveBridge <span id="app-version">v0.23.0</span></span>
+      <span class="bb-brand">WaveBridge <span id="app-version">v0.24.0</span></span>
     </span>
   </footer>
 </div>
@@ -241,6 +241,7 @@
           <ul class="help-list">
             <li><span>添加信号：源码里拖拽信号 token 到波形；Ctrl+点击 token 添加全部实例</span></li>
             <li><span>双击信号 token → 代码追踪（全部出处）；多候选时弹出「信号追踪」</span></li>
+            <li><span>双击源码中实例化的模块名（如 counter）→ 跳到该 module 的定义</span></li>
             <li><span>编辑源码：源码面板 →「编辑」→ 修改 →「保存」（Ctrl+S）</span></li>
             <li><span>双击层级实例或模块徽标 → 打开模块定义；点 ＋ 添加该层级全部信号；方向键展开 / 折叠</span></li>
             <li><span>单击波形行 → 跳到 RTL 声明；双击信号名 → 按位展开 / 折叠（如 q[7]…q[0]），1-bit 行双击 = 跳转数据来源；位行可单独设 offset / 进制 / 隐藏 / 删除（删父行会级联删除其位行）；模拟波形行双击仍跳 RTL 声明</span></li>

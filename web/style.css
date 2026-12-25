@@ -3897,3 +3897,18 @@ html:not([lang="zh-CN"]) #tree-count.count-pill { white-space: normal; overflow-
 .tree-scope-head .tree-scope-name { flex: 0 0 auto; max-width: 100%; }
 .tree-scope-head .hier-module { flex: 0 1 auto; min-width: 0; flex-shrink: 1000; }
 .tree-scope-head { overflow: hidden; }
+
+/* v0.24.0: module-type name at an instantiation site (e.g. `counter #(...) dut (`).
+   Double-click / Enter jumps to the module definition; hover/right-click hint. */
+.modref {
+  position: relative;
+  border-radius: 3px;
+  cursor: pointer;
+  color: var(--amber, #ffb454);
+  text-decoration: underline dotted rgba(255, 180, 84, 0.55);
+  text-underline-offset: 3px;
+  transition: background 0.1s, box-shadow 0.1s;
+}
+.modref:hover { background: rgba(255, 180, 84, 0.14); box-shadow: 0 0 0 1px rgba(255, 180, 84, 0.35); }
+.modref:focus-visible { outline: 1px solid var(--amber, #ffb454); outline-offset: 1px; }
+.modref.is-flash { animation: tokFlash 1.5s ease-out; }

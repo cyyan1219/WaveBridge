@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 11:51:05",
-  "elapsed_s": 52.1,
+  "generated_at": "2026-12-25 13:06:11",
+  "elapsed_s": 51.4,
   "total": 99,
   "passed": 99,
   "failed": 0,
@@ -288,7 +288,7 @@
     {
       "name": "E02 opening the sidebar (#btn-side) AUTO-STARTS PowerShell: state.term.id set + alive in ≤ 4s, no extra click",
       "ok": true,
-      "detail": "{'dt': 0.05, 'st': {'id': 't95c13b20dd', 'alive': True, 'shell': 'powershell.exe', 'cwd': 'D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter'}}"
+      "detail": "{'dt': 0.05, 'st': {'id': 't67b7de5096', 'alive': True, 'shell': 'powershell.exe', 'cwd': 'D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter'}}"
     },
     {
       "name": "E03 sidebar appears right-aligned at ~440px, own grid column (wave shrinks > 350px), content fits the viewport",
@@ -368,12 +368,12 @@
     {
       "name": "E18 closing the terminal hides the panel and restores the wave width, while PowerShell stays alive (same id)",
       "ok": true,
-      "detail": "{'hidden': True, 'alive': True, 'id': 't95c13b20dd', 'waveW': 1600, 'active': False}"
+      "detail": "{'hidden': True, 'alive': True, 'id': 't67b7de5096', 'waveW': 1600, 'active': False}"
     },
     {
       "name": "E19 reopening the sidebar shows the SAME session (same id, alive) with its output intact (1 + 1 → 2 still there)",
       "ok": true,
-      "detail": "{'hidden': False, 'id': 't95c13b20dd', 'alive': True, 'out': 'PS …\\\\examples\\\\counter> 1 + 1\\n2\\r\\n', 'mainHidden': False, 'status': '运行中'}"
+      "detail": "{'hidden': False, 'id': 't67b7de5096', 'alive': True, 'out': 'PS …\\\\examples\\\\counter> 1 + 1\\n2\\r\\n', 'mainHidden': False, 'status': '运行中'}"
     },
     {
       "name": "E20 the reattached session still executes commands (reattached-ok arrives)",
@@ -398,7 +398,7 @@
     {
       "name": "E24 clicking 重试 restores the API and starts a NEW session (new id ≠ old id, alive, retry bar hidden, 停止 back, 运行中)",
       "ok": true,
-      "detail": "{'id': 't902529cab2', 'alive': True, 'same': False, 'startHidden': True, 'status': '运行中', 'stopHidden': False, 'outTail': 'attached-ok\\r\\n\\n[PowerShell 会话已结束]\\n启动 PowerShell 失败：stub-fail\\n'}"
+      "detail": "{'id': 't2ced581274', 'alive': True, 'same': False, 'startHidden': True, 'status': '运行中', 'stopHidden': False, 'outTail': 'attached-ok\\r\\n\\n[PowerShell 会话已结束]\\n启动 PowerShell 失败：stub-fail\\n'}"
     },
     {
       "name": "E25 the retried session executes commands (retry-ok arrives in #term-out)",

@@ -63,6 +63,11 @@ _ENDMODULE_RE = re.compile(r"\bendmodule\b")
 _INSTANCE_RE = re.compile(
     r"(?m)^[ \t]*([A-Za-z_][\w$]*)\s*(?:#\s*\((?:[^()]|\([^()]*\))*\)\s*)?([A-Za-z_][\w$]*)\s*(?:\[[^\]]*\]\s*)?\("
 )
+# v0.24.0: module instantiation anywhere in a module body (not only at line start):
+# `counter #(.WIDTH(8)) u_dut (` / `counter u_small (` — group 1 is the module type.
+_MOD_INST_RE = re.compile(
+    r"(?<![\w$.])([A-Za-z_][\w$]*)\s*(?:#\s*\((?:[^()]|\([^()]*\))*\)\s*)?([A-Za-z_][\w$]*)\s*(?:\[[^\]]*\]\s*)?\("
+)
 _NON_INSTANCE_TYPES = {
     "module", "if", "else", "for", "while", "case", "casex", "casez", "always",
     "always_ff", "always_comb", "always_latch", "initial", "final", "assign",
@@ -225,6 +230,10 @@ class SourceIndex:
             self._signal_paths.add(s.path)
         self.tokens_by_file: Dict[str, List[dict]] = {}
         self.decl_by_file: Dict[str, List[dict]] = {}
+        # v0.24.0: module-type names at instantiation sites ("counter #(...) u_dut (")
+        # → the module definition location.  Rendered as .modref spans; double-click
+        # jumps to `module counter`.  Kept out of `tokens` (which stays signal/port only).
+        self.module_refs_by_file: Dict[str, List[dict]] = {}
         self.src_map: Dict[str, dict] = {}
         self.engine = "regex"
         self.notes: List[str] = []
@@ -465,6 +474,12 @@ class SourceIndex:
                     _ln, _col = _offset_to_line_col(text, off)
                     module_defs[mod_name] = {"file": f, "line": _ln, "col": _col}
         self._finalize_hierarchy(instances, module_defs)
+        # v0.24.0: module instantiation references → jump-to-definition anchors
+        for f, text in texts.items():
+            masked = mask_comments_strings(text)
+            self._add_module_refs(f, text, masked, self._module_ranges(masked, model, f), module_defs)
+        for f in self.module_refs_by_file:
+            self.module_refs_by_file[f].sort(key=lambda t: (t["line"], t["col"]))
 
     def _module_ranges(self, masked: str, model: dict, f: str):
         """Yield (module_name, (start_offset, end_offset)) for the file."""
@@ -780,6 +795,57 @@ class SourceIndex:
                     self.tokens_by_file[f].append(tok)
         for f in self.tokens_by_file:
             self.tokens_by_file[f].sort(key=lambda t: (t["line"], t["col"]))
+        # v0.24.0: module instantiation references → jump-to-definition anchors
+        for f, blks in blocks.items():
+            masked = mask_comments_strings(texts[f])
+            ranges = [(b["name"], (b["start"], b["end"])) for b in blks]
+            self._add_module_refs(f, texts[f], masked, ranges, module_defs)
+        for f in self.module_refs_by_file:
+            self.module_refs_by_file[f].sort(key=lambda t: (t["line"], t["col"]))
+
+    # ------------------------------------------------- v0.24.0 module refs
+    def _add_module_refs(self, f: str, text: str, masked: str,
+                         module_ranges: List[Tuple[str, Tuple[int, int]]],
+                         module_defs: Dict[str, dict]) -> int:
+        """Find module instantiations inside each module body and record the
+        module-type name (e.g. ``counter`` in ``counter #(...) u_dut (``) with the
+        location of its definition.
+
+        The regex is deliberately applied only to known module names so
+        function calls / variable declarations are never tagged.
+        """
+        known = set(module_defs.keys())
+        if not known:
+            return 0
+        added = 0
+        out = self.module_refs_by_file.setdefault(f, [])
+        seen = set()
+        for mod_name, (start, end) in module_ranges:
+            seg = masked[start:end]
+            for im in _MOD_INST_RE.finditer(seg):
+                typ = im.group(1)
+                inst = im.group(2)
+                if typ not in known or typ == mod_name:
+                    continue
+                if typ in _NON_INSTANCE_TYPES or inst in _VERILOG_KEYWORDS or inst in _NON_INSTANCE_TYPES:
+                    continue
+                off = start + im.start(1)
+                line, col = _offset_to_line_col(text, off)
+                key = (line, col)
+                if key in seen:
+                    continue
+                # a signal/port token at the same spot wins (never shadow declarations)
+                if self._token_at(f, line, col) is not None:
+                    continue
+                seen.add(key)
+                d = module_defs.get(typ) or {}
+                out.append({
+                    "line": line, "col": col, "end_col": col + len(typ), "text": typ,
+                    "module": typ, "instance": inst, "in_module": mod_name,
+                    "def": {"file": d.get("file"), "line": d.get("line"), "col": d.get("col")},
+                })
+                added += 1
+        return added
 
     def _find_decl_pos(self, text: str, block: dict, mod: str, nm: str, kind: str) -> Optional[Tuple[int, int]]:
         body_text = text[block["start"]:block["end"]]
@@ -814,6 +880,7 @@ class SourceIndex:
             "language": "systemverilog" if rel_file.lower().endswith((".sv", ".svh")) else "verilog",
             "engine": self.engine,
             "tokens": toks,
+            "module_refs": self.module_refs_by_file.get(rel_file, []),
             "notes": self.notes,
         }
 

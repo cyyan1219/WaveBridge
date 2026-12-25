@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 11:46:00",
-  "elapsed_s": 51.7,
+  "generated_at": "2026-12-25 13:05:19",
+  "elapsed_s": 51.1,
   "total": 84,
   "passed": 84,
   "failed": 0,
@@ -328,7 +328,7 @@
     {
       "name": "C12 v0.17 #help-modal is the concise guide: opens, still mentions 逻辑运算 / 搜索数值 / 信号追踪 / 时间偏移 / 模拟 / 终端 (PowerShell 措辞已并入「终端」), 10–24 list items, total text < 2200 chars (was > 6000)",
       "ok": true,
-      "detail": "{'open': True, 'len': 687, 'items': 21, 'has': {'logic': True, 'search': True, 'trace': True, 'term': False, 'offset': True, 'unit': True, 'mono': True}}"
+      "detail": "{'open': True, 'len': 727, 'items': 22, 'has': {'logic': True, 'search': True, 'trace': True, 'term': False, 'offset': True, 'unit': True, 'mono': True}}"
     },
     {
       "name": "D01 page has ≥ 5 [data-tip] elements (static + built-in defaults; actual count reported)",

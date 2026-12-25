@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25 11:47:03",
+  "generated_at": "2026-12-25 13:09:47",
   "elapsed_s": 10.3,
   "url": "http://127.0.0.1:8765/",
   "total": 21,
@@ -9,7 +9,7 @@
     {
       "name": "A01 language API lists the built-in zh-CN and en-US files (language/ folder) and the current language zh-CN",
       "ok": true,
-      "detail": "[{'code': 'en-US', 'name': 'English', 'nativeName': 'English', 'count': 459, 'dir': ''}, {'code': 'zh-CN', 'name': '简体中文', 'nativeName': '简体中文', 'count': 63, 'dir': ''}]"
+      "detail": "[{'code': 'en-US', 'name': 'English', 'nativeName': 'English', 'count': 499, 'dir': ''}, {'code': 'zh-CN', 'name': '简体中文', 'nativeName': '简体中文', 'count': 103, 'dir': ''}]"
     },
     {
       "name": "A02 the language directories include the repo/exe language/ folder and the user ~/.wavebridge/languages folder",
@@ -19,7 +19,7 @@
     {
       "name": "B01 dropping a new JSON into ~/.wavebridge/languages makes it appear in the language list without a restart",
       "ok": true,
-      "detail": "[{'code': '_wb_e2e_test-language', 'name': 'Testish', 'nativeName': 'Testish', 'count': 5, 'dir': ''}, {'code': 'en-US', 'name': 'English', 'nativeName': 'English', 'count': 459, 'dir': ''}, {'code': 'zh-CN', 'name': '简体中文', 'nativeName': '简体中文', 'count': 63, 'dir': ''}]"
+      "detail": "[{'code': '_wb_e2e_test-language', 'name': 'Testish', 'nativeName': 'Testish', 'count': 5, 'dir': ''}, {'code': 'en-US', 'name': 'English', 'nativeName': 'English', 'count': 499, 'dir': ''}, {'code': 'zh-CN', 'name': '简体中文', 'nativeName': '简体中文', 'count': 103, 'dir': ''}]"
     },
     {
       "name": "C01 v0.18: 设置 menu has 语言 (仿真器… moved to 仿真)",
@@ -74,7 +74,7 @@
     {
       "name": "C11 v0.17 concise help (English): Shortcuts + Common actions sections, ≤ 24 list items, < 2600 chars (the old verbose guide was 60+ lines / > 6000 chars)",
       "ok": true,
-      "detail": "{'len': 1538, 'items': 21, 'has': {'keys': True, 'ops': True, 'logic': True, 'save': True}}"
+      "detail": "{'len': 1654, 'items': 22, 'has': {'keys': True, 'ops': True, 'logic': True, 'save': True}}"
     },
     {
       "name": "D01 picking 简体中文 switches back: 文件 / 仿真 / 设置 / 视图 / 帮助",
@@ -104,7 +104,7 @@
     {
       "name": "D06 中文帮助也精简：快捷键 + 常用操作 两栏，≤ 24 条，< 2600 字（旧的冗长 help 已移除：大波形/URL 参数/拖拽细节/长段落）",
       "ok": true,
-      "detail": "{'len': 687, 'items': 21, 'has': {'keys': True, 'ops': True, 'logic': True, 'save': True, 'old': False}}"
+      "detail": "{'len': 727, 'items': 22, 'has': {'keys': True, 'ops': True, 'logic': True, 'save': True, 'old': False}}"
     },
     {
       "name": "D07 v0.17: with the counters hidden the ＋ button stays at the right edge (margin-left:auto) so clicking the middle of a row selects it — it does not add all 40 signals",
@@ -114,8 +114,8 @@
   ],
   "page_errors": [],
   "screenshots": [
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v40_shots\\111-v16-english-menu.png",
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v40_shots\\114-v17-help-concise-en.png",
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v40_shots\\115-v17-help-concise-zh.png"
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v43_shots\\111-v16-english-menu.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v43_shots\\114-v17-help-concise-en.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v43_shots\\115-v17-help-concise-zh.png"
   ]
 }

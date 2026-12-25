@@ -249,6 +249,17 @@ export class Api {
     return this._request('/api/language/select', { method: 'POST', body: { code }, signal });
   }
 
+  /* --------------- v0.24 first-run onboarding (language + simulator) ----- */
+  onboarding(signal) {
+    return this._request('/api/onboarding', { signal });
+  }
+  onboardingComplete(body, signal) {
+    return this._request('/api/onboarding/complete', { method: 'POST', body: body || {}, signal });
+  }
+  onboardingReset(signal) {
+    return this._request('/api/onboarding/reset', { method: 'POST', body: {}, signal });
+  }
+
   /* --------------- v0.15 simulator (compiler) settings ------------------- */
   simulators(signal) {
     return this._request('/api/simulators', { signal });

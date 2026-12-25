@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 11:45:07",
-  "elapsed_s": 53.3,
+  "generated_at": "2026-12-25 13:07:36",
+  "elapsed_s": 51.6,
   "total": 77,
   "passed": 77,
   "failed": 0,
@@ -273,7 +273,7 @@
     {
       "name": "G03 opening the sidebar auto-starts a real PowerShell session (no click needed): id set, alive, powershell.exe, cwd = …\\examples\\counter",
       "ok": true,
-      "detail": "{\"id\": \"tf29b4c191a\", \"alive\": true, \"cwd\": \"D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter\", \"shell\": \"powershell.exe\"}"
+      "detail": "{\"id\": \"t24e8806aea\", \"alive\": true, \"cwd\": \"D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter\", \"shell\": \"powershell.exe\"}"
     },
     {
       "name": "G04 plain terminal look: no big start card / '启动 PowerShell' button visible; #term-start hidden (only a one-line retry bar when needed); prompt shows PS + short cwd; 停止 button visible while running",
@@ -313,7 +313,7 @@
     {
       "name": "G11 closing the sidebar hides it and restores the wave width, while the PowerShell process stays alive (id kept)",
       "ok": true,
-      "detail": "{\"hidden\": true, \"waveW\": 1600, \"alive\": true, \"id\": \"tf29b4c191a\", \"active\": false}"
+      "detail": "{\"hidden\": true, \"waveW\": 1600, \"alive\": true, \"id\": \"t24e8806aea\", \"active\": false}"
     },
     {
       "name": "G12 reopening the sidebar shows the same running session with its output intact",

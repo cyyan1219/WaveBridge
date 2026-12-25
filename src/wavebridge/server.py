@@ -198,11 +198,12 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
                     "/api/log", "/api/doctor", "/api/hierarchy", "/api/trace", "/api/arrays",
                     "/api/compile", "/api/trace-data", "/api/term/output", "/api/term/list",
                     "/api/wave/store", "/api/wave/search", "/api/simulators",
-                    "/api/languages", "/api/language",
+                    "/api/languages", "/api/language", "/api/onboarding",
                 }
                 known_post = {"/api/wave/sample", "/api/gtkwave", "/api/reload", "/api/code/save",
                               "/api/term/start", "/api/term/input", "/api/term/stop", "/api/term/window", "/api/term/resize",
-                              "/api/simulators/save", "/api/simulators/scan", "/api/language/select"}
+                              "/api/simulators/save", "/api/simulators/scan", "/api/language/select",
+                              "/api/onboarding/complete", "/api/onboarding/reset"}
                 if path in known_get:
                     self._send(200, b"", "application/json; charset=utf-8")
                 elif path in known_post:
@@ -282,6 +283,10 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
             self._api_simulators_scan()
         elif path == "/api/language/select":
             self._api_language_select()
+        elif path == "/api/onboarding/complete":
+            self._api_onboarding_complete()
+        elif path == "/api/onboarding/reset":
+            self._api_onboarding_reset()
         else:
             raise ApiError(f"未知 API: {path}", 404, "not_found")
 
@@ -347,6 +352,12 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
                 self._json({"ok": False, "error": f"未知语言: {code}", "code": code, "strings": {}})
             else:
                 self._json(data)
+            return
+
+        if path == "/api/onboarding":
+            # v0.24.0: first-run setup wizard (language + default simulator)
+            from .onboarding import onboarding_status
+            self._json(onboarding_status())
             return
 
         if path == "/api/signals":
@@ -726,6 +737,27 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
         body = self._body_json()
         code = body.get("code") if isinstance(body, dict) else ""
         self._json(select_language(str(code or "")))
+
+    def _api_onboarding_complete(self) -> None:
+        """v0.24.0: finish (or skip) the first-run setup wizard."""
+        from .onboarding import complete_onboarding
+
+        body = self._body_json()
+        out = complete_onboarding(body if isinstance(body, dict) else {})
+        if not out.get("ok"):
+            raise ApiError(out.get("error") or "完成首次设置失败", 400, "onboarding_failed")
+        self._json(out)
+
+    def _api_onboarding_reset(self) -> None:
+        """v0.24.0: show the first-run setup wizard again on next load."""
+        from .onboarding import reset_onboarding
+
+        # Drain the request body (an unread body poisons the HTTP/1.1 keep-alive stream).
+        try:
+            self._body_json()
+        except ApiError:
+            pass
+        self._json(reset_onboarding())
 
     def _api_simulators_save(self) -> None:
         """v0.15.0: save the simulator choice + paths + extra args (settings window)."""

@@ -195,6 +195,32 @@ def cmd_info(args) -> int:
     return 0
 
 
+def cmd_onboarding(args) -> int:
+    """v0.24.0: first-run setup wizard state — show / reset (show it again)."""
+    from .onboarding import onboarding_status, reset_onboarding
+
+    if args.reset:
+        data = reset_onboarding()
+        if args.json:
+            _print_json(data)
+            return 0
+        print(f"[WaveBridge] 首次启动向导已重置：下次打开界面会重新弹出（当前语言 {data.get('language')}）。")
+        return 0
+    data = onboarding_status(include_details=True)
+    if args.json:
+        _print_json(data)
+        return 0
+    print(f"[WaveBridge] 首次启动向导: {'将显示' if data.get('needed') else '已完成（不再显示）'}"
+          f"  done={data.get('done')}  forced={data.get('forced')}  suppressed={data.get('suppressed')}")
+    print(f"[WaveBridge] 当前语言: {data.get('language')}  | 设置文件: {data.get('preferences_file') or ''}")
+    if data.get("needed"):
+        print(f"[WaveBridge] 可选语言: {', '.join(l.get('code', '') for l in (data.get('languages') or []))}")
+        sims = (data.get("simulators") or {}).get("simulators") or []
+        print(f"[WaveBridge] 检测到的仿真器: {', '.join((s.get('name') or s.get('id') or '') + ('✓' if s.get('available') else '✗') for s in sims)}")
+    print("[WaveBridge] 重新显示: wavebridge onboarding --reset")
+    return 0
+
+
 def cmd_doctor(args) -> int:
     from .adapters import probe_tools, to_vcd
     from .run import backend_status
@@ -786,6 +812,12 @@ def build_parser() -> argparse.ArgumentParser:
     pd = sub.add_parser("doctor", help="检查工具链与后端可用性")
     pd.add_argument("--json", action="store_true")
     pd.set_defaults(func=cmd_doctor)
+
+    # v0.24.0 first-run onboarding wizard state
+    po = sub.add_parser("onboarding", help="首次启动向导（语言 + 仿真器）：查看状态 / --reset 重新显示")
+    po.add_argument("--reset", action="store_true", help="清除完成标记：下次打开界面重新弹出向导")
+    po.add_argument("--json", action="store_true")
+    po.set_defaults(func=cmd_onboarding)
 
     # mcp
     pm = sub.add_parser("mcp", help="启动 MCP 服务器（AI agent 集成）")

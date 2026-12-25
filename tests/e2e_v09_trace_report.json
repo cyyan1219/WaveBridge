@@ -3,7 +3,7 @@
   "total": 101,
   "passed": 101,
   "failed": 0,
-  "elapsed_s": 30.9,
+  "elapsed_s": 29.2,
   "screenshots": [
     "58-trace-sheet-candidates.png",
     "57-trace-data-jump.png",
@@ -119,7 +119,7 @@
     {
       "name": "C01c screenshot 58-trace-sheet-candidates.png saved (>30KB, 1600×960: no modal, jump to line 45, bottom 信号追踪 sheet with 4 candidate cards)",
       "ok": true,
-      "detail": "127348"
+      "detail": "127352"
     },
     {
       "name": "C01d explicit debug entry showTraceData(data) opens #trace-modal 信号追踪（数据） view: 4 cards, title 信号追踪 · q",
@@ -199,7 +199,7 @@
     {
       "name": "C16 (debug entry only) legacy 信号追踪（数据） modal renders 4 cards with best highlighted",
       "ok": true,
-      "detail": "184026"
+      "detail": "184224"
     },
     {
       "name": "D01 ArrowDown moves active .trace-src from card 0 → card 1 (line 42); exactly one .is-active",
@@ -259,7 +259,7 @@
     {
       "name": "E03 screenshot 57-trace-data-jump.png saved (>30KB): q token flash at line 45 + bottom 信号追踪 sheet (4 candidates, no modal)",
       "ok": true,
-      "detail": "127362"
+      "detail": "127384"
     },
     {
       "name": "E04 信号追踪 bottom sheet lists the 4 sources: best rtl/counter.v:45, candidate :42, tb.u_small.q group, tb.q no-source hint",
@@ -434,7 +434,7 @@
     {
       "name": "I18c 4002-line file typing at the end: input dispatch → overlay update ≤ 200ms (5 inserts, in-page handler time); overlay last painted row == edited last textarea line; scroll heights still equal",
       "ok": true,
-      "detail": "([49.29999998211861, 37, 38.099999994039536, 40.400000005960464, 58.099999994039536], [1.3, 1, 0.9, 0.9, 1], \"module m4001; reg [3:0] x = 4'd1; wire y; always @(posedge clk) y <= x; endmodulexxxxx\", 'ys @(posedge clk) y <= x; endmodulexxxxx', 80068, 80068)"
+      "detail": "([26.599999994039536, 28.5, 28.400000005960464, 41.900000005960464, 41.19999998807907], [1, 0.6, 0.6, 0.9, 0.7], \"module m4001; reg [3:0] x = 4'd1; wire y; always @(posedge clk) y <= x; endmodulexxxxx\", 'ys @(posedge clk) y <= x; endmodulexxxxx', 80068, 80068)"
     },
     {
       "name": "I18d screenshot 56-edit-live-highlight.png retaken on the 4002-line file (middle of file, coloured syntax, gutter, dirty marker, >30KB)",
@@ -444,7 +444,7 @@
     {
       "name": "I18e 20002-line file: no cap / no is-degraded, overlay windowed (rows < 120) with coloured tokens; typing at end → overlay update (input dispatch → update done) ≤ 200ms; last painted row = edited last line",
       "ok": true,
-      "detail": "(20002, 65, 100, 100, False, [222.09999999403954, 240, 289.30000001192093], [3.9, 2.1, 2.7], '// line 20001 noteyyy', {'ms': 360.5, 'perf': {'total': 92.59999999403954, 'splitMs': 0.5999999940395355, 'linesMs': 90.5, 'renderMs': 1.5, 'lines': 20002, 'rows': 65}})"
+      "detail": "(20002, 65, 100, 100, False, [219.40000000596046, 148.7999999821186, 167], [2.1, 1.7, 1.2], '// line 20001 noteyyy', {'ms': 243.19999998807907, 'perf': {'total': 64.59999999403954, 'splitMs': 0.5, 'linesMs': 63, 'renderMs': 1.0999999940395355, 'lines': 20002, 'rows': 65}})"
     },
     {
       "name": "I19 Esc cancels edit (even from a 20k-line dirty buffer): editing false, overlay removed, wrap hidden & is-live/is-degraded cleared, read-only view restored with original text (59 lines), textarea emptied, no dirty",
@@ -499,7 +499,7 @@
     {
       "name": "F05 screenshot 59-trace-data-xz-or-fallback.png saved (>30KB): xz_demo fallback old 全部出处 modal",
       "ok": true,
-      "detail": "105047"
+      "detail": "105042"
     },
     {
       "name": "F06 xz data_x@130000 (X/Z mixed bus) → auto-jump tb.sv:198, NO modal; 信号追踪 sheet auto-shown (data-sheet=trace) with 3 .tsrc (first ★ best tb.sv:198 matched, exactly 1 match), text mentions tb.data_x, 已自动跳转到最佳来源 tb.sv:198 and 发现 3 个候选源头（1 个匹配）",

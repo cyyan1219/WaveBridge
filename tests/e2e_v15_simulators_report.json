@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 11:39:13",
-  "elapsed_s": 35.5,
+  "generated_at": "2026-12-25 13:14:32",
+  "elapsed_s": 35.0,
   "url": "http://127.0.0.1:8765/",
   "viewport": {
     "width": 1600,
@@ -118,8 +118,8 @@
   ],
   "page_errors": [],
   "screenshots": [
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v40_shots\\107-v15-simulator-settings.png",
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v40_shots\\107b-v15-simulator-scan.png",
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v40_shots\\108-v15-opencode-dpr15-lineheight.png"
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v43_shots\\107-v15-simulator-settings.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v43_shots\\107b-v15-simulator-scan.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v43_shots\\108-v15-opencode-dpr15-lineheight.png"
   ]
 }

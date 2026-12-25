@@ -311,7 +311,7 @@ def main() -> int:
         check("A04 GTKWave: page has no visible 'GTKWave' text", "gtkwave" not in body_txt.lower())
         check("A05 GTKWave: menubar has no GTKWave item", "gtkwave" not in (page.text_content("#menubar") or "").lower())
         ver = (page.text_content("#app-version") or "").strip()
-        check("A06 version chip is v0.12.0 / v0.13.0 / v0.14.0", ver in ("v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0"), ver)
+        check("A06 version chip is v0.12.0 / v0.13.0 / v0.14.0", ver in ("v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0"), ver)
         # v0.11: the toolbar 逻辑运算 button is gone; the entry lives in the row menu.
         logic_btn = page.evaluate(
             "() => { const b = document.querySelector('.wave-head #btn-logic'); return b ? { text: b.textContent.trim() } : null; }"
