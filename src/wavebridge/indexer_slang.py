@@ -24,7 +24,59 @@ def _find_modules(text: str) -> List[dict]:
     return out
 
 
-def build_model(project_dir: str, source_files: List[str]) -> Optional[dict]:
+def _normalize_slang_defines(defines) -> List[str]:
+    """Normalize run defines for pyslang PreprocessorOptions.predefines.
+
+    Accepts "NAME", "NAME=VALUE", "-DNAME", "+define+NAME[=VALUE]" (filelist
+    style) and drops malformed entries.
+    """
+    out: List[str] = []
+    seen = set()
+    for d in (defines or []):
+        if not isinstance(d, str):
+            continue
+        t = d.strip()
+        if not t:
+            continue
+        for pre in ("-D", "+define+", "+define"):
+            if t.startswith(pre):
+                t = t[len(pre):]
+        if not t:
+            continue
+        name, val = (t.split("=", 1) + [""])[:2] if "=" in t else (t, "")
+        name = name.strip()
+        if not re.match(r"^[A-Za-z_][A-Za-z0-9_$]*$", name):
+            continue
+        entry = name + ("=" + val if val != "" else "")
+        if entry not in seen:
+            seen.add(entry)
+            out.append(entry)
+    return out
+
+
+def _diag_name(code) -> str:
+    """'DiagCode(EmptyOutputPortConn)' → 'EmptyOutputPortConn'."""
+    s = str(code)
+    m = re.match(r"^DiagCode\((.+)\)$", s)
+    return m.group(1) if m else s
+
+
+def build_model(project_dir: str, source_files: List[str],
+                incdirs=None, defines=None) -> Optional[dict]:
+    """Elaborate the sources as ONE compilation unit.
+
+    v0.25.0: accepts the compile context (``incdirs`` / ``defines``) and hands
+    it to pyslang's preprocessor: every source becomes an in-memory
+    SourceBuffer of one SyntaxTree (fromBuffers), so ``include / ``ifdef /
+    derived macros resolve like the compiler does.  Before this each file was
+    parsed on its own with fromText: ``include`` directives failed, ``ifdef
+    branches were unresolved and declaration sets were incomplete (e.g. E203
+    e203_srams had 1 decl instead of 25).
+
+    In-memory buffers (rather than fromFiles) also work when the project path
+    contains non-ASCII characters on Windows, where fromFiles() raises
+    FileNotFoundError.
+    """
     try:
         import pyslang as ps
     except Exception:
@@ -35,30 +87,58 @@ def build_model(project_dir: str, source_files: List[str]) -> Optional[dict]:
         os.chdir(project_dir)
         comp = ps.ast.Compilation()
         texts: Dict[str, str] = {}
-        trees = []
+        abs_to_rel: Dict[str, str] = {}
+        sm = ps.SourceManager()
+        buffers = []
         for rel in source_files:
             rel_norm = rel.replace("\\", "/")
+            absf = rel_norm if (os.path.isabs(rel_norm) or re.match(r"^[A-Za-z]:/", rel_norm)) \
+                else os.path.join(project_dir, rel_norm)
+            absf = os.path.abspath(absf)
             try:
-                with open(os.path.join(project_dir, rel_norm), "r", encoding="utf-8", errors="replace") as fh:
+                with open(absf, "r", encoding="utf-8", errors="replace") as fh:
                     texts[rel_norm] = fh.read()
             except OSError:
                 texts[rel_norm] = ""
-            # Always parse from the text we just read: pyslang's fromFile()
-            # caches source text / line maps per path inside the process, so
-            # rebuilds after an edit (v0.7 source editing) would otherwise use
-            # stale line numbers.  fromText also avoids the non-ASCII path
-            # problem on Windows.
+            abs_to_rel[os.path.normcase(absf)] = rel_norm
+            # Always use the text we just read: pyslang caches source text /
+            # line maps per path, so rebuilds after an edit (v0.7 source
+            # editing) must not read a stale file.
             try:
-                st = ps.syntax.SyntaxTree.fromText(texts[rel_norm], rel_norm)
+                buffers.append(sm.assignText(absf.replace("\\", "/"), texts[rel_norm]))
             except Exception:
                 try:
-                    st = ps.syntax.SyntaxTree.fromFile(rel_norm)
+                    buffers.append(sm.assignText(rel_norm, texts[rel_norm]))
                 except Exception:
                     return None
+
+        # one preprocessing unit with the compile context
+        po = ps.parsing.PreprocessorOptions()
+        inc_abs: List[str] = []
+        for d in (incdirs or []):
+            if not isinstance(d, str) or not d.strip():
+                continue
+            dd = d.strip()
+            if not (os.path.isabs(dd) or re.match(r"^[A-Za-z]:[\\/]", dd)):
+                dd = os.path.join(project_dir, dd)
+            dd = os.path.abspath(dd)
+            if os.path.isdir(dd) and dd not in inc_abs:
+                inc_abs.append(dd)
+        try:
+            po.additionalIncludePaths = inc_abs
+        except Exception:
+            pass
+        try:
+            po.predefines = _normalize_slang_defines(defines)
+        except Exception:
+            pass
+        try:
+            st = ps.syntax.SyntaxTree.fromBuffers(buffers, sm, ps.Bag([po]))
             if st is None:
                 return None
             comp.addSyntaxTree(st)
-            trees.append(st)
+        except Exception:
+            return None
 
         root = comp.getRoot()
         if root is None:
@@ -67,6 +147,12 @@ def build_model(project_dir: str, source_files: List[str]) -> Optional[dict]:
 
         def to_rel(fn: str) -> str:
             f = (fn or "").replace("\\", "/")
+            try:
+                key = os.path.normcase(os.path.abspath(f))
+                if key in abs_to_rel:
+                    return abs_to_rel[key]
+            except Exception:
+                pass
             if len(f) >= 2 and f[1] == ":":
                 try:
                     f = os.path.relpath(f, project_dir).replace("\\", "/")
@@ -244,7 +330,56 @@ def build_model(project_dir: str, source_files: List[str]) -> Optional[dict]:
             mods = _find_modules(text)
             if mods:
                 modules[f] = mods
-        return {"files": texts, "instances": instances, "modules": modules}
+
+        # ---- v0.25.0: diagnostics summary + user-facing notes ---------------
+        diag: Dict[str, object] = {"total": 0, "errors": 0, "warnings": 0,
+                                   "include_missing": 0, "include_missing_files": [],
+                                   "codes": []}
+        notes: List[str] = []
+        try:
+            all_diags = list(comp.getAllDiagnostics())
+        except Exception:
+            all_diags = []
+        if all_diags:
+            by_code: Dict[str, int] = {}
+            err_by_code: Dict[str, int] = {}
+            errs = 0
+            missing_incs: List[str] = []
+            for d in all_diags:
+                try:
+                    nm = _diag_name(d.code)
+                    by_code[nm] = by_code.get(nm, 0) + 1
+                    is_err = bool(d.isError())
+                    if is_err:
+                        errs += 1
+                        err_by_code[nm] = err_by_code.get(nm, 0) + 1
+                    if nm == "CouldNotOpenIncludeFile":
+                        try:
+                            a = list(d.args)
+                            if a and str(a[0]) not in missing_incs:
+                                missing_incs.append(str(a[0]))
+                        except Exception:
+                            pass
+                except Exception:
+                    continue
+            diag = {
+                "total": len(all_diags), "errors": errs,
+                "warnings": max(0, len(all_diags) - errs),
+                "include_missing": len(missing_incs),
+                "include_missing_files": missing_incs[:8],
+                "codes": sorted(by_code.items(), key=lambda kv: -kv[1])[:10],
+                "error_codes": sorted(err_by_code.items(), key=lambda kv: -kv[1])[:8],
+            }
+            if errs:
+                top = "、".join("%s×%d" % (k, v) for k, v in sorted(err_by_code.items(), key=lambda kv: -kv[1])[:3])
+                notes.append("pyslang 解析错误 %d 条（%s）" % (errs, top))
+            if missing_incs:
+                shown = "、".join(missing_incs[:4]) + (" 等" if len(missing_incs) > 4 else "")
+                notes.append("有 %d 个 `include 文件未找到：%s —— 请在 项目设置 → 编译上下文 添加 include 目录"
+                             % (len(missing_incs), shown))
+
+        return {"files": texts, "instances": instances, "modules": modules,
+                "diag": diag, "notes": notes}
     except Exception:
         return None
     finally:

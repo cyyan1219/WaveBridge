@@ -1667,6 +1667,20 @@ export class WaveView {
     this._afterViewChange();
   }
 
+  /**
+   * v0.25.0: shift the visible time window by a fraction of the current span.
+   * Negative fraction = earlier time (waveform shifts left / view moves left),
+   * positive = later time.  Clamped at the waveform boundaries by panByTicks;
+   * when the whole range is already visible nothing changes.
+   */
+  panByFraction(fraction) {
+    const f = Number(fraction);
+    if (!Number.isFinite(f) || f === 0) return;
+    const span = this.view.t1 - this.view.t0;
+    if (!(span > 0)) return;
+    this.panByTicks(span * f);
+  }
+
   _afterViewChange() {
     this.scheduleDraw();
     this._updateStatus();

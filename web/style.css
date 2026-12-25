@@ -3912,3 +3912,28 @@ html:not([lang="zh-CN"]) #tree-count.count-pill { white-space: normal; overflow-
 .modref:hover { background: rgba(255, 180, 84, 0.14); box-shadow: 0 0 0 1px rgba(255, 180, 84, 0.35); }
 .modref:focus-visible { outline: 1px solid var(--amber, #ffb454); outline-offset: 1px; }
 .modref.is-flash { animation: tokFlash 1.5s ease-out; }
+
+/* v0.25.0: pan-left / pan-right toolbar buttons — disabled when the view is
+   already at the waveform boundary (or the whole range is visible). */
+.tool-btn:disabled,
+.tool-btn[disabled] { opacity: 0.32; cursor: default; pointer-events: none; }
+
+/* v0.25.0: flat/partial waveform notice in the hierarchy panel + disabled
+   per-row ＋ for instances that have no signals in this waveform. */
+.tree-flat-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0 8px 5px;
+  padding: 5px 7px;
+  font-size: 10px;
+  line-height: 1.45;
+  color: #d7c7a0;
+  background: rgba(215, 163, 92, 0.07);
+  border: 1px dashed rgba(215, 163, 92, 0.38);
+  border-radius: 2px;
+  white-space: normal;
+}
+.tree-flat-note .tree-fallback-ico { color: #d7a35c; margin-top: 1px; }
+.tree-mini.is-absent,
+.tree-mini:disabled { opacity: 0.28; cursor: default; pointer-events: none; }

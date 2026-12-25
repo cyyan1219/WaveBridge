@@ -417,7 +417,6 @@
     "把游标 A 放到某个跳变沿（例如计数器从 0 → 1 的时刻），先点选对应的波形行，然后：在源码里": "Put cursor A on an edge (e.g. counter 0 → 1), select the matching waveform row, then: in the source ",
     "Synopsys VCS：编译生成 simv 后运行；支持 SystemVerilog / UVM。": "Synopsys VCS: compile to simv then run; supports SystemVerilog / UVM.",
     "多个源头会列在这里；只有唯一来源时会直接跳到它。Shift+双击 token 仍可查看「全部出处」。": "Multiple origins are listed here; a unique origin jumps directly. Shift+double-click a token shows all occurrences.",
-    "游标：左键 = 主游标 A，中键 / Shift+单击 = 副游标 B；滚轮滚动，Ctrl+滚轮缩放": "Cursors: left click = A, middle click / Shift+click = B; wheel scrolls, Ctrl+wheel zooms",
     "轻量事件驱动 Verilog / SystemVerilog 仿真器；安装快、启动快，内置 vvp。": "Lightweight event-driven Verilog / SystemVerilog simulator; quick to install and start, ships vvp.",
     "解析 RTL、+incdir+、+define+、-v/-y、嵌套 -f；相对路径按 .f 所在目录解析": "Parse RTL, +incdir+, +define+, -v/-y, nested -f; relative paths resolve against the .f directory",
     "编辑当前源文件 编辑时实时语法高亮（任意行数）；Tab 缩进 2 空格；Ctrl+S 保存；Esc 取消。": "Edit the current source file: live syntax highlight; Tab = 2 spaces; Ctrl+S saves; Esc cancels.",
@@ -501,6 +500,11 @@
     "保存失败：": "Save failed: ",
     "跳转到模块定义": "Go to module definition",
     "复制模块名": "Copy module name",
-    "双击源码中实例化的模块名（如 counter）→ 跳到该 module 的定义": "Double-click a module name at an instantiation site in the source (e.g. counter) → jump to that module's definition"
+    "双击源码中实例化的模块名（如 counter）→ 跳到该 module 的定义": "Double-click a module name at an instantiation site in the source (e.g. counter) → jump to that module's definition",
+    "左移 30%（更早的时间）": "Pan left 30% (earlier time)",
+    "左移 30%": "Pan left 30%",
+    "右移 30%（更晚的时间）": "Pan right 30% (later time)",
+    "右移 30%": "Pan right 30%",
+    "游标：左键 = 主游标 A，中键 / Shift+单击 = 副游标 B；滚轮滚动，Ctrl+滚轮缩放；工具栏 ← / → 每次平移 30%": "Cursors: left click = A, middle click / Shift+click = B; wheel scrolls, Ctrl+wheel zooms; the ← / → toolbar buttons pan by 30%"
   }
 }

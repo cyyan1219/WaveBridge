@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23 16:25:13",
+  "generated_at": "2026-12-25 15:59:34",
   "urls": {
     "url": "http://127.0.0.1:8765/",
     "sv_url": "http://127.0.0.1:8766/",
@@ -8,44 +8,20 @@
     "fail_url": "http://127.0.0.1:8770/"
   },
   "selected": [
-    "counter",
-    "sv",
-    "xz",
-    "uvm",
-    "fail"
+    "counter"
   ],
   "skipped": [],
-  "total": 551,
-  "passed": 551,
+  "total": 443,
+  "passed": 443,
   "failed": 0,
   "per_suite": {
     "counter": {
-      "total": 441,
-      "passed": 441,
-      "failed": 0
-    },
-    "sv": {
-      "total": 26,
-      "passed": 26,
-      "failed": 0
-    },
-    "xz": {
-      "total": 22,
-      "passed": 22,
-      "failed": 0
-    },
-    "uvm": {
-      "total": 28,
-      "passed": 28,
-      "failed": 0
-    },
-    "fail": {
-      "total": 34,
-      "passed": 34,
+      "total": 443,
+      "passed": 443,
       "failed": 0
     }
   },
-  "elapsed_s": 266.0,
+  "elapsed_s": 223.2,
   "results": [
     {
       "suite": "counter",
@@ -351,7 +327,7 @@
       "suite": "counter",
       "name": "B27 chooser is clamped inside the viewport",
       "ok": true,
-      "detail": "{'x': 520, 'y': 337, 'width': 372, 'height': 183.875}"
+      "detail": "{'x': 520, 'y': 346, 'width': 372, 'height': 183.875}"
     },
     {
       "suite": "counter",
@@ -379,9 +355,9 @@
     },
     {
       "suite": "counter",
-      "name": "B24h hierarchy v0.3: tree foot hint no longer says 拖拽 (points to ＋ adding all signals)",
+      "name": "B24h v0.18.1: the empty tree footer (old 拖拽 hint) is removed entirely",
       "ok": true,
-      "detail": "仅显示设计实例 · 双击 / 点模块徽标打开定义 · ＋ 添加该层级全部信号"
+      "detail": "tree-foot=0"
     },
     {
       "suite": "counter",
@@ -1201,15 +1177,21 @@
     },
     {
       "suite": "counter",
-      "name": "G27 copy-path button copies the active relative path",
+      "name": "G27 v0.18: the old source 复制路径 button is removed",
       "ok": true,
-      "detail": "rtl/counter.v"
+      "detail": ""
     },
     {
       "suite": "counter",
-      "name": "G28 copy-path success toast",
+      "name": "G28 v0.18: hierarchy right-click 复制路径 copies the instance path (tb.dut)",
       "ok": true,
-      "detail": "已复制路径：rtl/counter.v"
+      "detail": "tb.dut"
+    },
+    {
+      "suite": "counter",
+      "name": "G28b copy-path success toast",
+      "ok": true,
+      "detail": "已复制层级路径：tb.dut"
     },
     {
       "suite": "counter",
@@ -1273,7 +1255,13 @@
     },
     {
       "suite": "counter",
-      "name": "H10 collapse-all shows only the root instance",
+      "name": "H09b v0.20.0: tree panel 展开/折叠 buttons are gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "suite": "counter",
+      "name": "H10 collapseAll() shows only the root instance",
       "ok": true,
       "detail": "1 heads"
     },
@@ -1285,7 +1273,7 @@
     },
     {
       "suite": "counter",
-      "name": "H12 expand-all reveals every instance head (3) and still no signal rows",
+      "name": "H12 expandAll() reveals every instance head (3) and still no signal rows",
       "ok": true,
       "detail": "3 heads"
     },
@@ -1483,7 +1471,7 @@
     },
     {
       "suite": "counter",
-      "name": "J02 help lists DnD / cursor / delta / shortcuts / URL params + v0.7 logic/search (no GTKWave)",
+      "name": "J02 v0.17 concise help lists DnD / cursor / shortcuts + logic/search / Del / log tabs (URL params moved out of the trimmed dialog; no GTKWave)",
       "ok": true,
       "detail": "missing: "
     },
@@ -1521,7 +1509,7 @@
       "suite": "counter",
       "name": "K01 GTKWave button removed: #btn-gtkwave does not exist and the menu bar (v0.13: merged title row) has no GTKWave text",
       "ok": true,
-      "detail": "文件 | 仿真 | 视图 | 帮助 | 项目 | counter | / | demo | PASS | TIMESCALE | 1ps"
+      "detail": "文件 | 仿真 | 设置 | 视图 | 帮助 | 项目 | counter | / | demo | PASS | TIMESCALE | 1ps"
     },
     {
       "suite": "counter",
@@ -1533,7 +1521,7 @@
       "suite": "counter",
       "name": "K03 top menu bar has no GTKWave entry",
       "ok": true,
-      "detail": "['文件', '仿真', '视图', '帮助']"
+      "detail": "['文件', '仿真', '设置', '视图', '帮助']"
     },
     {
       "suite": "counter",
@@ -1771,9 +1759,9 @@
     },
     {
       "suite": "counter",
-      "name": "M 1600x960: tree panel header fits (tools inside the panel, no clipped +/- buttons)",
+      "name": "M 1600x960: tree panel header fits (v0.20.0: panel 展开/折叠 tools removed — nothing to clip)",
       "ok": true,
-      "detail": "treeHead sw/cw=264/264 toolsRight=256 panelRight=264"
+      "detail": "treeHead sw/cw=264/264 tools=None panelRight=264"
     },
     {
       "suite": "counter",
@@ -1819,9 +1807,9 @@
     },
     {
       "suite": "counter",
-      "name": "M 1440x900: tree panel header fits (tools inside the panel, no clipped +/- buttons)",
+      "name": "M 1440x900: tree panel header fits (v0.20.0: panel 展开/折叠 tools removed — nothing to clip)",
       "ok": true,
-      "detail": "treeHead sw/cw=264/264 toolsRight=256 panelRight=264"
+      "detail": "treeHead sw/cw=264/264 tools=None panelRight=264"
     },
     {
       "suite": "counter",
@@ -1867,9 +1855,9 @@
     },
     {
       "suite": "counter",
-      "name": "M 1280x800: tree panel header fits (tools inside the panel, no clipped +/- buttons)",
+      "name": "M 1280x800: tree panel header fits (v0.20.0: panel 展开/折叠 tools removed — nothing to clip)",
       "ok": true,
-      "detail": "treeHead sw/cw=264/264 toolsRight=256 panelRight=264"
+      "detail": "treeHead sw/cw=264/264 tools=None panelRight=264"
     },
     {
       "suite": "counter",
@@ -1915,9 +1903,9 @@
     },
     {
       "suite": "counter",
-      "name": "M 1024x768: tree panel header fits (tools inside the panel, no clipped +/- buttons)",
+      "name": "M 1024x768: tree panel header fits (v0.20.0: panel 展开/折叠 tools removed — nothing to clip)",
       "ok": true,
-      "detail": "treeHead sw/cw=264/264 toolsRight=258 panelRight=264"
+      "detail": "treeHead sw/cw=264/264 tools=None panelRight=264"
     },
     {
       "suite": "counter",
@@ -1963,9 +1951,9 @@
     },
     {
       "suite": "counter",
-      "name": "M 900x700: tree panel header fits (tools inside the panel, no clipped +/- buttons)",
+      "name": "M 900x700: tree panel header fits (v0.20.0: panel 展开/折叠 tools removed — nothing to clip)",
       "ok": true,
-      "detail": "treeHead sw/cw=264/264 toolsRight=258 panelRight=264"
+      "detail": "treeHead sw/cw=264/264 tools=None panelRight=264"
     },
     {
       "suite": "counter",
@@ -2692,666 +2680,6 @@
       "name": "Q03 reduced-motion page has no console/page errors",
       "ok": true,
       "detail": "console=[] page=[]"
-    },
-    {
-      "suite": "sv",
-      "name": "S01 boot: project sv_features / demo / PASS",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "sv",
-      "name": "S02 index engine pyslang",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "sv",
-      "name": "S03 four SystemVerilog source tabs",
-      "ok": true,
-      "detail": "['rtl/sv_pkg.sv', 'rtl/stream_if.sv', 'rtl/stream_proc.sv', 'tb/tb.sv']"
-    },
-    {
-      "suite": "sv",
-      "name": "S04 sv_features has 55 signals (API)",
-      "ok": true,
-      "detail": "55"
-    },
-    {
-      "suite": "sv",
-      "name": "S05 stream_proc.sv tab renders with SV tokens",
-      "ok": true,
-      "detail": "84 tokens"
-    },
-    {
-      "suite": "sv",
-      "name": "S06 SV keyword/type highlighting (always_ff, logic, …)",
-      "ok": true,
-      "detail": "{\"syn-kw\": 67, \"syn-type\": 10, \"syn-comment\": 12, \"syn-str\": 0, \"syn-num\": 41, \"syn-sys\": 0, \"syn-macro\": 1}"
-    },
-    {
-      "suite": "sv",
-      "name": "S07 SV tokens expose port + signal kinds, all draggable",
-      "ok": true,
-      "detail": "{\"port\": 20, \"signal\": 64}"
-    },
-    {
-      "suite": "sv",
-      "name": "S08 hierarchy v0.3 shows the 3 SV instances (tb, tb.dut, tb.sif) and no VCD scopes such as tb.dut.s",
-      "ok": true,
-      "detail": "tb, tb.dut, tb.sif"
-    },
-    {
-      "suite": "sv",
-      "name": "S09 hierarchy count pill shows 3 实例 · 55 信号",
-      "ok": true,
-      "detail": "3 实例 · 55 信号"
-    },
-    {
-      "suite": "sv",
-      "name": "S10 tree search 'sif' finds the tb.sif interface instance (signals are not searched)",
-      "ok": true,
-      "detail": "tb, tb.sif"
-    },
-    {
-      "suite": "sv",
-      "name": "S11 expand-all shows all 3 instance heads (no signal rows)",
-      "ok": true,
-      "detail": "3"
-    },
-    {
-      "suite": "sv",
-      "name": "S12 '+' on interface instance tb.sif adds all its signals",
-      "ok": true,
-      "detail": "10/10"
-    },
-    {
-      "suite": "sv",
-      "name": "S13 deep SV signal tb.dut.work (20-bit) added (signal rows come from source tokens / add hook, not the tree)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "sv",
-      "name": "S14 click at ~150000 sets cursor",
-      "ok": true,
-      "detail": "150000"
-    },
-    {
-      "suite": "sv",
-      "name": "S15 20-bit bus hex value 20'h24f0f",
-      "ok": true,
-      "detail": "20'h24f0f"
-    },
-    {
-      "suite": "sv",
-      "name": "S16 8-bit values at t=150000: s.data=4f, result=40, unresolved=a5",
-      "ok": true,
-      "detail": "8'h4f 8'h40 8'ha5"
-    },
-    {
-      "suite": "sv",
-      "name": "S17 2-bit state_dbg hex literal shows single nibble: 2'h3",
-      "ok": true,
-      "detail": "2'h3"
-    },
-    {
-      "suite": "sv",
-      "name": "S18 UNSIGNED (dec) on 20-bit bus shows decimal 151311",
-      "ok": true,
-      "detail": "151311 vs 151311"
-    },
-    {
-      "suite": "sv",
-      "name": "S19 BIN on 20-bit bus shows 20'b00100100111100001111",
-      "ok": true,
-      "detail": "20'b00100100111100001111"
-    },
-    {
-      "suite": "sv",
-      "name": "S20 wave row jump lands on the SV declaration in stream_proc.sv",
-      "ok": true,
-      "detail": "rtl/stream_proc.sv:13 13    output state_t      state_dbg,"
-    },
-    {
-      "suite": "sv",
-      "name": "S21 日志 sheet shows the SV run's log lines",
-      "ok": true,
-      "detail": "39/39"
-    },
-    {
-      "suite": "sv",
-      "name": "S22 SV run summary: non-UVM + run passed",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "sv",
-      "name": "S23 clicking the source token 'work' highlights the linked waveform row and owning instance in the hierarchy",
-      "ok": true,
-      "detail": "['tb.dut.work']"
-    },
-    {
-      "suite": "sv",
-      "name": "S24 drag an SV source token onto the waveform adds its signal",
-      "ok": true,
-      "detail": "busy -> tb.dut.state_dbg"
-    },
-    {
-      "suite": "sv",
-      "name": "sv: pageerror count == 0",
-      "ok": true,
-      "detail": "0"
-    },
-    {
-      "suite": "sv",
-      "name": "sv: unexpected console errors == 0",
-      "ok": true,
-      "detail": "0"
-    },
-    {
-      "suite": "xz",
-      "name": "X01 boot: project xz_demo / demo / PASS",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "xz",
-      "name": "X02 21 signals in xz_demo (v0.7: + 12 metastability / tri_bit signals); hierarchy v0.3 shows only the tb instance (no signal rows)",
-      "ok": true,
-      "detail": "21 sigs"
-    },
-    {
-      "suite": "xz",
-      "name": "X03 single source tab tb.sv",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "xz",
-      "name": "X04 timescale 1ps and range 0..340000 (v0.7 xz_demo adds the metastability section 124..340 ns)",
-      "ok": true,
-      "detail": "340000"
-    },
-    {
-      "suite": "xz",
-      "name": "X05 '+' on root scope adds all 21 signals",
-      "ok": true,
-      "detail": "21"
-    },
-    {
-      "suite": "xz",
-      "name": "X06 no candidate menu for scope add",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "xz",
-      "name": "X07 cursor at ~5000 (all unknown window)",
-      "ok": true,
-      "detail": "5000"
-    },
-    {
-      "suite": "xz",
-      "name": "X08 HEX for 4-state: tri_bus 8'hzz, data_x 8'hxx, unknown_bit x, partial_x 2'hx",
-      "ok": true,
-      "detail": "{\"tb.tri_bus\": \"8'hzz\", \"tb.data_x\": \"8'hxx\", \"tb.unknown_bit\": \"x\", \"tb.partial_x\": \"2'hx\"}"
-    },
-    {
-      "suite": "xz",
-      "name": "X09 x/z value pills get .is-unknown styling",
-      "ok": true,
-      "detail": "5"
-    },
-    {
-      "suite": "xz",
-      "name": "X10 clean 0/1 rows in the same window are not marked unknown",
-      "ok": true,
-      "detail": "8'h01 0"
-    },
-    {
-      "suite": "xz",
-      "name": "X11 canvas draws red X hatch and orange Z hatch",
-      "ok": true,
-      "detail": "{\"red\": 2888, \"orange\": 26020, \"dpr\": 1}"
-    },
-    {
-      "suite": "xz",
-      "name": "X12 BIN keeps raw x/z bits with width literal (8'bzzzzzzzz / 8'bxxxxxxxx / x / 2'b1x)",
-      "ok": true,
-      "detail": "{\"tb.tri_bus\": \"8'bzzzzzzzz\", \"tb.data_x\": \"8'bxxxxxxxx\", \"tb.unknown_bit\": \"x\", \"tb.partial_x\": \"2'b1x\"}"
-    },
-    {
-      "suite": "xz",
-      "name": "X13 DEC on unknown values renders x/z, not a number",
-      "ok": true,
-      "detail": "{\"tb.tri_bus\": \"z\", \"tb.data_x\": \"x\", \"tb.unknown_bit\": \"x\", \"tb.partial_x\": \"x\"}"
-    },
-    {
-      "suite": "xz",
-      "name": "X14 SIGNED on unknown values renders x/z",
-      "ok": true,
-      "detail": "{\"tb.tri_bus\": \"z\", \"tb.data_x\": \"x\"}"
-    },
-    {
-      "suite": "xz",
-      "name": "X15 ASCII on unknown values renders quoted x/z, not printable chars",
-      "ok": true,
-      "detail": "{\"tb.tri_bus\": \"'z'\", \"tb.data_x\": \"'x'\"}"
-    },
-    {
-      "suite": "xz",
-      "name": "X16 known window at t~62000: tri_bus ff, counter 06, bus_drv ff, bus_oe 1",
-      "ok": true,
-      "detail": "{\"tb.tri_bus\": \"8'hff\", \"tb.counter\": \"8'h06\", \"tb.bus_drv\": \"8'hff\", \"tb.bus_oe\": \"1\"}"
-    },
-    {
-      "suite": "xz",
-      "name": "X17 at t~62000 only the still-unknown rows keep .is-unknown (data_x=xx, tri_bit=z); the legacy unknown rows dropped it",
-      "ok": true,
-      "detail": "[\"tb.data_x\", \"tb.tri_bit\"]"
-    },
-    {
-      "suite": "xz",
-      "name": "X18 hover tip on an x/z segment is flagged unknown (is-unknown)",
-      "ok": true,
-      "detail": "{\"text\": \"10551 pstick 10551tri_bus = zz  (x/z)\", \"unknown\": true}"
-    },
-    {
-      "suite": "xz",
-      "name": "X19 wave row click on tb.tri_bus jumps to tb.sv declaration",
-      "ok": true,
-      "detail": "tb.sv:82 82    tri  [7:0] tri_bus;"
-    },
-    {
-      "suite": "xz",
-      "name": "X20 clear restores empty state on xz run",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "xz",
-      "name": "xz: pageerror count == 0",
-      "ok": true,
-      "detail": "0"
-    },
-    {
-      "suite": "xz",
-      "name": "xz: unexpected console errors == 0",
-      "ok": true,
-      "detail": "0"
-    },
-    {
-      "suite": "uvm",
-      "name": "U01 boot: project uvm_hello / wb-uvm-test / PASS",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "uvm",
-      "name": "U02 UVM chip E0 · F0 · W2 with is-pass",
-      "ok": true,
-      "detail": "UVM  E0 · F0 · W2"
-    },
-    {
-      "suite": "uvm",
-      "name": "U03 log drawer is NOT auto-opened for a passed run",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "uvm",
-      "name": "U04 log error dot (bottom 日志 tab) hidden for a clean UVM run",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "uvm",
-      "name": "U05 85 signals and 4 sources",
-      "ok": true,
-      "detail": "85 sigs"
-    },
-    {
-      "suite": "uvm",
-      "name": "U06 tree search tb_top.dut finds the counter_dut instance (+ ancestor tb_top), no uvm_pkg / unnamedblk1 / signal rows",
-      "ok": true,
-      "detail": "['tb_top', 'tb_top.dut']"
-    },
-    {
-      "suite": "uvm",
-      "name": "U07 '+' on tb_top.dut in the filtered tree adds its signals (incl. tb_top.dut.q)",
-      "ok": true,
-      "detail": "['tb_top.dut.clk', 'tb_top.dut.en', 'tb_top.dut.inc', 'tb_top.dut.q', 'tb_top.dut.rst_n']"
-    },
-    {
-      "suite": "uvm",
-      "name": "U08 UVM run waveform values render at t~60000 and match /api/wave/value",
-      "ok": true,
-      "detail": "q=8'h0c (api 00001100) inc=8'h09 (api 00001001)"
-    },
-    {
-      "suite": "uvm",
-      "name": "U09 日志 sheet renders all 80 lines",
-      "ok": true,
-      "detail": "80/80"
-    },
-    {
-      "suite": "uvm",
-      "name": "U10 UVM summary cards: E0 F0 W2 I14",
-      "ok": true,
-      "detail": "[{\"label\": \"UVM_ERROR\", \"num\": \"0\"}, {\"label\": \"UVM_FATAL\", \"num\": \"0\"}, {\"label\": \"UVM_WARNING\", \"num\": \"2\"}, {\"label\": \"UVM_INFO\", \"num\": \"14\"}]"
-    },
-    {
-      "suite": "uvm",
-      "name": "U11 UVM test name counter_smoke_test shown",
-      "ok": true,
-      "detail": "['counter_smoke_test']"
-    },
-    {
-      "suite": "uvm",
-      "name": "U12 verdict chip reads UVM PASS (is-pass)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "uvm",
-      "name": "U13 no 'summary missing' note because the report block exists",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "uvm",
-      "name": "U14 no log lines painted as error on a clean UVM run",
-      "ok": true,
-      "detail": "0"
-    },
-    {
-      "suite": "uvm",
-      "name": "U15 errors-only returns the API's 2 lines (the 2 UVM_WARNING events; zero-count summary lines are not error/warn rows)",
-      "ok": true,
-      "detail": "2 vs api 2"
-    },
-    {
-      "suite": "uvm",
-      "name": "U16 the 2 UVM_WARNING event lines are the only errors-only rows and both are warn rows; no error rows",
-      "ok": true,
-      "detail": "[\"UVM_WARNING /home/cyyan/uvm-verilator/sr\", \"UVM_WARNING /home/cyyan/uvm-verilator/sr\"]"
-    },
-    {
-      "suite": "uvm",
-      "name": "U17 zero counters (UVM_ERROR : 0, UVM_FATAL : 0) are present in the full log and NOT highlighted red/warn; the nonzero UVM_WARNING : 2 counter stays a warn row",
-      "ok": true,
-      "detail": "[{\"text\": \"UVM_ERROR :    0\", \"cls\": \"log-line\"}, {\"text\": \"UVM_FATAL :    0\", \"cls\": \"log-line\"}]"
-    },
-    {
-      "suite": "uvm",
-      "name": "U18 grep MISMATCH on a clean run finds only the 2 '0 mismatches' summary info lines, no error rows",
-      "ok": true,
-      "detail": "2 lines: ['UVM_INFO /mnt/d/dsh/verilog仿真器/examples/uvm_hello/tb/uvm_hello_pkg.sv(', 'UVM_INFO /mnt/d/dsh/verilog仿真器/examples/uvm_hello/tb/uvm_hello_pkg.sv(']"
-    },
-    {
-      "suite": "uvm",
-      "name": "U18b grep with no match shows the empty state",
-      "ok": true,
-      "detail": "0 lines"
-    },
-    {
-      "suite": "uvm",
-      "name": "U19 grep counter_smoke_test finds running-test lines with marks",
-      "ok": true,
-      "detail": "2 lines"
-    },
-    {
-      "suite": "uvm",
-      "name": "U20 log sheet closed after Esc Esc (drawer hidden, back to 波形)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "uvm",
-      "name": "U21 UVM class package tab renders code + syntax highlight; source index reports 0 linkable tokens (known backend limit for class/package bodies)",
-      "ok": true,
-      "detail": "453 lines, 0 tokens, meta: tb/uvm_hello_pkg.svSystemVerilog无可联动 token"
-    },
-    {
-      "suite": "uvm",
-      "name": "U22 UVM package syntax highlight includes class/strings/comments",
-      "ok": true,
-      "detail": "{\"syn-kw\": 241, \"syn-type\": 77, \"syn-comment\": 86, \"syn-str\": 78, \"syn-class\": 0, \"syn-sys\": 16}"
-    },
-    {
-      "suite": "uvm",
-      "name": "U23 tb_top.sv is indexed: 7 clk tokens with target tb_top.clk",
-      "ok": true,
-      "detail": "7 tokens"
-    },
-    {
-      "suite": "uvm",
-      "name": "U24 clicking the clk token in tb_top.sv links the tb_top.clk waveform row",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "uvm",
-      "name": "U25 wave row tb_top.dut.q jumps to rtl/counter_dut.sv and flashes the q token",
-      "ok": true,
-      "detail": "rtl/counter_dut.sv:14 14  output logic [7:0] q flash=q"
-    },
-    {
-      "suite": "uvm",
-      "name": "uvm-pass: pageerror count == 0",
-      "ok": true,
-      "detail": "0"
-    },
-    {
-      "suite": "uvm",
-      "name": "uvm-pass: unexpected console errors == 0",
-      "ok": true,
-      "detail": "0"
-    },
-    {
-      "suite": "fail",
-      "name": "F01 boot: project uvm_hello / inject-bug run / FAIL badge",
-      "ok": true,
-      "detail": "20261222-uvm-hello-inject-bug / FAIL"
-    },
-    {
-      "suite": "fail",
-      "name": "F02 UVM chip E22 · F0 · W2, is-fail",
-      "ok": true,
-      "detail": "UVM  E22 · F0 · W2"
-    },
-    {
-      "suite": "fail",
-      "name": "F03 日志 sheet auto-opens (docked) for a failed run (with the log already loaded)",
-      "ok": true,
-      "detail": "open=True lines=102"
-    },
-    {
-      "suite": "fail",
-      "name": "F04 log error dot visible on the bottom 日志 tab",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "fail",
-      "name": "F05 failed run has wave data (85 signals)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "fail",
-      "name": "F06 drawer shows all 102 log lines",
-      "ok": true,
-      "detail": "102"
-    },
-    {
-      "suite": "fail",
-      "name": "F07 UVM summary cards: E22 F0 W2 I13 (report block)",
-      "ok": true,
-      "detail": "[\"UVM_ERROR=22\", \"UVM_FATAL=0\", \"UVM_WARNING=2\", \"UVM_INFO=13\"]"
-    },
-    {
-      "suite": "fail",
-      "name": "F08 verdict UVM FAIL + is-fail",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "fail",
-      "name": "F09 test name counter_smoke_test shown",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "fail",
-      "name": "F10 UVM_ERROR lines highlighted .is-error (>= 22)",
-      "ok": true,
-      "detail": "23 error rows"
-    },
-    {
-      "suite": "fail",
-      "name": "F11 UVM_WARNING lines highlighted .is-warn",
-      "ok": true,
-      "detail": "3 warn rows"
-    },
-    {
-      "suite": "fail",
-      "name": "F12 first error row is a UVM_ERROR MISMATCH with red-tinted styling",
-      "ok": true,
-      "detail": "{\"text\": \"UVM_ERROR /mnt/d/dsh/verilog仿真器/examples/uvm_hello/tb/uvm_hello_pkg.sv(266) @ 35001: uvm_test_top.env.sb [SCB] MISMATCH #1: expected q=0x01, observed "
-    },
-    {
-      "suite": "fail",
-      "name": "F12b error row uses a red-tinted background and light red text (contrast-safe, not pure #f00)",
-      "ok": true,
-      "detail": "text=rgb(244, 135, 113) bg=rgba(244, 135, 113, 0.07)"
-    },
-    {
-      "suite": "fail",
-      "name": "F12c highlighted error row text matches the backend log line for line n=48",
-      "ok": true,
-      "detail": "UVM_ERROR /mnt/d/dsh/verilog仿真器/examples/uvm_hello/tb/uvm_he"
-    },
-    {
-      "suite": "fail",
-      "name": "F13 UVM_FATAL : 0 counter line is NOT highlighted as error",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "fail",
-      "name": "F14 log list scrolls to the bottom (summary visible) on open",
-      "ok": true,
-      "detail": "{\"top\": 1663, \"sh\": 1962, \"ch\": 299}"
-    },
-    {
-      "suite": "fail",
-      "name": "F15 errors-only returns the API's 24 lines (22 errors + 2 warnings; zero-count summary lines are not error/warn rows)",
-      "ok": true,
-      "detail": "24 vs api 24"
-    },
-    {
-      "suite": "fail",
-      "name": "F16 errors-only rows: 22 error rows and 2 warn rows",
-      "ok": true,
-      "detail": "err=22 warn=2"
-    },
-    {
-      "suite": "fail",
-      "name": "F17 every errors-only row is an error or warning (no info/context/zero-counter leaked)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "fail",
-      "name": "F18 errors-only count text reflects filtered/total",
-      "ok": true,
-      "detail": "显示 24 / 102 行"
-    },
-    {
-      "suite": "fail",
-      "name": "F19 grep MISMATCH with errors-only lists the 22 failing checks, highlighted",
-      "ok": true,
-      "detail": "22 lines, 22 marks"
-    },
-    {
-      "suite": "fail",
-      "name": "F20 count text shows 显示 22 / 102 行",
-      "ok": true,
-      "detail": "显示 22 / 102 行"
-    },
-    {
-      "suite": "fail",
-      "name": "F21 grep is case-insensitive and narrows to one mismatch",
-      "ok": true,
-      "detail": "1 lines"
-    },
-    {
-      "suite": "fail",
-      "name": "F22 grep with no match shows the empty state",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "fail",
-      "name": "F23 empty state count shows 显示 0 / 102 行",
-      "ok": true,
-      "detail": "显示 0 / 102 行"
-    },
-    {
-      "suite": "fail",
-      "name": "F24 Esc clears the non-empty grep and keeps the drawer open on the 24 errors-only rows",
-      "ok": true,
-      "detail": "24 lines"
-    },
-    {
-      "suite": "fail",
-      "name": "F25 refresh keeps errors-only filter and returns 24 lines",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "fail",
-      "name": "F26 unchecking errors-only restores all 102 lines",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "fail",
-      "name": "F27 close button closes the log sheet on the fail run",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "fail",
-      "name": "F28 L reopens the docked log sheet on the fail run",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "suite": "fail",
-      "name": "F29 failed run's waveform still renders (q/en/inc values at t~60000)",
-      "ok": true,
-      "detail": "q=8'h0c en=0"
-    },
-    {
-      "suite": "fail",
-      "name": "F30 fail-run source link still works (q -> rtl/counter_dut.sv declaration, token flashed)",
-      "ok": true,
-      "detail": "rtl/counter_dut.sv:14 14  output logic [7:0] q flash=q"
-    },
-    {
-      "suite": "fail",
-      "name": "fail: pageerror count == 0",
-      "ok": true,
-      "detail": "0"
-    },
-    {
-      "suite": "fail",
-      "name": "fail: unexpected console errors == 0",
-      "ok": true,
-      "detail": "0"
     }
   ]
 }

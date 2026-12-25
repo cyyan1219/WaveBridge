@@ -205,6 +205,54 @@ def _decode(data: Optional[bytes]) -> str:
     return data.decode("utf-8", errors="replace")
 
 
+def _kill_process_tree(pid: int) -> None:
+    """Kill a process AND its children (v0.25.0).
+
+    Windows .bat/.cmd wrappers (xvlog.bat, xsim.bat, modelsim, …) spawn the real
+    tool as a grandchild; subprocess.run(timeout=…) only kills cmd.exe, so an
+    orphaned xsim.exe keeps running forever.  On Windows use taskkill /T; on
+    POSIX the child was started in its own process group → killpg.
+    """
+    try:
+        if is_windows():
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(int(pid))],
+                           capture_output=True, timeout=15)
+        else:
+            import signal
+            os.killpg(os.getpgid(int(pid)), signal.SIGKILL)
+    except Exception:
+        try:
+            os.kill(int(pid), 9)
+        except Exception:
+            pass
+
+
+def _run_capture_tree(cmd: List[str], timeout: float, cwd: str) -> Tuple[int, bytes, bytes, bool]:
+    """subprocess.run(capture_output, timeout=…) that kills the whole tree on timeout.
+
+    Returns (returncode, stdout, stderr, timed_out).  On timeout returncode=124
+    and whatever output was produced before the kill is returned.
+    """
+    posix_kw = {}
+    if not is_windows():
+        posix_kw["start_new_session"] = True
+    proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **posix_kw)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+        return proc.returncode, out or b"", err or b"", False
+    except subprocess.TimeoutExpired:
+        _kill_process_tree(proc.pid)
+        try:
+            out, err = proc.communicate(timeout=15)
+        except Exception:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+            out, err = b"", b""
+        return 124, out or b"", err or b"", True
+
+
 def _find_wave(run_dir: str, started: float, want_ext: Optional[str] = None) -> Optional[str]:
     """Largest waveform file created by this run (searches nested dirs)."""
     best = None
@@ -640,29 +688,27 @@ def _run_xsim(cfg: ProjectConfig, run_dir: str, top: Optional[str], wave: str, t
 
     comp_logs = []
     for stage, cmd in (("xvlog", xvlog_cmd), ("xelab", xelab_cmd)):
-        try:
-            cp = subprocess.run(cmd, capture_output=True, timeout=max(60.0, timeout), cwd=run_dir)
-        except subprocess.TimeoutExpired as e:
-            out = _decode(e.stdout) + _decode(e.stderr)
+        c_rc, c_out, c_err, c_to = _run_capture_tree(cmd, max(60.0, timeout), run_dir)
+        out = _decode(c_out) + _decode(c_err)
+        if c_to:
             out += f"\n[WaveBridge] TIMEOUT: {stage} exceeded {max(60.0, timeout)}s.\n"
             return _fail(stage, cmd, 124, out)
-        out = _decode(cp.stdout) + _decode(cp.stderr)
         comp_logs.append((stage, cmd, out))
-        if cp.returncode != 0:
-            return _fail(stage, cmd, cp.returncode, out)
+        if c_rc != 0:
+            return _fail(stage, cmd, c_rc, out)
 
     timed_out = False
     exit_code = 0
     sim_out = ""
     sim_started = time.time()
-    try:
-        sp = subprocess.run(xsim_cmd, capture_output=True, timeout=timeout, cwd=run_dir)
-        exit_code = sp.returncode
-        sim_out = _decode(sp.stdout) + _decode(sp.stderr)
-    except subprocess.TimeoutExpired as e:
+    # v0.25.0: xsim.bat → cmd.exe → xsim.exe; kill the whole tree on timeout,
+    # otherwise the grandchild xsim.exe survives as an orphan CPU burner.
+    rc, s_out, s_err, s_to = _run_capture_tree(xsim_cmd, timeout, run_dir)
+    exit_code = rc
+    sim_out = _decode(s_out) + _decode(s_err)
+    if s_to:
         timed_out = True
         exit_code = 124
-        sim_out = _decode(e.stdout) + _decode(e.stderr)
         sim_out += f"\n[WaveBridge] TIMEOUT: simulation exceeded {timeout}s and was killed.\n"
 
     with open(log_path, "w", encoding="utf-8") as fh:

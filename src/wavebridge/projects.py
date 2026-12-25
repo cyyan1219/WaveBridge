@@ -80,6 +80,53 @@ def _absolute(stored: str, project_dir: Optional[str]) -> str:
     return _norm(os.path.join(project_dir or os.getcwd(), s))
 
 
+def _parse_list(value: Any) -> List[str]:
+    """Accepts a list (UI/API sends a list) or a newline / ; separated string."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        items: List[Any] = [value]
+    else:
+        try:
+            items = list(value)
+        except Exception:
+            return []
+    out: List[str] = []
+    for it in items:
+        if not isinstance(it, str):
+            continue
+        for part in it.replace("\r", "\n").replace(";", "\n").split("\n"):
+            s = part.strip()
+            if s and s not in out:
+                out.append(s)
+    return out
+
+
+def _clean_incdirs(value: Any, project_dir: Optional[str]) -> List[str]:
+    """Normalize include directories (stored relative to project_dir when inside)."""
+    out: List[str] = []
+    for s in _parse_list(value):
+        p = _norm(s) if os.path.isabs(s) else _norm(os.path.join(project_dir or os.getcwd(), s))
+        st = _stored(p, project_dir)
+        if st not in out:
+            out.append(st)
+    return out
+
+
+def _clean_defines(value: Any) -> List[str]:
+    """Normalize macro definitions: 'NAME', 'NAME=VALUE', '-DNAME' → 'NAME[=VALUE]'."""
+    out: List[str] = []
+    for s in _parse_list(value):
+        t = s
+        for pre in ("-D", "+define+"):
+            if t.startswith(pre):
+                t = t[len(pre):]
+        t = t.strip()
+        if t and t not in out:
+            out.append(t)
+    return out
+
+
 def _lang(path: str) -> str:
     low = path.lower()
     if low.endswith((".sv", ".svh")):
@@ -177,6 +224,8 @@ def project_summary(pj: dict) -> dict:
         "rtl_count": len(pj.get("rtl") or []) or int(pj.get("source_count") or 0),
         "filelist": pj.get("filelist") or None,
         "wave": pj.get("wave") or None,
+        "incdirs": list(pj.get("incdirs") or []),
+        "defines": list(pj.get("defines") or []),
         "run_dir": pj.get("_dir") or "",
         "updated": pj.get("updated") or "",
         "updated_ts": _ts(pj.get("updated")),
@@ -224,6 +273,8 @@ def update_project(
     filelist: Any = _UNSET,
     name: Any = _UNSET,
     project_dir: Any = _UNSET,
+    incdirs: Any = _UNSET,
+    defines: Any = _UNSET,
 ) -> dict:
     """Apply changes to a project record, persist project.json + run.json."""
     pj = dict(project)
@@ -282,6 +333,12 @@ def update_project(
             pj["filelist"] = None
     if name is not _UNSET and name is not None and str(name).strip():
         pj["name"] = str(name).strip()
+    # v0.25.0: manual compile context (include dirs + macros) — used by the
+    # pyslang indexer and merged with the filelist-derived ones in run.json.
+    if incdirs is not _UNSET:
+        pj["incdirs"] = _clean_incdirs(incdirs, pd)
+    if defines is not _UNSET:
+        pj["defines"] = _clean_defines(defines)
     pj["rtl"] = rtl
     pj["updated"] = time.strftime("%Y-%m-%d %H:%M:%S")
     d = pj.get("_dir") or project_dir_for_id(pj.get("id") or _stable_id(pj.get("name") or "project", pd or "x"))
@@ -311,8 +368,10 @@ def sync_run_json(pj: dict) -> dict:
         sources.append({"path": st, "language": _lang(p), "abs": p})
 
     errors: List[str] = []
-    incdirs: List[str] = []
-    defines: List[str] = []
+    # v0.25.0: manual incdirs/defines come first; filelist-derived entries are
+    # appended (deduped, order preserved).
+    incdirs: List[str] = list(_clean_incdirs(pj.get("incdirs") or [], pd))
+    defines: List[str] = list(_clean_defines(pj.get("defines") or []))
     fl_info = None
     for r in pj.get("rtl") or []:
         add_src(_absolute(r, pd))
@@ -329,7 +388,9 @@ def sync_run_json(pj: dict) -> dict:
                 st = _stored(inc, pd)
                 if st not in incdirs:
                     incdirs.append(st)
-            defines = list(fl.defines or [])
+            for df in (fl.defines or []):
+                if df not in defines:
+                    defines.append(df)
             errors = list(fl.errors or [])
             fl_info = {"path": pj["filelist"], "files": len(fl.files), "errors": errors}
         except Exception as exc:  # noqa: BLE001 — a bad filelist must not break opening

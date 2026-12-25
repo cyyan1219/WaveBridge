@@ -1264,6 +1264,27 @@ function paintRunMeta() {
   const tsText = w && w.timescale ? w.timescale.text : '—';
   setText('wave-timescale', tsText);
   setText('index-engine', `index: ${session && session.index_engine || '—'}`);
+  // v0.25.0: make indexer problems visible — pyslang diagnostics / include
+  // issues land in session.index_notes; append a ⚠ marker + tooltip.
+  try {
+    const ie = $('#index-engine');
+    if (ie) {
+      const notes = (session && Array.isArray(session.index_notes)) ? session.index_notes : [];
+      const diag = (session && session.index_diag) || null;
+      if (notes.length) {
+        ie.textContent = `index: ${session.index_engine || '—'} ⚠`;
+        ie.title = notes.join('\n');
+        ie.classList.add('is-warn');
+      } else if (diag && diag.include_missing) {
+        ie.textContent = `index: ${session.index_engine || '—'} ⚠`;
+        ie.title = `有 ${diag.include_missing} 个 include 文件未找到`;
+        ie.classList.add('is-warn');
+      } else {
+        ie.classList.remove('is-warn');
+        ie.title = diag && diag.total ? `pyslang: ${diag.total} 条提示（0 错误）` : '';
+      }
+    }
+  } catch { /* ignore */ }
   const ts = $('#timescale-chip');
   if (ts) ts.title = w && w.timescale ? `1 tick = ${w.timescale.text}；范围 0..${w.end} ticks` : '无波形';
 }
@@ -1300,6 +1321,9 @@ function setupTopButtons() {
   // scripted exports but are no longer exposed in the UI.
   on('btn-zoom-in', () => wave && wave.zoomBy(1 / 1.5));
   on('btn-zoom-out', () => wave && wave.zoomBy(1.5));
+  // v0.25.0: pan the waveform view by 30% of the current span per click
+  on('btn-pan-left', () => wave && wave.panByFraction(-0.3));
+  on('btn-pan-right', () => wave && wave.panByFraction(0.3));
   on('btn-fit', () => wave && wave.fit());
   on('btn-clear-waves', () => {
     if (!wave || !wave.rows.length) return;
@@ -1307,6 +1331,35 @@ function setupTopButtons() {
     if (n) toast(`已清空 ${n} 个波形`, 'info', { timeout: 1800, key: 'clear' });
   });
   on('sb-delta-clear', () => wave && wave.clearSecondary());
+  syncPanButtons();
+}
+
+/**
+ * v0.25.0: enable/disable the pan-left / pan-right toolbar buttons depending
+ * on whether there is anything to shift to (the window is already at the
+ * waveform start / end, or the whole range is visible / no waveform loaded).
+ */
+function syncPanButtons() {
+  const left = document.getElementById('btn-pan-left');
+  const right = document.getElementById('btn-pan-right');
+  if (!left || !right) return;
+  let canLeft = false;
+  let canRight = false;
+  try {
+    if (wave && wave.wave && wave.view) {
+      const start = Number(wave.wave.start);
+      const end = Number(wave.wave.end);
+      const t0 = Number(wave.view.t0);
+      const t1 = Number(wave.view.t1);
+      const eps = Math.max(1e-9, Math.abs(end - start) * 1e-9);
+      canLeft = t0 > start + eps;
+      canRight = t1 < end - eps;
+    }
+  } catch { canLeft = false; canRight = false; }
+  left.disabled = !canLeft;
+  right.disabled = !canRight;
+  left.setAttribute('aria-disabled', canLeft ? 'false' : 'true');
+  right.setAttribute('aria-disabled', canRight ? 'false' : 'true');
 }
 
 /* ==========================================================================
@@ -1869,7 +1922,7 @@ async function boot() {
         }
         jumpToSource(sig);
       },
-      onStateChange: () => { scheduleSave(); },
+      onStateChange: () => { scheduleSave(); syncPanButtons(); },
       onTimeUnitChange: () => { syncTimeUnitUI(); },
     });
     wave.setSignalList(signalList);
@@ -2022,6 +2075,7 @@ async function boot() {
 
   ready = true;
   $('#app').setAttribute('aria-busy', 'false');
+  syncPanButtons();
   // v0.9 shell: dock sheets / collapsible wave dock / terminal sidebar
   try { initShell({ api, toast, getWave: () => wave, getSource: () => source, getSession: () => session }); } catch (e) { console.error('[shell] init failed', e); }
   // v0.14: manual projects (项目设置 / filelist / top / 波形), convert modal, missing-module banner

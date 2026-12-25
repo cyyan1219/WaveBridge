@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 13:17:20",
-  "elapsed_s": 26.9,
+  "generated_at": "2026-12-25 15:54:08",
+  "elapsed_s": 28.6,
   "url": "http://127.0.0.1:8796/",
   "total": 31,
   "passed": 31,
@@ -89,12 +89,12 @@
     {
       "name": "O17 Finish with a language change reloads once into English and the wizard is gone (html lang=en-US, menu bar in English, no #onboarding-modal)",
       "ok": true,
-      "detail": "{'modal': False, 'htmlLang': 'en-US', 'firstMenu': 'File', 'menubar': True, 'version': 'v0.23.0'}"
+      "detail": "{'modal': False, 'htmlLang': 'en-US', 'firstMenu': 'File', 'menubar': True, 'version': 'v0.25.0'}"
     },
     {
       "name": "O18 Finish persists everything: preferences onboarding_done=true / onboarding_sim=iverilog / language=en-US; simulators.json selected=iverilog; /api/simulators agrees; /api/onboarding needed=false",
       "ok": true,
-      "detail": "{'language': 'en-US', 'onboarding_done': True, 'onboarding_version': 1, 'onboarding_at': '2026-12-25T13:17:04', 'onboarding_sim': 'iverilog', 'onboarding_language': 'en-US'}"
+      "detail": "{'language': 'en-US', 'onboarding_done': True, 'onboarding_version': 1, 'onboarding_at': '2026-12-25T15:53:51', 'onboarding_sim': 'iverilog', 'onboarding_language': 'en-US'}"
     },
     {
       "name": "O19 the main workbench is fully usable after the wizard closes: clicking a hierarchy row selects it and ＋ adds signals",
@@ -114,7 +114,7 @@
     {
       "name": "O22 Skip on the simulator step closes the wizard without reload, marks onboarding done with onboarding_sim=skipped, and leaves simulators.json byte-identical",
       "ok": true,
-      "detail": "{'language': 'en-US', 'onboarding_done': True, 'onboarding_version': 1, 'onboarding_at': '2026-12-25T13:17:09', 'onboarding_sim': 'skipped', 'onboarding_language': 'en-US'}"
+      "detail": "{'language': 'en-US', 'onboarding_done': True, 'onboarding_version': 1, 'onboarding_at': '2026-12-25T15:53:56', 'onboarding_sim': 'skipped', 'onboarding_language': 'en-US'}"
     },
     {
       "name": "O23 after Skip, a reload shows the normal workbench directly (no wizard)",
@@ -124,7 +124,7 @@
     {
       "name": "O24 the × close button on step 1 skips the whole wizard (modal closed, done, onboarding_sim=skipped, simulator settings untouched)",
       "ok": true,
-      "detail": "{'language': 'en-US', 'onboarding_done': True, 'onboarding_version': 1, 'onboarding_at': '2026-12-25T13:17:11', 'onboarding_sim': 'skipped', 'onboarding_language': 'en-US'}"
+      "detail": "{'language': 'en-US', 'onboarding_done': True, 'onboarding_version': 1, 'onboarding_at': '2026-12-25T15:53:59', 'onboarding_sim': 'skipped', 'onboarding_language': 'en-US'}"
     },
     {
       "name": "O25 Esc on the wizard skips (closes, done, skipped) and does not leak to the app",
@@ -154,7 +154,7 @@
     {
       "name": "O30 test isolation: the user's real ~/.wavebridge/preferences.json and simulators.json were not modified by this suite",
       "ok": true,
-      "detail": "{'before': ('777c569775ee1d3b6aa777276d153ba0a8d9195d2b73dcbe974288aead67743b', '8a44a09677f2a408dc85ccf138a61b6f73e279637fc9e64964783133cb315a89'), 'after': ('777c569775ee1d3b6aa777276d153ba0a8d9195d2b73dcbe974288aead67743b', '8a44a09677f2a408dc85ccf138a61b6f73e279637fc9e64964783133cb315a89')}"
+      "detail": "{'before': ('1a84c50b1b326f94a7d8db334d26bf0fee09b842bfcd45affed5a0dc331efd76', '1fa14cf5d07a64fc13a1ffdb33255c6fe417182aba2bc93eb5bbeb55150ac61a'), 'after': ('1a84c50b1b326f94a7d8db334d26bf0fee09b842bfcd45affed5a0dc331efd76', '1fa14cf5d07a64fc13a1ffdb33255c6fe417182aba2bc93eb5bbeb55150ac61a')}"
     },
     {
       "name": "O31 zero page-level JS errors during the whole onboarding run",

@@ -868,6 +868,21 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
         for k in ("top", "wave_file", "filelist", "name"):
             if k in body:
                 kw[k] = body[k]
+        # v0.25.0: manual compile context — include dirs + macro defines
+        if "incdirs" in body:
+            if isinstance(body["incdirs"], list):
+                kw["incdirs"] = [str(x) for x in body["incdirs"] if str(x).strip()]
+            elif isinstance(body["incdirs"], str) or body["incdirs"] is None:
+                kw["incdirs"] = body["incdirs"]
+            else:
+                raise ApiError("incdirs 必须是字符串数组", 400, "bad_project")
+        if "defines" in body:
+            if isinstance(body["defines"], list):
+                kw["defines"] = [str(x) for x in body["defines"] if str(x).strip()]
+            elif isinstance(body["defines"], str) or body["defines"] is None:
+                kw["defines"] = body["defines"]
+            else:
+                raise ApiError("defines 必须是字符串数组", 400, "bad_project")
         s = self.server.session
         with self.server.session_lock:
             try:

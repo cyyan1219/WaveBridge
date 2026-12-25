@@ -265,6 +265,43 @@ export function initProjectUI({ api, toast, getSession, onSession }) {
     }
     body.appendChild(flInfo);
 
+    // v0.25.0: manual compile context — include dirs + macro defines.  Used by
+    // the pyslang source indexer (and merged with filelist-derived entries).
+    const curIncdirs = ((proj && proj.incdirs) || sess.incdirs || []).join('; ');
+    const curDefines = ((proj && proj.defines) || sess.defines || []).join('; ');
+    body.appendChild(el('div', { class: 'pm-sec' }, '编译上下文（include 目录 / 宏定义）',
+      el('span', { class: 'pm-hint', text: ' 供 pyslang 索引与 modcheck 使用；多个用 ; 或换行分隔' })));
+    const incIn = el('input', {
+      id: 'pm-incdirs', class: 'pm-input', type: 'text', value: curIncdirs,
+      placeholder: 'include 目录，例如 rtl/inc; rtl/common（相对项目目录或绝对路径）',
+    });
+    const defIn = el('input', {
+      id: 'pm-defines', class: 'pm-input', type: 'text', value: curDefines,
+      placeholder: '宏定义，例如 DISABLE_SV_ASSERTION; WIDTH=8（等价 -DNAME / +define+NAME）',
+    });
+    const ctxApply = el('button', { class: 'mini-btn', id: 'pm-ctx-apply', type: 'button', text: '保存编译上下文' });
+    const splitList = (v) => (v || '').split(/[;\n]/).map((x) => x.trim()).filter(Boolean);
+    ctxApply.addEventListener('click', () => {
+      apply({ incdirs: splitList(incIn.value), defines: splitList(defIn.value) }, { keepModal: true });
+    });
+    for (const [inp, btn] of [[incIn, ctxApply], [defIn, ctxApply]]) {
+      inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); btn.click(); } });
+    }
+    const ctxInfo = el('div', { class: 'pm-info', id: 'pm-ctx-info' });
+    const curIdx = (sess.index_diag && typeof sess.index_diag === 'object') ? sess.index_diag : null;
+    if (curIdx && curIdx.errors) {
+      ctxInfo.textContent = `⚠ pyslang 解析错误 ${curIdx.errors} 条 / include 缺失 ${curIdx.include_missing || 0} 个 —— 可能需要补充 include 目录或宏定义`;
+      ctxInfo.classList.add('is-warn');
+    } else if (sess.index_notes && sess.index_notes.length) {
+      ctxInfo.textContent = `⚠ ${sess.index_notes.slice(0, 2).join('；')}`;
+      ctxInfo.classList.add('is-warn');
+    } else {
+      ctxInfo.textContent = '未配置额外 include 目录 / 宏定义。';
+    }
+    body.appendChild(el('div', { class: 'pm-add' }, incIn));
+    body.appendChild(el('div', { class: 'pm-add' }, defIn, ctxApply));
+    body.appendChild(ctxInfo);
+
     // top + wave
     const grid = el('div', { class: 'pm-grid2' });
     const topWrap = el('div', {});

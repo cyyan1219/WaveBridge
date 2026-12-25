@@ -111,7 +111,8 @@ def main() -> int:
         a = page.evaluate("""() => ({ btn: !!document.getElementById('btn-array-panel'), arrTool: document.querySelectorAll('.arr-tool').length,
             tools: Array.from(document.querySelectorAll('.wave-tools .tool-btn')).map(b => b.id) })""")
         check("3a the wave toolbar 数组 button (#btn-array-panel / .arr-tool) is removed", not a["btn"] and a["arrTool"] == 0, a)
-        check("3b wave toolbar now = zoom-out, zoom-in, fit(100 icon), clear", a["tools"] == ["btn-zoom-out", "btn-zoom-in", "btn-fit", "btn-clear-waves"], a["tools"])
+        check("3b wave toolbar now = zoom-out, zoom-in, pan-left, pan-right, fit(100 icon), clear (v0.25.0 added the two pan buttons)",
+              a["tools"] == ["btn-zoom-out", "btn-zoom-in", "btn-pan-left", "btn-pan-right", "btn-fit", "btn-clear-waves"], a["tools"])
 
         # ---------------------------------------------------------- 4. no duplicate 波形 N 行
         w = page.evaluate("""() => ({ count: !!document.getElementById('wave-row-count'), titleText: (document.querySelector('.wave-head .panel-title') || {}).innerText || '',

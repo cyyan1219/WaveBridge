@@ -216,18 +216,36 @@ def _offset_to_line_col(text: str, offset: int) -> Tuple[int, int]:
 class SourceIndex:
     """Per-run source index (tokens + signal source locations)."""
 
-    def __init__(self, project_dir: str, source_files: Sequence[str], signals: Sequence[SignalInfo]):
+    def __init__(self, project_dir: str, source_files: Sequence[str], signals: Sequence[SignalInfo],
+                 incdirs: Optional[Sequence[str]] = None, defines: Optional[Sequence[str]] = None):
         self.project_dir = os.path.abspath(project_dir)
         self.source_files = [s.replace("\\", "/") for s in source_files]
         self.signals = list(signals)
+        # v0.25.0: compile context for pyslang — include dirs and macros
+        # (run.json incdirs / defines; manual projects can set them too).
+        self.incdirs = [str(x) for x in (incdirs or []) if str(x).strip()]
+        self.defines = [str(x) for x in (defines or []) if str(x).strip()]
         self._by_scope_name: Dict[Tuple[str, str], List[SignalInfo]] = {}
         self._scopes: List[str] = []
+        # v0.25.0: lookup maps for _resolve_targets — with a full elaborated
+        # hierarchy (hundreds of scopes) the old linear scan over all scopes
+        # per (instance, signal) call was ~65 s on E203 (80k calls × 733 scopes).
+        self._scope_set: set = set()
+        self._scope_by_suffix: Dict[str, List[str]] = {}
+        self._scope_by_last: Dict[str, List[str]] = {}
+        self._target_cache: Dict[Tuple[str, str], List[str]] = {}
         self._signal_paths: set = set()
         for s in self.signals:
             self._by_scope_name.setdefault((s.scope, s.name), []).append(s)
             if s.scope and s.scope not in self._scopes:
                 self._scopes.append(s.scope)
             self._signal_paths.add(s.path)
+        for sc in self._scopes:
+            self._scope_set.add(sc)
+            parts = sc.split(".")
+            for i in range(len(parts)):
+                self._scope_by_suffix.setdefault(".".join(parts[i:]), []).append(sc)
+            self._scope_by_last.setdefault(parts[-1], []).append(sc)
         self.tokens_by_file: Dict[str, List[dict]] = {}
         self.decl_by_file: Dict[str, List[dict]] = {}
         # v0.24.0: module-type names at instantiation sites ("counter #(...) u_dut (")
@@ -237,6 +255,8 @@ class SourceIndex:
         self.src_map: Dict[str, dict] = {}
         self.engine = "regex"
         self.notes: List[str] = []
+        self.diag: Dict[str, Any] = {"total": 0, "errors": 0, "warnings": 0,
+                                     "include_missing": 0, "include_missing_files": [], "codes": []}
         self.hierarchy: Dict[str, Any] = {"instances": [], "roots": [], "module_defs": {}}
         self._build()
 
@@ -302,6 +322,7 @@ class SourceIndex:
         # signal in its subtree.  If the waveform has no scopes at all, keep
         # everything (pure source-only view).
         scopes = set(counts)
+        flat_waveform = False
         if scopes:
             keep = set()
             for it in all_insts:
@@ -318,7 +339,46 @@ class SourceIndex:
                     if cur in {i["path"] for i in all_insts}:
                         keep.add(cur)
             if keep:
-                all_insts = [it for it in all_insts if it["path"] in keep]
+                # v0.25.0: distinguish a FLAT waveform (e.g. $dumpvars(1, tb):
+                # only the top scope has signals, every sub-instance is absent)
+                # from an actually hierarchical one.  The old filter kept only
+                # the scoped instances, so a flat VCD collapsed the whole design
+                # to the top instance (E203: 855 instances → 1) and the frontend
+                # then dumped 151 module definitions as misleading "仅源码" roots.
+                # If a kept instance has design descendants that are not kept,
+                # treat the waveform as flat/partial and keep the full RTL
+                # subtree rooted at the waveform's scopes instead.
+                # "Flat" = the waveform's scopes are only TOP-LEVEL (kept instances
+                # are all roots: no kept instance is an ancestor of another kept
+                # instance) while the RTL design has instances below them.  A
+                # normal hierarchical VCD where a few leaf instances simply have
+                # no scopes is NOT flat and keeps the old waveform-relevance filter.
+                all_paths = {it["path"] for it in all_insts}
+                unkept = all_paths - keep
+                keep_has_nested = any(
+                    any(o != p and p.startswith(o + ".") for o in keep) for p in keep
+                )
+                has_unkept_descendant = False
+                for p in unkept:
+                    cur = p
+                    while "." in cur:
+                        cur = cur.rsplit(".", 1)[0]
+                        if cur in keep:
+                            has_unkept_descendant = True
+                            break
+                    if has_unkept_descendant:
+                        break
+                if has_unkept_descendant and not keep_has_nested:
+                    flat_waveform = True
+                    root_keep = set()
+                    for it in all_insts:
+                        p = it["path"]
+                        if any(sc == p or sc.startswith(p + ".") or p.startswith(sc + ".") for sc in scopes):
+                            root_keep.add(p)
+                    if root_keep:
+                        all_insts = [it for it in all_insts if it["path"] in root_keep]
+                else:
+                    all_insts = [it for it in all_insts if it["path"] in keep]
         roots = [it["path"] for it in all_insts if not it.get("parent")]
         insts = []
         for it in all_insts:
@@ -327,7 +387,15 @@ class SourceIndex:
             # signals in the whole subtree (incl. generate blocks / synthetic scopes)
             p = it["path"]
             d["subtree_signals"] = sum(n for sc, n in counts.items() if sc == p or sc.startswith(p + "."))
+            # v0.25.0: flat/partial waveform marker — True when this instance has
+            # no scope (nor descendant scope) in the loaded waveform.
+            d["waveform_absent"] = not any(sc == p or sc.startswith(p + ".") for sc in counts)
             insts.append(d)
+        # v0.25.0: note shown by the hierarchy panel when the waveform is flat
+        flat_note = ""
+        if flat_waveform:
+            flat_note = ("当前波形是平铺的（只有顶层 scope，没有子实例的 $scope）："
+                         "层级按 RTL 展开显示；未出现在波形里的实例没有信号，无法从波形添加信号。")
         return {
             "ok": True,
             "engine": self.engine,
@@ -335,18 +403,31 @@ class SourceIndex:
             "roots": roots,
             "module_defs": dict(h.get("module_defs", {})),
             "scope_counts": counts,
+            "flat_waveform": flat_waveform,
+            "flat_note": flat_note,
         }
 
     # ----------------------------------------------------------- signal match
     def _resolve_targets(self, inst_path: str, name: str) -> List[str]:
         """VCD signal ids for signal ``name`` inside instance ``inst_path``."""
+        key = (inst_path, name)
+        cached = self._target_cache.get(key)
+        if cached is not None:
+            return list(cached)
         scopes = [inst_path]
         # Some simulators flatten the root or append generate indices; try
         # scopes that end with the instance path, then any scope ending with
         # the last component.
-        for sc in self._scopes:
-            if sc != inst_path and (sc.endswith("." + inst_path) or inst_path.endswith("." + sc)):
+        for sc in self._scope_by_suffix.get(inst_path, ()):
+            if sc != inst_path and sc not in scopes:
                 scopes.append(sc)
+        # ...or an instance path that ends with the scope path (scope is a
+        # dotted suffix of the instance path, e.g. a flattened/hierarchical blend)
+        parts = inst_path.split(".")
+        for i in range(1, len(parts)):
+            suf = ".".join(parts[i:])
+            if suf in self._scope_set and suf not in scopes:
+                scopes.append(suf)
         out: List[str] = []
         for sc in scopes:
             for sig in self._by_scope_name.get((sc, name), []):
@@ -354,12 +435,12 @@ class SourceIndex:
                     out.append(sig.id)
         if not out:
             last = inst_path.split(".")[-1]
-            for sc in self._scopes:
-                if sc.split(".")[-1] == last:
-                    for sig in self._by_scope_name.get((sc, name), []):
-                        if sig.id not in out:
-                            out.append(sig.id)
+            for sc in self._scope_by_last.get(last, ()):
+                for sig in self._by_scope_name.get((sc, name), []):
+                    if sig.id not in out:
+                        out.append(sig.id)
         # De-dup aliases of the same vcd id family: keep all distinct ids.
+        self._target_cache[key] = list(out)
         return out
 
     # ----------------------------------------------------------------- build
@@ -376,11 +457,16 @@ class SourceIndex:
                 raise ImportError("pyslang disabled by WAVEBRIDGE_NO_PYSLANG")
             from . import indexer_slang  # local module (keeps pyslang optional)
 
-            model = indexer_slang.build_model(self.project_dir, self.source_files)
+            model = indexer_slang.build_model(self.project_dir, self.source_files,
+                                              incdirs=self.incdirs, defines=self.defines)
             if model is not None:
                 self._build_from_model(model)
                 used_pyslang = True
                 self.engine = "pyslang"
+                self.diag = model.get("diag") or self.diag
+                for n in (model.get("notes") or []):
+                    if n not in self.notes:
+                        self.notes.append(n)
         except Exception as e:  # noqa: BLE001 - fall back to regex
             self.notes.append(f"pyslang 不可用或解析失败，使用正则回退: {type(e).__name__}: {e}")
         if not used_pyslang:

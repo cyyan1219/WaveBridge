@@ -1,0 +1,131 @@
+{
+  "generated_at": "2026-12-25 15:54:37",
+  "elapsed_s": 14.2,
+  "url": "http://127.0.0.1:8797/",
+  "total": 23,
+  "passed": 23,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "H01 flat VCD (only $scope tb): /api/hierarchy keeps the RTL tree tb → tb.dut / tb.u_small (flat_waveform=true, not collapsed to 1 instance)",
+      "ok": true,
+      "detail": "{'flat': True, 'paths': ['tb', 'tb.dut', 'tb.u_small']}"
+    },
+    {
+      "name": "H02 flat_note explains the situation; tb has signals, tb.dut/tb.u_small are waveform_absent=True with 0 signals",
+      "ok": true,
+      "detail": "{'tb': (False, 4), 'tb.dut': (True, 0), 'tb.u_small': (True, 0)}"
+    },
+    {
+      "name": "H03 hierarchy panel shows the amber flat notice (#tree-flat-note visible, mentions 平铺) and 3 instance rows — NO root-level 仅源码 rows",
+      "ok": true,
+      "detail": "{'note': '当前波形是平铺的（只有顶层 scope，没有子实例的 $scope）：层级按 RTL 展开显示；未出现在波形里的实例没有', 'rows': [{'path': 'tb', 'srcOnly': False, 'absent': False, 'hasMini': True, 'miniAbsent': False, 'miniDisabled': False, 'tags': []}, {'path': 'tb.dut', 'srcOnly': False, 'absent': False, 'hasMini': True, 'miniAbsent': True, 'miniDisabled': True, 'tags': []}, {'path': 'tb.u_small', 'srcOnly': False, 'absent': False, 'hasMini': True, 'miniAbsent': True, 'miniDisabled': True, 'tags': []}], 'srcOnly': 0}"
+    },
+    {
+      "name": "H04 the ＋ of instances absent from this waveform (tb.dut, tb.u_small) is disabled with .is-absent; the top tb's ＋ stays enabled",
+      "ok": true,
+      "detail": "{'tb': (False, False), 'tb.dut': (True, True), 'tb.u_small': (True, True)}"
+    },
+    {
+      "name": "H05 TOP tag is on the tb root; the tree count says 3 实例 and 4 信号",
+      "ok": true,
+      "detail": "3 实例 · 4 信号"
+    },
+    {
+      "name": "H06 clicking ＋ on tb adds the 4 flat TB signals to the waveform",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "name": "H07 selecting the waveform-absent instance tb.dut is harmless (selection applies, rows unchanged)",
+      "ok": true,
+      "detail": "{'sel': 1, 'rows': 4}"
+    },
+    {
+      "name": "P01 wave toolbar = zoom-out, zoom-in, pan-left, pan-right, fit(100), clear — the ← / → buttons sit next to 放大/缩小",
+      "ok": true,
+      "detail": "['btn-zoom-out', 'btn-zoom-in', 'btn-pan-left', 'btn-pan-right', 'btn-fit', 'btn-clear-waves']"
+    },
+    {
+      "name": "P02 pan buttons are icon buttons with titles 左移 30%… / 右移 30%…; both disabled while the whole range is visible",
+      "ok": true,
+      "detail": "{'btn-zoom-out': {'id': 'btn-zoom-out', 'title': '缩小 (Ctrl+滚轮下 / -)', 'aria': '缩小', 'disabled': False}, 'btn-zoom-in': {'id': 'btn-zoom-in', 'title': '放大 (-)', 'aria': '放大', 'disabled': False}, 'btn-pan-left': {'id': 'btn-pan-left', 'title': '左移 30%（更早的时间）', 'aria': '左移 30%', 'disabled': True}, 'btn-pan-right': {'id': 'btn-pan-right', 'title': '右移 30%（更晚的时间）', 'aria': '右移 30%', 'disabled': True}, 'btn-fit': {'id': 'btn-fit', 'title': '适应全部范围 (F)', 'aria': '适应全部范围 (F)', 'disabled': False}, 'btn-clear-waves': {'id': 'btn-clear-waves', 'title': '清空全部波形行', 'aria': None, 'disabled': False}}"
+    },
+    {
+      "name": "P03 after zooming in (span < full) both pan buttons become enabled",
+      "ok": true,
+      "detail": "{'t0': 31666.666666666668, 't1': 58333.33333333333, 'start': 0, 'end': 90000, 'L': False, 'R': False}"
+    },
+    {
+      "name": "P04 clicking ← shifts the view to earlier time by exactly 30% of the current span (span unchanged)",
+      "ok": true,
+      "detail": "{'shift_pct': -30.0, 'before': [31666.666666666668, 58333.33333333333], 'after': [23666.66666666667, 50333.33333333333]}"
+    },
+    {
+      "name": "P05 clicking → from there comes back to the original window (+30%)",
+      "ok": true,
+      "detail": "{'t0': 31666.666666666668, 'expected': 31666.666666666668}"
+    },
+    {
+      "name": "P06 repeated → stops at the waveform end (t1 == end), spans unchanged, → disabled while ← still enabled",
+      "ok": true,
+      "detail": "{'t0': 63333.333333333336, 't1': 90000, 'start': 0, 'end': 90000, 'L': False, 'R': True}"
+    },
+    {
+      "name": "P07 repeated ← stops at waveform start (t0 == start), ← disabled, → enabled",
+      "ok": true,
+      "detail": "{'t0': 0, 't1': 26666.666666666664, 'start': 0, 'end': 90000, 'L': True, 'R': False}"
+    },
+    {
+      "name": "P08 Fit restores the full range and disables both pan buttons again",
+      "ok": true,
+      "detail": "{'t0': 0, 't1': 90000, 'start': 0, 'end': 90000, 'L': True, 'R': True}"
+    },
+    {
+      "name": "P09 F shortcut still fits the whole range",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P10 the help modal mentions the ← / → toolbar pan (30%)",
+      "ok": true,
+      "detail": "快捷键与操作指南\n快捷键\n聚焦层级搜索\n/\n适应全部范围\nF\n运行仿真\nF5\n项目设置\nCtrl+P\n日志 / UVM 报告\nL\n界面配置（主色调）\nT\n本帮助"
+    },
+    {
+      "name": "P11 English translations exist for the pan titles/aria (Pan left 30% / Pan right 30%) and the help line",
+      "ok": true,
+      "detail": "{'左移 30%': 'Pan left 30%', '右移 30%': 'Pan right 30%'}"
+    },
+    {
+      "name": "C01 项目设置 modal has the 编译上下文 fields (#pm-incdirs / #pm-defines / #pm-ctx-apply) with an info line",
+      "ok": true,
+      "detail": "{'inc': True, 'def': True, 'incVal': '', 'defVal': '', 'apply': True, 'info': '未配置额外 include 目录 / 宏定义。'}"
+    },
+    {
+      "name": "C02 保存编译上下文 persists incdirs/defines to project.json + run.json and /api/session reflects them",
+      "ok": true,
+      "detail": "{'project': {'incdirs': ['inc'], 'defines': ['FOO=1', 'WIDTH=8']}, 'session': {'incdirs': ['inc'], 'defines': ['FOO=1', 'WIDTH=8']}}"
+    },
+    {
+      "name": "C03 after the reload the modal is pre-filled with the saved context, engine is still pyslang and there are no index notes",
+      "ok": true,
+      "detail": "{'incVal': 'inc', 'defVal': 'FOO=1; WIDTH=8', 'engine': 'pyslang', 'notes': []}"
+    },
+    {
+      "name": "C04 after the project update the flat hierarchy is still intact (3 instances, flat_waveform=true)",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "E01 zero page-level JS errors during the whole v25 UI run",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "150-v25-flat-vcd-hierarchy.png",
+    "152-v25-pan-at-start.png",
+    "153-v25-project-compile-context.png"
+  ]
+}

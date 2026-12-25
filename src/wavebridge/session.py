@@ -109,7 +109,12 @@ class RunSession:
         if self._index is None:
             sources = [s["path"] for s in self.run.get("sources", []) if s.get("path")]
             signals = self.wave.signals if self.wave else []
-            self._index = SourceIndex(self.project_dir, sources, signals)
+            # v0.25.0: the compile context (include dirs + macros) is part of the
+            # index — pyslang preprocesses the sources with it (fromBuffers +
+            # PreprocessorOptions), so `include / `ifdef / macros resolve.
+            self._index = SourceIndex(self.project_dir, sources, signals,
+                                      incdirs=self.run.get("incdirs") or [],
+                                      defines=self.run.get("defines") or [])
             # Attach declaration locations discovered by the indexer to the
             # signal table (the waveform is parsed before the index exists).
             w = self.wave
@@ -562,7 +567,8 @@ class RunSession:
 
                 pj = load_project(self.run_dir)
                 if pj:
-                    project = {k: pj.get(k) for k in ("id", "name", "project_dir", "rtl", "filelist", "top", "wave", "updated")}
+                    project = {k: pj.get(k) for k in ("id", "name", "project_dir", "rtl", "filelist", "top", "wave", "updated",
+                                                      "incdirs", "defines")}
                     project["rtl_count"] = len(pj.get("rtl") or [])
             except Exception:
                 project = None
@@ -584,5 +590,6 @@ class RunSession:
             "log": {"path": self.run.get("log_file") or "sim.log", "lines": len(text.splitlines())},
             "index_engine": self.index.engine if w is not None else None,
             "index_notes": list(self.index.notes) if w is not None else [],
+            "index_diag": dict(getattr(self.index, "diag", {}) or {}) if w is not None else {},
             "missing_modules": self.missing_modules(),
         }

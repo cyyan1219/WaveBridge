@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 13:05:15",
-  "elapsed_s": 11.5,
+  "generated_at": "2026-12-25 15:53:34",
+  "elapsed_s": 12.0,
   "url": "http://127.0.0.1:8765/",
   "total": 16,
   "passed": 16,
@@ -39,12 +39,12 @@
     {
       "name": "3a the wave toolbar 数组 button (#btn-array-panel / .arr-tool) is removed",
       "ok": true,
-      "detail": "{'btn': False, 'arrTool': 0, 'tools': ['btn-zoom-out', 'btn-zoom-in', 'btn-fit', 'btn-clear-waves']}"
+      "detail": "{'btn': False, 'arrTool': 0, 'tools': ['btn-zoom-out', 'btn-zoom-in', 'btn-pan-left', 'btn-pan-right', 'btn-fit', 'btn-clear-waves']}"
     },
     {
-      "name": "3b wave toolbar now = zoom-out, zoom-in, fit(100 icon), clear",
+      "name": "3b wave toolbar now = zoom-out, zoom-in, pan-left, pan-right, fit(100 icon), clear (v0.25.0 added the two pan buttons)",
       "ok": true,
-      "detail": "['btn-zoom-out', 'btn-zoom-in', 'btn-fit', 'btn-clear-waves']"
+      "detail": "['btn-zoom-out', 'btn-zoom-in', 'btn-pan-left', 'btn-pan-right', 'btn-fit', 'btn-clear-waves']"
     },
     {
       "name": "4a #wave-row-count is gone and the wave head no longer prints '波形' (the dock tab already says 波形)",

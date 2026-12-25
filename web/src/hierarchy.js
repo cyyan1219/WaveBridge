@@ -250,6 +250,10 @@ export class HierarchyTree {
     const prevSelected = this.selectedPath || null;
     this.hierarchy = hierarchy || null;
     this.topScope = (hierarchy && hierarchy.top_scope) || null;   // v0.14.6
+    // v0.25.0: flat/partial waveform (only the top VCD scope has signals) —
+    // the backend keeps the RTL instance tree and sends a note to show.
+    this.flatWaveform = !!(hierarchy && hierarchy.flat_waveform);
+    this.flatNote = (hierarchy && hierarchy.flat_note) || '';
     this.signals = (signals || []).slice();
     this.byPath = new Map(this.signals.map((s) => [s.path, s]));
     this.byId = new Map(this.signals.map((s) => [s.id, s]));
@@ -825,6 +829,8 @@ export class HierarchyTree {
   _headRow(node, depth, open, q) {
     const isInst = node.kind === 'instance';
     const isSrcOnly = !!(isInst && node.sourceOnly);   // v0.14.7: 仅源码模块行
+    // v0.25.0: instance exists in RTL but not in this (flat/partial) waveform
+    const waveAbsent = !!(isInst && !isSrcOnly && node.api && node.api.waveform_absent);
     const selected = this.selectedPath === node.path;
     const hasAdded = this._subtreeHasAdded(node);
     const def = isInst ? node.def : null;
@@ -847,6 +853,7 @@ export class HierarchyTree {
     const modTitle = defLoc ? `打开模块 ${modText} 的定义 ${defLoc}` : `打开模块 ${modText} 的源码`;
     const missingSrc = isInst && !defLoc && modText && this.missingModules.has(modText);
     if (missingSrc) title += '\n⚠ 缺少这个 module 的源码（被实例化，但源码列表里没有它的 module 定义）';
+    if (waveAbsent) title += '\nℹ 该实例不在当前波形中（波形是平铺的 / 未 dump 这一层）：没有可添加的信号';
     // v0.14.6: the top module's instance(s) are the roots of the scoped tree → mark them TOP
     const topName = (this.topScope && this.topScope.name) || this.currentTop || '';
     let isTopRoot = isInst && !!topName && !!this.topScope && !!this.topScope.applied
@@ -871,6 +878,7 @@ export class HierarchyTree {
         module: node.module || '',
         fallback: isInst ? '' : '1',
         ...(isSrcOnly ? { sourceOnly: '1' } : {}),
+        ...(waveAbsent ? { waveAbsent: '1' } : {}),
         ...(defLoc ? { defFile: def.file, defLine: String(def.line), defCol: String(def.col ?? '') } : {}),
       },
       style: { paddingLeft: `${8 + depth * 15}px` },
@@ -890,9 +898,10 @@ export class HierarchyTree {
       el('span', { class: 'tree-scope-count', text: String(count), attrs: { title: `${count} 个信号（含子实例）` } }),
       isSrcOnly ? null : el('span', { class: 'tree-scope-actions' },
         el('button', {
-          class: 'tree-mini', type: 'button',
-          title: `添加 ${node.path} 下全部信号（${count}）到波形`,
-          'aria-label': `添加 ${node.path} 下全部信号`,
+          class: 'tree-mini' + (waveAbsent ? ' is-absent' : ''), type: 'button',
+          disabled: waveAbsent ? true : null,
+          title: waveAbsent ? '该实例不在当前波形中（波形是平铺的 / 未 dump 这一层），没有信号可添加' : `添加 ${node.path} 下全部信号（${count}）到波形`,
+          'aria-label': waveAbsent ? `该实例 ${node.path} 不在当前波形中` : `添加 ${node.path} 下全部信号`,
           html: icon('plus', 11),
         }),
       ),
@@ -923,6 +932,13 @@ export class HierarchyTree {
     }
 
     const frag = document.createDocumentFragment();
+    if (this.flatWaveform && !this.fallback) {
+      // v0.25.0: explain why the tree shows design instances without signals
+      frag.appendChild(el('div', { class: 'tree-flat-note', id: 'tree-flat-note', attrs: { role: 'status' } },
+        el('span', { class: 'tree-fallback-ico', html: icon('info', 12), attrs: { 'aria-hidden': 'true' } }),
+        el('span', { text: this.flatNote || '当前波形是平铺的（只有顶层 scope）：层级按 RTL 展开显示；未出现在波形里的实例没有信号。' }),
+      ));
+    }
     if (this.fallback) {
       frag.appendChild(el('div', { class: 'tree-fallback-note', title: '后端未提供 /api/hierarchy，已由 /api/signals 的 scope 去重生成仅实例视图' },
         el('span', { class: 'tree-fallback-ico', html: icon('info', 12) }),

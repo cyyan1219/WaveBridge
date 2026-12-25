@@ -202,16 +202,13 @@ def test_xsim_commands_are_built_correctly(sandbox, monkeypatch):
     """_run_xsim: xvlog --sv --work work … → xelab work.top -s sim → xsim sim -R."""
     seen = {}
 
-    class CP:
-        returncode = 0
-        stdout = b"ok\n"
-        stderr = b""
-
-    def fake_run(cmd, **kw):
+    # v0.25.0: _run_xsim runs each stage through _run_capture_tree (Popen + kill
+    # the whole process tree on timeout) instead of subprocess.run.
+    def fake_tree(cmd, timeout, cwd):
         seen.setdefault("cmds", []).append(cmd)
-        return CP()
+        return 0, b"ok\n", b"", False
 
-    monkeypatch.setattr(wbrun.subprocess, "run", fake_run)
+    monkeypatch.setattr(wbrun, "_run_capture_tree", fake_tree)
     info = {"id": "xsim", "available": True, "roles": {"xvlog": "xvlog.bat", "xelab": "xelab.bat", "xsim": "xsim.bat"}}
     monkeypatch.setattr(simulators, "resolve_simulator", lambda sid, st=None: info)
     cfg = run = wbrun.load_project(str(sandbox["proj"]))
