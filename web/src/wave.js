@@ -1368,17 +1368,24 @@ export class WaveView {
   /* ------------------------ v0.12 windowed loading ------------------------ */
 
   /**
-   * Time range to keep loaded: the visible view, the cursor A/B ticks (the
-   * value columns read them) and a 5% margin on each side.  Never leaves the
-   * full trace range.
+   * Time range to keep loaded: the visible view plus a 5% margin on each side.
+   * Never leaves the full trace range.
+   *
+   * v0.27.0: the cursor ticks are NO LONGER unioned into the window.  Doing
+   * that meant: zoom into a distant region while cursor A still sits at 0 →
+   * window = [0 .. view.t1] → millions of raw changes → the server decimates
+   * with huge buckets (first+last per bucket) → a 50% clock collapses into
+   * one-tick spikes / an aliased low-frequency square wave until a click
+   * moved the cursor into the view and shrank the window again.  The cursor
+   * value column stays exact: `_fetchWindowExact()` fetches it per tick from
+   * /api/wave/value(s) whenever the cursor is outside the loaded window or the
+   * window is decimated.
    */
   _winBounds() {
     const s = this.wave.start;
     const e = this.wave.end;
-    let t0 = this.view.t0;
-    let t1 = this.view.t1;
-    if (this.cursor != null) { t0 = Math.min(t0, this.cursor); t1 = Math.max(t1, this.cursor); }
-    if (this.cursor2 != null) { t0 = Math.min(t0, this.cursor2); t1 = Math.max(t1, this.cursor2); }
+    const t0 = this.view.t0;
+    const t1 = this.view.t1;
     const pad = Math.max(1, (t1 - t0) * 0.05);
     return { t0: Math.max(s, Math.floor(t0 - pad)), t1: Math.min(e, Math.ceil(t1 + pad)) };
   }
@@ -1527,13 +1534,22 @@ export class WaveView {
   }
 
   /**
-   * For decimated overviews the pixel-level series is only an approximation:
-   * fetch exact values at the cursor A tick for every affected row so the
-   * value column and the cursor read-out stay bit-exact.
+   * Exact value at cursor A for every row that cannot read it from its loaded
+   * window series: decimated overviews are only approximate, and a window that
+   * does not contain the cursor tick (v0.27.0: the window follows the visible
+   * view only) has no data there at all.  Fetched from /api/wave/value(s) into
+   * `row.decVal` / `row.decTick` so the value column, tooltip, logic sample and
+   * search prefill stay bit-exact.
    */
   async _fetchWindowExact() {
     if (!this.windowed || this.cursor == null) return;
-    const dec = this.rows.filter((r) => r && !r.isBit && !r.expr && r.win && r.win.decimated && r.series && !r.loading && !r.error);
+    const offOf = (r) => (Number.isFinite(Number(r && r.offset)) ? Math.round(Number(r.offset)) : 0);
+    const dec = this.rows.filter((r) => {
+      if (!r || r.isBit || r.expr || !r.win || !r.series || r.loading || r.error) return false;
+      if (r.win.decimated) return true;
+      const t = this.cursor - offOf(r);
+      return t < r.win.t0 || t > r.win.t1;
+    });
     if (!dec.length) return;
     const seq = ++this._exactSeq;
     const groups = new Map();
@@ -1559,11 +1575,70 @@ export class WaveView {
     this.scheduleDraw();
   }
 
-  /** Value of a row at tick `t` (window-aware; uses the exact cursor value when decimated). */
+  /**
+   * Value of a row at tick `t` (window-aware).
+   *
+   * v0.27.0: the loaded series only covers the visible window.  For a tick
+   * outside it we must NOT fall back to valueAt() (that clamps to the first /
+   * last sample and would show a wrong number): use the exact cursor value
+   * fetched by `_fetchWindowExact()` when it is for this very tick, otherwise
+   * return null ("—").  Bit rows derive it from the parent's exact value;
+   * derived (logic) rows re-evaluate their expression from the inputs' exact
+   * values at that tick.
+   */
   _rowValueAt(row, t) {
     if (this.windowed && row.decVal != null && row.decTick === t) return row.decVal;
     if (!row.series || !row.series.length) return null;
+    if (!this.windowed) return valueAt(row.series, t);
+    const offOf = (r) => (Number.isFinite(Number(r && r.offset)) ? Math.round(Number(r.offset)) : 0);
+    if (row.isBit && row.bitOf != null) {
+      const parent = this.rowById(row.bitOf);
+      if (parent) {
+        const pt = t + offOf(row) - offOf(parent);
+        if (parent.decVal != null && parent.decTick === pt) {
+          return this._bitChar(parent.decVal, Math.max(1, parent.sig.width || 1), row.bitIndex);
+        }
+        if (parent.win && (pt < parent.win.t0 || pt > parent.win.t1)) return null;   // exact value pending
+      }
+      return valueAt(row.series, t);
+    }
+    if (row.expr) {
+      const w = this._winLast;
+      if (w && (t < w.t0 || t > w.t1)) return this._exprValueAt(row, t);
+      return valueAt(row.series, t);
+    }
+    if (row.win && (t < row.win.t0 || t > row.win.t1)) return null;   // exact value pending
     return valueAt(row.series, t);
+  }
+
+  /**
+   * Evaluate a derived (logic) row at one tick from its inputs' values there —
+   * used when the cursor sits outside the loaded window (the derived series is
+   * only computed for the window).  Returns the bit string, or null if any
+   * input's exact value is not available yet.
+   */
+  _exprValueAt(row, t) {
+    const inputs = (row.expr && row.expr.inputs) || [];
+    if (!inputs.length) return null;
+    const env = {};
+    const widths = new Map();
+    for (const inp of inputs) {
+      const r = this.rowById(inp.id);
+      if (!r || !r.series) return null;
+      const v = this._rowValueAt(r, t);
+      if (v == null) return null;
+      env[inp.alias] = v;
+      widths.set(inp.alias, Math.max(1, (r.sig && r.sig.width) || 1));
+    }
+    try {
+      const parsed = parseLogicExpression(row.expr.text, widths);
+      const width = Math.max(1, row.expr.width || parsed.width);
+      let raw = evaluateLogic(parsed.ast, env, width);
+      raw = String(raw).padStart(width, '0').slice(-width);
+      return raw;
+    } catch (e) {
+      return null;
+    }
   }
 
   /* ------------------------------ cursor/view --------------------------- */

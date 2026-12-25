@@ -200,7 +200,7 @@ python -m pytest tests/test_core.py tests/test_v15_simulators.py tests/test_v16_
 - FSDB / VPD / WLF / SHM / VWDB 不原生解析：需要本机对应的厂商转换工具（`fsdb2vcd` / `vpd2vcd` / `wlf2vcd` / `simvisdbutil` / `vwdb2vcd`，均作为外部进程调用，`VERDI_HOME`/`VCS_HOME`/`QUESTA_HOME`/`XCELIUM_HOME` 或 `WAVEBRIDGE_<TOOL>` / `<TOOL>_BIN` 可指定路径），转换后的 VCD 会缓存到源文件旁；没有工具时会给出明确的缺失提示。`.wdb`（Vivado XSim）没有厂商 VCD 导出工具，目前不支持直接读取。
 - Verilator + UVM 需要用户自备 `UVM_HOME`（如 chipsalliance/uvm-verilator），环境布置见项目文档与 `examples/uvm_hello/README.md`。
 - Linux / WSL 下用浏览器 + `wavebridge view`（`wavebridge desktop` 需系统具备 pywebview 所需的 GTK/WebKit）。
-- 大波形按磁盘索引 + 可见窗口加载，适合中小到较大仿真；超大波形请缩小 dump 范围。
+- 大波形按磁盘索引 + **可见窗口**加载（v0.27.0 起窗口只跟随当前视图，不再为远处的游标 A/B 把窗口拉长导致抽稀失真；游标处数值改为精确点查），适合中小到较大仿真；超大波形请缩小 dump 范围。
 
 ## 许可证
 

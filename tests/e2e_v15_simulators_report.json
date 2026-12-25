@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 17:13:28",
-  "elapsed_s": 33.9,
+  "generated_at": "2026-12-25 17:52:01",
+  "elapsed_s": 33.7,
   "url": "http://127.0.0.1:8765/",
   "viewport": {
     "width": 1600,
@@ -28,7 +28,7 @@
     {
       "name": "A04 仿真 → 仿真器 opens a second-level modal with an 自动 option plus the 6 simulators: Icarus Verilog, Verilator, Vivado XSim, Cadence Incisive/Xcelium, Synopsys VCS, ModelSim/Questa",
       "ok": true,
-      "detail": "{'open': True, 'hidden': False, 'cards': [{'id': 'iverilog', 'name': 'Icarus Verilog', 'state': '可用 · Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)', 'path': '', 'available': True}, {'id': 'verilator', 'name': 'Verilator', 'state': '未找到（缺 verilator）', 'path': '', 'available': False}, {'id': 'xsim', 'name': 'Vivado XSim', 'state': '可用 · Vivado Simulator v2024.2.0', 'path': '', 'available': True}, {'id': 'irun', 'name': 'Cadence Incisive / Xcelium', 'state': '未找到（缺 irun）', 'path': '', 'available': False}, {'id': 'vcs', 'name': 'Synopsys VCS', 'state': '未找到（缺 vcs）', 'path': '', 'available': False}, {'id': 'modelsim', 'name': 'ModelSim / Questa', 'state': '未找到（缺 vlib / vlog / vsim）', 'path': '', 'available': False}], 'radios': 7, 'auto': True, 'checked': 'auto', 'scan': True,"
+      "detail": "{'open': True, 'hidden': False, 'cards': [{'id': 'iverilog', 'name': 'Icarus Verilog', 'state': '可用 · Icarus Verilog version 12.0 (devel) (s20150603-1539-g2693dd32b)', 'path': '', 'available': True}, {'id': 'verilator', 'name': 'Verilator', 'state': '未找到（缺 verilator）', 'path': '', 'available': False}, {'id': 'xsim', 'name': 'Vivado XSim', 'state': '可用 · Vivado Simulator v2024.2.0', 'path': '', 'available': True}, {'id': 'irun', 'name': 'Cadence Incisive / Xcelium', 'state': '未找到（缺 irun）', 'path': '', 'available': False}, {'id': 'vcs', 'name': 'Synopsys VCS', 'state': '未找到（缺 vcs）', 'path': '', 'available': False}, {'id': 'modelsim', 'name': 'ModelSim / Questa', 'state': '未找到（缺 vlib / vlog / vsim）', 'path': '', 'available': False}], 'radios': 7, 'auto': True, 'checked': 'xsim', 'scan': True,"
     },
     {
       "name": "A05 selecting Vivado XSim marks its card (is-selected) and the radio is checked",

@@ -145,7 +145,7 @@ def main() -> int:
             return 2
 
         st, h = http("GET", BASE + "api/health")
-        check("F01 viewer runs v0.26.0", h.get("version") == "0.26.0", h)
+        check("F01 viewer runs at least v0.26.0", tuple(int(x) for x in str(h.get("version", "0")).split(".")[:2] or [0, 0]) >= (0, 26), h)
         st, s = http("GET", BASE + "api/session")
         w = s.get("wave") or {}
         check("F02 .vcd.gz project loads: /api/session wave has 2 signals, no wave_error, timescale 1ns",
@@ -164,7 +164,7 @@ def main() -> int:
             page.wait_for_selector("#app[aria-busy='false']", timeout=30000)
             page.wait_for_timeout(900)
             ver = page.evaluate("() => (document.getElementById('app-version') || {}).textContent")
-            check("F05 page boots on the .vcd.gz project and shows v0.26.0", ver == "v0.26.0", ver)
+            check("F05 page boots on the .vcd.gz project and shows a v0.26+ version", bool(ver) and tuple(int(x) for x in ver.lstrip("v").split(".")[:2]) >= (0, 26), ver)
             page.evaluate("() => { for (const p of ['tb.clk', 'tb.y']) window.__wavebridge.addSignalByPath(p); }")
             page.wait_for_timeout(1200)
             rows = page.locator("#wave-labels .wave-row").count()

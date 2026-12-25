@@ -4,5 +4,5 @@
 可选依赖：pyslang（高精度源码索引）、mcp（MCP 服务端）。
 """
 
-__version__ = "0.26.0"
+__version__ = "0.27.0"
 __app_name__ = "WaveBridge"

@@ -50,12 +50,12 @@
     {
       "name": "screenshot 49-code-trace.png saved (baseline q trace: 26 occurrences, decl rtl/counter.v:16, 3 signals)",
       "ok": true,
-      "detail": "161577"
+      "detail": "161534"
     },
     {
       "name": "screenshot 50-code-trace-multi.png saved (baseline cross-file clk trace: 17 occurrences in tb.v + counter.v)",
       "ok": true,
-      "detail": "146416"
+      "detail": "146389"
     },
     {
       "name": "edit mode: #code-editor textarea replaces the highlighted view (value == /api/code text)",
@@ -85,7 +85,7 @@
     {
       "name": "screenshot 48-source-edit.png saved (1600x960)",
       "ok": true,
-      "detail": "89107"
+      "detail": "89065"
     },
     {
       "name": "shortcuts: f / l / ? are typed into the textarea — no fit, no log drawer, no help modal",

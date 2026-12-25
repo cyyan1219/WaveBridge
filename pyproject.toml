@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wavebridge"
-version = "0.26.0"
+version = "0.27.0"
 description = "WaveBridge 鈥?open Verilog/SystemVerilog simulation, Verdi-style source鈫攚aveform viewer, and AI-agent MCP workbench"
 readme = "README.md"
 requires-python = ">=3.10"

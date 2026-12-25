@@ -227,12 +227,25 @@ def main() -> int:
                  cur1 == 0 and cur2["cursor"] == 125000 and cur2["idx"] == 1 and cur2["marks"] == 2, (cur1, cur2))
         page.keyboard.press("Escape")
         page.wait_for_timeout(300)
-        # cursor outside the view → window must follow the cursor
+        # cursor outside the view.  v0.27.0: the window follows the VIEW only (it is not
+        # stretched to a far cursor — that made the server decimate the view with huge
+        # buckets and destroyed the waveform shape); the value column at the far cursor
+        # stays exact (exact window covers it here; otherwise _fetchWindowExact → decVal).
         page.evaluate("() => { const w = window.__wavebridge.app.wave; w.zoomAt(60000, 0.25); w.setCursor(150000, 'a'); }")
         page.wait_for_timeout(1200)
-        cov = page.evaluate("() => { const w = window.__wavebridge.app.wave; return {view:w.view, cursor:w.cursor, rows:w.rows.filter(r => !r.isBit && !r.expr).map(r => ({p:r.sig.path, n:r.series ? r.series.length : null, raw:r.win.raw, t0:r.win.t0, t1:r.win.t1, dec:r.win.decimated}))}; }")
-        RR.check("A10 zoom to 25% then cursor → 150000 (outside the view): the loaded window is re-fetched to cover view ∪ cursor (win.t0 ≤ 150000 ≤ win.t1)",
-                 all(r["t0"] <= 150000 <= r["t1"] for r in cov["rows"]) and cov["view"]["t1"] - cov["view"]["t0"] < 171000, cov)
+        cov = page.evaluate("""async () => { const w = window.__wavebridge.app.wave;
+            const qrow = w.rows.find(r => r.sig.path === 'tb.dut.q');
+            const res = await fetch('/api/wave/value?ids=' + encodeURIComponent(qrow.id) + '&t=150000').then(r => r.json());
+            return {view:w.view, cursor:w.cursor,
+                    rows:w.rows.filter(r => !r.isBit && !r.expr).map(r => ({p:r.sig.path, n:r.series ? r.series.length : null, raw:r.win.raw, t0:r.win.t0, t1:r.win.t1, dec:r.win.decimated})),
+                    apiVal: (res.values || {})[qrow.id],
+                    shown: (document.querySelector(`.wave-row[data-id="${CSS.escape(qrow.id)}"] .row-val`) || {}).textContent || ''}; }""")
+        exp_a10 = None
+        if cov.get("apiVal"):
+            exp_a10 = "8'h" + format(int(cov["apiVal"], 2), "02x")
+        RR.check("A10 zoom to 25% then cursor → 150000 (outside the view): the window still covers the view (not refetched smaller) and the far cursor's value column is exact — shown 8'h.. == /api/wave/value at 150000",
+                 all(r["t0"] <= cov["view"]["t0"] and r["t1"] >= cov["view"]["t1"] for r in cov["rows"]) and cov["view"]["t1"] - cov["view"]["t0"] < 171000
+                 and exp_a10 is not None and cov["shown"] == exp_a10, cov)
         # drag wave row name back to the source panel (v0.12 feature 3 still works in windowed mode)
         qsrc = page.evaluate("() => { const r = window.__wavebridge.app.wave.rows.find(x => x.sig.path === 'tb.dut.q'); return r.sig.src || null; }")
         page.locator('#wave-labels .wave-row[data-path="tb.dut.q"] .row-name').drag_to(page.locator("#code-scroll"))
@@ -333,15 +346,22 @@ def main() -> int:
             RR.check("B13 zoomed exact rows show values at cursor 1.5e9 (mem_addr 32'h0000039c, rvfi_insn 32'h00642023, probe_addr 32'h0000039c)",
                      any(x["p"] == "tb_big.mem_addr" and x["val"] == "32'h0000039c" for x in v_at) and any(x["p"] == "tb_big.rvfi_insn" and x["val"] == "32'h00642023" for x in v_at), v_at)
             page.screenshot(path=os.path.join(shots, "84-v12-big-zoomed.png"))
-            # pan moves the window (cursor A at 1.5e9 stays outside the new view → window = view ∪ cursor, still exact)
+            # pan moves the window.  v0.27.0: the window follows the VIEW only — it is
+            # NOT stretched back to cursor A at 1.5e9 (a far cursor used to inflate the
+            # window → coarse decimation → wrong clock duty until a click); the cursor
+            # value is fetched exactly from /api/wave/value instead (decVal).
             page.evaluate("() => { const w = window.__wavebridge.app.wave; w.panByTicks((w.view.t1 - w.view.t0) * 2); }")
-            page.wait_for_function("() => { const w = window.__wavebridge.app.wave; return w.rows.length === 6 && w.rows.every(r => r.series && !r.winLoading && r.win.t0 <= w.view.t0 && r.win.t1 >= w.view.t1 && r.win.t0 <= 1500000000 && r.win.t1 >= 1500000000) && w.rows[0].win.t0 > 1490000000; }", timeout=15000)
+            page.wait_for_function("() => { const w = window.__wavebridge.app.wave; return w.rows.length === 6 && w.rows.every(r => r.series && !r.winLoading && r.win.t0 <= w.view.t0 && r.win.t1 >= w.view.t1 && r.win.t0 > 1500000000) && w.rows[0].win.t0 > 1510000000 && w.rows.every(r => !r.win.decimated); }", timeout=15000)
+            page.wait_for_function("() => { const w = window.__wavebridge.app.wave; return w.rows.filter(r => !r.isBit && !r.expr).every(r => r.decVal != null && r.decTick === 1500000000); }", timeout=15000)
             page.wait_for_timeout(500)
             pr = row_snap(page)
             pv = page.evaluate("() => window.__wavebridge.app.wave.view")
-            RR.check("B14 panning by 2 windows re-fetches EXACT windows for the new view (view ≈ 1511.7–1517.7 ms): win covers view ∪ cursor A at 1.5e9 (win.t0 ≈ 1499.1 ms, win.t1 ≈ 1518.6 ms), decimated=false, series.length == raw",
-                     all(r["dec"] is False and r["t0"] <= pv["t0"] and r["t1"] >= pv["t1"] and r["t0"] <= 1500000000 <= r["t1"] and r["n"] == r["raw"] for r in pr)
-                     and 1511704000 <= pv["t0"] <= 1511706000 and 1499100000 <= pr[0]["t0"] <= 1499400000, {"view": pv, "rows": [(r["t0"], r["t1"], r["n"], r["raw"]) for r in pr[:3]]})
+            RR.check("B14 panning by 2 windows re-fetches EXACT windows for the new view (view ≈ 1511.7–1517.7 ms): the window follows the VIEW only (win.t0 ≈ 1511.4 ms — NOT stretched to the far cursor A at 1.5e9), decimated=false, series.length == raw, and the cursor value stays bit-exact via decVal == /api/wave/value",
+                     all(r["dec"] is False and r["t0"] <= pv["t0"] and r["t1"] >= pv["t1"] and r["t0"] > 1500000000 and r["n"] == r["raw"] for r in pr)
+                     and 1511704000 <= pv["t0"] <= 1511706000 and 1511300000 <= pr[0]["t0"] <= 1511500000
+                     and all(r["decVal"] == api_v[r["path"]] for r in pr if r["path"] in api_v),
+                     {"view": pv, "rows": [(r["t0"], r["t1"], r["n"], r["raw"]) for r in pr[:3]],
+                      "decVal": [(r["path"], r["decVal"]) for r in pr]})
             # fit again → decimated overview again
             t_fit = time.time()
             page.evaluate("() => window.__wavebridge.app.wave.fit()")

@@ -1,0 +1,80 @@
+{
+  "generated_at": "2026-12-25 17:51:04",
+  "elapsed_s": 13.5,
+  "url": "http://127.0.0.1:8794/",
+  "total": 13,
+  "passed": 13,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "W01 the generated 2,000,000-tick clock trace opens on the windowed/disk path (storage=disk, windowed=true, 2 signals)",
+      "ok": true,
+      "detail": "{'windowed': True, 'storage': 'disk', 'signals': 2}"
+    },
+    {
+      "name": "W02 fit view: cursor A is at 0, the whole trace is a decimated overview (1,000,001 raw changes; win=[0, 2,000,000])",
+      "ok": true,
+      "detail": "{'t0': 0, 't1': 2000000, 'raw': 1000001, 'decimated': True}"
+    },
+    {
+      "name": "W03 after zooming in with cursor still at 0 (no click): the loaded window follows the VIEW only — win.t0 is far from 0, covers the view, and is NOT stretched back to the cursor",
+      "ok": true,
+      "detail": "{'view': [997716.3417394786, 1002283.658260521], 'win': {'t0': 996231, 't1': 1003769, 'raw': 3770, 'decimated': False}, 'span': 4567.316521042376, 'clicks': 15}"
+    },
+    {
+      "name": "W04 that window is EXACT (decimated=false, series.length == raw; the clock toggles every 2 ticks so raw is ~0.5×window ticks) — no coarse first+last buckets on the visible clock",
+      "ok": true,
+      "detail": "{'n': 3770, 'raw': 3770, 'span': 4567.316521042376}"
+    },
+    {
+      "name": "W05 the exact series of the visible window is a 50% duty clock (time-weighted duty 0.5000), cursor still at 0",
+      "ok": true,
+      "detail": "{'duty': 0.49999999999996175, 'hi': 2283.6582605210133, 'lo': 2283.6582605213625, 'n': 3770, 'first': [[996230, '1'], [996232, '0'], [996234, '1'], [996236, '0'], [996238, '1'], [996240, '0']], 'last': [[1003764, '0'], [1003766, '1'], [1003768, '0']]}"
+    },
+    {
+      "name": "W06 value column at the far cursor A=0 is exact (row.decVal fetched via /api/wave/value since 0 is outside the window): shown '0' == API '0'",
+      "ok": true,
+      "detail": "{'rowVal': '0', 'decVal': '0', 'decTick': 0, 'api': '0'}"
+    },
+    {
+      "name": "W07 deep zoom (span≈53 ticks, edges visible): exact series, time-weighted duty 0.5000 ≈ 50% — before any click",
+      "ok": true,
+      "detail": "{'duty': 0.4999999999966929, 'hi': 26.40141869476065, 'lo': 26.401418695109896, 'n': 3770, 'first': [[996230, '1'], [996232, '0'], [996234, '1'], [996236, '0'], [996238, '1'], [996240, '0']], 'last': [[1003764, '0'], [1003766, '1'], [1003768, '0']]}"
+    },
+    {
+      "name": "W08 canvas pixels before the click: a real square wave — high runs and low runs of similar length (pixel duty 0.523, high runs [49, 49, 49, 49], low runs [8, 45, 44, 45])",
+      "ok": true,
+      "detail": "{'duty': 0.5230769230769231, 'hi': [49, 49, 49, 49, 48, 49], 'lo': [8, 45, 44, 45, 45, 45]}"
+    },
+    {
+      "name": "W09 a mouse click inside the waveform moves cursor A into the view and does NOT change the rendering: same window (t0/t1), same exact series length, same pixel duty (0.523 → 0.523)",
+      "ok": true,
+      "detail": "{'cursor': 1000000, 'win': {'t0': 996231, 't1': 1003769, 'raw': 3770, 'decimated': False}, 'n': 3770, 'duty_before': 0.5230769230769231, 'duty_after': 0.5230769230769231}"
+    },
+    {
+      "name": "W10 after the click the series duty is still 50% (0.5000) and the cursor value column matches /api/wave/value at the clicked tick",
+      "ok": true,
+      "detail": "{'duty': 0.4999999999966929, 'hi': 26.40141869476065, 'lo': 26.401418695109896, 'n': 3770, 'first': [[996230, '1'], [996232, '0'], [996234, '1'], [996236, '0'], [996238, '1'], [996240, '0']], 'last': [[1003764, '0'], [1003766, '1'], [1003768, '0']]}"
+    },
+    {
+      "name": "W10b the cursor value column after the click equals /api/wave/value at tick 1000000 (shown '0', api '0')",
+      "ok": true,
+      "detail": "{'cursor': 1000000, 'rowVal': '0', 'api': '0'}"
+    },
+    {
+      "name": "W11 moving cursor A back to 0 (far outside the view) does NOT refetch or change the window, the exact series, or the drawn square wave (same pixel runs; duty 0.523 → 0.523)",
+      "ok": true,
+      "detail": "{'win': {'t0': 996231, 't1': 1003769, 'raw': 3770, 'decimated': False}, 'n': 3770, 'runs_equal': True, 'rowVal': '0', 'decVal': '0'}"
+    },
+    {
+      "name": "W12 zero page-level JS errors during the whole v27 window-duty run",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "155-v27-window-clock-before-click.png",
+    "156-v27-window-clock-after-click.png"
+  ]
+}
