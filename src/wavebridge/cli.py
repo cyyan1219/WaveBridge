@@ -222,17 +222,19 @@ def cmd_onboarding(args) -> int:
 
 
 def cmd_doctor(args) -> int:
-    from .adapters import probe_tools, to_vcd
+    from .adapters import probe_tools, read_support, to_vcd
     from .run import backend_status
 
     tools = probe_tools()
     backends = backend_status()
+    support = read_support(tools)
     data = {
         "wavebridge": __version__,
         "python": sys.version.split()[0],
         "platform": sys.platform,
         "tools": {k: {"path": v.path, "version": v.version} for k, v in tools.items()},
         "backends": backends,
+        "formats": support,
         "fsdb": {
             "native": False,
             "fsdb2vcd": tools.get("fsdb2vcd").path if "fsdb2vcd" in tools else None,
@@ -252,7 +254,20 @@ def cmd_doctor(args) -> int:
         print(f"  {k:<14} {'available' if b.get('available') else 'unavailable'}  {b.get('version') or ''}  via={b.get('via')}")
         if k == "verilator-uvm":
             print(f"                 UVM_HOME={b.get('uvm_home') or 'not found'}")
-    print("\nFSDB: no open-source native support. Use fsdb2vcd from a Synopsys Verdi install (optional).")
+    print("\nWaveform formats (read):")
+    for f in support:
+        state = "OK  " if f["available"] else "MISS"
+        if f["tool"]:
+            print(f"  {f['format']:<6} {state} via {f['tool']:<14} {f['path'] or ''}")
+        else:
+            print(f"  {f['format']:<6} {state} built-in parser  (.vcd, .vcd.gz, .vcd.bz2, .vcd.xz)")
+    missing = [f["tool"] for f in support if f["tool"] and not f["available"]]
+    if missing:
+        print("\n  Missing converters: " + ", ".join(missing)
+              + "\n  Install the corresponding vendor tool / GTKWave and put it on PATH, or set"
+              + "\n  WAVEBRIDGE_<TOOL> / VPD2VCD_BIN / WLF2VCD_BIN / SIMVISDBUTIL_BIN / VWDB2VCD_BIN.")
+    print("  Note: .wdb (Vivado XSim) has no vendor VCD export and is not readable directly;"
+          "\n        dump VCD with $dumpfile/$dumpvars instead.")
     return 0
 
 
@@ -739,10 +754,10 @@ def build_parser() -> argparse.ArgumentParser:
     pv.set_defaults(func=cmd_view)
 
     # open (v0.14): one command → project (RTL + top + waveform) in the desktop app / browser
-    pop = sub.add_parser("open", help="一键打开项目：RTL 源码（含 filelist）+ top + 波形（VCD/FSDB/FST/GHW）")
-    pop.add_argument("target", nargs="?", help="项目目录 / run 目录 / .f filelist / 波形文件（.vcd/.fsdb/.fst/.ghw）/ 项目 id；省略=当前目录")
+    pop = sub.add_parser("open", help="一键打开项目：RTL 源码（含 filelist）+ top + 波形（VCD/FST/GHW/FSDB/VPD/WLF/SHM/VWDB）")
+    pop.add_argument("target", nargs="?", help="项目目录 / run 目录 / .f filelist / 波形文件（.vcd/.vcd.gz/.fst/.ghw/.fsdb/.vpd/.wlf/.shm/.vwdb）/ 项目 id；省略=当前目录")
     pop.add_argument("--top", help="顶层模块名（写入项目）")
-    pop.add_argument("--wave", help="波形文件路径（.vcd/.fsdb/.fst/.ghw）")
+    pop.add_argument("--wave", help="波形文件路径（.vcd[.gz|.bz2|.xz]/.fst/.ghw/.fsdb/.vpd/.wlf/.shm/.vwdb）")
     pop.add_argument("--filelist", help="filelist 路径（.f）；解析出 RTL 与 +incdir+/+define+")
     pop.add_argument("--rtl", action="append", help="额外 RTL 文件（可重复；也可用 ; 分隔多个）")
     pop.add_argument("--name", help="项目名")

@@ -48,6 +48,9 @@ DESKTOP_STATE = os.path.join(STATE_DIR, "desktop.json")
 WEBVIEW_DATA = os.path.join(STATE_DIR, "webview_data")
 SESSIONS_DIR = os.path.join(STATE_DIR, "sessions")
 
+# v0.26.0: file-picker filter for the waveform formats WaveBridge can read
+_WAVE_PICKER = "波形文件 (*.vcd;*.vcd.gz;*.vcd.bz2;*.vcd.xz;*.fst;*.ghw;*.fsdb;*.vpd;*.wlf;*.wlf.gz;*.shm;*.vwdb)"
+
 
 # --------------------------------------------------------------------------
 # run discovery
@@ -815,7 +818,8 @@ class DesktopApp:
         return self._open_target(picked[0])
 
     def pick_wave(self) -> dict:
-        picked = self._pick("open", start=self._start_dir(), file_types=("波形文件 (*.vcd;*.fsdb;*.fst;*.ghw)", "所有文件 (*.*)"))
+        picked = self._pick("open", start=self._start_dir(),
+                            file_types=(_WAVE_PICKER, "所有文件 (*.*)"))
         if not picked:
             return {"ok": False, "cancelled": True}
         return self._open_target(picked[0])
@@ -957,11 +961,17 @@ class DesktopApp:
         new_wave = None
         if wave_file:
             wave_file = os.path.abspath(wave_file)
-            if not os.path.isfile(wave_file):
+            if not os.path.exists(wave_file):
                 return {"ok": False, "error": f"波形文件不存在：{wave_file}"}
-            ext = os.path.splitext(wave_file)[1].lower()
-            if ext not in (".vcd", ".fst", ".ghw", ".fsdb"):
-                return {"ok": False, "error": f"不支持的波形文件类型 {ext}（支持 .vcd/.fst/.ghw/.fsdb）"}
+            from .adapters import is_wave_path, wave_extension, wave_format
+
+            ext = wave_extension(wave_file)
+            if not is_wave_path(wave_file):
+                return {"ok": False, "error": f"不支持的波形文件类型 {ext or '(无扩展名)'}（支持 VCD/FST/GHW/FSDB/VPD/WLF/SHM/VWDB）"}
+            if os.path.isdir(wave_file) and wave_format(wave_file) not in ("shm", "vwdb"):
+                return {"ok": False, "error": f"目录不是 SHM/VWDB 波形数据库：{wave_file}"}
+            if (not os.path.isdir(wave_file)) and wave_format(wave_file) in ("shm", "vwdb"):
+                return {"ok": False, "error": f"{wave_format(wave_file).upper()} 波形应当是一个目录：{wave_file}"}
             try:
                 from .adapters import detect_wave_format
                 sniffed = detect_wave_format(wave_file)
@@ -1112,11 +1122,11 @@ class DesktopApp:
         from . import projects
 
         picked = self._pick("open", start=self._start_dir(),
-                            file_types=("波形文件 (*.vcd;*.fsdb;*.fst;*.ghw)", "所有文件 (*.*)"))
+                            file_types=(_WAVE_PICKER, "所有文件 (*.*)"))
         if not picked:
             return {"ok": False, "cancelled": True}
         w = os.path.abspath(picked[0])
-        if not os.path.isfile(w):
+        if not os.path.exists(w):
             return {"ok": False, "error": f"波形文件不存在: {w}"}
         try:
             if self.server is not None and projects.is_manual_run(self.server.session.run_dir):

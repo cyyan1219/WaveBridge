@@ -1,16 +1,29 @@
-"""Format adapters: FST / GHW / FSDB → VCD bridge and external tool discovery.
+"""Format adapters: external waveform formats → VCD bridge + tool discovery.
 
-WaveBridge's native in-memory reader is VCD.  FST (open, fast, compact, used
-by Verilator ``--trace-fst`` and Icarus ``-fst``) and GHW are converted to VCD
-through the GTKWave command line tools (``fst2vcd`` / ``ghw2vcd``) or the
-``fst2vcd`` shipped in ``gtkwave`` packages.  FSDB is Synopsys proprietary:
-there is no open-source writer/reader.  If the user has a Synopsys tool
-installation providing ``fsdb2vcd`` (or ``fsdbreport``), we invoke it; we never
-reverse-engineer the format and we never silently claim to support it.
+WaveBridge's native in-memory reader is VCD.  Everything else is converted to
+VCD through the vendor/GTKWave command line tools and then parsed by the same
+built-in parser:
+
+* ``.vcd`` / ``.vcd.gz`` / ``.vcd.bz2`` / ``.vcd.xz`` — read natively (compressed
+  VCD is decompressed into the VCD cache first, v0.26.0)
+* ``.fst``  → GTKWave ``fst2vcd``
+* ``.ghw``  → GHDL/GTKWave ``ghw2vcd``
+* ``.fsdb`` → Synopsys Verdi ``fsdb2vcd``
+* ``.vpd``  → Synopsys VCS ``vpd2vcd``            (v0.26.0)
+* ``.wlf``  → Questa/ModelSim ``wlf2vcd``          (v0.26.0; ``.wlf.gz`` too)
+* ``.shm``  → Cadence Xcelium ``simvisdbutil``     (v0.26.0; directory database)
+* ``.vwdb`` → Cadence Verisium Debug ``vwdb2vcd``  (v0.26.0; directory database)
+
+None of the closed formats is reverse-engineered: when the vendor tool is not
+installed we raise a VcdError that says which tool is missing and how to point
+at it.  ``.wdb`` (Vivado XSim) has no vendor VCD export and is not supported.
 """
 
 from __future__ import annotations
 
+import bz2
+import gzip
+import lzma
 import os
 import shutil
 import subprocess
@@ -22,7 +35,85 @@ from typing import Dict, List, Optional, Tuple
 
 from .vcd import VcdError, parse_vcd
 
-WAVE_EXTENSIONS = (".vcd", ".fst", ".ghw", ".fsdb", ".vpd", ".shm", ".wlf")
+#: Waveform formats WaveBridge can read (directly or through a converter).
+READABLE_FORMATS = ("vcd", "fst", "ghw", "fsdb", "vpd", "wlf", "shm", "vwdb")
+#: Directory-shaped waveform databases.
+DIR_FORMATS = ("shm", "vwdb")
+#: Extension → logical format (compression suffixes are stripped by wave_format).
+EXT_TO_FORMAT = {
+    ".vcd": "vcd", ".fst": "fst", ".ghw": "ghw", ".fsdb": "fsdb",
+    ".vpd": "vpd", ".wlf": "wlf", ".shm": "shm", ".vwdb": "vwdb",
+}
+COMPRESS_SUFFIXES = (".gz", ".bz2", ".xz")
+#: Extensions accepted in project settings / file pickers / CLI open.
+WAVE_EXTENSIONS = (
+    ".vcd", ".vcd.gz", ".vcd.bz2", ".vcd.xz",
+    ".fst", ".ghw", ".fsdb", ".vpd", ".wlf", ".wlf.gz", ".shm", ".vwdb",
+)
+
+#: Converter tool per format (None = built-in reader).
+FORMAT_TOOL = {
+    "vcd": None, "fst": "fst2vcd", "ghw": "ghw2vcd", "fsdb": "fsdb2vcd",
+    "vpd": "vpd2vcd", "wlf": "wlf2vcd", "shm": "simvisdbutil", "vwdb": "vwdb2vcd",
+}
+FORMAT_LABELS = {
+    "vcd": "VCD", "fst": "FST", "ghw": "GHW", "fsdb": "FSDB",
+    "vpd": "VPD", "wlf": "WLF", "shm": "SHM", "vwdb": "VWDB",
+}
+
+
+def wave_format(path: str) -> Optional[str]:
+    """Logical waveform format of a path name (strips ``.gz`` / ``.bz2`` / ``.xz``)."""
+    s = str(path or "").replace("\\", "/").rstrip("/").lower()
+    base = s.rsplit("/", 1)[-1]
+    for suf in COMPRESS_SUFFIXES:
+        if base.endswith(suf):
+            base = base[: -len(suf)]
+            break
+    return EXT_TO_FORMAT.get(os.path.splitext(base)[1])
+
+
+def wave_extension(path: str) -> str:
+    """Canonical extension (keeps the compression suffix): ``.vcd.gz`` etc."""
+    s = str(path or "").replace("\\", "/").rstrip("/").lower()
+    base = s.rsplit("/", 1)[-1]
+    ext = os.path.splitext(base)[1]
+    for suf in COMPRESS_SUFFIXES:
+        if base.endswith(suf):
+            inner = os.path.splitext(base[: -len(suf)])[1]
+            return inner + suf
+    return ext
+
+
+def is_wave_path(path: str) -> bool:
+    """True when the name looks like a waveform WaveBridge can read."""
+    return wave_format(path) in READABLE_FORMATS
+
+
+def is_compressed_wave(path: str) -> bool:
+    return (not os.path.isdir(path)) and wave_extension(path).endswith(COMPRESS_SUFFIXES)
+
+
+def read_support(tools: Optional[Dict[str, "ToolInfo"]] = None) -> List[dict]:
+    """Describe every readable format + whether its converter is available."""
+    if tools is None:
+        tools = probe_tools()
+    out: List[dict] = []
+    for fmt in READABLE_FORMATS:
+        tool = FORMAT_TOOL[fmt]
+        if tool is None:
+            avail, path = True, ""
+        else:
+            ti = tools.get(tool)
+            path = (ti.path if ti else None) or ""
+            avail = bool(path)
+        out.append({
+            "format": fmt, "label": FORMAT_LABELS[fmt], "tool": tool,
+            "available": avail, "path": path,
+            "directory": fmt in DIR_FORMATS,
+            "extensions": [e for e in WAVE_EXTENSIONS if wave_format("x" + e) == fmt],
+        })
+    return out
 
 
 @dataclass
@@ -95,12 +186,52 @@ def _win_candidates(name: str) -> List[str]:
     return cands
 
 
+#: Env var that directly points at a converter executable.
+_TOOL_BIN_ENV = {
+    "fsdb2vcd": ("FSDB2VCD_BIN",), "vpd2vcd": ("VPD2VCD_BIN",),
+    "wlf2vcd": ("WLF2VCD_BIN",), "simvisdbutil": ("SIMVISDBUTIL_BIN",),
+    "vwdb2vcd": ("VWDB2VCD_BIN",), "ghw2vcd": ("GHW2VCD_BIN",),
+    "fst2vcd": ("FST2VCD_BIN",), "vcd2fst": ("VCD2FST_BIN",),
+}
+
+#: Vendor installation roots (env var → sub-directories holding the tool).
+_TOOL_HOMES = {
+    "vpd2vcd": [("VCS_HOME", ("bin", "linux64/bin", "win64/bin", "bin/win64")), ("VCS_TARGET_ARCH", ("bin",))],
+    "wlf2vcd": [("QUESTA_HOME", ("win64", "bin", "linux_x86_64", "linux64")),
+                ("MODELSIM_HOME", ("win64", "bin", "linux_x86_64")),
+                ("MODEL_TECH", (".", ".."))],
+    "simvisdbutil": [("XCELIUM_HOME", ("tools/bin", "bin")), ("CDS_INST_DIR", ("tools/bin",)),
+                     ("XLM_ROOT", ("tools/bin",))],
+    "vwdb2vcd": [("XCELIUM_HOME", ("tools/bin", "bin")), ("CDS_INST_DIR", ("tools/bin",)),
+                 ("VERISIUM_DEBUG_HOME", ("tools/bin", "bin"))],
+    "fsdb2vcd": [("VERDI_HOME", ("bin",)), ("NOVAS_HOME", ("bin",))],
+    "ghw2vcd": [("GHDL_PREFIX", ("bin", ".")), ("GHDL_HOME", ("bin",))],
+}
+
+
+def _vendor_tool_candidates(name: str) -> List[str]:
+    """Well-known vendor install locations for a converter (VCS/Verdi/Xcelium/Questa)."""
+    exe = name + (".exe" if os.name == "nt" else "")
+    cands: List[str] = []
+    for env_name, rels in _TOOL_HOMES.get(name, ()):
+        home = (os.environ.get(env_name) or "").strip().strip('"')
+        if not home:
+            continue
+        for rel in rels:
+            cands.append(os.path.normpath(os.path.join(home, rel, exe)))
+    return cands
+
+
 def find_tool(name: str, extra: Optional[List[str]] = None) -> Optional[str]:
     """Locate an external executable (PATH first, then well-known locations)."""
     env_key = "WAVEBRIDGE_" + name.upper().replace("-", "_")
     if os.environ.get(env_key):
         p = os.environ[env_key]
         if os.path.exists(p):
+            return p
+    for alias in _TOOL_BIN_ENV.get(name, ()):
+        p = (os.environ.get(alias) or "").strip().strip('"')
+        if p and os.path.exists(p):
             return p
     if extra:
         for p in extra:
@@ -115,6 +246,9 @@ def find_tool(name: str, extra: Optional[List[str]] = None) -> Optional[str]:
     except Exception:
         pass
     for c in _win_candidates(name):
+        if os.path.exists(c):
+            return c
+    for c in _vendor_tool_candidates(name):
         if os.path.exists(c):
             return c
     # Also try sibling of the current interpreter (venv / conda env).
@@ -148,6 +282,13 @@ def probe_tools() -> Dict[str, ToolInfo]:
     gtkwave = find_tool("gtkwave")
     fst2vcd = find_tool("fst2vcd")
     vcd2fst = find_tool("vcd2fst")
+    # v0.26.0: extra waveform-format converters (vendor CLIs / GHDL)
+    ghw2vcd = find_tool("ghw2vcd")
+    fsdb2vcd = find_tool("fsdb2vcd")
+    vpd2vcd = find_tool("vpd2vcd")
+    wlf2vcd = find_tool("wlf2vcd")
+    simvisdbutil = find_tool("simvisdbutil")
+    vwdb2vcd = find_tool("vwdb2vcd")
     # Icarus on Windows ships vvp next to iverilog.
     if iverilog and not vvp:
         cand = os.path.join(os.path.dirname(iverilog), "vvp" + (".exe" if os.name == "nt" else ""))
@@ -160,6 +301,12 @@ def probe_tools() -> Dict[str, ToolInfo]:
         "gtkwave": ToolInfo("gtkwave", gtkwave, "", "PATH/local"),
         "fst2vcd": ToolInfo("fst2vcd", fst2vcd, "", "PATH/local"),
         "vcd2fst": ToolInfo("vcd2fst", vcd2fst, "", "PATH/local"),
+        "ghw2vcd": ToolInfo("ghw2vcd", ghw2vcd, "", "PATH/local"),
+        "fsdb2vcd": ToolInfo("fsdb2vcd", fsdb2vcd, "", "vendor"),
+        "vpd2vcd": ToolInfo("vpd2vcd", vpd2vcd, "", "vendor"),
+        "wlf2vcd": ToolInfo("wlf2vcd", wlf2vcd, "", "vendor"),
+        "simvisdbutil": ToolInfo("simvisdbutil", simvisdbutil, "", "vendor"),
+        "vwdb2vcd": ToolInfo("vwdb2vcd", vwdb2vcd, "", "vendor"),
     }
     return tools
 
@@ -169,13 +316,7 @@ def probe_tools() -> Dict[str, ToolInfo]:
 # e.g. Verilator --trace-fst with a testbench $dumpfile("tb.vcd"))
 # --------------------------------------------------------------------------
 
-def detect_wave_format(path: str) -> Optional[str]:
-    """Sniff a waveform file's real format from its leading bytes."""
-    try:
-        with open(path, "rb") as fh:
-            head = fh.read(64)
-    except OSError:
-        return None
+def _sniff_head(head: bytes) -> Optional[str]:
     if not head:
         return None
     if head.startswith(b"GHW"):
@@ -184,12 +325,55 @@ def detect_wave_format(path: str) -> Optional[str]:
     # are almost always 00..00 01 (an offset/length), followed by "I" + zeros.
     if head[:6] == b"\x00\x00\x00\x00\x00\x00" and head[7:9] in (b"\x01I", b"\x01\x00"):
         return "fst"
-    txt = head.lstrip()
-    if txt.startswith(b"$"):
+    if head.lstrip().startswith(b"$"):
         return "vcd"
-    # FSDB has no stable public magic; only rely on the extension there.
-    ext = os.path.splitext(path)[1].lower().lstrip(".")
-    if ext in ("fst", "ghw", "fsdb", "vcd"):
+    return None
+
+
+def _read_head(path: str, n: int = 64) -> bytes:
+    """First bytes of a (possibly gzip/bzip2/xz compressed) waveform."""
+    try:
+        with open(path, "rb") as fh:
+            raw = fh.read(n)
+    except OSError:
+        return b""
+    if raw[:2] == b"\x1f\x8b":
+        try:
+            with gzip.open(path, "rb") as fh:
+                return fh.read(n)
+        except Exception:
+            return b""
+    if raw[:3] == b"BZh":
+        try:
+            with bz2.open(path, "rb") as fh:
+                return fh.read(n)
+        except Exception:
+            return b""
+    if raw[:6] == b"\xfd7zXZ\x00":
+        try:
+            with lzma.open(path, "rb") as fh:
+                return fh.read(n)
+        except Exception:
+            return b""
+    return raw
+
+
+def detect_wave_format(path: str) -> Optional[str]:
+    """Sniff a waveform file's real format from its leading bytes.
+
+    Compressed VCD (.gz/.bz2/.xz) is decompressed just far enough to sniff the
+    inner text.  FSDB/VPD/WLF have no stable public magic — fall back to the
+    extension there.
+    """
+    if os.path.isdir(path):
+        fmt = wave_format(path)
+        return fmt if fmt in DIR_FORMATS else None
+    head = _read_head(path, 64)
+    hit = _sniff_head(head)
+    if hit:
+        return hit
+    ext = wave_extension(path).lstrip(".")
+    if ext in ("fst", "ghw", "fsdb", "vpd", "wlf", "vcd"):
         return ext
     return None
 
@@ -215,9 +399,9 @@ def convert_to_fst(vcd_path: str, fst_path: Optional[str] = None) -> Optional[st
 # FST / GHW / FSDB → VCD
 # --------------------------------------------------------------------------
 
-def _run_converter(cmd: List[str], timeout: int = 300) -> Tuple[bool, str]:
+def _run_converter(cmd: List[str], timeout: int = 300, cwd: Optional[str] = None) -> Tuple[bool, str]:
     try:
-        r = subprocess.run(cmd, capture_output=True, timeout=timeout)
+        r = subprocess.run(cmd, capture_output=True, timeout=timeout, cwd=cwd)
         out = (r.stdout or b"") + (r.stderr or b"")
         text = out.decode("utf-8", errors="replace").strip()
         return r.returncode == 0, text[-2000:]
@@ -229,84 +413,219 @@ def _run_converter(cmd: List[str], timeout: int = 300) -> Tuple[bool, str]:
         return False, str(e)
 
 
+_MISSING_TOOL_MSG = {
+    "fst": (
+        "读取 FST 需要 GTKWave 的 fst2vcd。请安装 GTKWave（含 fst2vcd），"
+        "或设置环境变量 WAVEBRIDGE_FST2VCD 指向该可执行文件；"
+        "也可以先用仿真器直接输出 VCD。"
+    ),
+    "ghw": "读取 GHW 需要 GTKWave / GHDL 的 ghw2vcd（GHDL 安装通常自带；可设置 WAVEBRIDGE_GHW2VCD）。",
+    "fsdb": (
+        "FSDB 是 Synopsys 的专有波形格式，目前没有可用的开源解析器。"
+        "WaveBridge 不自带 FSDB 读写能力。请安装 Synopsys Verdi 并使用其自带的 "
+        "fsdb2vcd（或 fsdbreport）后重试；或让仿真器输出 VCD/FST "
+        "（Icarus: $dumpfile; Verilator: --trace / --trace-fst）。"
+    ),
+    "vpd": (
+        "读取 VPD 需要 Synopsys VCS 自带的 vpd2vcd（$VCS_HOME/bin 或 PATH），"
+        "或设置 WAVEBRIDGE_VPD2VCD / VPD2VCD_BIN 指向它；也可以让仿真器改输出 VCD/FST。"
+    ),
+    "wlf": (
+        "读取 WLF 需要 Questa / ModelSim 自带的 wlf2vcd（$QUESTA_HOME/win64 或 PATH），"
+        "或设置 WAVEBRIDGE_WLF2VCD / WLF2VCD_BIN 指向它；也可以让仿真器改输出 VCD/FST。"
+    ),
+    "shm": (
+        "读取 SHM（Cadence Xcelium 波形数据库）需要 Xcelium 自带的 simvisdbutil"
+        "（$XCELIUM_HOME/tools/bin 或 PATH），或设置 WAVEBRIDGE_SIMVISDBUTIL / SIMVISDBUTIL_BIN；"
+        "也可以让仿真器改输出 VCD/FST。"
+    ),
+    "vwdb": (
+        "读取 VWDB（Cadence Verisium Debug 波形数据库）需要 Xcelium / Verisium Debug 自带的 vwdb2vcd"
+        "（$XCELIUM_HOME/tools/bin 或 PATH），或设置 WAVEBRIDGE_VWDB2VCD / VWDB2VCD_BIN；"
+        "也可以让仿真器改输出 VCD/FST。"
+    ),
+}
+
+
+def _decompress_to(src: str, dst: str) -> None:
+    """Decompress a .gz/.bz2/.xz waveform into ``dst`` (atomic enough: tmp + replace)."""
+    ext = wave_extension(src)
+    tmp = dst + ".wb-tmp"
+    try:
+        if ext.endswith(".gz"):
+            opener = gzip.open
+        elif ext.endswith(".bz2"):
+            opener = bz2.open
+        else:
+            opener = lzma.open
+        with opener(src, "rb") as fh_in, open(tmp, "wb") as fh_out:
+            shutil.copyfileobj(fh_in, fh_out, length=1024 * 1024)
+        os.replace(tmp, dst)
+    except Exception as exc:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except OSError:
+            pass
+        raise VcdError(f"解压 {os.path.basename(src)} 失败: {type(exc).__name__}: {exc}")
+
+
+def _source_mtime(path: str) -> float:
+    """mtime of a file, or the newest mtime inside a directory database."""
+    try:
+        if not os.path.isdir(path):
+            return os.path.getmtime(path)
+        newest = os.path.getmtime(path)
+        for root, _dirs, files in os.walk(path):
+            for f in files:
+                try:
+                    newest = max(newest, os.path.getmtime(os.path.join(root, f)))
+                except OSError:
+                    pass
+        return newest
+    except OSError:
+        return 0.0
+
+
+def _unsupported_message(path: str) -> str:
+    ext = wave_extension(path) or "(无扩展名)"
+    if ext == ".wdb":
+        return (
+            "WDB（Vivado XSim 的原生波形数据库）没有官方命令行 VCD 导出工具，"
+            "WaveBridge 目前不支持直接读取 .wdb。请在 testbench 里用 $dumpfile(\"wave.vcd\") / "
+            "$dumpvars 输出 VCD，或用 xsim 的 VCD 选项重新导出后再打开。"
+        )
+    return (
+        f"不支持的波形格式 '{ext}'。可读取：VCD（.vcd，及 .vcd.gz/.vcd.bz2/.vcd.xz 压缩包）、"
+        "FST、GHW、FSDB、VPD、WLF、SHM、VWDB —— 后七种需要本机安装对应转换工具"
+        "（fst2vcd / ghw2vcd / fsdb2vcd / vpd2vcd / wlf2vcd / simvisdbutil / vwdb2vcd），"
+        "运行 `wavebridge doctor` 可查看可用性。"
+    )
+
+
 def to_vcd(path: str, cache_dir: Optional[str] = None, force: bool = False) -> Tuple[str, List[str]]:
     """Ensure ``path`` is readable as VCD.  Returns ``(vcd_path, warnings)``.
 
-    * ``.vcd`` → returned as is.
-    * ``.fst`` → ``fst2vcd`` (GTKWave); cached next to the source file or in
-      ``cache_dir`` (default: same directory as the waveform, ``<name>.fst.vcd``).
-    * ``.ghw`` → ``ghw2vcd`` if available.
-    * ``.fsdb`` → external Synopsys ``fsdb2vcd`` if installed; otherwise raise
-      ``VcdError`` with an actionable message.
-    * anything else → raise ``VcdError`` explaining the supported formats.
+    v0.26.0 readable formats:
+      * ``.vcd`` — returned as is; ``.vcd.gz/.bz2/.xz`` is decompressed into the
+        VCD cache next to the source and then parsed.
+      * ``.fst`` → ``fst2vcd`` (GTKWave); cached next to the source file or in
+        ``cache_dir``.
+      * ``.ghw`` → ``ghw2vcd``.
+      * ``.fsdb`` → Synopsys ``fsdb2vcd``.
+      * ``.vpd`` → Synopsys VCS ``vpd2vcd <in> <out>``.
+      * ``.wlf`` (also ``.wlf.gz``) → Questa/ModelSim ``wlf2vcd -o <out> <in>``.
+      * ``.shm`` (directory) → Cadence ``simvisdbutil <shm> -vcd -output <out> -overwrite``.
+      * ``.vwdb`` (directory) → Cadence ``vwdb2vcd -64 -db <db> -o <out>``.
+    Anything else raises ``VcdError`` explaining the supported formats.
     """
     path = os.path.abspath(path)
     warnings: List[str] = []
     if not os.path.exists(path):
         raise VcdError(f"波形文件不存在: {path}")
-    ext = os.path.splitext(path)[1].lower()
-    detected = detect_wave_format(path)
-    # FST/GHW data mislabelled as .vcd is handled using the sniffed format.
-    if detected and detected != "vcd":
-        ext = "." + detected
-    if ext == ".vcd" and detected in (None, "vcd"):
-        return path, warnings
+    is_dir = os.path.isdir(path)
+    fmt = wave_format(path)
+    if fmt is None or fmt not in READABLE_FORMATS:
+        # Unknown extension on a plain file: sniff the content.
+        sniffed = detect_wave_format(path) if not is_dir else None
+        if sniffed in READABLE_FORMATS:
+            fmt = sniffed
+        else:
+            raise VcdError(_unsupported_message(path))
+    if is_dir and fmt not in DIR_FORMATS:
+        raise VcdError(f"这是一个目录，不是可读取的波形数据库: {path}（只有 .shm / .vwdb 目录格式可以直接打开）")
+    if not is_dir and fmt in DIR_FORMATS:
+        raise VcdError(f"{FORMAT_LABELS[fmt]} 波形应当是一个目录（.{fmt}）: {path}")
 
     out_dir = cache_dir or os.path.dirname(path)
     os.makedirs(out_dir, exist_ok=True)
-    base = os.path.splitext(os.path.basename(path))[0]
+    name = os.path.basename(path.rstrip("\\/"))
+    if name.lower().endswith(COMPRESS_SUFFIXES):
+        name = os.path.splitext(name)[0]
+    base = os.path.splitext(name)[0]
+
+    # ---- compressed single-file waveform: decompress into the cache first ----
+    compressed = (not is_dir) and wave_extension(path).endswith(COMPRESS_SUFFIXES)
+    if compressed:
+        out_wave = os.path.join(out_dir, base + "." + fmt)
+        if os.path.abspath(out_wave) == os.path.abspath(path):
+            out_wave = os.path.join(out_dir, base + ".converted." + fmt)
+        if force or not os.path.exists(out_wave) or os.path.getsize(out_wave) <= 0 \
+                or os.path.getmtime(out_wave) < os.path.getmtime(path):
+            _decompress_to(path, out_wave)
+            note = f"压缩波形已解压: {os.path.basename(path)} → {out_wave}"
+        else:
+            note = ""
+        inner_vcd, inner_warn = to_vcd(out_wave, cache_dir=cache_dir, force=False)
+        if note:
+            warnings.append(note)
+        warnings.extend(inner_warn)
+        return inner_vcd, warnings
+
+    # ---- content sniff: FST/GHW data mislabelled as .vcd (existing behaviour) ----
+    if not is_dir:
+        detected = detect_wave_format(path)
+        if detected in ("fst", "ghw") and detected != fmt:
+            fmt = detected
+    if fmt == "vcd":
+        return path, warnings
+
     out_vcd = os.path.join(out_dir, base + ".vcd")
     if os.path.abspath(out_vcd) == os.path.abspath(path):
         # Never overwrite the source (e.g. FST data stored with a .vcd name).
         out_vcd = os.path.join(out_dir, base + ".converted.vcd")
 
-    if ext == ".fst":
-        tool = find_tool("fst2vcd")
-        if not tool:
-            raise VcdError(
-                "读取 FST 需要 GTKWave 的 fst2vcd。请安装 GTKWave（含 fst2vcd），"
-                "或设置环境变量 WAVEBRIDGE_FST2VCD 指向该可执行文件；"
-                "也可以先用仿真器直接输出 VCD。"
-            )
-        if not force and os.path.exists(out_vcd) and os.path.getmtime(out_vcd) >= os.path.getmtime(path) and os.path.getsize(out_vcd) > 0:
-            return out_vcd, warnings
+    # cached conversion next to the source (or in cache_dir) is reused
+    if not force and os.path.exists(out_vcd) and os.path.getsize(out_vcd) > 0 \
+            and os.path.getmtime(out_vcd) >= _source_mtime(path):
+        return out_vcd, warnings
+
+    tool_name = FORMAT_TOOL.get(fmt) or ""
+    tool = find_tool(tool_name) if tool_name else None
+    if not tool:
+        raise VcdError(_MISSING_TOOL_MSG.get(fmt, f"读取 {FORMAT_LABELS.get(fmt, fmt)} 需要外部转换工具 {tool_name}。"))
+
+    timeout = 300
+    if fmt == "fst":
         # Note: fst2vcd writes to stdout unless "-o <file>" is given.
-        ok, msg = _run_converter([tool, "-o", out_vcd, path])
-        if not ok or not os.path.exists(out_vcd):
+        cmd = [tool, "-o", out_vcd, path]
+    elif fmt == "ghw":
+        cmd = [tool, path, out_vcd]
+    elif fmt == "fsdb":
+        cmd = [tool, path, out_vcd]
+    elif fmt == "vpd":
+        cmd = [tool, path, out_vcd]
+    elif fmt == "wlf":
+        cmd = [tool, "-o", out_vcd, path]
+    elif fmt == "shm":
+        cmd = [tool, path, "-vcd", "-output", out_vcd, "-overwrite"]
+        timeout = 1800
+    elif fmt == "vwdb":
+        cmd = [tool, "-64", "-db", path, "-o", out_vcd]
+        timeout = 1800
+    else:  # pragma: no cover - guarded above
+        raise VcdError(_unsupported_message(path))
+
+    ok, msg = _run_converter(cmd, timeout=timeout, cwd=out_dir)
+    if not ok or not os.path.exists(out_vcd):
+        label = os.path.basename(tool)
+        if fmt == "fst":
             raise VcdError(f"fst2vcd 转换失败: {msg}")
-        warnings.append(f"FST 已通过 {os.path.basename(tool)} 转换为 VCD 缓存: {out_vcd}")
-        return out_vcd, warnings
-
-    if ext == ".ghw":
-        tool = find_tool("ghw2vcd")
-        if not tool:
-            raise VcdError("读取 GHW 需要 GTKWave 的 ghw2vcd（GHDL 安装通常自带）。")
-        ok, msg = _run_converter([tool, path, out_vcd])
-        if not ok or not os.path.exists(out_vcd):
+        if fmt == "ghw":
             raise VcdError(f"ghw2vcd 转换失败: {msg}")
-        return out_vcd, warnings
+        if fmt == "fsdb":
+            raise VcdError(f"fsdb2vcd 转换失败（{msg}）。请确认 Verdi 许可与 fsdb2vcd 可用。")
+        raise VcdError(f"{label} 转换 {FORMAT_LABELS.get(fmt, fmt)} → VCD 失败: {msg or '未生成输出文件'}")
 
-    if ext == ".fsdb":
-        tool = find_tool("fsdb2vcd")
-        if not tool:
-            raise VcdError(
-                "FSDB 是 Synopsys 的专有波形格式，目前没有可用的开源解析器。"
-                "WaveBridge 不自带 FSDB 读写能力。请安装 Synopsys Verdi 并使用其自带的 "
-                "fsdb2vcd（或 fsdbreport）后重试；或让仿真器输出 VCD/FST "
-                "（Icarus: $dumpfile; Verilator: --trace / --trace-fst）。"
-            )
-        ok, msg = _run_converter([tool, path, out_vcd])
-        if not ok or not os.path.exists(out_vcd):
-            raise VcdError(
-                f"fsdb2vcd 转换失败（{msg}）。请确认 Verdi 许可与 fsdb2vcd 可用。"
-            )
+    if fmt == "fst":
+        warnings.append(f"FST 已通过 {os.path.basename(tool)} 转换为 VCD 缓存: {out_vcd}")
+    elif fmt == "fsdb":
         warnings.append("FSDB 已通过外部 fsdb2vcd 转换为 VCD 缓存；WaveBridge 本身不解析 FSDB。")
-        return out_vcd, warnings
-
-    raise VcdError(
-        f"不支持的波形格式 '{ext}'。WaveBridge 原生支持 VCD（以及通过 GTKWave 工具转换的 FST/GHW；"
-        "FSDB 需 Synopsys fsdb2vcd）。"
-    )
+    elif fmt == "ghw":
+        warnings.append(f"GHW 已通过 ghw2vcd 转换为 VCD 缓存: {out_vcd}")
+    else:
+        warnings.append(f"{FORMAT_LABELS[fmt]} 已通过 {os.path.basename(tool)} 转换为 VCD 缓存: {out_vcd}")
+    return out_vcd, warnings
 
 
 def read_waveform(path: str, max_changes: Optional[int] = None, src_map: Optional[dict] = None):

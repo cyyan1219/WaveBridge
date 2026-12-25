@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25 15:59:34",
+  "generated_at": "2026-12-25 17:03:31",
   "urls": {
     "url": "http://127.0.0.1:8765/",
     "sv_url": "http://127.0.0.1:8766/",
@@ -21,7 +21,7 @@
       "failed": 0
     }
   },
-  "elapsed_s": 223.2,
+  "elapsed_s": 218.1,
   "results": [
     {
       "suite": "counter",

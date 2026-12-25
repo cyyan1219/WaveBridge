@@ -323,8 +323,8 @@ export function initProjectUI({ api, toast, getSession, onSession }) {
     grid.appendChild(topWrap);
 
     const waveWrap = el('div', {});
-    waveWrap.appendChild(el('div', { class: 'pm-sec' }, '波形文件', el('span', { class: 'pm-hint', text: ' VCD / FSDB / FST / GHW' })));
-    const waveIn = el('input', { id: 'pm-wave', class: 'pm-input', type: 'text', value: (proj && proj.wave) || run.wave_file || '', placeholder: '例如 /path/to/wave.fsdb' });
+    waveWrap.appendChild(el('div', { class: 'pm-sec' }, '波形文件', el('span', { class: 'pm-hint', text: ' VCD (gz/bz2/xz) / FST / GHW / FSDB / VPD / WLF / SHM / VWDB' })));
+    const waveIn = el('input', { id: 'pm-wave', class: 'pm-input', type: 'text', value: (proj && proj.wave) || run.wave_file || '', placeholder: '例如 /path/to/wave.vcd 或 /path/to/wave.fsdb' });
     waveWrap.appendChild(waveIn);
     const waveInfo = el('div', { class: 'pm-info', id: 'pm-wave-info' });
     waveInfo.textContent = sess.wave_error ? `⚠ ${sess.wave_error}` : (sess.wave ? `✓ 已加载：${sess.wave.signals || ''}`.replace(/：$/, '') : '当前没有加载波形。可以填路径后点「应用波形」。');

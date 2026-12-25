@@ -110,6 +110,8 @@
     "左移 30%": "左移 30%",
     "右移 30%（更晚的时间）": "右移 30%（更晚的时间）",
     "右移 30%": "右移 30%",
-    "游标：左键 = 主游标 A，中键 / Shift+单击 = 副游标 B；滚轮滚动，Ctrl+滚轮缩放；工具栏 ← / → 每次平移 30%": "游标：左键 = 主游标 A，中键 / Shift+单击 = 副游标 B；滚轮滚动，Ctrl+滚轮缩放；工具栏 ← / → 每次平移 30%"
+    "游标：左键 = 主游标 A，中键 / Shift+单击 = 副游标 B；滚轮滚动，Ctrl+滚轮缩放；工具栏 ← / → 每次平移 30%": "游标：左键 = 主游标 A，中键 / Shift+单击 = 副游标 B；滚轮滚动，Ctrl+滚轮缩放；工具栏 ← / → 每次平移 30%",
+    "例如 /path/to/wave.vcd 或 /path/to/wave.fsdb": "例如 /path/to/wave.vcd 或 /path/to/wave.fsdb",
+    "VCD (gz/bz2/xz) / FST / GHW / FSDB / VPD / WLF / SHM / VWDB": "VCD (gz/bz2/xz) / FST / GHW / FSDB / VPD / WLF / SHM / VWDB"
   }
 }

@@ -239,7 +239,7 @@ def main() -> int:
                 brand["right"] and brand["right"]["l"] > max(brand["menus"]) and brand["right"]["r"] <= 1599 and brand["right"]["t"] == 0 and 24 <= brand["right"]["b"] <= 26
                 and brand["runMeta"]["w"] > 60 and brand["proj"] == "counter" and brand["badge"] == "PASS" and brand["ts"] == "1ps"
                 and brand["chip"]["b"] <= 26 and brand["side"]["b"] <= 26 and brand["help"]["b"] <= 26 and brand["help"]["r"] <= 1599
-                and brand["bar"]["h"] == 26 and (brand["ver"] or "").strip() in ("v0.9.0", "v0.10.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0", "v0.25.0"), brand)
+                and brand["bar"]["h"] == 26 and (brand["ver"] or "").strip() in ("v0.9.0", "v0.10.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0", "v0.25.0", "v0.26.0"), brand)
 
         tree = css(page, ".tree-panel", ["backgroundColor", "backgroundImage", "borderRadius", "boxShadow"])
         R.check("A07 .tree-panel = sidebar: rgb(37,37,38), flat, radius ≤ 6px, no glow",
@@ -281,7 +281,7 @@ def main() -> int:
                 and bb["_h"] <= 28 and bb["_h"] >= 20 and bb["borderTopColor"] == "rgb(94, 230, 168)", bb)
         bbc = page.evaluate("""() => { const e = document.querySelector('#index-engine'); const c = getComputedStyle(e); const v = document.querySelector('#app-version'); return { engine: e.textContent.trim(), ec: c.color, ver: (v.textContent || '').trim(), vc: getComputedStyle(v).color }; }""")
         R.check("A17 status bar keeps #index-engine + #app-version readable in ink on the accent bar",
-                bbc["engine"].startswith("index:") and bbc["ec"] == "rgb(4, 21, 14)" and bbc["ver"] in ("v0.9.0", "v0.10.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0", "v0.25.0") and bbc["vc"] == "rgb(4, 21, 14)", bbc)
+                bbc["engine"].startswith("index:") and bbc["ec"] == "rgb(4, 21, 14)" and bbc["ver"] in ("v0.9.0", "v0.10.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0", "v0.25.0", "v0.26.0") and bbc["vc"] == "rgb(4, 21, 14)", bbc)
 
         R.check("A18 status bar help button (#bb-help) is an ink-on-translucent-black chip inside the accent bar",
                 page.evaluate("""() => { const k = document.getElementById('bb-help'); if (!k) return false; const c = getComputedStyle(k); return c.color === 'rgb(4, 21, 14)' && c.backgroundColor.startsWith('rgba(0, 0, 0') && c.borderRadius === '2px'; }"""))

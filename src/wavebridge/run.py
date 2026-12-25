@@ -257,7 +257,8 @@ def _find_wave(run_dir: str, started: float, want_ext: Optional[str] = None) -> 
     """Largest waveform file created by this run (searches nested dirs)."""
     best = None
     best_size = -1
-    exts = (".vcd", ".fst", ".ghw", ".fsdb")
+    # v0.26.0: also pick up VPD / WLF / compressed VCD dumps produced by the run
+    exts = (".vcd", ".fst", ".ghw", ".fsdb", ".vpd", ".wlf", ".vcd.gz", ".vcd.bz2", ".vcd.xz", ".wlf.gz")
     for root, _dirs, files in os.walk(run_dir):
         # skip build artefacts that might contain unrelated traces
         for f in files:

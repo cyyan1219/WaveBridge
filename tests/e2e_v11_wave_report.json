@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 15:50:00",
-  "elapsed_s": 55.4,
+  "generated_at": "2026-12-25 17:09:32",
+  "elapsed_s": 54.0,
   "total": 102,
   "passed": 102,
   "failed": 0,
@@ -513,7 +513,7 @@
     {
       "name": "G05 screenshots 71-wave-multiselect.png + 72-search-pages.png written (non-trivial size)",
       "ok": true,
-      "detail": "[('71-wave-multiselect.png', True, 110253), ('72-search-pages.png', True, 112183)]"
+      "detail": "[('71-wave-multiselect.png', True, 110246), ('72-search-pages.png', True, 112202)]"
     }
   ],
   "console_errors": [],

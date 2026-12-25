@@ -505,6 +505,8 @@
     "左移 30%": "Pan left 30%",
     "右移 30%（更晚的时间）": "Pan right 30% (later time)",
     "右移 30%": "Pan right 30%",
-    "游标：左键 = 主游标 A，中键 / Shift+单击 = 副游标 B；滚轮滚动，Ctrl+滚轮缩放；工具栏 ← / → 每次平移 30%": "Cursors: left click = A, middle click / Shift+click = B; wheel scrolls, Ctrl+wheel zooms; the ← / → toolbar buttons pan by 30%"
+    "游标：左键 = 主游标 A，中键 / Shift+单击 = 副游标 B；滚轮滚动，Ctrl+滚轮缩放；工具栏 ← / → 每次平移 30%": "Cursors: left click = A, middle click / Shift+click = B; wheel scrolls, Ctrl+wheel zooms; the ← / → toolbar buttons pan by 30%",
+    "例如 /path/to/wave.vcd 或 /path/to/wave.fsdb": "e.g. /path/to/wave.vcd or /path/to/wave.fsdb",
+    "VCD (gz/bz2/xz) / FST / GHW / FSDB / VPD / WLF / SHM / VWDB": "VCD (gz/bz2/xz) / FST / GHW / FSDB / VPD / WLF / SHM / VWDB"
   }
 }

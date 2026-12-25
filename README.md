@@ -26,7 +26,7 @@ WaveBridge 把「写 RTL → 编译仿真 → 看波形 → 回到源码」串�
 - **仿真器设置**（「仿真 → 仿真器…」）：选择默认仿真器、填写安装路径 / 额外参数、
   「扫描已安装仿真器」；保存在 `~/.wavebridge/simulators.json`，CLI 共用。`仿真` 菜单只有一个
   **运行仿真 (F5)** 按钮。
-- **波形查看**：VCD / FST / GHW（FSDB 需本机 Verdi 的 `fsdb2vcd` 转换）、多层次信号树、信号搜索、
+- **波形查看**：**VCD**（含 `.vcd.gz/.bz2/.xz` 压缩包，原生解析）以及通过外部工具转换后读取的 **FST**（`fst2vcd`）、**GHW**（`ghw2vcd`）、**FSDB**（Verdi `fsdb2vcd`）、**VPD**（VCS `vpd2vcd`）、**WLF**（Questa/ModelSim `wlf2vcd`）、**SHM**（Xcelium `simvisdbutil`）、**VWDB**（`vwdb2vcd`）；`wavebridge doctor` 会列出每种格式的转换工具是否可用。多层次信号树、信号搜索、
   按位展开、模拟波形（折线 / 阶梯 / 点阵 / 柱状）、时间偏移、逻辑运算派生波形、数值搜索、
   游标 A/B、缩放平移（工具栏 **← / →** 每次平移当前视图的 30%，到波形首尾自动停住并禁用）、大波形磁盘索引（>24 MB 自动启用）。
 - **源码联动**：设计层级树（实例 / 模块徽标 → 打开源码；可设为 top；列出源码里但不在 top 内的「仅源码」模块；右键层级实例可「复制路径 / 复制源码路径」）、
@@ -197,7 +197,7 @@ python -m pytest tests/test_core.py tests/test_v15_simulators.py tests/test_v16_
 
 ## 已知限制
 
-- FSDB 不原生解析：需要本机 Verdi 的 `fsdb2vcd` / `vcd2fsdb`，作为外部进程调用。
+- FSDB / VPD / WLF / SHM / VWDB 不原生解析：需要本机对应的厂商转换工具（`fsdb2vcd` / `vpd2vcd` / `wlf2vcd` / `simvisdbutil` / `vwdb2vcd`，均作为外部进程调用，`VERDI_HOME`/`VCS_HOME`/`QUESTA_HOME`/`XCELIUM_HOME` 或 `WAVEBRIDGE_<TOOL>` / `<TOOL>_BIN` 可指定路径），转换后的 VCD 会缓存到源文件旁；没有工具时会给出明确的缺失提示。`.wdb`（Vivado XSim）没有厂商 VCD 导出工具，目前不支持直接读取。
 - Verilator + UVM 需要用户自备 `UVM_HOME`（如 chipsalliance/uvm-verilator），环境布置见项目文档与 `examples/uvm_hello/README.md`。
 - Linux / WSL 下用浏览器 + `wavebridge view`（`wavebridge desktop` 需系统具备 pywebview 所需的 GTK/WebKit）。
 - 大波形按磁盘索引 + 可见窗口加载，适合中小到较大仿真；超大波形请缩小 dump 范围。

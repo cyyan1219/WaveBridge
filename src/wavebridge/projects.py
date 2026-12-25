@@ -30,11 +30,13 @@ import time
 from typing import Any, Dict, Iterable, List, Optional
 
 from . import __version__
+from .adapters import WAVE_EXTENSIONS as _WAVE_EXTENSIONS, is_wave_path, wave_format
 
 STATE_DIR = os.path.join(os.path.expanduser("~"), ".wavebridge")
 PROJECTS_DIR = os.path.join(STATE_DIR, "projects")
 
-WAVE_EXTS = (".vcd", ".fst", ".ghw", ".fsdb")
+# v0.26.0: VPD / WLF / SHM / VWDB + compressed VCD (.vcd.gz/.bz2/.xz)
+WAVE_EXTS = tuple(_WAVE_EXTENSIONS)
 SRC_EXTS = (".v", ".sv", ".vh", ".svh", ".vams")
 FILELIST_EXTS = (".f", ".fl", ".f_list", ".files")
 
@@ -315,10 +317,18 @@ def update_project(
         w = "" if wave_file is None else str(wave_file).strip()
         if w:
             p = _norm(w) if os.path.isabs(w) else _norm(os.path.join(pd or os.getcwd(), w))
-            if not os.path.isfile(p):
+            if not os.path.exists(p):
                 raise ValueError(f"波形文件不存在: {w}")
-            if os.path.splitext(p)[1].lower() not in WAVE_EXTS:
-                raise ValueError(f"不支持的波形文件类型: {os.path.splitext(p)[1] or '(无扩展名)'}（支持 .vcd/.fst/.ghw/.fsdb）")
+            fmt = wave_format(p)
+            if fmt is None or not is_wave_path(p):
+                raise ValueError(
+                    f"不支持的波形文件类型: {os.path.splitext(p)[1] or '(无扩展名)'}"
+                    "（支持 VCD / FST / GHW / FSDB / VPD / WLF / SHM / VWDB；VCD 可为 .vcd.gz/.bz2/.xz）"
+                )
+            if os.path.isdir(p) and fmt not in ("shm", "vwdb"):
+                raise ValueError(f"波形路径是一个目录，但不是 SHM/VWDB 数据库: {w}")
+            if (not os.path.isdir(p)) and fmt in ("shm", "vwdb"):
+                raise ValueError(f"{fmt.upper()} 波形应当是一个目录（.{fmt}）: {w}")
             pj["wave"] = p
         else:
             pj["wave"] = None
@@ -465,8 +475,18 @@ def _find_waves(project_dir: str, max_depth: int = 4) -> List[str]:
         if root.count(os.sep) - base_depth >= max_depth:
             dirs[:] = []
         dirs[:] = [d for d in dirs if d not in skip and not d.startswith(".")]
+        # v0.26.0: SHM / VWDB are directories that ARE waveforms — record them
+        # and do not descend into the database.
+        for d in list(dirs):
+            if wave_format(d) in ("shm", "vwdb"):
+                p = os.path.join(root, d)
+                try:
+                    found.append((os.path.getmtime(p), p))
+                except OSError:
+                    pass
+                dirs.remove(d)
         for f in files:
-            if os.path.splitext(f)[1].lower() in WAVE_EXTS:
+            if is_wave_path(f):
                 p = os.path.join(root, f)
                 try:
                     found.append((os.path.getmtime(p), p))
@@ -578,7 +598,7 @@ def _project_from_dir(project_dir: str, *, name: Optional[str] = None, top: Any 
                 wf = rj_d.get("wave_file")
                 if wf:
                     wp = wf if os.path.isabs(wf) else os.path.join(os.path.dirname(rj), wf)
-                    if os.path.isfile(wp):
+                    if os.path.exists(wp):
                         ws.append(wp)
                         break
         except OSError:
@@ -742,7 +762,7 @@ def open_target(path: Optional[str] = None, *, name: Optional[str] = None, top: 
             pj = _project_from_dir(os.path.dirname(p), name=name, top=top, wave=wave,
                                    filelist=filelist if filelist is not _UNSET else p, rtl=rtl)
             return {"ok": True, "run_dir": pj["_dir"], "project": True, "run": _json_load(os.path.join(pj["_dir"], "run.json"))}
-        elif ext in WAVE_EXTS:
+        elif is_wave_path(p):
             base_dir = os.path.dirname(p)
             # look one level up for a project folder that owns this wave
             pj = _project_from_wave(p, name=name, top=top, filelist=filelist, rtl=rtl)
@@ -773,6 +793,13 @@ def open_target(path: Optional[str] = None, *, name: Optional[str] = None, top: 
             return {"ok": False, "error": f"无法识别的文件类型: {p}（支持 run 目录 / 项目目录 / .f / 波形文件 / .v·.sv 源码）"}
 
     # directory
+    # v0.26.0: *.shm / *.vwdb directories are waveform databases, not project
+    # folders — open them as the wave of a new manual project.
+    if os.path.isdir(p) and wave_format(p) in ("shm", "vwdb") \
+            and not os.path.isfile(os.path.join(p, "project.json")) \
+            and not os.path.isfile(os.path.join(p, "run.json")):
+        pj = _project_from_wave(p, name=name, top=top, filelist=filelist, rtl=rtl)
+        return {"ok": True, "run_dir": pj["_dir"], "project": True, "run": _json_load(os.path.join(pj["_dir"], "run.json"))}
     if os.path.isfile(os.path.join(p, "project.json")) and os.path.isfile(os.path.join(p, "run.json")) and _is_under(p, PROJECTS_DIR):
         return {"ok": True, "run_dir": p, "project": True, "run": _json_load(os.path.join(p, "run.json"))}
     is_run = os.path.isfile(os.path.join(p, "run.json"))
