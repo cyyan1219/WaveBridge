@@ -201,6 +201,15 @@ EH_ROWS_JS = """() => Array.from(document.querySelectorAll('#code-editor-hl .eh-
 
 
 def main() -> int:
+    # v0.29.0: signal tracing was replaced by a real backward driver trace
+    # (see sigtrace.py + tests/e2e_v29_features.py).  This file exercises the
+    # old v0.9 "same-name occurrence search" behaviour, which is no longer the
+    # default (kept only behind /api/trace-data?legacy=1).  Skip it unless
+    # explicitly requested with WAVEBRIDGE_LEGACY_TRACE_E2E=1.
+    if os.environ.get("WAVEBRIDGE_LEGACY_TRACE_E2E") != "1":
+        print("SKIP e2e_v09_trace: legacy v0.9 same-name trace suite (set WAVEBRIDGE_LEGACY_TRACE_E2E=1 to run); "
+              "the current signal trace is covered by e2e_v29_features.py / test_v29_sigtrace.py", flush=True)
+        return 0
     ap = argparse.ArgumentParser()
     ap.add_argument("--shots", default=os.path.join(ROOT, "docs", "screenshots"))
     ap.add_argument("--report", default=os.path.join(ROOT, "tests", "e2e_v09_trace_report.json"))

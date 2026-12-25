@@ -1698,8 +1698,17 @@ export class WaveView {
   }
 
   zoomBy(factor) {
-    const mid = (this.view.t0 + this.view.t1) / 2;
-    this.zoomAt(mid, factor);
+    // v0.29.0: zoom at the mouse position — the last hovered tick inside the
+    // plot (so repeated clicks keep the point under the pointer fixed).  When
+    // the pointer has never been over the waveform (toolbar click / keyboard),
+    // keep the classic view-centre anchor.
+    let anchor = null;
+    const lastHover = (this.hover && Number.isFinite(Number(this.hover.tick)))
+      ? Number(this.hover.tick)
+      : (Number.isFinite(Number(this._lastHoverTick)) ? Number(this._lastHoverTick) : null);
+    if (lastHover != null && lastHover >= this.view.t0 - 1e-9 && lastHover <= this.view.t1 + 1e-9) anchor = lastHover;
+    if (anchor == null) anchor = (this.view.t0 + this.view.t1) / 2;
+    this.zoomAt(anchor, factor);
   }
 
   /**
@@ -3396,6 +3405,7 @@ export class WaveView {
     }
     const prev = this.hover;
     this.hover = { x, y: this._localXY(ev).y, tick, rowId };
+    this._lastHoverTick = tick;
     this._lastClient = { x: ev.clientX, y: ev.clientY, rowId, tick };
     this._showTipForHover();
     if (!prev || prev.rowId !== rowId) {
@@ -3467,6 +3477,7 @@ export class WaveView {
       }
     }
     this.hover = { x, y: 0, tick, rowId: null };
+    this._lastHoverTick = tick;
     this.scheduleDraw();
   }
 
@@ -3500,9 +3511,11 @@ export class WaveView {
       const anchor = clamp(this.tOf(clamp(px, 0, Math.max(1, this._plotW))), this.wave.start, this.wave.end);
       const factor = Math.exp(clamp(dy, -260, 260) * 0.0021);
       this.zoomAt(anchor, factor);
+      this._lastHoverTick = anchor;
       // keep hover in sync after zoom
       if (this.hover) {
         this.hover = { ...this.hover, tick: clamp(this.tOf(clamp(px, 0, Math.max(1, this._plotW))), this.wave.start, this.wave.end) };
+        this._lastHoverTick = this.hover.tick;
         this.scheduleDraw();
       }
       return;
@@ -4966,8 +4979,11 @@ export class WaveView {
       let t0 = clamp(state.view.t0, this.wave.start, this.wave.end - span);
       this.view = { t0, t1: t0 + span };
     }
-    if (restoreView && Number.isFinite(state.cursor)) this.cursor = this.clampTick(state.cursor);
-    if (restoreView && state.cursor2 != null && Number.isFinite(state.cursor2)) this.cursor2 = this.clampTick(state.cursor2);
+      // v0.29.0: opening a waveform always starts with cursor A at the wave
+      // start (so the source-token hover value points at t=start by default);
+      // a saved cursor position from a previous session is intentionally NOT
+      // restored.  The saved view window / rows / radix still are.
+      if (restoreView) { this.cursor = this.wave.start; this.cursor2 = null; }
     const res = this.restoreRows(state.rows || []);
     this.updateValues();
     this._updateStatus();

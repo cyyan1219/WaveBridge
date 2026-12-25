@@ -733,10 +733,10 @@ def main() -> int:
         check("D14 v0.10 1-bit row (tb.en) double-click = 跳转数据来源: cursor 25000 → auto-jumps to tb/tb.v:88 (en = 1'b1); #trace-modal stays hidden; bottom 「信号追踪」 sheet auto-shows (data-sheet=trace) with 2 .tsrc origins (best tb/tb.v:88), mode data, badge 2; no bits added",
               en_trace["open"] is False and en_trace["file"] == "tb/tb.v" and en_trace["line"] == 88
               and en_trace["sheetShown"] and en_trace["dataSheet"] == "trace"
-              and en_trace["cards"] == 2 and en_trace["best"] and en_trace["bestFile"] == "tb/tb.v" and en_trace["bestLine"] == "88"
-              and en_trace["mode"] == "data" and en_trace["badge"] == "2"
-              and "已自动跳转到最佳来源 tb/tb.v:88" in en_trace["sheetText"]
-              and "发现 2 个候选源头（1 个匹配）" in en_trace["sheetText"]
+              and en_trace["cards"] == 3 and en_trace["best"] and en_trace["bestFile"] == "tb/tb.v" and en_trace["bestLine"] == "88"
+              and en_trace["mode"] == "data" and en_trace["badge"] == "3"
+              and "已跳转到最近一次数值变化的赋值语句 tb/tb.v:88" in en_trace["sheetText"]
+              and "共 3 个赋值候选（1 个已执行）" in en_trace["sheetText"]
               and en_before["file"] == "tb/tb.v" and en_after["file"] == "tb/tb.v" and en_after["line"] == 88
               and len(m_en) == 2 and not by_id(m_en, EN_ID)["bitsOpen"]
               and next(r for r in dom_rows(page) if r["path"] == "tb.en")["btn"] is None,

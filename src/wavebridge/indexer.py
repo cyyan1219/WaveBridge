@@ -966,12 +966,33 @@ class SourceIndex:
     def file_index(self, rel_file: str) -> dict:
         rel_file = rel_file.replace("\\", "/")
         toks = self.tokens_by_file.get(rel_file, [])
+        # v0.29.0: module declaration names in this file (`module counter`) —
+        # rendered as .moddef spans; double-click jumps to instantiation sites.
+        mdecls = []
+        try:
+            defs = ((self.hierarchy or {}).get("module_defs") or {})
+            for nm, d in defs.items():
+                f = (d.get("file") or "").replace("\\", "/")
+                if f != rel_file:
+                    continue
+                col = d.get("col")
+                if col is None:
+                    continue
+                mdecls.append({
+                    "text": nm, "module": nm, "line": d.get("line"), "col": int(col),
+                    "end_col": int(col) + len(nm), "file": rel_file,
+                    "def": {"file": f, "line": d.get("line"), "col": int(col)},
+                })
+            mdecls.sort(key=lambda x: (int(x.get("line") or 0), int(x.get("col") or 0)))
+        except Exception:
+            mdecls = []
         return {
             "file": rel_file,
             "language": "systemverilog" if rel_file.lower().endswith((".sv", ".svh")) else "verilog",
             "engine": self.engine,
             "tokens": toks,
             "module_refs": self.module_refs_by_file.get(rel_file, []),
+            "module_decls": mdecls,
             "notes": self.notes,
         }
 

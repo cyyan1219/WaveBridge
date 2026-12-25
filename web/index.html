@@ -7,11 +7,66 @@
   <title>WaveBridge — 波形与源码联动工作台</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c1118'/%3E%3Cpath d='M4 17h5l3-9 6 17 3-8h7' fill='none' stroke='%235ee6a8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/style.css">
-  <style>/* v0.11: the long usage hints are CSS-hidden; a run without waveform data still shows its message */ #wave-empty.no-wave .empty-sub { display: block !important; } #wave-empty.no-wave .empty-help-btn { display: none !important; }</style>
+  <style>/* v0.11: the long usage hints are CSS-hidden; a run without waveform data still shows its message */ #wave-empty.no-wave .empty-sub { display: block !important; } #wave-empty.no-wave .empty-help-btn { display: none !important; }
+/* v0.29.0: startup / project-load progress overlay (inline so it paints before the app boots) */
+  #boot-overlay { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(900px 520px at 50% 38%, #14202d 0%, #0b1017 70%, #070b10 100%); color: #dbe7f3;
+    font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  #boot-overlay.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .28s ease, visibility .28s; }
+  .boot-card { width: min(520px, 88vw); padding: 30px 34px 26px; border-radius: 16px; background: rgba(17, 26, 37, .92);
+    border: 1px solid rgba(94, 230, 168, .18); box-shadow: 0 24px 80px rgba(0, 0, 0, .55); }
+  .boot-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .boot-logo svg { width: 34px; height: 34px; flex: none; }
+  .boot-brand { font-size: 20px; font-weight: 600; letter-spacing: .2px; }
+  .boot-brand small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: #7f92a8; letter-spacing: .3px; }
+  .boot-title { font-size: 15px; font-weight: 600; color: #eaf3fb; margin-bottom: 6px; }
+  .boot-text { font-size: 13px; color: #9fb2c6; min-height: 19px; }
+  .boot-bar { margin-top: 18px; height: 8px; border-radius: 96px; background: rgba(125, 152, 178, .16); overflow: hidden; }
+  .boot-bar-fill { height: 100%; width: 0%; border-radius: 96px; background: linear-gradient(90deg, #2fd48f, #5ee6a8 55%, #8df3c4);
+    box-shadow: 0 0 16px rgba(94, 230, 168, .45); transition: width .28s ease; }
+  .boot-meta { display: flex; align-items: baseline; gap: 12px; margin-top: 10px; font-size: 12px; color: #7f92a8; }
+  #boot-pct { font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; color: #5ee6a8; min-width: 38px; }
+  #boot-detail { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #boot-elapsed { font-variant-numeric: tabular-nums; }
+  .boot-stage { display: flex; gap: 7px; margin-top: 18px; }
+  .boot-stage i { flex: 1; height: 3px; border-radius: 3px; background: rgba(125, 152, 178, .18); }
+  .boot-stage i.is-on { background: #3edb9c; }
+  .boot-stage i.is-active { background: #e8b84a; }
+  .boot-hint { margin-top: 16px; font-size: 11.5px; line-height: 1.65; color: #66788c; }
+  .boot-err { margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: rgba(220, 70, 70, .12);
+    border: 1px solid rgba(220, 70, 70, .3); color: #ffb3b3; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+  .boot-err[hidden] { display: none; }
+  #boot-overlay.is-error .boot-spinner { display: none; }
+  #boot-overlay.is-done .boot-bar-fill { background: #3edb9c; }
+  #boot-overlay.is-done .boot-spinner { border-color: #3edb9c; border-top-color: transparent; animation: none; }
+  .boot-spinner { width: 16px; height: 16px; margin-left: auto; border-radius: 50%; border: 2px solid rgba(94, 230, 168, .25);
+    border-top-color: #5ee6a8; animation: bootspin .8s linear infinite; }
+  @keyframes bootspin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .boot-bar-fill { transition: none; } }
+</style>
   <!-- v0.24.0: portless desktop transport bridge (no-op in a browser) -->
   <script src="/src/desktop-bridge.js"></script>
 </head>
 <body>
+<!-- v0.29.0: startup progress overlay — hidden by app.js once the workbench is ready -->
+<div id="boot-overlay" role="status" aria-live="polite" aria-label="正在打开项目">
+  <div class="boot-card">
+    <div class="boot-logo">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0c1118"/><path d="M4 17h5l3-9 6 17 3-8h7" fill="none" stroke="#5ee6a8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="boot-brand">WaveBridge<small>波形与源码联动工作台</small></div>
+      <span class="boot-spinner" aria-hidden="true"></span>
+    </div>
+    <div class="boot-title" id="boot-title">正在打开项目…</div>
+    <div class="boot-text" id="boot-text">正在读取项目…</div>
+    <div class="boot-bar" aria-hidden="true"><div class="boot-bar-fill" id="boot-bar-fill"></div></div>
+    <div class="boot-meta"><span id="boot-pct">0%</span><span id="boot-detail"></span><span id="boot-elapsed"></span></div>
+    <div class="boot-stage" id="boot-stage" aria-hidden="true">
+      <i data-stage="project"></i><i data-stage="wave"></i><i data-stage="index"></i><i data-stage="payload"></i>
+    </div>
+    <div class="boot-hint" id="boot-hint">首次打开超大波形时只需读取信号表，波形数据会在查看具体信号时按需提取。</div>
+    <div class="boot-err" id="boot-err" hidden></div>
+  </div>
+</div>
 <div id="app" class="app" aria-busy="true">
 
   <!-- ============ APP MENU BAR + run meta + timescale / side / help ========= -->
@@ -64,7 +119,7 @@
         <div class="panel-title" data-tip="源码（按需打开）&#10;· 拖拽 token 到波形（Alt+拖拽改选来源实例）&#10;· Ctrl+点击 token：添加全部实例&#10;· 双击 token：跳到当前游标数据的赋值来源；Shift+双击看全部出处&#10;· 点击波形行：跳到声明&#10;· 「编辑」：实时语法高亮，Ctrl+S 保存，Esc 取消">
           <span class="panel-ico" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M5.4 4.4L1.9 8l3.5 3.6M10.6 4.4L14.1 8l-3.5 3.6M9.2 2.8L6.8 13.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span>源码</span>
-          <span class="panel-hint">拖拽 / Ctrl+点击加波形 · 双击追踪出处 · Alt+双击候选</span>
+      <span class="panel-hint">拖拽 / Ctrl+点击加波形 · 双击追踪赋值来源 · Alt+双击候选</span>
         </div>
         <div class="panel-tools">
           <button class="mini-btn" id="btn-source-files" type="button" title="打开任意源文件（不自动打开全部）" aria-haspopup="menu">源文件 ▾</button>
@@ -182,7 +237,7 @@
     <span class="bb-right">
       <span class="bb-engine" id="index-engine" title="源码索引引擎">index: —</span>
       <span class="bb-sep">·</span>
-      <span class="bb-brand">WaveBridge <span id="app-version">v0.28.0</span></span>
+      <span class="bb-brand">WaveBridge <span id="app-version">v0.29.0</span></span>
     </span>
   </footer>
 </div>
@@ -242,8 +297,9 @@
           <h4>常用操作</h4>
           <ul class="help-list">
             <li><span>添加信号：源码里拖拽信号 token 到波形；Ctrl+点击 token 添加全部实例</span></li>
-            <li><span>双击信号 token → 代码追踪（全部出处）；多候选时弹出「信号追踪」</span></li>
-            <li><span>双击源码中实例化的模块名（如 counter）→ 跳到该 module 的定义</span></li>
+      <li><span>双击信号 token → 信号追踪：有波形时定位最近一次数值变化的赋值语句，无波形时定位第一个赋值（Shift+双击看全部出处）</span></li>
+      <li><span>双击源码中的 module 名（定义处 `module counter` 或实例化处 `counter dut (`）→ 跳到它的实例化位置；多处实例化时弹出列表选择</span></li>
+      <li><span>鼠标悬停源码信号名 → 显示该信号在游标 A 处的值（打开波形后游标 A 在起点）</span></li>
             <li><span>编辑源码：源码面板 →「编辑」→ 修改 →「保存」（Ctrl+S）</span></li>
             <li><span>双击层级实例或模块徽标 → 打开模块定义；点 ＋ 添加该层级全部信号；方向键展开 / 折叠</span></li>
             <li><span>单击波形行 → 跳到 RTL 声明；双击信号名 → 按位展开 / 折叠（如 q[7]…q[0]），1-bit 行双击 = 跳转数据来源；位行可单独设 offset / 进制 / 隐藏 / 删除（删父行会级联删除其位行）；模拟波形行双击仍跳 RTL 声明</span></li>

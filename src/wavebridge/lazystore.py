@@ -289,6 +289,21 @@ class LazyVcdStore:
             self._series.clear()
             self._series_bytes = 0
 
+    def has_cached(self, vcd_id: str) -> bool:
+        """True when this signal's series is already in memory or on disk.
+
+        Used by the v0.29 signal tracer: auxiliary operands are only read when
+        they are already extracted, so a single trace never triggers a fresh
+        multi-second scan of the whole VCD for every condition/RHS identifier.
+        """
+        with self._lock:
+            if vcd_id in self._series:
+                return True
+        try:
+            return os.path.isfile(self._disk_path(vcd_id))
+        except Exception:
+            return False
+
     def close(self) -> None:
         try:
             self._mm.close()

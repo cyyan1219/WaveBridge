@@ -292,13 +292,17 @@ def main() -> int:
             sub: (document.querySelector('#trace-sheet-sub')||{}).textContent || '', badge: (document.querySelector('#dock-trace-badge')||{}).textContent || '',
             src: { file: window.__wavebridge.app.source.activeFile, line: (() => { const l = document.querySelector('#code-view .code-line.is-active'); return l ? Number(l.dataset.line) : null; })(), flash: (() => { const t = document.querySelector('#code-view .tok.is-flash'); return t ? t.textContent : null; })() } })""")
         R.check("E03 traceDataAt(q @ 25000) auto-jumps the source panel to rtl/counter.v line 45 (q <= q_next;)", ts["src"]["file"] == "rtl/counter.v" and ts["src"]["line"] == 45 and ts["src"]["flash"] in ("q", None), json.dumps(ts["src"], ensure_ascii=False))
-        R.check("E04 信号追踪 sheet lists origins grouped by signal: tb.dut.q + tb.u_small.q (2 candidates each) and tb.q with no assignment", any("tb.dut.q" in g and "1 匹配 / 2 候选" in g for g in ts["groups"]) and any("tb.u_small.q" in g for g in ts["groups"]) and any("tb.q" in g and "没有找到" in g for g in ts["groups"]), json.dumps(ts["groups"], ensure_ascii=False)[:300])
+        # v0.29.0: the trace is instance-scoped (Verdi-style driver trace) — the
+        # tracked row tb.dut.q only lists ITS module's assignment candidates.
+        R.check("E04 信号追踪 sheet lists the tracked signal tb.dut.q with its 2 assignment candidates (1 executed: line 45, 1 not taken: line 42)",
+                any("tb.dut.q" in g and "2 个赋值语句" in g and "1 个已执行" in g for g in ts["groups"])
+                and len(ts["cards"]) == 2, json.dumps(ts["groups"], ensure_ascii=False)[:300])
         best_cards = [c for c in ts["cards"] if c["best"]]
         line45 = [c for c in ts["cards"] if c["line"] == 45]
         line42 = [c for c in ts["cards"] if c["line"] == 42]
-        R.check("E05 best origin is rtl/counter.v:45 (match + is-best + ★ 最佳来源); the 42 q<=START candidate is listed as non-matching (未生效, RHS 0 ≠ 1)", len(best_cards) == 1 and best_cards[0]["line"] == 45 and best_cards[0]["match"] and "最佳来源" in (best_cards[0]["badge"] or "") and line42 and all((not c["match"]) and "未生效" in (c["badge"] or "") for c in line42) and "RHS 求值 = 0" in (line42[0]["reasons"] or ""), json.dumps(best_cards[:1], ensure_ascii=False)[:240])
-        R.check("E06 summary says auto-jumped + reason; transition line shows 00 → 01 @ 25000 ps and 游标 A = 25000 ps", ("已自动跳转到最佳来源" in ts["summary"]) and "rtl/counter.v:45" in ts["summary"] and "RHS 求值 = 1" in ts["summary"] and "00" in ts["trans"] and "01" in ts["trans"] and "25000" in ts["trans"] and "25000" in ts["sub"] and "tb.dut.q" in ts["trans"], (ts["summary"] + " || " + ts["trans"])[:260])
-        R.check("E07 trace badge shows candidate count (4) and has a title", ts["badge"].strip() != "" and "候选" in (page.evaluate("document.querySelector('#dock-trace-badge').title") or ""), ts["badge"])
+        R.check("E05 best origin is rtl/counter.v:45 (executed + is-best + ★ 已执行 · 最近变化); the 42 q<=START candidate is listed as not executed (未生效, RHS 0 ≠ 1)", len(best_cards) == 1 and best_cards[0]["line"] == 45 and best_cards[0]["match"] and ("已执行" in (best_cards[0]["badge"] or "")) and line42 and all((not c["match"]) and "未生效" in (c["badge"] or "") for c in line42) and "RHS 求值 = 0" in (line42[0]["reasons"] or ""), json.dumps(best_cards[:1], ensure_ascii=False)[:240])
+        R.check("E06 summary says auto-jumped to the latest-change assignment + RHS; transition line shows 00000000 → 00000001 @ 25000 ps and 游标 A = 25000 ps", ("已跳转到最近一次数值变化的赋值语句" in ts["summary"]) and "rtl/counter.v:45" in ts["summary"] and "RHS 求值 = 1" in ts["summary"] and "00000000" in ts["trans"] and "00000001" in ts["trans"] and "25000" in ts["trans"] and "25000" in ts["sub"] and "tb.dut.q" in ts["trans"], (ts["summary"] + " || " + ts["trans"])[:300])
+        R.check("E07 trace badge shows candidate count (2) and has a title", ts["badge"].strip() == "2" and "候选" in (page.evaluate("document.querySelector('#dock-trace-badge').title") or ""), ts["badge"])
         R.shot(page, "61-trace-sheet.png", args.shots)
         # click the non-best candidate at line 42 → jumps there
         card42 = page.locator('#trace-sheet-list .tsrc.is-inactive[data-line="42"]').first
@@ -322,7 +326,7 @@ def main() -> int:
         page.locator('#code-view .tok[data-text="q"]').first.scroll_into_view_if_needed()
         page.wait_for_timeout(300)
         page.locator('#code-view .tok[data-text="q"]').first.dblclick()
-        page.wait_for_function("""() => { const s = document.querySelector('#sheet-trace'); return !!s && !s.hidden && document.querySelectorAll('#trace-sheet-list .tsrc').length >= 4
+        page.wait_for_function("""() => { const s = document.querySelector('#sheet-trace'); return !!s && !s.hidden && document.querySelectorAll('#trace-sheet-list .tsrc').length >= 2
             && (() => { const l = document.querySelector('#code-view .code-line.is-active'); return !!l && Number(l.dataset.line) === 45; })(); }""", timeout=8000)
         page.wait_for_timeout(600)
         td = page.evaluate("""() => { const m = document.querySelector('#trace-modal'); const l = document.querySelector('#code-view .code-line.is-active');
@@ -335,10 +339,10 @@ def main() -> int:
                      sheetTxt: (document.querySelector('#sheet-trace') || {}).innerText || '',
                      modalTxt: m && !m.hidden ? (m.innerText || '').slice(0, 160) : '' }; }""")
         R.check("F01 double-click q token with q row selected + cursor 25000 auto-jumps to line 45 (the assignment that produced 0→1)", td["line"] == 45 and td["mode"] == "data", json.dumps({k: td[k] for k in ("line", "mode")}, ensure_ascii=False)[:220])
-        R.check("F02 multiple origins → NO #trace-modal; bottom 「信号追踪」 sheet auto-shows (data-sheet=trace) with the 4 candidate .tsrc cards (best 45 + alternatives) and 已自动跳转到最佳来源",
+        R.check("F02 multiple origins → NO #trace-modal; bottom 「信号追踪」 sheet auto-shows (data-sheet=trace) with the 2 candidate .tsrc cards (executed 45 + not-taken 42) and 已跳转到最近一次数值变化的赋值语句",
               td["modalOpen"] is False and td["dataCards"] == 0 and td["sheetShown"] and td["dataSheet"] == "trace"
-              and td["sheetCards"] >= 4 and "已自动跳转到最佳来源 rtl/counter.v:45" in td["sheetTxt"]
-              and "发现 4 个候选源头（2 个匹配）" in td["sheetTxt"] and "rtl/counter.v:42" in td["sheetTxt"],
+              and td["sheetCards"] == 2 and "已跳转到最近一次数值变化的赋值语句 rtl/counter.v:45" in td["sheetTxt"]
+              and "共 2 个赋值候选（1 个已执行）" in td["sheetTxt"] and "rtl/counter.v:42" in td["sheetTxt"],
               json.dumps({k: (td[k][:180] if isinstance(td[k], str) else td[k]) for k in ("modalOpen", "dataCards", "sheetCards", "sheetShown", "dataSheet")}, ensure_ascii=False)[:300])
         page.screenshot(path=os.path.join(args.shots, "_wb_v10_trace_sheet_probe.png"))
         # clicking 波形 returns the dock to the wave; the jump + trace record stay
@@ -349,8 +353,8 @@ def main() -> int:
             modalHidden: document.querySelector('#trace-modal').hidden,
             line: (() => { const l = document.querySelector('#code-view .code-line.is-active'); return l ? Number(l.dataset.line) : null; })(),
             badge: (document.querySelector('#dock-trace-badge') || {}).textContent || '' })""")
-        R.check("F03 no trace modal was opened; switching the dock back to 波形 hides the sheet but keeps the jump (line 45), trace record and badge (4 candidates)",
-              back["modalHidden"] and back["dataSheet"] == "wave" and back["sheetHidden"] and back["line"] == 45 and back["badge"] == "4",
+        R.check("F03 no trace modal was opened; switching the dock back to 波形 hides the sheet but keeps the jump (line 45), trace record and badge (2 candidates)",
+              back["modalHidden"] and back["dataSheet"] == "wave" and back["sheetHidden"] and back["line"] == 45 and back["badge"] == "2",
               json.dumps(back, ensure_ascii=False)[:200])
 
         # Shift+double-click → forced old 全部出处 view
@@ -362,13 +366,15 @@ def main() -> int:
         R.check("F04 Shift+double-click q forces the v0.7 全部出处 modal (26 occurrences, mode occ)", so["open"] and so["occ"] == 26 and so["mode"] in ("occ", None), json.dumps(so, ensure_ascii=False)[:200])
         page.keyboard.press("Escape"); page.wait_for_timeout(350)
 
-        # without any matching waveform row → old modal (no data trace)
+        # v0.29.0: with a waveform loaded but no matching row, the token is still
+        # traced using cursor A (the signal is resolved from the token's targets).
         page.evaluate("() => window.__wavebridge.app.wave.clearRows()")
         page.wait_for_timeout(500)
         page.locator('#code-view .tok[data-text="q"]').first.dblclick()
         page.wait_for_timeout(1500)
         no = page.evaluate("""() => { const m = document.querySelector('#trace-modal'); return { open: m && !m.hidden, occ: document.querySelectorAll('#trace-occ-list .trace-occ').length, mode: window.__wavebridge.app.source._trace ? (window.__wavebridge.app.source._trace.mode || 'occ') : null }; }""")
-        R.check("F05 with NO waveform rows (no cursor context) double-click q falls back to the old 全部出处 modal (26 occurrences)", no["open"] and no["occ"] == 26 and no["mode"] in ("occ", None), json.dumps(no, ensure_ascii=False)[:160])
+        R.check("F05 with NO waveform row selected but a waveform loaded, double-click q still traces via cursor A (no modal; the token's signal is resolved from its targets)",
+                no["open"] is False and no["mode"] == "data", json.dumps(no, ensure_ascii=False)[:160])
         page.keyboard.press("Escape"); page.wait_for_timeout(300)
 
         # ================= G. right sidebar terminal (v0.10: auto-start, plain terminal) ====
@@ -464,7 +470,7 @@ def main() -> int:
         help = page.text_content("#help-modal") or ""
         R.check("H03 v0.17 concise help documents the bottom panel tabs (波形/日志/编译/信号追踪), the terminal sidebar, and T 主色调", all(k in help for k in ["编译", "信号追踪", "终端", "主色调"]), "missing: " + ",".join(k for k in ["编译", "信号追踪", "终端", "主色调"] if k not in help))
         page.keyboard.press("Escape"); page.wait_for_timeout(350)
-        R.check("H04 version chip is v0.14.x", (page.text_content("#app-version") or "").strip() in ("v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0", "v0.25.0", "v0.26.0", "v0.27.0", "v0.28.0"), page.text_content("#app-version"))
+        R.check("H04 version chip is v0.14.x", (page.text_content("#app-version") or "").strip() in ("v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0", "v0.25.0", "v0.26.0", "v0.27.0", "v0.28.0", "v0.29.0"), page.text_content("#app-version"))
         # sidebar open state persists across reload; v0.10: an open sidebar auto-starts a terminal
         page.locator("#btn-side").click(); page.wait_for_timeout(500)
         page.reload(wait_until="domcontentloaded"); wait_ready(page)

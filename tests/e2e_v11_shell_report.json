@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 21:25:15",
-  "elapsed_s": 29.6,
+  "generated_at": "2026-12-25 22:56:34",
+  "elapsed_s": 29.2,
   "total": 26,
   "passed": 26,
   "failed": 0,
@@ -33,22 +33,22 @@
     {
       "name": "B02 help dialog can be dragged by its header (moved by about -120,+40; position: fixed)",
       "ok": true,
-      "detail": "(390,188) -> (270,228)"
+      "detail": "(390,146) -> (270,186)"
     },
     {
       "name": "B03 the dragged position is remembered when the dialog is reopened",
       "ok": true,
-      "detail": "(270,228) vs (270,228)"
+      "detail": "(270,186) vs (270,186)"
     },
     {
       "name": "B04 double-click on the header resets the dialog to its default centred position",
       "ok": true,
-      "detail": "(390,188) vs (390,188)"
+      "detail": "(390,146) vs (390,146)"
     },
     {
       "name": "B05 dragging beyond the viewport is clamped: the dialog stays inside 1600×960 (right/bottom edges visible, header still on screen)",
       "ok": true,
-      "detail": "{\"x\": 772, \"y\": 368, \"w\": 820, \"h\": 584, \"right\": 1592, \"bottom\": 952}"
+      "detail": "{\"x\": 772, \"y\": 284, \"w\": 820, \"h\": 668, \"right\": 1592, \"bottom\": 952}"
     },
     {
       "name": "B06 clicking the × button in a dragged header still closes the dialog (header buttons never start a drag)",

@@ -1,0 +1,212 @@
+{
+  "generated_at": "2026-12-25 22:47:02",
+  "elapsed_s": 36.5,
+  "total": 39,
+  "passed": 39,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A01 viewer (counter) starts with v0.29.0",
+      "ok": true,
+      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.29.0', 'run_id': 'demo'}"
+    },
+    {
+      "name": "A02 GET /api/boot answers immediately (<2s, non-blocking) with stage/progress/text/done",
+      "ok": true,
+      "detail": "{'dt': 0.01, 'd': {'ok': True, 'stage': 'project', 'text': '正在读取项目…', 'progress': 4, 'done': False, 'error': None, 'detail': '', 'started': 1798209986.995243, 'elapsed': 0.0, 'signals': 0, 'engine': ''}}"
+    },
+    {
+      "name": "A03 /api/boot reaches done=true, progress=100, reports engine/signals; progress is monotonic",
+      "ok": true,
+      "detail": "{'stages': ['done', 'index', 'project', 'wave'], 'signals': 40, 'pcts': [4, 10, 88, 100]}"
+    },
+    {
+      "name": "A04 /api/boot reports real pipeline stages (project → wave → index → payload → done)",
+      "ok": true,
+      "detail": "['done', 'index', 'project', 'wave']"
+    },
+    {
+      "name": "A05 boot overlay DOM exists (percent bar + 4 stage bars) and is hidden once the app is ready",
+      "ok": true,
+      "detail": "{'hidden': True, 'bar': True, 'stages': 4}"
+    },
+    {
+      "name": "A06 UI shows v0.29.0",
+      "ok": true,
+      "detail": "v0.29.0"
+    },
+    {
+      "name": "C01 opening a waveform puts cursor A at the wave start and cursor B is empty",
+      "ok": true,
+      "detail": "{'cursor': 0, 'cursor2': None, 'start': 0, 'end': 171000}"
+    },
+    {
+      "name": "C02 after reload cursor A is back at the wave start and cursor B cleared (a saved zoom window is still restored when one was saved)",
+      "ok": true,
+      "detail": "{'saved_cursor': 55000, 'saved_view': {'t0': 35000, 't1': 120500}, 'after': {'cursor': 0, 'cursor2': None, 'start': 0, 'view': [35000, 120500], 'span': 85500}, 'saved_span': 85500.0}"
+    },
+    {
+      "name": "C03 signal tokens have no static tooltip text before hover (no '双击追踪出处' description in title)",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "C04 hovering `en` at cursor A=0 shows the signal value: 'tb.en = 0  @ 0 ps（游标 A）'",
+      "ok": true,
+      "detail": "{'title': 'tb.en = 0  @ 0 ps（游标 A）', 'cursor': 0}"
+    },
+    {
+      "name": "C05 moving cursor A to 20000 updates the hover title to the value at that time: 'tb.en = 1  @ 20000 ps（游标 A）'",
+      "ok": true,
+      "detail": "{'title': 'tb.en = 1  @ 20000 ps（游标 A）', 'cursor': 20000}"
+    },
+    {
+      "name": "B01 hover the waveform at 25% width then click 放大 twice: the tick under the mouse stays at ~25% of the view (0.245 / 0.245)",
+      "ok": true,
+      "detail": "{'pre': {'anchor': 41919.23076923077, 'hover': 41919.23076923077, 'view': [0, 171000]}, 'post': {'view': [13973.076923076922, 127973.07692307692], 'hover': None}, 'post2': {'view': [23288.46153846154, 99288.46153846153]}, 'frac1': 0.245, 'frac2': 0.245}"
+    },
+    {
+      "name": "B02 Ctrl+wheel at 60%% width anchors at the pointer (tick stays under the cursor) and shrinks the span",
+      "ok": true,
+      "detail": "{'pre': {'a': 103319.99999999999, 'span': 171000}, 'post': {'a': 103312.09725523798, 'span': 122200.55109454582, 'view': [29477.237962322935, 151677.78905686876]}}"
+    },
+    {
+      "name": "D01 cursor A=55000, double-click `q` in counter.v → jumps to rtl/counter.v:45 (`q <= q_next;`) — the executed else branch — not to the reset branch at line 42",
+      "ok": true,
+      "detail": "{'file': 'rtl/counter.v', 'line': 45, 'col': 12, 'activeCls': 'code-line is-active', 'sheetSub': '“q” · 游标 A = 55000 ps · 最近一次数值变化对应的赋值语句', 'sheetHidden': False, 'bestText': '★ 已执行 · 最近变化rtl/counter.v:45:12<=RHS = 4q <= q_nextalways @(posedge clk or negedge rst_n)非阻塞赋值else !rst_n ✓ 成立已执行（该分支条件成立） · RHS 求值 = 4，与变化后的新值一致 · 条件成立（该语句此刻会执行）', 'nCards': 2, 'modalOpen': False}"
+    },
+    {
+      "name": "D02 the 信号追踪 sheet reports the latest value change and marks line 45 as executed with RHS 4 matching new value (3 → 4 @55000)",
+      "ok": true,
+      "detail": "{'file': 'rtl/counter.v', 'line': 45, 'col': 12, 'activeCls': 'code-line is-active', 'sheetSub': '“q” · 游标 A = 55000 ps · 最近一次数值变化对应的赋值语句', 'sheetHidden': False, 'bestText': '★ 已执行 · 最近变化rtl/counter.v:45:12<=RHS = 4q <= q_nextalways @(posedge clk or negedge rst_n)非阻塞赋值else !rst_n ✓ 成立已执行（该分支条件成立） · RHS 求值 = 4，与变化后的新值一致 · 条件成立（该语句此刻会执行）', 'nCards': 2, 'modalOpen': False}"
+    },
+    {
+      "name": "D03 double-click `q_next` at cursor 55000 → jumps to rtl/counter.v:31 (`q_next = q + ...;`, the else-if taken) with RHS 5; other candidates listed (line 26 default, line 29 load branch maybe shown)",
+      "ok": true,
+      "detail": "{'file': 'rtl/counter.v', 'line': 31, 'col': 12, 'bestText': \"★ 已执行 · 最近变化rtl/counter.v:31:12=RHS = 5q_next = q + {{(WIDTH-1){1'b0}}, 1'b1}always @(*)阻塞赋值else load ✓ 成立 if en ✓ 成立已执行（该分支条件成立） · RHS 求值 = 5，与变化后的新值一致 · 条件成立（该语句此刻会执行）\", 'cards': [\"★ 已执行 · 最近变化rtl/counter.v:31:12=RHS = 5q_next = q + {{(WIDTH-1){1'b0}}, 1'b1}always @(*)阻塞\", '候选rtl/counter.v:26:8=RHS = 4q_next = qalways @(*)阻塞赋值RHS 求值 = 4，与变化后的新值不一致 · 无分支条件（无条件赋值）', '✗ 未生效rtl/counter.v:29:12=RHS = 0q_next = load_valuealways @(*)阻塞赋值if load ✗ 不成立RHS 求值 = 0，']}"
+    },
+    {
+      "name": "D04 cursor A=101000 (load=1, q_next becomes 0xFE): double-click `q_next` → line 29 (`q_next = load_value;`, the if (load) branch) with RHS 254",
+      "ok": true,
+      "detail": "{'line': 29, 'col': 12, 'bestText': '★ 已执行 · 最近变化rtl/counter.v:29:12=RHS = 254q_next = load_valuealways @(*)阻塞赋值if load ✓ 成立已执行（该分支条件成立） · RHS 求值 = 254，与变化后的新值一致 · 条件成立（该语句此刻会执行）', 'sheetSub': '“q_next” · 游标 A = 101000 ps · 最近一次数值变化对应的赋值语句'}"
+    },
+    {
+      "name": "D05 input port `en` in counter.v @20000 → follows the parent connection tb.dut.en ← tb.en and jumps to the driver in tb/tb.v:88 (`en = 1'b1;`), sheet shows the 驱动链",
+      "ok": true,
+      "detail": "{'file': 'tb/tb.v', 'line': 88, 'bestText': \"★ 已执行 · 最近变化tb/tb.v:88:8=RHS = 1en = 1'b1initial阻塞赋值已执行 · RHS 求值 = 1，与变化后的新值一致 · 无分支条件（无条件赋值）\", 'listText': \"✓ 已跳转到最近一次数值变化的赋值语句 tb/tb.v:88 — 已执行 再次跳转驱动链 ↳ tb.dut.en 由父模块实例化连接 .en (en) 驱动 → tb.en @ tb/tb.v:25最近变化 tb.dut.en 0 → 1 @ 20000 pstb.dut.en 1 bit 过渡 0 → 1 @ 20000 ps 3 个赋值语句 · 1 个已执行★ 已执行 · 最近变化tb/tb.v:88:8=RHS = 1en = 1'b1initial阻塞赋值已执行 · RHS 求值 = 1，与变化后的新值一致 · 无分支条件（无条件赋值）候选tb/tb.v:75:8=RHS = 0en = 1'b0initial阻塞赋值RHS 求值 = 0，与变化后的新值不一致 · 无分支条件（无条件赋值）候选tb/tb.v:119:8=RHS = 0en = 1'b0initial阻塞赋值RHS 求值 = 0，与变化后的新值不一致 · 无分支条件（无条件赋值）共 3 个赋值候选（1 个已执行）——已跳到最近一次数值变化对应的赋值语句；其余候选如下，点击可跳转：\"}"
+    },
+    {
+      "name": "E01 .modref titles now say 双击跳转到模块 <name> 的实例化位置 (still naming the definition)",
+      "ok": true,
+      "detail": "[{'t': 'counter', 'inst': 'dut', 'title': '双击跳转到模块 counter 的实例化位置 · 模块 counter（定义 rtl/counter.v:7）'}, {'t': 'counter', 'inst': 'u_small', 'title': '双击跳转到模块 counter 的实例化位置 · 模块 counter（定义 rtl/counter.v:7）'}]"
+    },
+    {
+      "name": "E02 double-click `.modref counter` (2 instantiations) opens the site list: tb.dut @ tb/tb.v:25 and tb.u_small @ tb/tb.v:41",
+      "ok": true,
+      "detail": "{'title': '模块 counter 的实例化位置2 处', 'rows': [{'inst': 'tb.dut', 'loc': 'tb/tb.v:25  ·  tb 内'}, {'inst': 'tb.u_small', 'loc': 'tb/tb.v:41  ·  tb 内'}]}"
+    },
+    {
+      "name": "E03 picking tb.u_small closes the list and jumps to the instantiation site tb/tb.v:41 col 4..11 (`counter`), flashed",
+      "ok": true,
+      "detail": "{'file': 'tb/tb.v', 'line': 41, 'col': 4, 'endCol': 11, 'modal': False, 'flash': 2, 'lineText': \"    counter #(.WIDTH(4), .START(4'h0)) u_small (\"}"
+    },
+    {
+      "name": "E04 the module declaration `module counter` is a .moddef span (amber link) whose title says double-click jumps to instantiation sites",
+      "ok": true,
+      "detail": "{'t': 'counter', 'title': '双击跳转到模块 counter 的实例化位置（定义 rtl/counter.v:7）', 'line': '7'}"
+    },
+    {
+      "name": "E05 double-click `module counter` (definition, 2 instances) → same site list with 2 rows",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "E06 Esc closes the site list without navigating",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "name": "E07 double-click top module `tb` (no instantiation) → info toast '没有被实例化', no list, stays in tb/tb.v",
+      "ok": true,
+      "detail": "{'file': 'tb/tb.v', 'modal': False, 'toast': '模块 tb 没有被实例化（可能是顶层模块），没有实例化位置'}"
+    },
+    {
+      "name": "Z01 zero page-level JS errors in the counter viewer run",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "F01 a run without a waveform boots fine: no WaveView, boot overlay hidden",
+      "ok": true,
+      "detail": "{'hasWave': False, 'overlay': 'is-hidden'}"
+    },
+    {
+      "name": "F02 without a waveform, hovering a signal token shows NO tooltip at all (no title attribute, no description)",
+      "ok": true,
+      "detail": "{'title': None, 'aria': 'q（port，0 个波形目标；双击追踪赋值来源）'}"
+    },
+    {
+      "name": "F03 without a waveform, double-click `q` → jumps to the FIRST assignment rtl/counter.v:42 (`q <= START;`) and the sheet says 第一个赋值位置",
+      "ok": true,
+      "detail": "{'file': 'rtl/counter.v', 'line': 42, 'sheetSub': '“q” · 没有可用波形跳变 → 第一个赋值位置', 'listText': '✓ 已定位到第一个赋值位置 rtl/counter.v:42 — 没有可用波形跳变 → 跳到第一个赋值位置（nonblocking） 再次跳转提示 未载入波形 → 已定位到第一个赋值位置信号 q = — — 没有可用波形跳变 → 已定位到第一个赋值q 1 个赋值语句 · 1 个已执行★ 第一个赋值rtl/counter.v:42:12<=RHS 无法用已加载波形求值q <= STARTalways @(posedge clk or negedge rst_n)非阻塞赋值没有可用波形跳变 → 跳到第一个赋值位置（nonblocking）', 'modalOpen': False}"
+    },
+    {
+      "name": "F04 without a waveform, double-click `q_next` → first assignment rtl/counter.v:26 (`q_next = q;`)",
+      "ok": true,
+      "detail": "{'line': 26, 'file': 'rtl/counter.v'}"
+    },
+    {
+      "name": "Z02 zero page-level JS errors in the no-wave run",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "G01 double-click `module leaf` (instantiated ONCE) → jumps straight to the instantiation site tb.v:4 (`leaf u_leaf (...)`), NO list",
+      "ok": true,
+      "detail": "{'file': 'tb.v', 'line': 4, 'col': 2, 'modal': False, 'flash': 2, 'lineText': '  leaf u_leaf (.a(a), .y(y));'}"
+    },
+    {
+      "name": "G02 double-click `.modref leaf` (single instantiation) → direct jump, no list (stays on tb.v:4 col 2)",
+      "ok": true,
+      "detail": "{'file': 'tb.v', 'line': 4, 'modal': False}"
+    },
+    {
+      "name": "Z03 zero page-level JS errors in the single-instance run",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "H01 /api/boot answers immediately on the 30 MB VCD run while the classic index build is in progress",
+      "ok": true,
+      "detail": "{'dt': 0.0, 'd': {'stage': 'project', 'text': '正在读取项目…', 'progress': 4, 'detail': ''}}"
+    },
+    {
+      "name": "H02 while the 30 MB VCD is indexed the overlay stays visible and reports real progress: '正在解析波形并建立磁盘索引…' with intermediate percents (10→86%)",
+      "ok": true,
+      "detail": "{'seen': [('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '15%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '17%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '23%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '29%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '32%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '38%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '44%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '50%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '53%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '58%')], 'pcts': [15, 17, 23, 29, 32, 38, 44, 50, 53, 58, 99]}"
+    },
+    {
+      "name": "H03 the overlay hides and the app becomes interactive (aria-busy=false) after the load finishes (2.8s)",
+      "ok": true,
+      "detail": "{'ready_s': 2.8}"
+    },
+    {
+      "name": "H04 after the slow load the app is usable: cursor A at start, full time range and signal list present",
+      "ok": true,
+      "detail": "{'cursor': 0, 'start': 0, 'end': 2200000, 'signals': 2}"
+    },
+    {
+      "name": "Z04 zero page-level JS errors in the slow-load run",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "158-v29-hover-value.png",
+    "159-v29-sigtrace-q.png",
+    "160-v29-sigtrace-load.png",
+    "161-v29-module-sites.png"
+  ],
+  "note": "prepared for MANUAL verification (run: python tests/e2e_v29_features.py)"
+}

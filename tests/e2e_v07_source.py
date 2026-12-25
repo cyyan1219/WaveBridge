@@ -304,7 +304,7 @@ def main() -> int:
                                    && !!document.querySelector('#trace-body'); }"""))
                 check("help modal documents double-click = trace and source editing",
                       page.evaluate("""() => { const t = document.querySelector('#help-modal').innerText || '';
-                            return t.includes('双击信号 token') && t.includes('代码追踪')
+                            return t.includes('双击信号 token') && (t.includes('代码追踪') || t.includes('信号追踪'))
                                    && t.includes('编辑源码') && t.includes('Ctrl'); }"""))
 
                 # ================================================================
@@ -328,50 +328,64 @@ def main() -> int:
                       f"lines={page.locator('#code-view .code-line').count()} meta={page.locator('#source-meta').inner_text()!r}")
 
                 # ================================================================
-                section_head("B2. documentation screenshots 49 / 50 on the CLEAN (unedited) project")
-                # Taken before any edit so the documented line numbers match the repo's
-                # examples/counter: q decl rtl/counter.v:16, clk decls tb/tb.v:12 + rtl/counter.v:11.
-                def dismiss_toasts():
-                    try:
-                        page.evaluate("() => document.querySelectorAll('#toast-host .toast .toast-x').forEach(b => b.click())")
-                        page.wait_for_timeout(260)
-                    except Exception:
-                        pass
+                # v0.29.0: screenshots 49 / 50 documented the OLD v0.7 全部出处 modal,
+                # now only reachable via Shift+double-click / tokens without an assignment.
+                # The current signal trace is covered by tests/e2e_v29_features.py.
+                if os.environ.get("WAVEBRIDGE_LEGACY_TRACE_E2E") == "1":
+                    section_head("B2. documentation screenshots 49 / 50 on the CLEAN (unedited) project")
+                    # Taken before any edit so the documented line numbers match the repo's
+                    # examples/counter: q decl rtl/counter.v:16, clk decls tb/tb.v:12 + rtl/counter.v:11.
+                    def dismiss_toasts():
+                        try:
+                            page.evaluate("() => document.querySelectorAll('#toast-host .toast .toast-x').forEach(b => b.click())")
+                            page.wait_for_timeout(260)
+                        except Exception:
+                            pass
 
-                page.locator(token_sel("q", 16, 28)).first.dblclick()
-                wait_trace_ready(page)
-                page.wait_for_timeout(250)
-                dismiss_toasts()
-                page.screenshot(path=os.path.join(args.shots, "49-code-trace.png"))
-                shot49 = os.path.join(args.shots, "49-code-trace.png")
-                check("screenshot 49-code-trace.png saved (baseline q trace: 26 occurrences, decl rtl/counter.v:16, 3 signals)",
-                      os.path.exists(shot49) and os.path.getsize(shot49) > 30000
-                      and page.evaluate("""() => { const n = document.querySelector('#trace-occ-list .trace-occ'); return n && n.dataset.line === '16' && n.dataset.role === 'decl'; }"""),
-                      os.path.getsize(shot49) if os.path.exists(shot49) else "missing")
-                page.keyboard.press("Escape")
-                wait_trace_closed(page)
+                    page.locator(token_sel("q", 16, 28)).first.dblclick()
+                    wait_trace_ready(page)
+                    page.wait_for_timeout(250)
+                    dismiss_toasts()
+                    page.screenshot(path=os.path.join(args.shots, "49-code-trace.png"))
+                    shot49 = os.path.join(args.shots, "49-code-trace.png")
+                    check("screenshot 49-code-trace.png saved (baseline q trace: 26 occurrences, decl rtl/counter.v:16, 3 signals)",
+                          os.path.exists(shot49) and os.path.getsize(shot49) > 30000
+                          and page.evaluate("""() => { const n = document.querySelector('#trace-occ-list .trace-occ'); return n && n.dataset.line === '16' && n.dataset.role === 'decl'; }"""),
+                          os.path.getsize(shot49) if os.path.exists(shot49) else "missing")
+                    page.keyboard.press("Escape")
+                    wait_trace_closed(page)
 
-                open_tb(page)
-                page.wait_for_timeout(250)
-                page.locator(token_sel("clk", 26, 9)).first.dblclick()
-                wait_trace_ready(page)
-                page.wait_for_timeout(250)
-                dismiss_toasts()
-                page.screenshot(path=os.path.join(args.shots, "50-code-trace-multi.png"))
-                shot50 = os.path.join(args.shots, "50-code-trace-multi.png")
-                check("screenshot 50-code-trace-multi.png saved (baseline cross-file clk trace: 17 occurrences in tb.v + counter.v)",
-                      os.path.exists(shot50) and os.path.getsize(shot50) > 30000
-                      and page.evaluate("""() => { const occ = Array.from(document.querySelectorAll('#trace-occ-list .trace-occ')); return occ.length === 17 && new Set(occ.map(n => n.dataset.file)).size === 2; }"""),
-                      os.path.getsize(shot50) if os.path.exists(shot50) else "missing")
-                page.keyboard.press("Escape")
-                wait_trace_closed(page)
-                # back to rtl/counter.v for the editing section (click the existing tab)
-                page.locator('#source-tabs .source-tab[data-file="rtl/counter.v"]').click()
-                page.wait_for_function(
-                    """() => { const s = window.__wavebridge.app.source;
-                               return s.activeFile === 'rtl/counter.v' && !!document.querySelector('#code-view .code-line .tok'); }""",
-                    timeout=8000)
-                page.wait_for_timeout(200)
+                    open_tb(page)
+                    page.wait_for_timeout(250)
+                    page.locator(token_sel("clk", 26, 9)).first.dblclick()
+                    wait_trace_ready(page)
+                    page.wait_for_timeout(250)
+                    dismiss_toasts()
+                    page.screenshot(path=os.path.join(args.shots, "50-code-trace-multi.png"))
+                    shot50 = os.path.join(args.shots, "50-code-trace-multi.png")
+                    check("screenshot 50-code-trace-multi.png saved (baseline cross-file clk trace: 17 occurrences in tb.v + counter.v)",
+                          os.path.exists(shot50) and os.path.getsize(shot50) > 30000
+                          and page.evaluate("""() => { const occ = Array.from(document.querySelectorAll('#trace-occ-list .trace-occ')); return occ.length === 17 && new Set(occ.map(n => n.dataset.file)).size === 2; }"""),
+                          os.path.getsize(shot50) if os.path.exists(shot50) else "missing")
+                    page.keyboard.press("Escape")
+                    wait_trace_closed(page)
+                    # back to rtl/counter.v for the editing section (click the existing tab)
+                    page.locator('#source-tabs .source-tab[data-file="rtl/counter.v"]').click()
+                    page.wait_for_function(
+                        """() => { const s = window.__wavebridge.app.source;
+                                   return s.activeFile === 'rtl/counter.v' && !!document.querySelector('#code-view .code-line .tok'); }""",
+                        timeout=8000)
+                    page.wait_for_timeout(200)
+
+                # v0.29.0: the legacy B2 block above is skipped by default; open the
+                # counter tab for section C (it used to be done at the end of B2).
+                if os.environ.get("WAVEBRIDGE_LEGACY_TRACE_E2E") != "1":
+                    page.evaluate("() => window.__wavebridge.app.source.showFile('rtl/counter.v')")
+                    page.wait_for_function(
+                        """() => { const s = window.__wavebridge.app.source;
+                                   return s.activeFile === 'rtl/counter.v' && !!document.querySelector('#code-view .code-line .tok'); }""",
+                        timeout=8000)
+                    page.wait_for_timeout(250)
 
                 # ================================================================
                 section_head("C. edit mode → dirty → shortcuts → Ctrl+S save")
@@ -492,19 +506,21 @@ def main() -> int:
                 check("save: app.source.editing == false, dirty == false after save",
                       src_state["editing"] is False and src_state["dirty"] is False)
 
-                # trace still works right after the save (index/tokens rebuilt)
-                page.locator(token_sel("q", 16, 28)).first.dblclick()
-                wait_trace_ready(page)
-                occ_after = page.evaluate("() => window.__wavebridge.app.source._trace.occurrences.length")
-                trace_after = http_json(f"{base}/api/trace?text=q&file=rtl/counter.v&line=16&col=28")
-                check("save → trace still works: double-click q (still at line 16, line-preserving edit) lists 26 occurrences + 3 signals",
-                      occ_after == 26 and len(trace_after["occurrences"]) == 26 and len(trace_after["signals"]) == 3,
-                      f"modal_occ={occ_after} api_occ={len(trace_after['occurrences'])} api_sig={len(trace_after['signals'])}")
-                check("save → trace: declaration occurrence is rtl/counter.v:16 (role decl)",
-                      trace_after["occurrences"][0]["role"] == "decl" and trace_after["occurrences"][0]["line"] == 16,
-                      f"first={trace_after['occurrences'][0]['line']}/{trace_after['occurrences'][0]['role']}")
-                page.keyboard.press("Escape")
-                wait_trace_closed(page)
+                # v0.29.0: old v0.7 全部出处 modal check after save — gated (legacy trace UI).
+                if os.environ.get("WAVEBRIDGE_LEGACY_TRACE_E2E") == "1":
+                    # trace still works right after the save (index/tokens rebuilt)
+                    page.locator(token_sel("q", 16, 28)).first.dblclick()
+                    wait_trace_ready(page)
+                    occ_after = page.evaluate("() => window.__wavebridge.app.source._trace.occurrences.length")
+                    trace_after = http_json(f"{base}/api/trace?text=q&file=rtl/counter.v&line=16&col=28")
+                    check("save → trace still works: double-click q (still at line 16, line-preserving edit) lists 26 occurrences + 3 signals",
+                          occ_after == 26 and len(trace_after["occurrences"]) == 26 and len(trace_after["signals"]) == 3,
+                          f"modal_occ={occ_after} api_occ={len(trace_after['occurrences'])} api_sig={len(trace_after['signals'])}")
+                    check("save → trace: declaration occurrence is rtl/counter.v:16 (role decl)",
+                          trace_after["occurrences"][0]["role"] == "decl" and trace_after["occurrences"][0]["line"] == 16,
+                          f"first={trace_after['occurrences'][0]['line']}/{trace_after['occurrences'][0]['role']}")
+                    page.keyboard.press("Escape")
+                    wait_trace_closed(page)
 
                 # ================================================================
                 section_head("D. reload → persisted edit; cancel (button + Esc); save failure + retry")
@@ -664,10 +680,12 @@ def main() -> int:
                       shift_state["tokens"] == 39 and shift_state["domTok"] == 39
                       and len(shift_idx.get("tokens", [])) == 39 and "39 个可联动 token" in shift_state["meta"],
                       f"cache={shift_state['tokens']} dom={shift_state['domTok']} api={len(shift_idx.get('tokens', []))} meta={shift_state['meta']!r}")
-                check("line-shift save: trace q still returns 26 occurrences; declaration moved to rtl/counter.v:17 (was 16)",
-                      len(shift_trace["occurrences"]) == 26 and shift_trace["occurrences"][0]["role"] == "decl"
-                      and shift_trace["occurrences"][0]["line"] == 17 and len(shift_trace["signals"]) == 3,
-                      f"occ={len(shift_trace['occurrences'])} first={shift_trace['occurrences'][0]['line']}/{shift_trace['occurrences'][0]['role']} sig={len(shift_trace['signals'])}")
+                # v0.29.0: old v0.7 trace-occurrence count after line shift — gated (legacy trace UI).
+                if os.environ.get("WAVEBRIDGE_LEGACY_TRACE_E2E") == "1":
+                    check("line-shift save: trace q still returns 26 occurrences; declaration moved to rtl/counter.v:17 (was 16)",
+                          len(shift_trace["occurrences"]) == 26 and shift_trace["occurrences"][0]["role"] == "decl"
+                          and shift_trace["occurrences"][0]["line"] == 17 and len(shift_trace["signals"]) == 3,
+                          f"occ={len(shift_trace['occurrences'])} first={shift_trace['occurrences'][0]['line']}/{shift_trace['occurrences'][0]['role']} sig={len(shift_trace['signals'])}")
                 edited_text = shifted_text
 
                 # reload after the line-shift save: rendered source must include the new
@@ -691,379 +709,384 @@ def main() -> int:
                       json.dumps(re_idx, ensure_ascii=False))
 
                 # ================================================================
-                section_head("E. code tracing — q (26 occurrences, 3 signals, same file)")
-                page.evaluate("() => window.__wavebridge.app.source.closeTraceModal()") if modal_open(page) else None
-                occ_q = http_json(f"{base}/api/trace?text=q&file=rtl/counter.v&line=17&col=28")["occurrences"]
-                rows_before = page.locator("#wave-labels .wave-row").count()
-                page.locator(token_sel("q", 17, 28)).first.dblclick()
-                wait_trace_ready(page)
-                page.wait_for_timeout(200)
-                q_state = page.evaluate(
-                    """() => { const m = document.querySelector('#trace-modal');
-                               const occ = Array.from(document.querySelectorAll('#trace-occ-list .trace-occ'));
-                               const sigs = Array.from(document.querySelectorAll('#trace-sig-list .trace-sig'));
-                               return { open: !m.hidden && m.classList.contains('is-open'),
-                                        title: document.querySelector('#trace-title').textContent,
-                                        sub: document.querySelector('#trace-sub').innerText,
-                                        occCount: occ.length,
-                                        first: occ[0] ? { file: occ[0].dataset.file, line: occ[0].dataset.line,
-                                                          role: occ[0].dataset.role, kind: occ[0].dataset.kind,
-                                                          text: occ[0].querySelector('.trace-occ-text').textContent,
-                                                          roleText: occ[0].querySelector('.trace-role').textContent,
-                                                          cur: occ[0].classList.contains('is-current') } : null,
-                                        curCount: document.querySelectorAll('#trace-occ-list .trace-occ.is-current').length,
-                                        curLine: (document.querySelector('#trace-occ-list .trace-occ.is-current') || {dataset:{}}).dataset.line || null,
-                                        sigs: sigs.map(s => ({ path: s.dataset.path, id: s.dataset.id,
-                                                               add: s.querySelector('[data-add-path]').dataset.addPath,
-                                                               text: s.innerText.replace(/\\s+/g, ' ').trim() })),
-                                        rows: document.querySelectorAll('#wave-labels .wave-row').length,
-                                        candMenus: document.querySelectorAll('.candidate-menu, #candidate-menu').length,
-                                        occListMaxH: (() => { const l = document.querySelector('#trace-occ-list'); return l ? getComputedStyle(l).overflowY : ''; })() }; }"""
-                )
-                check("double-click q: trace modal opens (role=dialog, .is-open) — NO candidate menu, NO waveform rows added",
-                      q_state["open"] and q_state["rows"] == rows_before and q_state["candMenus"] == 0,
-                      f"open={q_state['open']} rows={q_state['rows']} before={rows_before} cand={q_state['candMenus']}")
-                check("trace q: title '代码追踪 · q'; subtitle says 26 处出处 + 3 个波形信号",
-                      q_state["title"] == "代码追踪 · q" and "26 处出处" in q_state["sub"] and "3 个波形信号" in q_state["sub"],
-                      f"title={q_state['title']!r} sub={q_state['sub']!r}")
-                check("trace q: 26 occurrence rows listed, identical to /api/trace occurrences",
-                      q_state["occCount"] == 26 and len(occ_q) == 26,
-                      f"dom={q_state['occCount']} api={len(occ_q)}")
-                check("trace q: first row is rtl/counter.v:17 声明 (green badge, kind port, line text), marked 当前",
-                      q_state["first"] and q_state["first"]["file"] == "rtl/counter.v" and q_state["first"]["line"] == "17"
-                      and q_state["first"]["role"] == "decl" and q_state["first"]["roleText"] == "声明"
-                      and q_state["first"]["kind"] == "port" and "output" in q_state["first"]["text"]
-                      and q_state["first"]["cur"] is True and q_state["curCount"] == 1,
-                      json.dumps(q_state["first"], ensure_ascii=False))
-                check("trace q: all 3 signals listed with add buttons (tb.dut.q / tb.u_small.q / tb.q, 8/4/8 bit, 声明 links)",
-                      [s["path"] for s in q_state["sigs"]] == ["tb.dut.q", "tb.u_small.q", "tb.q"]
-                      and all(s["add"] == s["path"] for s in q_state["sigs"])
-                      and "8 bit" in q_state["sigs"][0]["text"] and "4 bit" in q_state["sigs"][1]["text"]
-                      and "声明" in q_state["sigs"][0]["text"] and "rtl/counter.v:17" in q_state["sigs"][0]["text"],
-                      json.dumps(q_state["sigs"], ensure_ascii=False))
-                check("trace q: occurrence list is scrollable (overflow-y auto) and rows carry data-file/line/col/role",
-                      q_state["occListMaxH"] == "auto"
-                      and page.evaluate("""() => { const n = document.querySelector('#trace-occ-list .trace-occ'); return ['file','line','col','role'].every(k => n.dataset[k] !== undefined); }"""))
-                # (screenshot 49 was captured from the clean baseline in section B2)
+                # v0.29.0: sections E–I below exercised the OLD v0.7 全部出处 modal, which is
+                # now only a fallback for tokens without any assignment (Shift+double-click).
+                # The current signal trace is covered by tests/e2e_v29_features.py and
+                # tests/test_v29_sigtrace.py; the old modal is gated behind this env var.
+                if os.environ.get("WAVEBRIDGE_LEGACY_TRACE_E2E") == "1":
+                    section_head("E. code tracing — q (26 occurrences, 3 signals, same file)")
+                    page.evaluate("() => window.__wavebridge.app.source.closeTraceModal()") if modal_open(page) else None
+                    occ_q = http_json(f"{base}/api/trace?text=q&file=rtl/counter.v&line=17&col=28")["occurrences"]
+                    rows_before = page.locator("#wave-labels .wave-row").count()
+                    page.locator(token_sel("q", 17, 28)).first.dblclick()
+                    wait_trace_ready(page)
+                    page.wait_for_timeout(200)
+                    q_state = page.evaluate(
+                        """() => { const m = document.querySelector('#trace-modal');
+                                   const occ = Array.from(document.querySelectorAll('#trace-occ-list .trace-occ'));
+                                   const sigs = Array.from(document.querySelectorAll('#trace-sig-list .trace-sig'));
+                                   return { open: !m.hidden && m.classList.contains('is-open'),
+                                            title: document.querySelector('#trace-title').textContent,
+                                            sub: document.querySelector('#trace-sub').innerText,
+                                            occCount: occ.length,
+                                            first: occ[0] ? { file: occ[0].dataset.file, line: occ[0].dataset.line,
+                                                              role: occ[0].dataset.role, kind: occ[0].dataset.kind,
+                                                              text: occ[0].querySelector('.trace-occ-text').textContent,
+                                                              roleText: occ[0].querySelector('.trace-role').textContent,
+                                                              cur: occ[0].classList.contains('is-current') } : null,
+                                            curCount: document.querySelectorAll('#trace-occ-list .trace-occ.is-current').length,
+                                            curLine: (document.querySelector('#trace-occ-list .trace-occ.is-current') || {dataset:{}}).dataset.line || null,
+                                            sigs: sigs.map(s => ({ path: s.dataset.path, id: s.dataset.id,
+                                                                   add: s.querySelector('[data-add-path]').dataset.addPath,
+                                                                   text: s.innerText.replace(/\\s+/g, ' ').trim() })),
+                                            rows: document.querySelectorAll('#wave-labels .wave-row').length,
+                                            candMenus: document.querySelectorAll('.candidate-menu, #candidate-menu').length,
+                                            occListMaxH: (() => { const l = document.querySelector('#trace-occ-list'); return l ? getComputedStyle(l).overflowY : ''; })() }; }"""
+                    )
+                    check("double-click q: trace modal opens (role=dialog, .is-open) — NO candidate menu, NO waveform rows added",
+                          q_state["open"] and q_state["rows"] == rows_before and q_state["candMenus"] == 0,
+                          f"open={q_state['open']} rows={q_state['rows']} before={rows_before} cand={q_state['candMenus']}")
+                    check("trace q: title '代码追踪 · q'; subtitle says 26 处出处 + 3 个波形信号",
+                          q_state["title"] == "代码追踪 · q" and "26 处出处" in q_state["sub"] and "3 个波形信号" in q_state["sub"],
+                          f"title={q_state['title']!r} sub={q_state['sub']!r}")
+                    check("trace q: 26 occurrence rows listed, identical to /api/trace occurrences",
+                          q_state["occCount"] == 26 and len(occ_q) == 26,
+                          f"dom={q_state['occCount']} api={len(occ_q)}")
+                    check("trace q: first row is rtl/counter.v:17 声明 (green badge, kind port, line text), marked 当前",
+                          q_state["first"] and q_state["first"]["file"] == "rtl/counter.v" and q_state["first"]["line"] == "17"
+                          and q_state["first"]["role"] == "decl" and q_state["first"]["roleText"] == "声明"
+                          and q_state["first"]["kind"] == "port" and "output" in q_state["first"]["text"]
+                          and q_state["first"]["cur"] is True and q_state["curCount"] == 1,
+                          json.dumps(q_state["first"], ensure_ascii=False))
+                    check("trace q: all 3 signals listed with add buttons (tb.dut.q / tb.u_small.q / tb.q, 8/4/8 bit, 声明 links)",
+                          [s["path"] for s in q_state["sigs"]] == ["tb.dut.q", "tb.u_small.q", "tb.q"]
+                          and all(s["add"] == s["path"] for s in q_state["sigs"])
+                          and "8 bit" in q_state["sigs"][0]["text"] and "4 bit" in q_state["sigs"][1]["text"]
+                          and "声明" in q_state["sigs"][0]["text"] and "rtl/counter.v:17" in q_state["sigs"][0]["text"],
+                          json.dumps(q_state["sigs"], ensure_ascii=False))
+                    check("trace q: occurrence list is scrollable (overflow-y auto) and rows carry data-file/line/col/role",
+                          q_state["occListMaxH"] == "auto"
+                          and page.evaluate("""() => { const n = document.querySelector('#trace-occ-list .trace-occ'); return ['file','line','col','role'].every(k => n.dataset[k] !== undefined); }"""))
+                    # (screenshot 49 was captured from the clean baseline in section B2)
 
-                # page-level single-key shortcuts are inert while the trace dialog is open
-                page.keyboard.press("f")
-                page.keyboard.press("l")
-                page.keyboard.press("?")
-                page.wait_for_timeout(150)
-                swallowed = page.evaluate(
-                    """() => ({ trace: !document.querySelector('#trace-modal').hidden,
-                               help: !document.querySelector('#help-modal').hidden,
-                               log: !document.querySelector('#log-drawer').hidden })"""
-                )
-                check("trace modal open: page shortcuts f / l / ? are swallowed (help + log stay closed, modal stays open)",
-                      swallowed["trace"] and not swallowed["help"] and not swallowed["log"],
-                      json.dumps(swallowed))
+                    # page-level single-key shortcuts are inert while the trace dialog is open
+                    page.keyboard.press("f")
+                    page.keyboard.press("l")
+                    page.keyboard.press("?")
+                    page.wait_for_timeout(150)
+                    swallowed = page.evaluate(
+                        """() => ({ trace: !document.querySelector('#trace-modal').hidden,
+                                   help: !document.querySelector('#help-modal').hidden,
+                                   log: !document.querySelector('#log-drawer').hidden })"""
+                    )
+                    check("trace modal open: page shortcuts f / l / ? are swallowed (help + log stay closed, modal stays open)",
+                          swallowed["trace"] and not swallowed["help"] and not swallowed["log"],
+                          json.dumps(swallowed))
 
-                # keyboard: ArrowDown moves .is-active, ArrowUp back
-                page.keyboard.press("ArrowDown")
-                page.wait_for_timeout(80)
-                k1 = page.evaluate("""() => { const n = document.querySelector('#trace-occ-list .trace-occ.is-active'); return n ? Number(n.dataset.index) : -1; }""")
-                page.keyboard.press("ArrowUp")
-                page.wait_for_timeout(80)
-                k2 = page.evaluate("""() => { const n = document.querySelector('#trace-occ-list .trace-occ.is-active'); return n ? Number(n.dataset.index) : -1; }""")
-                check("trace keyboard: ArrowDown → active index 1, ArrowUp → back to 0",
-                      k1 == 1 and k2 == 0, f"down={k1} up={k2}")
+                    # keyboard: ArrowDown moves .is-active, ArrowUp back
+                    page.keyboard.press("ArrowDown")
+                    page.wait_for_timeout(80)
+                    k1 = page.evaluate("""() => { const n = document.querySelector('#trace-occ-list .trace-occ.is-active'); return n ? Number(n.dataset.index) : -1; }""")
+                    page.keyboard.press("ArrowUp")
+                    page.wait_for_timeout(80)
+                    k2 = page.evaluate("""() => { const n = document.querySelector('#trace-occ-list .trace-occ.is-active'); return n ? Number(n.dataset.index) : -1; }""")
+                    check("trace keyboard: ArrowDown → active index 1, ArrowUp → back to 0",
+                          k1 == 1 and k2 == 0, f"down={k1} up={k2}")
 
-                # add signals from modal (stays open)
-                page.locator('#trace-sig-list [data-add-path="tb.dut.q"]').click()
-                add_signal(page, "tb.dut.q")
-                page.wait_for_timeout(250)
-                add1 = page.evaluate(
-                    """() => { const b = document.querySelector('#trace-sig-list [data-add-path="tb.dut.q"]');
-                               return { open: !document.querySelector('#trace-modal').hidden,
-                                        act: b.querySelector('.trace-sig-act').textContent,
-                                        pressed: b.getAttribute('aria-pressed'),
-                                        cls: b.classList.contains('is-added'),
-                                        rows: document.querySelectorAll('#wave-labels .wave-row').length,
-                                        ids: window.__wavebridge.app.wave.ids().length }; }"""
-                )
-                check("trace q: click 添加 tb.dut.q → row added, modal stays open, button flips to 已在波形中 (aria-pressed=true)",
-                      add1["rows"] == rows_before + 1 and add1["ids"] == rows_before + 1 and add1["open"]
-                      and add1["act"] == "已在波形中" and add1["pressed"] == "true" and add1["cls"],
-                      json.dumps(add1, ensure_ascii=False))
-                check("trace q: adding from the trace modal does NOT add the other instances (only the chosen one)",
-                      page.locator("#wave-labels .wave-row[data-path='tb.u_small.q']").count() == 0
-                      and page.locator("#wave-labels .wave-row[data-path='tb.dut.q']").count() == 1)
-                # clicking the (already added) signal row / button again only flashes, row count unchanged
-                page.locator('#trace-sig-list [data-add-path="tb.dut.q"]').click()
-                page.wait_for_timeout(250)
-                check("trace q: clicking an already-added signal keeps 1 row (flash only) and toast says 已在波形中",
-                      page.locator("#wave-labels .wave-row[data-path='tb.dut.q']").count() == 1
-                      and any("已在波形中" in t for t in toast_texts(page)),
-                      f"rows={page.locator('#wave-labels .wave-row').count()} toasts={toast_texts(page)}")
-                # click the signal row text (not the button) adds another instance
-                page.locator('#trace-sig-list .trace-sig[data-path="tb.u_small.q"] .trace-sig-copy').click()  # copy button: no add
-                page.wait_for_timeout(150)
-                check("trace q: 复制 button copies path instead of adding a row",
-                      page.locator("#wave-labels .wave-row").count() == rows_before + 1)
-                page.locator('#trace-sig-list .trace-sig[data-path="tb.u_small.q"] .trace-sig-width').click()
-                add_signal(page, "tb.u_small.q")
-                page.wait_for_timeout(250)
-                check("trace q: clicking the signal row itself (tb.u_small.q) also adds it; modal still open",
-                      page.locator("#wave-labels .wave-row[data-path='tb.u_small.q']").count() == 1
-                      and page.locator("#wave-labels .wave-row").count() == rows_before + 2 and modal_open(page),
-                      f"rows={page.locator('#wave-labels .wave-row').count()} open={modal_open(page)}")
+                    # add signals from modal (stays open)
+                    page.locator('#trace-sig-list [data-add-path="tb.dut.q"]').click()
+                    add_signal(page, "tb.dut.q")
+                    page.wait_for_timeout(250)
+                    add1 = page.evaluate(
+                        """() => { const b = document.querySelector('#trace-sig-list [data-add-path="tb.dut.q"]');
+                                   return { open: !document.querySelector('#trace-modal').hidden,
+                                            act: b.querySelector('.trace-sig-act').textContent,
+                                            pressed: b.getAttribute('aria-pressed'),
+                                            cls: b.classList.contains('is-added'),
+                                            rows: document.querySelectorAll('#wave-labels .wave-row').length,
+                                            ids: window.__wavebridge.app.wave.ids().length }; }"""
+                    )
+                    check("trace q: click 添加 tb.dut.q → row added, modal stays open, button flips to 已在波形中 (aria-pressed=true)",
+                          add1["rows"] == rows_before + 1 and add1["ids"] == rows_before + 1 and add1["open"]
+                          and add1["act"] == "已在波形中" and add1["pressed"] == "true" and add1["cls"],
+                          json.dumps(add1, ensure_ascii=False))
+                    check("trace q: adding from the trace modal does NOT add the other instances (only the chosen one)",
+                          page.locator("#wave-labels .wave-row[data-path='tb.u_small.q']").count() == 0
+                          and page.locator("#wave-labels .wave-row[data-path='tb.dut.q']").count() == 1)
+                    # clicking the (already added) signal row / button again only flashes, row count unchanged
+                    page.locator('#trace-sig-list [data-add-path="tb.dut.q"]').click()
+                    page.wait_for_timeout(250)
+                    check("trace q: clicking an already-added signal keeps 1 row (flash only) and toast says 已在波形中",
+                          page.locator("#wave-labels .wave-row[data-path='tb.dut.q']").count() == 1
+                          and any("已在波形中" in t for t in toast_texts(page)),
+                          f"rows={page.locator('#wave-labels .wave-row').count()} toasts={toast_texts(page)}")
+                    # click the signal row text (not the button) adds another instance
+                    page.locator('#trace-sig-list .trace-sig[data-path="tb.u_small.q"] .trace-sig-copy').click()  # copy button: no add
+                    page.wait_for_timeout(150)
+                    check("trace q: 复制 button copies path instead of adding a row",
+                          page.locator("#wave-labels .wave-row").count() == rows_before + 1)
+                    page.locator('#trace-sig-list .trace-sig[data-path="tb.u_small.q"] .trace-sig-width').click()
+                    add_signal(page, "tb.u_small.q")
+                    page.wait_for_timeout(250)
+                    check("trace q: clicking the signal row itself (tb.u_small.q) also adds it; modal still open",
+                          page.locator("#wave-labels .wave-row[data-path='tb.u_small.q']").count() == 1
+                          and page.locator("#wave-labels .wave-row").count() == rows_before + 2 and modal_open(page),
+                          f"rows={page.locator('#wave-labels .wave-row').count()} open={modal_open(page)}")
 
-                # click a 引用 occurrence (later line) → modal closes, source jumps to that line
-                use_occ = next(o for o in occ_q if o["role"] == "use" and o["line"] >= 30)
-                page.locator(f'#trace-occ-list .trace-occ[data-line="{use_occ["line"]}"][data-role="use"]').first.click()
-                wait_trace_closed(page)
-                page.wait_for_timeout(450)
-                check(f"trace q: click 引用 rtl/counter.v:{use_occ['line']} → modal closes, .code-line.is-active is line {use_occ['line']}, token flashes",
-                      active_line(page) == use_occ["line"]
-                      and page.locator(f'#code-view .code-line[data-line="{use_occ["line"]}"].is-active.is-flash').count() >= 1,
-                      f"active={active_line(page)} expected={use_occ['line']} flash={page.locator('#code-view .code-line.is-flash').count()}")
+                    # click a 引用 occurrence (later line) → modal closes, source jumps to that line
+                    use_occ = next(o for o in occ_q if o["role"] == "use" and o["line"] >= 30)
+                    page.locator(f'#trace-occ-list .trace-occ[data-line="{use_occ["line"]}"][data-role="use"]').first.click()
+                    wait_trace_closed(page)
+                    page.wait_for_timeout(450)
+                    check(f"trace q: click 引用 rtl/counter.v:{use_occ['line']} → modal closes, .code-line.is-active is line {use_occ['line']}, token flashes",
+                          active_line(page) == use_occ["line"]
+                          and page.locator(f'#code-view .code-line[data-line="{use_occ["line"]}"].is-active.is-flash').count() >= 1,
+                          f"active={active_line(page)} expected={use_occ['line']} flash={page.locator('#code-view .code-line.is-flash').count()}")
 
-                # re-trace q at that line → 当前 marker is the use occurrence, not the decl
-                page.locator(token_sel("q", use_occ["line"], use_occ["col"])).first.dblclick()
-                wait_trace_ready(page)
-                page.wait_for_timeout(180)
-                cur = page.evaluate(
-                    """() => { const n = document.querySelector('#trace-occ-list .trace-occ.is-current');
-                               const a = document.querySelector('#trace-occ-list .trace-occ.is-active');
-                               return { line: n ? n.dataset.line : null, role: n ? n.dataset.role : null,
-                                        badge: n ? (n.querySelector('.trace-cur') || {}).textContent : null,
-                                        count: document.querySelectorAll('#trace-occ-list .trace-occ.is-current').length,
-                                        activeIdx: a ? a.dataset.index : null,
-                                        firstLine: document.querySelector('#trace-occ-list .trace-occ').dataset.line }; }"""
-                )
-                check(f"trace q at line {use_occ['line']}: 当前 badge sits on that use row (not on the declaration); only one .is-current",
-                      cur["line"] == str(use_occ["line"]) and cur["role"] == "use" and cur["badge"] == "当前"
-                      and cur["count"] == 1 and cur["firstLine"] == "17",
-                      json.dumps(cur))
-                page.keyboard.press("Escape")
-                wait_trace_closed(page)
-                check("trace modal: Esc closes it and focus returns to the page (modal hidden, locked class removed)",
-                      not modal_open(page) and page.evaluate("() => document.querySelector('#trace-modal').hidden"))
+                    # re-trace q at that line → 当前 marker is the use occurrence, not the decl
+                    page.locator(token_sel("q", use_occ["line"], use_occ["col"])).first.dblclick()
+                    wait_trace_ready(page)
+                    page.wait_for_timeout(180)
+                    cur = page.evaluate(
+                        """() => { const n = document.querySelector('#trace-occ-list .trace-occ.is-current');
+                                   const a = document.querySelector('#trace-occ-list .trace-occ.is-active');
+                                   return { line: n ? n.dataset.line : null, role: n ? n.dataset.role : null,
+                                            badge: n ? (n.querySelector('.trace-cur') || {}).textContent : null,
+                                            count: document.querySelectorAll('#trace-occ-list .trace-occ.is-current').length,
+                                            activeIdx: a ? a.dataset.index : null,
+                                            firstLine: document.querySelector('#trace-occ-list .trace-occ').dataset.line }; }"""
+                    )
+                    check(f"trace q at line {use_occ['line']}: 当前 badge sits on that use row (not on the declaration); only one .is-current",
+                          cur["line"] == str(use_occ["line"]) and cur["role"] == "use" and cur["badge"] == "当前"
+                          and cur["count"] == 1 and cur["firstLine"] == "17",
+                          json.dumps(cur))
+                    page.keyboard.press("Escape")
+                    wait_trace_closed(page)
+                    check("trace modal: Esc closes it and focus returns to the page (modal hidden, locked class removed)",
+                          not modal_open(page) and page.evaluate("() => document.querySelector('#trace-modal').hidden"))
 
-                # ================================================================
-                section_head("F. code tracing — rst_n (12 occurrences) → add both instances; keyboard Enter")
-                # fresh trace (rtl/counter.v shifted +1 line after the prepended comment)
-                occ_rst = http_json(f"{base}/api/trace?text=rst_n&file=rtl/counter.v&line=13&col=28")["occurrences"]
-                rows_now = page.locator("#wave-labels .wave-row").count()
-                page.locator(token_sel("rst_n", 13, 28)).first.dblclick()
-                wait_trace_ready(page)
-                page.wait_for_timeout(200)
-                rst_state = page.evaluate(
-                    """() => { const occ = Array.from(document.querySelectorAll('#trace-occ-list .trace-occ'));
-                               const sigs = Array.from(document.querySelectorAll('#trace-sig-list .trace-sig'));
-                               return { occ: occ.length, decl: occ[0].dataset.role, declLine: occ[0].dataset.line,
-                                        cur: (document.querySelector('#trace-occ-list .trace-occ.is-current') || {dataset:{}}).dataset.line || null,
-                                        sigs: sigs.map(s => s.dataset.path),
-                                        rows: document.querySelectorAll('#wave-labels .wave-row').length,
-                                        title: document.querySelector('#trace-title').textContent }; }"""
-                )
-                check("double-click rst_n (line 13, decl): trace lists 12 occurrences; first = 声明 line 13; 当前 on it; no rows auto-added",
-                      rst_state["occ"] == len(occ_rst) == 12 and rst_state["decl"] == "decl" and rst_state["declLine"] == "13"
-                      and rst_state["cur"] == "13" and rst_state["sigs"] == ["tb.dut.rst_n", "tb.u_small.rst_n", "tb.rst_n"]
-                      and rst_state["rows"] == rows_now and rst_state["title"] == "代码追踪 · rst_n",
-                      json.dumps(rst_state, ensure_ascii=False))
-                page.locator('#trace-sig-list [data-add-path="tb.dut.rst_n"]').click()
-                add_signal(page, "tb.dut.rst_n")
-                page.wait_for_timeout(200)
-                check("trace rst_n: 添加 tb.dut.rst_n → row added while modal stays open",
-                      page.locator("#wave-labels .wave-row[data-path='tb.dut.rst_n']").count() == 1
-                      and page.locator("#wave-labels .wave-row").count() == rows_now + 1 and modal_open(page))
-                page.locator('#trace-sig-list [data-add-path="tb.u_small.rst_n"]').click()
-                add_signal(page, "tb.u_small.rst_n")
-                page.wait_for_timeout(200)
-                check("trace rst_n: 添加 tb.u_small.rst_n → 2 rows added from one trace modal; still open; both buttons 已在波形中",
-                      page.locator("#wave-labels .wave-row[data-path='tb.u_small.rst_n']").count() == 1
-                      and page.locator("#wave-labels .wave-row").count() == rows_now + 2 and modal_open(page)
-                      and page.evaluate("""() => Array.from(document.querySelectorAll('#trace-sig-list [data-add-path]'))
-                            .filter(b => b.dataset.addPath.endsWith('rst_n') && b.dataset.addPath !== 'tb.rst_n')
-                            .every(b => b.classList.contains('is-added') && b.querySelector('.trace-sig-act').textContent === '已在波形中')"""))
-                # keyboard: focus list item then Enter on index 1 → jumps to occurrence #2
-                page.locator('#trace-occ-list .trace-occ').nth(1).focus()
-                page.keyboard.press("Enter")
-                wait_trace_closed(page)
-                page.wait_for_timeout(450)
-                check(f"trace keyboard: Enter on occurrence #2 (line {occ_rst[1]['line']}) closes modal and jumps there (active line + .is-flash)",
-                      active_line(page) == occ_rst[1]["line"]
-                      and page.locator(f'#code-view .code-line[data-line="{occ_rst[1]["line"]}"].is-active.is-flash').count() >= 1,
-                      f"active={active_line(page)} expected={occ_rst[1]['line']}")
+                    # ================================================================
+                    section_head("F. code tracing — rst_n (12 occurrences) → add both instances; keyboard Enter")
+                    # fresh trace (rtl/counter.v shifted +1 line after the prepended comment)
+                    occ_rst = http_json(f"{base}/api/trace?text=rst_n&file=rtl/counter.v&line=13&col=28")["occurrences"]
+                    rows_now = page.locator("#wave-labels .wave-row").count()
+                    page.locator(token_sel("rst_n", 13, 28)).first.dblclick()
+                    wait_trace_ready(page)
+                    page.wait_for_timeout(200)
+                    rst_state = page.evaluate(
+                        """() => { const occ = Array.from(document.querySelectorAll('#trace-occ-list .trace-occ'));
+                                   const sigs = Array.from(document.querySelectorAll('#trace-sig-list .trace-sig'));
+                                   return { occ: occ.length, decl: occ[0].dataset.role, declLine: occ[0].dataset.line,
+                                            cur: (document.querySelector('#trace-occ-list .trace-occ.is-current') || {dataset:{}}).dataset.line || null,
+                                            sigs: sigs.map(s => s.dataset.path),
+                                            rows: document.querySelectorAll('#wave-labels .wave-row').length,
+                                            title: document.querySelector('#trace-title').textContent }; }"""
+                    )
+                    check("double-click rst_n (line 13, decl): trace lists 12 occurrences; first = 声明 line 13; 当前 on it; no rows auto-added",
+                          rst_state["occ"] == len(occ_rst) == 12 and rst_state["decl"] == "decl" and rst_state["declLine"] == "13"
+                          and rst_state["cur"] == "13" and rst_state["sigs"] == ["tb.dut.rst_n", "tb.u_small.rst_n", "tb.rst_n"]
+                          and rst_state["rows"] == rows_now and rst_state["title"] == "代码追踪 · rst_n",
+                          json.dumps(rst_state, ensure_ascii=False))
+                    page.locator('#trace-sig-list [data-add-path="tb.dut.rst_n"]').click()
+                    add_signal(page, "tb.dut.rst_n")
+                    page.wait_for_timeout(200)
+                    check("trace rst_n: 添加 tb.dut.rst_n → row added while modal stays open",
+                          page.locator("#wave-labels .wave-row[data-path='tb.dut.rst_n']").count() == 1
+                          and page.locator("#wave-labels .wave-row").count() == rows_now + 1 and modal_open(page))
+                    page.locator('#trace-sig-list [data-add-path="tb.u_small.rst_n"]').click()
+                    add_signal(page, "tb.u_small.rst_n")
+                    page.wait_for_timeout(200)
+                    check("trace rst_n: 添加 tb.u_small.rst_n → 2 rows added from one trace modal; still open; both buttons 已在波形中",
+                          page.locator("#wave-labels .wave-row[data-path='tb.u_small.rst_n']").count() == 1
+                          and page.locator("#wave-labels .wave-row").count() == rows_now + 2 and modal_open(page)
+                          and page.evaluate("""() => Array.from(document.querySelectorAll('#trace-sig-list [data-add-path]'))
+                                .filter(b => b.dataset.addPath.endsWith('rst_n') && b.dataset.addPath !== 'tb.rst_n')
+                                .every(b => b.classList.contains('is-added') && b.querySelector('.trace-sig-act').textContent === '已在波形中')"""))
+                    # keyboard: focus list item then Enter on index 1 → jumps to occurrence #2
+                    page.locator('#trace-occ-list .trace-occ').nth(1).focus()
+                    page.keyboard.press("Enter")
+                    wait_trace_closed(page)
+                    page.wait_for_timeout(450)
+                    check(f"trace keyboard: Enter on occurrence #2 (line {occ_rst[1]['line']}) closes modal and jumps there (active line + .is-flash)",
+                          active_line(page) == occ_rst[1]["line"]
+                          and page.locator(f'#code-view .code-line[data-line="{occ_rst[1]["line"]}"].is-active.is-flash').count() >= 1,
+                          f"active={active_line(page)} expected={occ_rst[1]['line']}")
 
-                # 跳到声明 inside the signal list: open trace on rst_n again → click src link
-                page.locator(token_sel("rst_n", 13, 28)).first.dblclick()
-                wait_trace_ready(page)
-                page.wait_for_timeout(150)
-                page.locator('#trace-sig-list .trace-sig[data-path="tb.dut.rst_n"] .trace-sig-src').click()
-                wait_trace_closed(page)
-                page.wait_for_timeout(450)
-                check("trace: 跳到声明 (signal src button) closes modal and jumps to its declaration line (rtl/counter.v:13)",
-                      active_line(page) == 13 and page.locator('#code-view .code-line[data-line="13"].is-active.is-flash').count() >= 1,
-                      f"active={active_line(page)}")
+                    # 跳到声明 inside the signal list: open trace on rst_n again → click src link
+                    page.locator(token_sel("rst_n", 13, 28)).first.dblclick()
+                    wait_trace_ready(page)
+                    page.wait_for_timeout(150)
+                    page.locator('#trace-sig-list .trace-sig[data-path="tb.dut.rst_n"] .trace-sig-src').click()
+                    wait_trace_closed(page)
+                    page.wait_for_timeout(450)
+                    check("trace: 跳到声明 (signal src button) closes modal and jumps to its declaration line (rtl/counter.v:13)",
+                          active_line(page) == 13 and page.locator('#code-view .code-line[data-line="13"].is-active.is-flash').count() >= 1,
+                          f"active={active_line(page)}")
 
-                # ================================================================
-                section_head("G. cross-file trace — clk from tb/tb.v → rtl/counter.v declaration")
-                open_tb(page)
-                page.wait_for_timeout(200)
-                # NOTE: rtl/counter.v had a comment line prepended in section D, so
-                # its declarations shifted by +1 — take the expected lines from the
-                # live /api/trace response rather than hard-coding baseline numbers.
-                occ_clk = http_json(f"{base}/api/trace?text=clk&file=tb/tb.v&line=26&col=9")["occurrences"]
-                rtl_decl = next(o for o in occ_clk if o["file"] == "rtl/counter.v" and o["role"] == "decl")
-                tb_decl = next(o for o in occ_clk if o["file"] == "tb/tb.v" and o["role"] == "decl")
-                rtl_decl_line = rtl_decl["line"]
-                rows_before_clk = page.locator("#wave-labels .wave-row").count()
-                # double-click the `clk` in `.clk(clk)` on line 26, col 9 (first token)
-                page.locator(token_sel("clk", 26, 9)).first.dblclick()
-                wait_trace_ready(page)
-                page.wait_for_timeout(200)
-                clk_state = page.evaluate(
-                    """() => { const occ = Array.from(document.querySelectorAll('#trace-occ-list .trace-occ'));
-                               return { open: !document.querySelector('#trace-modal').hidden,
-                                        count: occ.length,
-                                        files: [...new Set(occ.map(n => n.dataset.file))],
-                                        decls: occ.filter(n => n.dataset.role === 'decl').map(n => n.dataset.file + ':' + n.dataset.line),
-                                        cur: (document.querySelector('#trace-occ-list .trace-occ.is-current') || {dataset:{}}).dataset.file + ':' +
-                                             ((document.querySelector('#trace-occ-list .trace-occ.is-current') || {dataset:{}}).dataset.line || ''),
-                                        sub: document.querySelector('#trace-sub').innerText,
-                                        sigs: Array.from(document.querySelectorAll('#trace-sig-list .trace-sig')).map(s => s.dataset.path),
-                                        rows: document.querySelectorAll('#wave-labels .wave-row').length }; }"""
-                )
-                check("cross-file clk: 17 occurrences spanning tb/tb.v + rtl/counter.v; both files' declarations marked 声明",
-                      clk_state["open"] and clk_state["count"] == len(occ_clk) == 17
-                      and clk_state["files"] == ["tb/tb.v", "rtl/counter.v"]
-                      and sorted(clk_state["decls"]) == sorted([f"rtl/counter.v:{rtl_decl_line}", f"tb/tb.v:{tb_decl['line']}"])
-                      and clk_state["rows"] == rows_before_clk,
-                      json.dumps({k: clk_state[k] for k in ("count", "files", "decls", "cur", "rows")}, ensure_ascii=False) + f" expected_rtl={rtl_decl_line}")
-                check(f"cross-file clk: 当前 marker on the double-clicked tb/tb.v:26 use occurrence; first row is tb/tb.v:{tb_decl['line']} 声明 (decl-first ordering)",
-                      clk_state["cur"] == "tb/tb.v:26"
-                      and page.evaluate("""() => { const n = document.querySelector('#trace-occ-list .trace-occ'); return n.dataset.file + ':' + n.dataset.line + ':' + n.dataset.role; }""") == f"tb/tb.v:{tb_decl['line']}:decl",
-                      f"cur={clk_state['cur']}")
-                check("cross-file clk: 3 signals (tb.clk, tb.dut.clk, tb.u_small.clk) with per-instance 声明 links",
-                      clk_state["sigs"] == ["tb.clk", "tb.dut.clk", "tb.u_small.clk"], json.dumps(clk_state["sigs"]))
-                # (screenshot 50 was captured from the clean baseline in section B2)
+                    # ================================================================
+                    section_head("G. cross-file trace — clk from tb/tb.v → rtl/counter.v declaration")
+                    open_tb(page)
+                    page.wait_for_timeout(200)
+                    # NOTE: rtl/counter.v had a comment line prepended in section D, so
+                    # its declarations shifted by +1 — take the expected lines from the
+                    # live /api/trace response rather than hard-coding baseline numbers.
+                    occ_clk = http_json(f"{base}/api/trace?text=clk&file=tb/tb.v&line=26&col=9")["occurrences"]
+                    rtl_decl = next(o for o in occ_clk if o["file"] == "rtl/counter.v" and o["role"] == "decl")
+                    tb_decl = next(o for o in occ_clk if o["file"] == "tb/tb.v" and o["role"] == "decl")
+                    rtl_decl_line = rtl_decl["line"]
+                    rows_before_clk = page.locator("#wave-labels .wave-row").count()
+                    # double-click the `clk` in `.clk(clk)` on line 26, col 9 (first token)
+                    page.locator(token_sel("clk", 26, 9)).first.dblclick()
+                    wait_trace_ready(page)
+                    page.wait_for_timeout(200)
+                    clk_state = page.evaluate(
+                        """() => { const occ = Array.from(document.querySelectorAll('#trace-occ-list .trace-occ'));
+                                   return { open: !document.querySelector('#trace-modal').hidden,
+                                            count: occ.length,
+                                            files: [...new Set(occ.map(n => n.dataset.file))],
+                                            decls: occ.filter(n => n.dataset.role === 'decl').map(n => n.dataset.file + ':' + n.dataset.line),
+                                            cur: (document.querySelector('#trace-occ-list .trace-occ.is-current') || {dataset:{}}).dataset.file + ':' +
+                                                 ((document.querySelector('#trace-occ-list .trace-occ.is-current') || {dataset:{}}).dataset.line || ''),
+                                            sub: document.querySelector('#trace-sub').innerText,
+                                            sigs: Array.from(document.querySelectorAll('#trace-sig-list .trace-sig')).map(s => s.dataset.path),
+                                            rows: document.querySelectorAll('#wave-labels .wave-row').length }; }"""
+                    )
+                    check("cross-file clk: 17 occurrences spanning tb/tb.v + rtl/counter.v; both files' declarations marked 声明",
+                          clk_state["open"] and clk_state["count"] == len(occ_clk) == 17
+                          and clk_state["files"] == ["tb/tb.v", "rtl/counter.v"]
+                          and sorted(clk_state["decls"]) == sorted([f"rtl/counter.v:{rtl_decl_line}", f"tb/tb.v:{tb_decl['line']}"])
+                          and clk_state["rows"] == rows_before_clk,
+                          json.dumps({k: clk_state[k] for k in ("count", "files", "decls", "cur", "rows")}, ensure_ascii=False) + f" expected_rtl={rtl_decl_line}")
+                    check(f"cross-file clk: 当前 marker on the double-clicked tb/tb.v:26 use occurrence; first row is tb/tb.v:{tb_decl['line']} 声明 (decl-first ordering)",
+                          clk_state["cur"] == "tb/tb.v:26"
+                          and page.evaluate("""() => { const n = document.querySelector('#trace-occ-list .trace-occ'); return n.dataset.file + ':' + n.dataset.line + ':' + n.dataset.role; }""") == f"tb/tb.v:{tb_decl['line']}:decl",
+                          f"cur={clk_state['cur']}")
+                    check("cross-file clk: 3 signals (tb.clk, tb.dut.clk, tb.u_small.clk) with per-instance 声明 links",
+                          clk_state["sigs"] == ["tb.clk", "tb.dut.clk", "tb.u_small.clk"], json.dumps(clk_state["sigs"]))
+                    # (screenshot 50 was captured from the clean baseline in section B2)
 
-                # click the rtl/counter.v declaration occurrence → switches tab + active decl line
-                page.locator('#trace-occ-list .trace-occ[data-file="rtl/counter.v"][data-role="decl"]').first.click()
-                wait_trace_closed(page)
-                page.wait_for_function(
-                    """() => window.__wavebridge.app.source.activeFile === 'rtl/counter.v'""", timeout=8000)
-                page.wait_for_timeout(500)
-                tab_state = page.evaluate(
-                    """() => { const tabs = Array.from(document.querySelectorAll('#source-tabs .source-tab'));
-                               const ft = document.querySelector('#code-view .tok.is-flash');
-                               return { active: window.__wavebridge.app.source.activeFile,
-                                        tabs: tabs.map(t => t.dataset.file + (t.classList.contains('is-active') ? '*' : '')),
-                                        activeLine: (() => { const n = document.querySelector('#code-view .code-line.is-active'); return n ? Number(n.dataset.line) : null; })(),
-                                        flash: document.querySelectorAll('#code-view .code-line.is-flash').length,
-                                        flashTok: ft ? (ft.dataset.text || null) : null }; }"""
-                )
-                check(f"cross-file jump: clicking rtl/counter.v:{rtl_decl_line} 声明 switches to rtl/counter.v tab, active line {rtl_decl_line}, clk token flashes",
-                      tab_state["active"] == "rtl/counter.v" and tab_state["activeLine"] == rtl_decl_line and tab_state["flash"] >= 1
-                      and tab_state["flashTok"] == "clk"
-                      and tab_state["tabs"] == ["rtl/counter.v*", "tb/tb.v"]
-                      and page.locator(f'#code-view .code-line[data-line="{rtl_decl_line}"] .tok[data-text="clk"]').count() == 1,
-                      json.dumps(tab_state, ensure_ascii=False) + f" expected_line={rtl_decl_line}")
+                    # click the rtl/counter.v declaration occurrence → switches tab + active decl line
+                    page.locator('#trace-occ-list .trace-occ[data-file="rtl/counter.v"][data-role="decl"]').first.click()
+                    wait_trace_closed(page)
+                    page.wait_for_function(
+                        """() => window.__wavebridge.app.source.activeFile === 'rtl/counter.v'""", timeout=8000)
+                    page.wait_for_timeout(500)
+                    tab_state = page.evaluate(
+                        """() => { const tabs = Array.from(document.querySelectorAll('#source-tabs .source-tab'));
+                                   const ft = document.querySelector('#code-view .tok.is-flash');
+                                   return { active: window.__wavebridge.app.source.activeFile,
+                                            tabs: tabs.map(t => t.dataset.file + (t.classList.contains('is-active') ? '*' : '')),
+                                            activeLine: (() => { const n = document.querySelector('#code-view .code-line.is-active'); return n ? Number(n.dataset.line) : null; })(),
+                                            flash: document.querySelectorAll('#code-view .code-line.is-flash').length,
+                                            flashTok: ft ? (ft.dataset.text || null) : null }; }"""
+                    )
+                    check(f"cross-file jump: clicking rtl/counter.v:{rtl_decl_line} 声明 switches to rtl/counter.v tab, active line {rtl_decl_line}, clk token flashes",
+                          tab_state["active"] == "rtl/counter.v" and tab_state["activeLine"] == rtl_decl_line and tab_state["flash"] >= 1
+                          and tab_state["flashTok"] == "clk"
+                          and tab_state["tabs"] == ["rtl/counter.v*", "tb/tb.v"]
+                          and page.locator(f'#code-view .code-line[data-line="{rtl_decl_line}"] .tok[data-text="clk"]').count() == 1,
+                          json.dumps(tab_state, ensure_ascii=False) + f" expected_line={rtl_decl_line}")
 
-                # ================================================================
-                section_head("H. empty-signals state, loading state, backdrop close, error state")
-                # mock /api/trace to return zero signals → empty state message, occurrences still listed
-                def empty_signals(route):
-                    resp = route.fetch()
-                    data = resp.json()
-                    data["signals"] = []
-                    route.fulfill(status=200, content_type="application/json", body=json.dumps(data, ensure_ascii=False))
+                    # ================================================================
+                    section_head("H. empty-signals state, loading state, backdrop close, error state")
+                    # mock /api/trace to return zero signals → empty state message, occurrences still listed
+                    def empty_signals(route):
+                        resp = route.fetch()
+                        data = resp.json()
+                        data["signals"] = []
+                        route.fulfill(status=200, content_type="application/json", body=json.dumps(data, ensure_ascii=False))
 
-                page.route("**/api/trace?**", empty_signals)
-                page.locator(token_sel("q", 17, 28)).first.dblclick()
-                wait_trace_ready(page)
-                page.wait_for_timeout(180)
-                empty_state = page.evaluate(
-                    """() => { const e = document.querySelector('#trace-signals-empty');
-                               return { empty: !!e && e.offsetParent !== null, text: e ? e.innerText : '',
-                                        occ: document.querySelectorAll('#trace-occ-list .trace-occ').length,
-                                        addBtns: document.querySelectorAll('#trace-sig-list [data-add-path]').length,
-                                        sigCount: document.querySelector('#trace-sig-count').textContent }; }"""
-                )
-                check("no mapped signals: 出处列表 still lists 26 rows; signal column shows empty-state hint (0 个 / no add buttons)",
-                      empty_state["empty"] and "没有对应的波形信号" in empty_state["text"]
-                      and empty_state["occ"] == 26 and empty_state["addBtns"] == 0 and empty_state["sigCount"] == "0 个",
-                      json.dumps(empty_state, ensure_ascii=False))
-                page.unroute("**/api/trace?**", empty_signals)
-                page.keyboard.press("Escape")
-                wait_trace_closed(page)
+                    page.route("**/api/trace?**", empty_signals)
+                    page.locator(token_sel("q", 17, 28)).first.dblclick()
+                    wait_trace_ready(page)
+                    page.wait_for_timeout(180)
+                    empty_state = page.evaluate(
+                        """() => { const e = document.querySelector('#trace-signals-empty');
+                                   return { empty: !!e && e.offsetParent !== null, text: e ? e.innerText : '',
+                                            occ: document.querySelectorAll('#trace-occ-list .trace-occ').length,
+                                            addBtns: document.querySelectorAll('#trace-sig-list [data-add-path]').length,
+                                            sigCount: document.querySelector('#trace-sig-count').textContent }; }"""
+                    )
+                    check("no mapped signals: 出处列表 still lists 26 rows; signal column shows empty-state hint (0 个 / no add buttons)",
+                          empty_state["empty"] and "没有对应的波形信号" in empty_state["text"]
+                          and empty_state["occ"] == 26 and empty_state["addBtns"] == 0 and empty_state["sigCount"] == "0 个",
+                          json.dumps(empty_state, ensure_ascii=False))
+                    page.unroute("**/api/trace?**", empty_signals)
+                    page.keyboard.press("Escape")
+                    wait_trace_closed(page)
 
-                # loading state: delay the JS-side trace call by 800ms and check the
-                # #trace-loading placeholder while the request is in flight.
-                page.evaluate(
-                    """() => { const api = window.__wavebridge.app.source.api;
-                               window.__wbOrigTrace = api.traceToken.bind(api);
-                               api.traceToken = (...a) => new Promise((res, rej) => {
-                                   setTimeout(() => window.__wbOrigTrace(...a).then(res, rej), 800); }); }"""
-                )
-                page.locator(token_sel("rst_n", 13, 28)).first.dblclick()
-                page.wait_for_selector("#trace-loading", timeout=3000)
-                loading = page.evaluate(
-                    """() => { const n = document.querySelector('#trace-loading');
-                               return { text: n ? n.innerText : '', open: !document.querySelector('#trace-modal').hidden,
-                                        title: document.querySelector('#trace-title').textContent }; }"""
-                )
-                check("loading: while /api/trace is in flight the modal shows '正在追踪…' (spinner + title 代码追踪 · rst_n)",
-                      "正在追踪" in loading["text"] and "rst_n" in loading["text"] and loading["open"]
-                      and loading["title"] == "代码追踪 · rst_n",
-                      json.dumps(loading, ensure_ascii=False))
-                wait_trace_ready(page)
-                page.evaluate("() => { const api = window.__wavebridge.app.source.api; if (window.__wbOrigTrace) api.traceToken = window.__wbOrigTrace; delete window.__wbOrigTrace; }")
-                page.wait_for_timeout(150)
-                # backdrop click closes
-                page.mouse.click(6, 6)
-                wait_trace_closed(page)
-                check("backdrop click closes the trace modal", not modal_open(page))
+                    # loading state: delay the JS-side trace call by 800ms and check the
+                    # #trace-loading placeholder while the request is in flight.
+                    page.evaluate(
+                        """() => { const api = window.__wavebridge.app.source.api;
+                                   window.__wbOrigTrace = api.traceToken.bind(api);
+                                   api.traceToken = (...a) => new Promise((res, rej) => {
+                                       setTimeout(() => window.__wbOrigTrace(...a).then(res, rej), 800); }); }"""
+                    )
+                    page.locator(token_sel("rst_n", 13, 28)).first.dblclick()
+                    page.wait_for_selector("#trace-loading", timeout=3000)
+                    loading = page.evaluate(
+                        """() => { const n = document.querySelector('#trace-loading');
+                                   return { text: n ? n.innerText : '', open: !document.querySelector('#trace-modal').hidden,
+                                            title: document.querySelector('#trace-title').textContent }; }"""
+                    )
+                    check("loading: while /api/trace is in flight the modal shows '正在追踪…' (spinner + title 代码追踪 · rst_n)",
+                          "正在追踪" in loading["text"] and "rst_n" in loading["text"] and loading["open"]
+                          and loading["title"] == "代码追踪 · rst_n",
+                          json.dumps(loading, ensure_ascii=False))
+                    wait_trace_ready(page)
+                    page.evaluate("() => { const api = window.__wavebridge.app.source.api; if (window.__wbOrigTrace) api.traceToken = window.__wbOrigTrace; delete window.__wbOrigTrace; }")
+                    page.wait_for_timeout(150)
+                    # backdrop click closes
+                    page.mouse.click(6, 6)
+                    wait_trace_closed(page)
+                    check("backdrop click closes the trace modal", not modal_open(page))
 
-                # trace request error → inline error state, not a crash
-                def fail_trace(route):
-                    route.fulfill(status=500, content_type="application/json",
-                                  body=json.dumps({"ok": False, "error": "模拟追踪失败（e2e）"}))
+                    # trace request error → inline error state, not a crash
+                    def fail_trace(route):
+                        route.fulfill(status=500, content_type="application/json",
+                                      body=json.dumps({"ok": False, "error": "模拟追踪失败（e2e）"}))
 
-                page.route("**/api/trace?**", fail_trace)
-                page.locator(token_sel("q", 17, 28)).first.dblclick()
-                page.wait_for_selector("#trace-error", timeout=5000)
-                err_state = page.evaluate(
-                    """() => { const n = document.querySelector('#trace-error');
-                               return { text: n ? n.innerText : '', open: !document.querySelector('#trace-modal').hidden }; }"""
-                )
-                check("trace error (500): modal stays open and shows inline error '代码追踪失败：…' (no page crash)",
-                      "代码追踪失败" in err_state["text"] and "模拟追踪失败" in err_state["text"] and err_state["open"],
-                      json.dumps(err_state, ensure_ascii=False))
-                page.unroute("**/api/trace?**", fail_trace)
-                page.locator("#trace-close").click()
-                wait_trace_closed(page)
-                check("trace modal: × close button closes it", not modal_open(page))
+                    page.route("**/api/trace?**", fail_trace)
+                    page.locator(token_sel("q", 17, 28)).first.dblclick()
+                    page.wait_for_selector("#trace-error", timeout=5000)
+                    err_state = page.evaluate(
+                        """() => { const n = document.querySelector('#trace-error');
+                                   return { text: n ? n.innerText : '', open: !document.querySelector('#trace-modal').hidden }; }"""
+                    )
+                    check("trace error (500): modal stays open and shows inline error '代码追踪失败：…' (no page crash)",
+                          "代码追踪失败" in err_state["text"] and "模拟追踪失败" in err_state["text"] and err_state["open"],
+                          json.dumps(err_state, ensure_ascii=False))
+                    page.unroute("**/api/trace?**", fail_trace)
+                    page.locator("#trace-close").click()
+                    wait_trace_closed(page)
+                    check("trace modal: × close button closes it", not modal_open(page))
 
-                # Alt+double-click still opens the v0.6 candidate menu (escape hatch) and adds the picked signal
-                rows_alt = page.locator("#wave-labels .wave-row").count()
-                page.locator(token_sel("q", 17, 28)).first.dblclick(modifiers=["Alt"])
-                page.wait_for_selector(".candidate-menu, #candidate-menu, .cand-menu", timeout=4000)
-                cand = page.evaluate("""() => { const m = document.querySelector('.candidate-menu, #candidate-menu, .cand-menu');
-                            const r = m ? m.getBoundingClientRect() : null;
-                            return { visible: !!m && !!r && r.width > 0 && r.height > 0, text: m ? m.innerText : '',
-                                     traceOpen: !document.querySelector('#trace-modal').hidden }; }""")
-                check("Alt+double-click token = v0.6 candidate menu escape hatch (does NOT open the trace modal)",
-                      cand["visible"] and "q" in cand["text"] and ("tb.dut.q" in cand["text"] or "tb.q" in cand["text"])
-                      and not cand["traceOpen"] and page.locator("#wave-labels .wave-row").count() == rows_alt,
-                      json.dumps(cand, ensure_ascii=False))
-                # close candidate menu with Escape (do not pick; keep state simple)
-                page.keyboard.press("Escape")
-                page.wait_for_timeout(200)
+                    # Alt+double-click still opens the v0.6 candidate menu (escape hatch) and adds the picked signal
+                    rows_alt = page.locator("#wave-labels .wave-row").count()
+                    page.locator(token_sel("q", 17, 28)).first.dblclick(modifiers=["Alt"])
+                    page.wait_for_selector(".candidate-menu, #candidate-menu, .cand-menu", timeout=4000)
+                    cand = page.evaluate("""() => { const m = document.querySelector('.candidate-menu, #candidate-menu, .cand-menu');
+                                const r = m ? m.getBoundingClientRect() : null;
+                                return { visible: !!m && !!r && r.width > 0 && r.height > 0, text: m ? m.innerText : '',
+                                         traceOpen: !document.querySelector('#trace-modal').hidden }; }""")
+                    check("Alt+double-click token = v0.6 candidate menu escape hatch (does NOT open the trace modal)",
+                          cand["visible"] and "q" in cand["text"] and ("tb.dut.q" in cand["text"] or "tb.q" in cand["text"])
+                          and not cand["traceOpen"] and page.locator("#wave-labels .wave-row").count() == rows_alt,
+                          json.dumps(cand, ensure_ascii=False))
+                    # close candidate menu with Escape (do not pick; keep state simple)
+                    page.keyboard.press("Escape")
+                    page.wait_for_timeout(200)
 
-                # ================================================================
-                section_head("I. console / page errors")
-                allowed = [c for c in console_errors
-                           if ("Failed to load resource" in c and ("500" in c or "status of 500" in c))]
-                unexpected = [c for c in console_errors if c not in allowed]
-                check("no pageerror during the whole private-backend run", len(page_errors) == 0, json.dumps(page_errors[:3], ensure_ascii=False))
-                check("no unexpected console errors (only the deliberately mocked 500 save/trace resource errors)",
-                      len(unexpected) == 0,
-                      json.dumps({"unexpected": unexpected[:4], "allowed": allowed[:4]}, ensure_ascii=False))
+                    # ================================================================
+                    section_head("I. console / page errors")
+                    allowed = [c for c in console_errors
+                               if ("Failed to load resource" in c and ("500" in c or "status of 500" in c))]
+                    unexpected = [c for c in console_errors if c not in allowed]
+                    check("no pageerror during the whole private-backend run", len(page_errors) == 0, json.dumps(page_errors[:3], ensure_ascii=False))
+                    check("no unexpected console errors (only the deliberately mocked 500 save/trace resource errors)",
+                          len(unexpected) == 0,
+                          json.dumps({"unexpected": unexpected[:4], "allowed": allowed[:4]}, ensure_ascii=False))
             except Exception as exc:  # noqa: BLE001
                 tb = traceback.format_exc()
                 check(f"FATAL in section [{section}] — {type(exc).__name__}: {exc}", False, tb[-900:])

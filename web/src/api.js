@@ -90,6 +90,16 @@ export class Api {
     return this._request('/api/session', { signal });
   }
 
+  /** v0.29.0: non-blocking load-progress snapshot for the startup overlay. */
+  getBoot(signal) {
+    return this._request('/api/boot', { signal });
+  }
+
+  /** v0.29.0: every instantiation site of a module (double-click module name). */
+  moduleSites(name, signal) {
+    return this._request('/api/module/sites', { params: { name }, signal });
+  }
+
   getSignals(q, signal) {
     return this._request('/api/signals', { params: q ? { q } : null, signal });
   }
@@ -164,8 +174,10 @@ export class Api {
     return this._request('/api/wave/store', { signal });
   }
 
-  getValues(ids, t, signal) {
-    return this._request('/api/wave/value', { params: { ids: (ids || []).join(','), t }, signal });
+  getValues(ids, t, signal, opts = {}) {
+    const params = { ids: (ids || []).join(','), t };
+    if (opts && opts.cachedOnly) params.cached = 1;
+    return this._request('/api/wave/value', { params, signal });
   }
 
   sample(ids, times, signal) {
@@ -199,10 +211,12 @@ export class Api {
    * v0.9 data-aware code trace: where did the value at `tick` come from?
    * Returns per-signal transition info + ranked assignment origins.
    */
-  traceData(text, file = '', line = 0, col = 0, tick = null, signalPath = '', signal) {
+  traceData(text, file = '', line = 0, col = 0, tick = null, signalPath = '', signal, opts = {}) {
     const params = { text, file: file || null, line: line || 0, col: col || 0 };
     if (tick != null) params.tick = tick;
     if (signalPath) params.signal = signalPath;
+    if (opts && opts.instance) params.instance = opts.instance;
+    if (opts && opts.legacy) params.legacy = 1;
     return this._request('/api/trace-data', { params, signal });
   }
 

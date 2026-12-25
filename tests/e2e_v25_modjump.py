@@ -104,21 +104,36 @@ def main() -> int:
         check("M05 a single click on a .modref is inert: stays in tb/tb.v, adds no waveform row and opens no trace modal",
               after1 == before, (before, after1))
 
-        # double-click → jump to module definition
+        # v0.29.0: double-click a module name → jump to its INSTANTIATION site(s).
+        # counter is instantiated twice (dut, u_small) → a site list opens;
+        # picking `tb.dut` jumps to tb/tb.v:25 col 4..11.
         page.locator('#code-view .modref[data-instance="dut"]').dblclick()
-        page.wait_for_timeout(1100)
+        page.wait_for_selector('.wb-sites-panel', timeout=8000)
+        page.wait_for_timeout(350)
+        sites = page.evaluate("""() => ({ title: (document.querySelector('.wb-sites-title') || {}).textContent || '',
+            rows: Array.from(document.querySelectorAll('.wb-sites-row')).map(n => ({ inst: (n.querySelector('.wb-sites-inst') || {}).textContent || '',
+                loc: (n.querySelector('.wb-sites-loc') || {}).textContent || '' })) })""")
+        check("M06 double-clicking `counter` (instance dut) shows the 2 instantiation sites of module counter (tb.dut @ tb/tb.v:25, tb.u_small @ tb/tb.v:41)",
+              len(sites["rows"]) == 2 and "counter" in sites["title"] and "2 处" in sites["title"]
+              and "tb.dut" in sites["rows"][0]["inst"] and "tb/tb.v:25" in sites["rows"][0]["loc"]
+              and "tb.u_small" in sites["rows"][1]["inst"] and "tb/tb.v:41" in sites["rows"][1]["loc"], sites)
+        page.screenshot(path=os.path.join(args.shots, "141-v25-module-sites-modal.png"))
+        page.locator('.wb-sites-row').nth(0).click()
+        page.wait_for_timeout(1000)
         jump = page.evaluate("""() => { const s = window.__wavebridge.app.source; const a = s.active || {};
             const line = document.querySelector('#code-view .code-line.is-active');
-            const flashes = Array.from(document.querySelectorAll('#code-view .is-flash')).map(n => n.textContent.slice(0, 40));
-            return { file: s.activeFile, active: a, line: line ? line.dataset.line : null,
-                     flashText: flashes.map(t => t.slice(0, 20)), hasTokFlash: !!document.querySelector('#code-view .tok.is-flash'),
-                     tabs: Array.from(document.querySelectorAll('.source-tab')).map(n => n.dataset.file) }; }""")
-        check("M06 double-clicking `counter` (instance dut) jumps to rtl/counter.v line 7, col 7..14 (the module definition), and flashes `counter` on that line",
-              jump["file"] == "rtl/counter.v" and jump["line"] == "7" and jump["active"].get("line") == 7
-              and jump["active"].get("col") == 7 and jump["active"].get("endCol") == 14
-              and any("module counter" in f or f == "counter" for f in jump["flashText"]), jump)
-        check("M07 the tab rtl/counter.v was opened; the target file still has its 39 .tok (nothing about signal tokens changed)",
-              "rtl/counter.v" in jump["tabs"] and page.locator("#code-view .tok").count() == 39, jump["tabs"])
+            const flashes = Array.from(document.querySelectorAll('#code-view .is-flash, .tok-range.is-flash')).map(n => n.textContent.slice(0, 40));
+            return { file: s.activeFile, active: a, line: line ? line.dataset.line : null, modalOpen: !!document.querySelector('.wb-sites-panel'),
+                     flashText: flashes.map(t => t.slice(0, 20)), hasFlash: !!document.querySelector('#code-view .is-flash, #code-view .tok-range.is-flash'),
+                     tabs: Array.from(document.querySelectorAll('.source-tab')).map(n => n.dataset.file),
+                     lineText: line ? (line.querySelector('.lc') || {}).textContent || '' : '' }; }""")
+        check("M07 picking tb.dut jumps to the instantiation site tb/tb.v line 25, col 4..11 (module type name `counter`), closes the list and flashes it",
+              jump["file"] == "tb/tb.v" and jump["line"] == "25" and jump["active"].get("line") == 25
+              and jump["active"].get("col") == 4 and jump["active"].get("endCol") == 11
+              and jump["hasFlash"] is True and jump["modalOpen"] is False and "counter" in jump["lineText"]
+              and not jump["lineText"].strip().startswith("module "), jump)
+        check("M07b only tb/tb.v is open — the source panel now operates on the instantiation file (39 .tok on counter.v untouched)",
+              jump["tabs"] == ["tb/tb.v"], jump["tabs"])
         page.screenshot(path=os.path.join(args.shots, "141-v24-modjump-definition.png"))
 
         # go back, check the entry is cached with moduleRefs, second instance works
@@ -128,12 +143,16 @@ def main() -> int:
         back = page.evaluate("() => ({ file: window.__wavebridge.app.source.activeFile, refs: document.querySelectorAll('#code-view .modref').length })")
         check("M08 switching back to the (cached) tb/tb.v still renders both .modref spans", back["file"] == "tb/tb.v" and back["refs"] == 2, back)
 
-        # keyboard: focus + Enter jumps
+        # keyboard: focus + Enter also opens the instantiation-site list; pick u_small → line 41
         page.locator('#code-view .modref[data-instance="u_small"]').focus()
         page.keyboard.press("Enter")
-        page.wait_for_timeout(1000)
-        kb = page.evaluate("() => ({ file: window.__wavebridge.app.source.activeFile, line: (window.__wavebridge.app.source.active || {}).line })")
-        check("M09 Enter on the focused second .modref (u_small) jumps to rtl/counter.v:7 as well", kb["file"] == "rtl/counter.v" and kb["line"] == 7, kb)
+        page.wait_for_selector('.wb-sites-panel', timeout=8000)
+        page.wait_for_timeout(300)
+        page.locator('.wb-sites-row').nth(1).click()
+        page.wait_for_timeout(900)
+        kb = page.evaluate("() => ({ file: window.__wavebridge.app.source.activeFile, line: (window.__wavebridge.app.source.active || {}).line, col: (window.__wavebridge.app.source.active || {}).col })")
+        check("M09 Enter on the focused second .modref (u_small) opens the site list; picking tb.u_small jumps to tb/tb.v:41 col 4",
+              kb["file"] == "tb/tb.v" and kb["line"] == 41 and kb["col"] == 4, kb)
 
         # right-click context menu
         page.locator('.source-tab[data-file="tb/tb.v"]').click()
@@ -142,8 +161,9 @@ def main() -> int:
         page.wait_for_timeout(450)
         menu = page.evaluate("""() => { const items = Array.from(document.querySelectorAll('.context-menu .ctx-item, .context-menu .ci, .context-menu [role=menuitem]')).map(n => n.textContent.trim()).filter(Boolean);
             const m = document.querySelector('.context-menu'); return { items, open: !!m, text: m ? m.textContent.slice(0, 300) : '' }; }""")
-        check("M10 right-click a .modref opens the module menu with 跳转到模块定义 and 复制模块名 (and names the module/instance)",
-              any("跳转到模块定义" in x for x in menu["items"]) and any("复制模块名" in x for x in menu["items"]) and "counter" in menu["text"], menu)
+        check("M10 right-click a .modref opens the module menu with 跳转到实例化位置… / 跳转到模块定义 / 复制模块名 (and names the module/instance)",
+              any("跳转到实例化位置" in x for x in menu["items"]) and any("跳转到模块定义" in x for x in menu["items"])
+              and any("复制模块名" in x for x in menu["items"]) and "counter" in menu["text"], menu)
         page.screenshot(path=os.path.join(args.shots, "142-v24-modref-context-menu.png"))
         # click the first menu item → jumps
         ctx_item = page.locator('.context-menu .ctx-item, .context-menu .ci, .context-menu [role=menuitem]').filter(has_text="跳转到模块定义").first
@@ -177,13 +197,20 @@ def main() -> int:
             first_reftxt = got["first"].get("module") or got["first"].get("t")
             page.locator('#code-view .modref').first.dblclick()
             page.wait_for_timeout(1200)
+            # single instantiation → direct jump; several → site list, pick the first
+            modal = page.locator('.wb-sites-panel')
+            if modal.count():
+                page.locator('.wb-sites-row').first.click()
+                page.wait_for_timeout(900)
             pj = page.evaluate("""() => { const s = window.__wavebridge.app.source; const lineEl = document.querySelector('#code-view .code-line.is-active');
                 const activeLineTxt = lineEl ? (lineEl.querySelector('.lc') || {}).textContent || '' : '';
-                return { file: s.activeFile, line: (s.active || {}).line, activeLine: lineEl ? lineEl.dataset : null, activeText: activeLineTxt.slice(0, 80),
-                         flash: Array.from(document.querySelectorAll('#code-view .is-flash')).map(n => n.textContent.slice(0, 30)) }; }""")
-            check("M13 double-click a .modref in the picorv32 source lands on the `module <name>` definition line (same file can contain several modules) and flashes the module name",
+                return { file: s.activeFile, line: (s.active || {}).line, activeLine: lineEl ? lineEl.dataset : null, activeText: activeLineTxt.slice(0, 120),
+                         flash: Array.from(document.querySelectorAll('#code-view .is-flash, .tok-range.is-flash')).map(n => n.textContent.slice(0, 30)) }; }""")
+            check("M13 double-click a .modref in the picorv32 source lands on an INSTANTIATION line of that module (line contains the module type name and an instance name; not the `module <name>` definition) and flashes it",
                   bool(pj["line"]) and pj["activeLine"] and pj["activeLine"].get("line") == str(pj["line"])
-                  and ("module " + str(first_reftxt)) in pj["activeText"],
+                  and str(first_reftxt) in pj["activeText"]
+                  and not pj["activeText"].strip().startswith("module ")
+                  and bool(pj["flash"]),
                   {"from": target, "to": pj, "module": first_reftxt})
             page.screenshot(path=os.path.join(args.shots, "143-v24-modjump-picorv32.png"))
 

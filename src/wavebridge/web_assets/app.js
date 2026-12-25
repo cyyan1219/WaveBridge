@@ -12,7 +12,7 @@ import { createToaster, showCandidateMenu } from './src/ui.js';
 import { createMenuBar } from './src/menubar.js';
 import {
   $, el, escapeHtml, isEditable, safeStorageGet, safeStorageSet, fmtTime, fmtFreq,
-  icon, unitText, TIME_UNITS, TIME_UNIT_LABEL,
+  icon, unitText, TIME_UNITS, TIME_UNIT_LABEL, formatCursorValue,
 } from './src/util.js';
 import { initShell } from './src/shell.js';
 import { initProjectUI } from './src/project.js';
@@ -406,7 +406,7 @@ function onTokenClick(tok) {
     if (tree) tree.flashPaths(added, { select: false });
   } else if (tree) {
     tree.flashPaths(ids, { select: false });
-    toast(`“${tok.text}” 有 ${sigs.length} 个波形实例 — 双击追踪出处；拖拽 / Alt+双击可添加`, 'info', { timeout: 2600, key: 'link' });
+    toast(`“${tok.text}” 有 ${sigs.length} 个波形实例 — 双击追踪赋值来源；拖拽 / Alt+双击可添加`, 'info', { timeout: 2600, key: 'link' });
   }
 }
 
@@ -1692,6 +1692,53 @@ function traceContextFor(text) {
   return { tick: w.cursor, signalPath: '', signalName: '' };
 }
 
+/* ==========================================================================
+ * v0.29.0 — source-token hover: signal value at cursor A
+ * ========================================================================== */
+
+const _hoverValueCache = new Map(); // `${signalId}@${tick}` -> raw bits string
+
+/** Title for a hovered signal token: "<path> = <value>  @ <time>（游标 A）". */
+function tokenHoverTitle(tok) {
+  if (!wave || !hasWave || !tok) return null;
+  const tick = wave.cursor;
+  if (tick == null) return null;
+  let sig = null;
+  try {
+    const res = resolveTokenSignals(tok);
+    sig = res && res.sig;
+  } catch { sig = null; }
+  if (!sig) return null;
+  const ts = (wave.wave && wave.wave.timescale) || null;
+  const timeTxt = ts ? fmtTime(tick, ts) : String(tick);
+  const row = (typeof wave.rowById === 'function' ? wave.rowById(sig.id) : null);
+  const radix = row && typeof wave.effectiveRadix === 'function' ? wave.effectiveRadix(row) : 'hex';
+  const fmt = (rv) => {
+    let text = String(rv);
+    try { text = formatCursorValue(rv, sig.width, radix).text; } catch { /* keep raw */ }
+    return `${sig.path} = ${text}  @ ${timeTxt}（游标 A）`;
+  };
+  const key = `${sig.id}@${tick}`;
+  let raw;
+  if (row && row.series) {
+    const off = Number.isFinite(Number(row.offset)) ? Math.round(Number(row.offset)) : 0;
+    raw = wave._rowValueAt(row, tick - off);
+  }
+  if (raw == null && _hoverValueCache.has(key)) raw = _hoverValueCache.get(key);
+  if (raw != null) return fmt(raw);
+  // Exact point value from the backend.  cached=1 keeps lazy (13 GB) traces
+  // from starting a multi-second scan just to fill a tooltip.
+  return api.getValues([sig.id], tick, undefined, { cachedOnly: true }).then((r) => {
+    const vals = (r && r.values) || {};
+    const v = vals[sig.id];
+    if (v != null) {
+      _hoverValueCache.set(key, v);
+      return fmt(v);
+    }
+    return `${sig.path} = （尚未提取，未随波形载入）  @ ${timeTxt}（游标 A）`;
+  }).catch(() => null);
+}
+
 function onTraceData(data, meta) {
   try {
     const sh = window.__wavebridgeShell;
@@ -1704,12 +1751,13 @@ async function traceFromRow(row, opts = {}) {
   if (!source || !row) return false;
   const sig = row.sig || {};
   if (row.expr) { toast('派生信号没有源码位置', 'info', { timeout: 2200, key: 'trace-data' }); return false; }
-  if (typeof source.traceDataAt !== 'function' || wave.cursor == null) { jumpToSource(sig); return false; }
+  if (typeof source.traceDataAt !== 'function') { jumpToSource(sig); return false; }
   let base = sig.name || '';
   if (row.isBit) base = base.replace(/\[\d+\]$/, '');
   const src = sig.src || {};
+  const inst = String(sig.path || '').includes('.') ? String(sig.path).slice(0, String(sig.path).lastIndexOf('.')) : '';
   try {
-    const res = await source.traceDataAt({ text: base, file: src.file || '', line: src.line || 0, col: src.col || 0, tick: wave.cursor, signalPath: sig.path, signalName: base, openModal: true });
+    const res = await source.traceDataAt({ text: base, file: src.file || '', line: src.line || 0, col: src.col || 0, tick: wave.cursor, signalPath: sig.path, signalName: base, openModal: true, instance: inst });
     if (res && res.data && res.data.best) return true;
   } catch (e) { /* fall through to plain jump */ }
   jumpToSource(sig);
@@ -1863,12 +1911,136 @@ async function refreshHierarchyForTop() {
   } catch { /* ignore */ }
 }
 
+/* ==========================================================================
+ * v0.29.0 — startup / project-load progress overlay
+ *
+ * A 13 GB VCD, a 137-file source index or a project switch can take several
+ * seconds.  Instead of an unresponsive window the overlay polls GET /api/boot
+ * (non-blocking: the first call starts the load in a background thread and
+ * reports stage / percent / detail) while /api/session waits for the result.
+ * The overlay is dismissed as soon as the workbench is interactive.
+ * ========================================================================== */
+const bootUI = (() => {
+  const STAGES = ['project', 'wave', 'index', 'payload'];
+  const TITLE = {
+    project: '正在打开项目…', wave: '正在载入波形…', index: '正在建立源码索引…',
+    payload: '正在整理信号表…', done: '项目已就绪',
+  };
+  let t0 = Date.now();
+  let pollActive = false;
+  let elapsedTimer = null;
+  let lastState = null;
+  let apiMissing = false;
+
+  function byId(id) { return document.getElementById(id); }
+  function setText(id, v) { const n = byId(id); if (n && n.textContent !== v) n.textContent = v; }
+
+  function setElapsed() {
+    const n = byId('boot-elapsed');
+    if (n) n.textContent = ((Date.now() - t0) / 1000).toFixed(1) + ' s';
+  }
+
+  function paint(st) {
+    const ov = byId('boot-overlay');
+    if (!ov || !st) return;
+    lastState = st;
+    const err = !!st.error;
+    const done = !!st.done;
+    ov.classList.toggle('is-error', err);
+    ov.classList.toggle('is-done', done && !err);
+    const title = err ? '载入失败' : (done ? TITLE.done : (TITLE[st.stage] || '正在打开项目…'));
+    setText('boot-title', title);
+    setText('boot-text', err ? '请查看下方的错误信息' : (done ? '' : (st.text || '')));
+    setText('boot-detail', st.detail || '');
+    let pct = Number(st.progress) || 0;
+    if (done) pct = 100;
+    pct = Math.max(0, Math.min(100, Math.round(pct)));
+    const fill = byId('boot-bar-fill');
+    if (fill) fill.style.width = pct + '%';
+    setText('boot-pct', pct + '%');
+    const stageIdx = done ? STAGES.length : Math.max(0, STAGES.indexOf(st.stage));
+    document.querySelectorAll('#boot-stage i').forEach((n, i) => {
+      n.classList.toggle('is-on', i < stageIdx || (done && i <= stageIdx));
+      n.classList.toggle('is-active', !done && !err && i === stageIdx);
+    });
+    const e = byId('boot-err');
+    if (e) { e.hidden = !err; e.textContent = err ? String(st.error || '未知错误') : ''; }
+    const hint = byId('boot-hint');
+    if (hint) hint.style.display = err ? 'none' : '';
+  }
+
+  async function poll() {
+    if (pollActive || apiMissing) return;
+    pollActive = true;
+    try {
+      while (pollActive) {
+        let st = null;
+        try {
+          st = await api.getBoot();
+        } catch (e) {
+          // older backend / mock: no /api/boot — keep a simple animated overlay
+          if (e && (e.status === 404 || e.status === 0)) { apiMissing = true; }
+          st = null;
+        }
+        if (st && st.ok !== false) {
+          paint(st);
+          if (st.done) { pollActive = false; break; }
+        } else if (apiMissing) {
+          // fall back to a synthetic indeterminate stage
+          setText('boot-text', '正在读取项目与波形…');
+          const fill = byId('boot-bar-fill');
+          if (fill) fill.style.width = '35%';
+          setText('boot-pct', '…');
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 260));
+      }
+    } finally {
+      pollActive = false;
+    }
+  }
+
+  return {
+    start() {
+      t0 = Date.now();
+      const ov = byId('boot-overlay');
+      if (ov) { ov.classList.remove('is-hidden', 'is-done', 'is-error'); ov.removeAttribute('aria-hidden'); }
+      if (elapsedTimer) clearInterval(elapsedTimer);
+      elapsedTimer = setInterval(setElapsed, 250);
+      setElapsed();
+      poll();
+    },
+    /** after the server says done, the frontend still builds the DOM: show a final 99%. */
+    frontend(text) {
+      const ov = byId('boot-overlay');
+      if (!ov || ov.classList.contains('is-hidden')) return;
+      setText('boot-title', '正在准备界面…');
+      setText('boot-text', text || '正在构建信号树与源码面板…');
+      const fill = byId('boot-bar-fill');
+      if (fill) fill.style.width = '99%';
+      setText('boot-pct', '99%');
+    },
+    hide() {
+      pollActive = false;
+      if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+      const ov = byId('boot-overlay');
+      if (ov && !ov.classList.contains('is-hidden')) {
+        ov.classList.add('is-hidden');
+        ov.setAttribute('aria-hidden', 'true');
+      }
+    },
+    get state() { return lastState; },
+  };
+})();
+
 async function boot() {
   showError(null);
+  bootUI.start();
   let sess;
   try {
     sess = await api.getSession();
   } catch (err) {
+    bootUI.hide();
     showError(err);
     return;
   }
@@ -2011,6 +2183,10 @@ async function boot() {
     onTraceData: (data, meta) => onTraceData(data, meta),
     // v0.18.0: source token right-click → copy the signal's waveform hierarchy path
     getTokenSignals: (tok) => signalsForTargets(tok.targets || []),
+    // v0.29.0: hover a signal token → value at cursor A (null / no tooltip without a waveform)
+    onTokenHover: (tok) => tokenHoverTitle(tok),
+    // v0.29.0: instance-aware signal path for a token (centrality for trace)
+    resolveTokenSignal: (tok) => { try { const r = resolveTokenSignals(tok); return (r && r.sig && r.sig.path) || ''; } catch { return ''; } },
   });
   source.setFiles(sess.sources || []);
 
@@ -2074,8 +2250,10 @@ async function boot() {
     syncTimeUnitUI();
   }
 
+  bootUI.frontend('正在构建信号树与源码面板…');
   ready = true;
   $('#app').setAttribute('aria-busy', 'false');
+  bootUI.hide();
   syncPanButtons();
   // v0.9 shell: dock sheets / collapsible wave dock / terminal sidebar
   try { initShell({ api, toast, getWave: () => wave, getSource: () => source, getSession: () => session }); } catch (e) { console.error('[shell] init failed', e); }
@@ -2145,6 +2323,7 @@ window.addEventListener('error', (ev) => {
 
 boot().catch((err) => {
   console.error('[WaveBridge] boot failed', err);
+  try { bootUI.hide(); } catch { /* ignore */ }
   showError(err);
 });
 

@@ -82,6 +82,150 @@ class ApiError(Exception):
         self.code = code
 
 
+class BootTracker:
+    """v0.29.0 — observable load pipeline for the startup progress overlay.
+
+    ``/api/boot`` returns a snapshot immediately; the first call starts a
+    background thread that warms the session exactly like the old blocking
+    ``/api/session`` did (waveform → source index → signal table), publishing a
+    stage / percentage / detail as it goes.  ``/api/session`` waits for the
+    same thread and then returns the payload, so every existing client keeps
+    working unchanged.
+    """
+
+    def __init__(self, server):
+        self.server = server
+        self._lock = threading.RLock()
+        self._thread: Optional[threading.Thread] = None
+        self._session_id = None
+        self._state = self._fresh_state()
+
+    @staticmethod
+    def _fresh_state() -> dict:
+        return {"stage": "idle", "text": "正在启动…", "progress": 0, "done": False,
+                "error": None, "detail": "", "started": time.time(), "elapsed": 0.0,
+                "signals": 0, "engine": ""}
+
+    def reset(self) -> None:
+        with self._lock:
+            self._session_id = None
+            self._thread = None
+            self._state = self._fresh_state()
+
+    def snapshot(self) -> dict:
+        with self._lock:
+            s = dict(self._state)
+        s["elapsed"] = round(max(0.0, time.time() - float(s.get("started") or time.time())), 2)
+        return s
+
+    def _set(self, stage: str = "", text: str = "", progress: Optional[float] = None,
+             detail: Optional[str] = None, done: Optional[bool] = None, error: Optional[str] = None) -> None:
+        with self._lock:
+            if stage:
+                self._state["stage"] = stage
+            if text:
+                self._state["text"] = text
+            if progress is not None:
+                self._state["progress"] = max(0, min(100, int(round(progress))))
+            if detail is not None:
+                self._state["detail"] = detail
+            if done is not None:
+                self._state["done"] = bool(done)
+            if error is not None:
+                self._state["error"] = error
+
+    def start(self) -> None:
+        s = self.server.session
+        with self._lock:
+            if self._thread is not None and self._session_id == id(s):
+                return
+            self._session_id = id(s)
+            self._state = self._fresh_state()
+            self._state.update(stage="project", text="正在读取项目…", progress=4)
+            th = threading.Thread(target=self._run, args=(s, id(s)), daemon=True, name="wb-boot")
+            self._thread = th
+            th.start()
+
+    def wait(self, timeout: Optional[float] = None) -> Tuple[bool, dict]:
+        self.start()
+        with self._lock:
+            th = self._thread
+        if th is not None:
+            th.join(timeout)
+        with self._lock:
+            st = dict(self._state)
+            done = bool(st.get("done"))
+        return done, st
+
+    def _run(self, s: RunSession, sid: int) -> None:
+        try:
+            t0 = time.time()
+            self._set("project", "正在读取项目…", 4)
+            if not getattr(s, "_wave_loaded", False):
+                self._set("wave", "正在载入波形…", 10)
+                box: dict = {}
+
+                def _load() -> None:
+                    try:
+                        box["w"] = s.wave
+                    except Exception as e:  # noqa: BLE001
+                        box["err"] = e
+
+                th = threading.Thread(target=_load, daemon=True, name="wb-boot-wave")
+                th.start()
+                while th.is_alive():
+                    th.join(0.15)
+                    if self._session_id != sid:
+                        return
+                    try:
+                        from .wavestore import build_progress
+                        bp = build_progress()
+                    except Exception:
+                        bp = None
+                    if not bp:
+                        continue
+                    try:
+                        if bp.get("phase") == "scan":
+                            total = float(bp.get("total") or 0) or 1.0
+                            frac = max(0.0, min(1.0, float(bp.get("done") or 0) / total))
+                            self._set("wave", "正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）",
+                                      10 + 58 * frac,
+                                      detail="已扫描 %.0f MB / %.0f MB" % (float(bp.get("done") or 0) / 1048576.0, total / 1048576.0))
+                        elif bp.get("phase") == "assemble":
+                            total = float(bp.get("total") or 1) or 1.0
+                            frac = max(0.0, min(1.0, float(bp.get("done") or 0) / total))
+                            self._set("wave", "正在写入波形索引文件…", 68 + 18 * frac,
+                                      detail="已写入 %d / %d 个信号" % (int(bp.get("done") or 0), int(bp.get("total") or 0)))
+                    except Exception:
+                        pass
+                if box.get("err") is not None:
+                    raise box["err"]
+                if self._session_id != sid:
+                    return
+            self._set("index", "正在建立源码索引（%d 个文件）…" % len(s.run.get("sources") or []), 88)
+            _ = s.index
+            if self._session_id != sid:
+                return
+            n = 0
+            try:
+                n = len(s.wave.signals) if s.wave is not None else 0
+            except Exception:
+                n = 0
+            self._set("payload", "正在整理信号表…", 96, detail=("共 %d 个信号" % n) if n else "")
+            try:
+                payload = s.session_payload()
+                self._set("payload", "正在整理信号表…", 99, detail=("共 %d 个信号" % n) if n else "")
+            except Exception:
+                payload = None
+            with self._lock:
+                self._state["signals"] = n
+                self._state["engine"] = getattr(getattr(s, "index", None), "engine", "") or ""
+                self._state["load_seconds"] = round(time.time() - t0, 1)
+            self._set("done", "就绪" + ((" · %d 个信号" % n) if n else ""), 100, done=True)
+        except Exception as e:  # noqa: BLE001
+            self._set("error", "载入失败", 100, error="%s: %s" % (type(e).__name__, e), done=True)
+
+
 class WaveBridgeHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
@@ -90,6 +234,7 @@ class WaveBridgeHTTPServer(ThreadingHTTPServer):
         self.session = session
         self.web_root = web_root or web_dir()
         self.session_lock = threading.Lock()
+        self.boot = BootTracker(self)
         super().__init__(addr, WaveBridgeHandler)
 
     def switch_session(self, run_dir: str) -> RunSession:
@@ -97,6 +242,10 @@ class WaveBridgeHTTPServer(ThreadingHTTPServer):
         new = RunSession(run_dir)
         with self.session_lock:
             self.session = new
+        try:
+            self.boot.reset()
+        except Exception:
+            pass
         return new
 
 
@@ -199,6 +348,7 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
                     "/api/compile", "/api/trace-data", "/api/term/output", "/api/term/list",
                     "/api/wave/store", "/api/wave/search", "/api/simulators",
                     "/api/languages", "/api/language", "/api/onboarding",
+                    "/api/boot", "/api/module/sites",
                 }
                 known_post = {"/api/wave/sample", "/api/gtkwave", "/api/reload", "/api/code/save",
                               "/api/term/start", "/api/term/input", "/api/term/stop", "/api/term/window", "/api/term/resize",
@@ -323,7 +473,22 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
     # -------------------------------------------------------------- API:GET
     def _api_get(self, path: str, q: Dict[str, List[str]]) -> None:
         s = self.server.session
+        if path == "/api/boot":
+            # v0.29.0: non-blocking load-progress snapshot for the startup overlay.
+            boot = getattr(self.server, "boot", None)
+            if boot is None:
+                raise ApiError("当前服务不支持启动进度", 404, "not_found")
+            boot.start()
+            st = boot.snapshot()
+            self._json({"ok": True, **st})
+            return
+
         if path == "/api/session":
+            boot = getattr(self.server, "boot", None)
+            if boot is not None:
+                done, st = boot.wait()
+                if st.get("error"):
+                    raise ApiError("载入失败: %s" % st["error"], 500, "boot_failed")
             with self.server.session_lock:
                 self._json(s.session_payload())
             return
@@ -401,6 +566,16 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
             self._json(data)
             return
 
+        if path == "/api/module/sites":
+            # v0.29.0: every instantiation site of a module (double-click module name)
+            name = self._q1(q, "name", "").strip()
+            if not name:
+                raise ApiError("缺少模块名 name", 400, "bad_param")
+            with self.server.session_lock:
+                data = s.module_sites(name)
+            self._json(data)
+            return
+
         if path == "/api/trace":
             text = self._q1(q, "text", "")
             f = self._q1(q, "file", "")
@@ -437,7 +612,9 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
                 except ValueError:
                     raise ApiError("tick 必须是整数", 400, "bad_param")
             with self.server.session_lock:
-                data = s.trace_data(text, f, ln, cl, tick=tick, signal=sig)
+                data = s.trace_data(text, f, ln, cl, tick=tick, signal=sig,
+                                    instance=self._q1(q, "instance", ""),
+                                    legacy=self._q1(q, "legacy", "0") in ("1", "true", "yes"))
             self._json(data)
             return
 
@@ -507,6 +684,25 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
                     raise ApiError(s.wave_error or "没有波形数据", 404, "no_wave")
                 ids = w.resolve_many([x for x in self._q1(q, "ids", "").split(",") if x.strip()])
                 t = self._int_arg(q, "t", 0)
+                cached_only = self._q1(q, "cached", "0") in ("1", "true", "yes")
+                store = getattr(w, "store", None)
+                lazy = bool(getattr(store, "lazy", False))
+            # v0.29.0: source-token hover asks with cached=1 — for a lazy (13 GB)
+            # trace, never start a multi-second scan just to fill a tooltip: only
+            # already-extracted signals answer; other requests still scan.
+            if cached_only and lazy:
+                sids = getattr(w, "_store_ids", {}) or {}
+                kept = []
+                for sid in ids:
+                    ref = sids.get(sid) or sids.get(str(sid))
+                    try:
+                        if ref and store.has_cached(ref):
+                            kept.append(sid)
+                    except Exception:
+                        pass
+                ids = kept
+            elif cached_only and not lazy:
+                pass
             vals = {}
             for sid in ids:
                 try:
@@ -1076,11 +1272,16 @@ class LocalApi:
         self.session = session
         self.web_root = web_root or web_dir()
         self.session_lock = threading.Lock()
+        self.boot = BootTracker(self)
 
     def switch_session(self, run_dir: str) -> RunSession:
         new = RunSession(run_dir)
         with self.session_lock:
             self.session = new
+        try:
+            self.boot.reset()
+        except Exception:
+            pass
         return new
 
     def shutdown(self) -> None:  # parity with the HTTP server lifecycle

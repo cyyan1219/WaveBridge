@@ -175,7 +175,7 @@ export class SourcePanel {
    */
   constructor({
     api, root, onTokenClick, onTokenAdd, onTokenDragStart, onFileChange, onToast, onTraceAdd,
-    getTraceContext, onTraceData, getTokenSignals,
+    getTraceContext, onTraceData, getTokenSignals, onTokenHover, resolveTokenSignal,
   }) {
     this.api = api;
     this.root = root;
@@ -187,6 +187,13 @@ export class SourcePanel {
     this.onTraceAdd = onTraceAdd || null;
     // v0.18.0: source token right-click → copy the waveform hierarchy path(s) of this signal.
     this.getTokenSignals = typeof getTokenSignals === 'function' ? getTokenSignals : () => [];
+    // v0.29.0: hover a signal token → value at cursor A (app.js computes it);
+    // returns a string | null | Promise<string|null>.
+    this.onTokenHover = typeof onTokenHover === 'function' ? onTokenHover : null;
+    // v0.29.0: instance-aware signal path for a token (app.js resolveTokenSignals)
+    this.resolveTokenSignal = typeof resolveTokenSignal === 'function' ? resolveTokenSignal : null;
+    this._hoverSeq = 0;
+    this._modSitesModal = null;
 
     this.files = [];
     // v0.6: files are only opened on demand.  `files` is the list of available
@@ -363,14 +370,25 @@ export class SourcePanel {
     });
 
     this.codeView.addEventListener('dblclick', (ev) => {
-      // v0.24.0: double-click a module-type name at an instantiation site
-      // (e.g. `counter #(...) dut (`) → open that module's definition source.
+      // v0.29.0: double-click a module name → jump to where the module is
+      // instantiated.  One instantiation → jump directly; several → show the
+      // list and let the user pick.  Works on the module-type name at an
+      // instantiation site (.modref) and on the module declaration name
+      // (.moddef, e.g. `module counter`).
       const ref = ev.target.closest && ev.target.closest('.modref');
       if (ref && ref._modref) {
         ev.preventDefault();
         const sel0 = window.getSelection && window.getSelection();
         if (sel0 && sel0.removeAllRanges) sel0.removeAllRanges();
-        this.jumpToModuleRef(ref._modref);
+        this.openModuleSites(ref._modref.module || ref._modref.text, { from: ref._modref });
+        return;
+      }
+      const def = ev.target.closest && ev.target.closest('.moddef');
+      if (def && def._moddef) {
+        ev.preventDefault();
+        const sel1 = window.getSelection && window.getSelection();
+        if (sel1 && sel1.removeAllRanges) sel1.removeAllRanges();
+        this.openModuleSites(def._moddef.module || def._moddef.text, { from: def._moddef });
         return;
       }
       const span = ev.target.closest('.tok');
@@ -393,6 +411,33 @@ export class SourcePanel {
       this.traceToken(tok, span, { force: !!ev.shiftKey });
     });
 
+    // v0.29.0: hovering a signal token shows the signal's value at cursor A in
+    // the native tooltip (no waveform → no tooltip at all).  The title is
+    // recomputed on every hover so it follows cursor moves; when the value
+    // comes from an async lookup the title is filled in as soon as it lands.
+    this.codeView.addEventListener('mouseover', (ev) => {
+      const span = ev.target.closest && ev.target.closest('.tok');
+      if (!span || !span._token || !this.onTokenHover) return;
+      const tok = span._token;
+      if (tok.kind !== 'signal' && tok.kind !== 'port') return;
+      const seq = ++this._hoverSeq;
+      try { span.removeAttribute('title'); } catch { /* ignore */ }
+      let r = null;
+      try { r = this.onTokenHover(tok, span); } catch { r = null; }
+      if (r && typeof r.then === 'function') {
+        r.then((title) => {
+          if (seq !== this._hoverSeq) return;
+          if (title == null || title === '') span.removeAttribute('title');
+          else span.title = title;
+        }).catch(() => {});
+      } else if (r == null || r === '') {
+        span.removeAttribute('title');
+      } else {
+        span.title = r;
+      }
+    });
+    this.codeView.addEventListener('mouseleave', () => { this._hoverSeq++; });
+
     // v0.18.0: right-click a signal token → 复制信号层级 (waveform path, e.g. tb.dut.q).
     this.codeView.addEventListener('contextmenu', (ev) => {
       // v0.24.0: right-click a module-type name → jump to its definition / copy name
@@ -400,6 +445,12 @@ export class SourcePanel {
       if (mref && mref._modref) {
         ev.preventDefault();
         this._showModuleRefMenu(mref._modref, ev.clientX, ev.clientY);
+        return;
+      }
+      const mdef = ev.target.closest && ev.target.closest('.moddef');
+      if (mdef && mdef._moddef) {
+        ev.preventDefault();
+        this._showModuleDefMenu(mdef._moddef, ev.clientX, ev.clientY);
         return;
       }
       const span = ev.target.closest && ev.target.closest('.tok');
@@ -432,7 +483,13 @@ export class SourcePanel {
       const mref = ev.target.closest && ev.target.closest('.modref');
       if (mref && mref._modref && (ev.key === 'Enter' || ev.key === ' ')) {
         ev.preventDefault();
-        this.jumpToModuleRef(mref._modref);
+        this.openModuleSites(mref._modref.module || mref._modref.text, { from: mref._modref });
+        return;
+      }
+      const mdef = ev.target.closest && ev.target.closest('.moddef');
+      if (mdef && mdef._moddef && (ev.key === 'Enter' || ev.key === ' ')) {
+        ev.preventDefault();
+        this.openModuleSites(mdef._moddef.module || mdef._moddef.text, { from: mdef._moddef });
         return;
       }
       const span = ev.target.closest && ev.target.closest('.tok');
@@ -854,21 +911,24 @@ export class SourcePanel {
     // 「信号追踪」 sheet's 「全部出处…」 button calls traceToken(payload._tok) and
     // must open the old all-occurrences view rather than re-run the data flow.
     const force = !!(opts && (opts.force || opts.legacy)) || !!(tok && tok.forceOcc);
-    if (!force) {
-      let ctx = null;
-      try {
-        ctx = typeof this.getTraceContext === 'function' ? this.getTraceContext(text) : null;
-      } catch { ctx = null; }
-      ctx = ctx || {};
-      // Contract with app.js: {tick, signalPath, signalName}.  All three must
-      // line up — a cursor without a matching selected row keeps v0.7 tracing.
-      if (ctx.tick != null && ctx.signalPath && ctx.signalName === text) {
-        return this._traceDataFlow({
-          text, file, line, col, tick: ctx.tick, signalPath: ctx.signalPath, trigger: 'token',
-        });
-      }
-    }
-    return this._traceOccurrenceFlow(tok, span);
+    if (force) return this._traceOccurrenceFlow(tok, span);
+    // v0.29.0: double-click ANY signal token → real driver trace.  With a
+    // waveform the backend locates the signal's latest value change at cursor A
+    // and the assignment that produced it; without a waveform it returns the
+    // first assignment.  The clicked token is resolved to its instance-aware
+    // waveform signal (or left empty → static module analysis).
+    let signalPath = '';
+    try { if (this.resolveTokenSignal) signalPath = this.resolveTokenSignal(tok) || ''; } catch { /* ignore */ }
+    let tick = null;
+    try {
+      const app = window.__wavebridge && window.__wavebridge.app;
+      const w = app && app.wave;
+      if (w && w.wave && w.cursor != null) tick = w.cursor;
+    } catch { /* ignore */ }
+    return this._traceDataFlow({
+      text, file, line, col, tick, signalPath, trigger: 'token', wide: false,
+      instance: this.instancePath || '',
+    });
   }
 
   /** v0.7 flow: fetch every occurrence and show the old "全部出处" modal. */
@@ -970,49 +1030,24 @@ export class SourcePanel {
    * Returns {data, best, multi?, jumped?, fallback?}.
    */
   async _traceDataFlow({
-    text, file, line = 0, col = 0, tick = null, signalPath = '', trigger = 'token', wide = true,
+    text, file, line = 0, col = 0, tick = null, signalPath = '', trigger = 'token', wide = false, instance = '',
   } = {}) {
     if (!text) return { data: null, best: null, fallback: true };
-    if (tick == null) {
-      const ok = await this._traceOccurrenceFlow({ text, kind: 'signal', line, col, targets: [] }, null);
-      return { data: null, best: null, fallback: true, ok };
-    }
     const seq = ++this._traceSeq;
     const key = `${file}:${line}:${col}:${text}@${tick}`;
     let data = null;
     try {
-      data = await this.api.traceData(text, file, line, col, tick, signalPath || '', undefined);
+      data = await this.api.traceData(text, file, line, col, tick, signalPath || '', undefined,
+        { instance: instance || this.instancePath || '', legacy: false });
     } catch {
       data = null;
     }
     if (seq !== this._traceSeq) return { data, best: null, stale: true };
-    // No data-aware source (e.g. testbench initial/task drive, port, unsupported
-    // syntax, tick null): keep v0.7 compatibility and show all occurrences.
-    if (!data || !data.best) {
+    // Truly no assignment found (e.g. a parameter / an input with no known
+    // parent / unsupported syntax): keep the old "全部出处" list as fallback.
+    if (!data || data.ok === false || !data.best) {
       const ok = await this._traceOccurrenceFlow({ text, kind: 'signal', line, col, targets: [] }, null);
       return { data: data || null, best: null, fallback: true, ok };
-    }
-    // Include sibling instances of the same signal (tb.dut.q + tb.u_small.q)
-    // so the "信号追踪" view lists every candidate source.  The selected row's
-    // signal stays first and its best origin remains `data.best`.
-    if (wide && signalPath) {
-      try {
-        const all = await this.api.traceData(text, file, line, col, tick, '', undefined);
-        if (seq === this._traceSeq && all && Array.isArray(all.signals) && all.signals.length) {
-          const sel = Array.isArray(data.signals) && data.signals.length ? data.signals[0] : null;
-          const selPath = sel && sel.path ? sel.path : '';
-          const selBase = selPath ? selPath.replace(/\[\d+\]$/, '') : '';
-          const extra = all.signals.filter((s) => s && s.path && s.path !== selPath && s.path !== selBase);
-          if (extra.length) {
-            const merged = sel ? [sel, ...extra] : [...all.signals];
-            data = {
-              ...data,
-              signals: merged,
-              origins: merged.flatMap((s) => (Array.isArray(s.origins) ? s.origins : [])),
-            };
-          }
-        }
-      } catch { /* sibling lookup is best-effort; keep the primary result */ }
     }
     if (seq !== this._traceSeq) return { data, best: data.best, stale: true };
     // Remember the clicked token on the payload: the bottom "信号追踪" sheet's
@@ -1023,21 +1058,6 @@ export class SourcePanel {
     const origins = Array.isArray(data.origins) ? data.origins : [];
     const bestOrigin = this._bestOriginFor(data);
     const multi = this._traceDataIsMulti(data);
-    // v0.7 compatibility guard: at the very first tick (cursor 0) the signal has
-    // no *previous* value, so "where did this value come from" is ambiguous
-    // (e.g. reset branch vs. normal branch both yield 0).  Token double-click
-    // keeps the old all-occurrences view there — the data-aware jump needs a
-    // real prev → next transition.  Row double-click / traceDataAt is explicit
-    // and not gated.
-    if (trigger === 'token') {
-      const sigs = Array.isArray(data.signals) ? data.signals : [];
-      const focus = sigs.find((s) => s && s.path === signalPath) || sigs[0] || null;
-      const trn = (focus && focus.transition) || null;
-      if (!trn || trn.prev == null) {
-        const ok = await this._traceOccurrenceFlow({ text, kind: 'signal', line, col, targets: [] }, null);
-        return { data, best: null, fallback: true, ok, reason: 'no-prev' };
-      }
-    }
     // 1) auto-jump to the best source first (closes any previous modal)
     let jumped = false;
     if (best && best.file) jumped = await this._jumpToLoc(best.file, best.line, best.col, best.end_col);
@@ -1058,20 +1078,25 @@ export class SourcePanel {
     //    toast reports the jump (multi-source hints at the sheet).
     const o = bestOrigin || {};
     const stmt = String(o.stmt_text || o.line_text || text).trim();
-    const rhsPart = o.rhs_known && o.rhs_value != null ? `RHS=${o.rhs_value}` : 'RHS 无法求值';
-    const reason = (Array.isArray(o.reasons) && o.reasons[0]) || best.reason || '';
-    const tail = o.match ? `${rhsPart} 与游标处新值一致` : (reason || rhsPart);
-    if (multi) {
+    const rs = Array.isArray(o.reasons) ? o.reasons : [];
+    const staticMode = !!data.static;
+    const why = staticMode
+      ? '没有可用波形跳变 → 跳到第一个赋值位置'
+      : (rs.find((r) => r && r !== '已执行') || best.reason || '已执行');
+    if (staticMode) {
+      this.onToast(`已定位到第一个赋值位置：${best.file}:${best.line}（${stmt}）`, 'success', { timeout: 3600, key: 'trace-data' });
+    } else if (multi) {
       const alts = Math.max(0, origins.length - 1);
-      this.onToast(`已跳转到最佳来源 ${best.file}:${best.line}（${stmt}，${tail}；另 ${alts} 个候选已列在「信号追踪」）`, 'success', { timeout: 3600, key: 'trace-data' });
+      this.onToast(`已跳转到最近一次数值变化的赋值语句：${best.file}:${best.line}（${stmt}，${why}；另 ${alts} 个候选已列在「信号追踪」）`, 'success', { timeout: 3800, key: 'trace-data' });
     } else {
-      this.onToast(`已跳转到数据来源：${best.file}:${best.line}（${stmt}，${tail}）`, 'success', { timeout: 3600, key: 'trace-data' });
+      this.onToast(`已跳转到最近一次数值变化的赋值语句：${best.file}:${best.line}（${stmt}，${why}）`, 'success', { timeout: 3600, key: 'trace-data' });
     }
     if (typeof this.onTraceData === 'function') {
       try {
         this.onTraceData(data, {
           auto: true, mode: 'data', trigger, multi, best, jumped,
           origins: origins.length, matches: origins.filter((o) => o && o.match).length,
+          executed: origins.filter((o) => o && o.executed).length, static: staticMode,
           tick: data.tick != null ? data.tick : tick,
         });
       } catch { /* shell callback must never break tracing */ }
@@ -1105,14 +1130,13 @@ export class SourcePanel {
     if (file && file !== this.activeFile && this.resolveFile(file)) {
       try { await this.showFile(file); } catch { /* ignore */ }
     }
-    if (tick == null) {
-      // No cursor → old all-occurrences modal (v0.7 compatibility).
-      const ok = await this._traceOccurrenceFlow({ text, kind: 'signal', line, col, targets: [] }, null);
-      return { data: null, best: null, fallback: true, ok };
-    }
+    const inst = (opts && opts.instance)
+      || (signalPath && signalPath.includes('.') ? signalPath.slice(0, signalPath.lastIndexOf('.')) : '')
+      || this.instancePath || '';
     return this._traceDataFlow({
       text, file: file || this.activeFile || '', line, col, tick, signalPath,
       trigger: (opts && opts.trigger) || 'row', wide: !opts || opts.wide !== false,
+      instance: inst,
     });
   }
 
@@ -1931,6 +1955,10 @@ export class SourcePanel {
     const locTxt = def.file ? `${def.file}:${def.line}` : '';
     const items = [{ header: `模块 ${mod}${ref.instance ? '  ·  实例 ' + ref.instance : ''}` }];
     items.push({
+      label: '跳转到实例化位置…', icon: 'target', cmd: 'goto-module-sites',
+      action: () => this.openModuleSites(mod, { from: ref }),
+    });
+    items.push({
       label: '跳转到模块定义', icon: 'code', cmd: 'goto-module-def',
       action: () => this.jumpToModuleRef(ref),
     });
@@ -1943,6 +1971,211 @@ export class SourcePanel {
     });
     if (locTxt) items.push({ header: `定义位置：${locTxt}` });
     showContextMenu({ x, y, items, label: '模块跳转' });
+  }
+
+  _showModuleDefMenu(def, x, y) {
+    if (!def) return;
+    const mod = def.module || def.text || '';
+    const d = def.def || {};
+    const locTxt = d.file ? `${d.file}:${d.line}` : '';
+    const items = [{ header: `模块 ${mod} 的定义` }];
+    items.push({
+      label: '跳转到实例化位置…', icon: 'target', cmd: 'goto-module-sites',
+      action: () => this.openModuleSites(mod, { from: def }),
+    });
+    items.push({
+      label: '复制模块名', icon: 'copy', cmd: 'copy-module-name',
+      action: async () => {
+        try { await navigator.clipboard.writeText(mod); } catch { /* ignore */ }
+        if (this.onToast) this.onToast(`已复制模块名：${mod}`, 'success', { timeout: 1500, key: 'copy-mod' });
+      },
+    });
+    if (locTxt) items.push({ header: `定义位置：${locTxt}` });
+    showContextMenu({ x, y, items, label: '模块跳转' });
+  }
+
+  /* ========================================================================
+   * v0.29.0 — module name double-click → instantiation location(s)
+   *
+   * A module may be instantiated 0 (top), 1, or many times (e.g. 86
+   * sirv_gnrl_dfflr flops in E203).  One site → jump straight there; several
+   * → show a searchable list (file:line · instance path · source line) and
+   * let the user pick.  The instantiation location is exact: module type
+   * name column on the `module_type #(...) inst (` line.
+   * ====================================================================== */
+  async openModuleSites(moduleName, opts = {}) {
+    const mod = String(moduleName || '').trim();
+    if (!mod) return false;
+    let res = null;
+    try {
+      res = await this.api.moduleSites(mod);
+    } catch (err) {
+      if (this.onToast) this.onToast(`查找模块 ${mod} 的实例化位置失败：${(err && err.message) || err}`, 'error', { timeout: 3000, key: 'mod-sites' });
+      return false;
+    }
+    if (!res || res.ok === false) {
+      if (this.onToast) this.onToast(`查找模块 ${mod} 的实例化位置失败：${(res && res.error) || '未知错误'}`, 'error', { timeout: 3000, key: 'mod-sites' });
+      return false;
+    }
+    const sites = Array.isArray(res.sites) ? res.sites : [];
+    if (!sites.length) {
+      if (this.onToast) this.onToast(`模块 ${mod} 没有被实例化（可能是顶层模块），没有实例化位置`, 'info', { timeout: 3200, key: 'mod-sites' });
+      return false;
+    }
+    if (sites.length === 1) return this._jumpToModuleSite(sites[0], mod);
+    this._showModuleSitesModal(res, mod);
+    return true;
+  }
+
+  async _jumpToModuleSite(site, mod, { quiet = false } = {}) {
+    if (!site) return false;
+    const loc = {
+      file: site.file, line: Number(site.line) || 1, col: site.col ?? 0,
+      endCol: site.end_col ?? ((site.col ?? 0) + String(mod || '').length),
+      path: site.instance_path || undefined,
+    };
+    const ok = await this.reveal(loc);
+    if (!ok) {
+      if (this.onToast) this.onToast(`无法打开 ${site.file}：文件不在本次运行的源文件列表中`, 'warn', { timeout: 3200, key: 'mod-sites' });
+      return false;
+    }
+    if (!quiet && this.onToast) {
+      this.onToast(`已跳转到模块 ${mod} 的实例化位置：${site.file}:${site.line}（实例 ${site.instance}）`, 'success', { timeout: 2800, key: 'mod-sites' });
+    }
+    return true;
+  }
+
+  _closeModuleSitesModal() {
+    const m = this._modSitesModal;
+    if (!m) return;
+    this._modSitesModal = null;
+    try { document.removeEventListener('keydown', m._onKey, true); } catch { /* ignore */ }
+    try { m.remove(); } catch { /* ignore */ }
+  }
+
+  _showModuleSitesModal(res, mod) {
+    this._closeModuleSitesModal();
+    // close any open context menu first
+    document.querySelectorAll('.context-menu, .candidate-menu').forEach((n) => n.remove());
+    const sites = Array.isArray(res.sites) ? res.sites.slice() : [];
+    const defn = res.def || null;
+    const overlay = el('div', { class: 'wb-sites-overlay', role: 'presentation' });
+    const panel = el('div', { class: 'wb-sites-panel', role: 'dialog', attrs: { 'aria-modal': 'true', 'aria-label': `模块 ${mod} 的实例化位置` } });
+    const head = el('div', { class: 'wb-sites-head' },
+      el('div', { class: 'wb-sites-title' },
+        el('span', { class: 'wb-sites-ico', html: icon('layers', 16), attrs: { 'aria-hidden': 'true' } }),
+        el('span', { text: `模块 ${mod} 的实例化位置` }),
+        el('span', { class: 'wb-sites-count', text: `${sites.length} 处` }),
+      ),
+      el('button', { class: 'wb-sites-close', type: 'button', text: '×', attrs: { 'aria-label': '关闭', title: '关闭 (Esc)' } }),
+    );
+    panel.appendChild(head);
+    if (defn && defn.file) {
+      panel.appendChild(el('div', { class: 'wb-sites-sub', text: `定义：${defn.file}:${defn.line}  ·  选择一处实例化位置跳转` }));
+    } else {
+      panel.appendChild(el('div', { class: 'wb-sites-sub', text: '选择一处实例化位置跳转' }));
+    }
+    const search = el('input', {
+      class: 'wb-sites-search', type: 'search', placeholder: '过滤：实例路径 / 文件 / 模块…',
+      attrs: { 'aria-label': '过滤实例化位置', autocomplete: 'off', spellcheck: 'false' },
+    });
+    panel.appendChild(search);
+    const list = el('div', { class: 'wb-sites-list', attrs: { role: 'listbox', 'aria-label': '实例化位置列表' } });
+    let active = 0;
+    const rows = [];
+    const paint = () => {
+      rows.forEach((row, i) => {
+        const hidden = row.dataset.match === '0';
+        row.hidden = hidden;
+        row.classList.toggle('is-active', i === active);
+        row.setAttribute('aria-selected', i === active ? 'true' : 'false');
+      });
+    };
+    const visibleRows = () => rows.filter((r) => r.dataset.match !== '0');
+    let current = 0;
+    const applyFilter = (q) => {
+      const s = String(q || '').trim().toLowerCase();
+      let first = -1;
+      for (const row of rows) {
+        const hay = (row.dataset.hay || '').toLowerCase();
+        const ok = !s || hay.includes(s);
+        row.dataset.match = ok ? '1' : '0';
+        if (ok && first < 0) first = rows.indexOf(row);
+      }
+      current = first >= 0 ? first : 0;
+      active = current;
+      paint();
+    };
+    const pick = async (site) => {
+      this._closeModuleSitesModal();
+      await this._jumpToModuleSite(site, mod);
+    };
+    sites.forEach((site, i) => {
+      const locTxt = `${site.file}:${site.line}`;
+      const inst = site.instance || '';
+      const parent = site.parent_module || '';
+      const ip = site.instance_path || (parent ? `${parent}.${inst}` : inst);
+      const row = el('button', {
+        class: 'wb-sites-row', type: 'button', attrs: { role: 'option', 'aria-selected': 'false', title: `${locTxt}  ·  ${ip}` },
+        dataset: { match: '1', hay: `${ip} ${parent} ${site.file} ${site.line_text || ''} ${inst}` },
+      },
+        el('span', { class: 'wb-sites-row-ico', html: icon('layers', 13), attrs: { 'aria-hidden': 'true' } }),
+        el('span', { class: 'wb-sites-row-main' },
+          el('span', { class: 'wb-sites-inst', text: ip || inst || `#${i + 1}` }),
+          el('span', { class: 'wb-sites-loc' },
+            el('code', { text: locTxt }),
+            el('span', { class: 'wb-sites-parent', text: parent ? `  ·  ${parent} 内` : '' }),
+          ),
+          el('span', { class: 'wb-sites-line', text: (site.line_text || '').trim().slice(0, 160) }),
+        ),
+        el('span', { class: 'wb-sites-go', text: '跳转 →' }),
+      );
+      row.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); pick(site); });
+      row.addEventListener('mouseenter', () => { active = i; paint(); });
+      rows.push(row);
+      list.appendChild(row);
+    });
+    if (!sites.length) list.appendChild(el('div', { class: 'wb-sites-empty', text: '没有实例化位置' }));
+    panel.appendChild(list);
+    const foot = el('div', { class: 'wb-sites-foot', text: '↑↓ 选择 · Enter 跳转 · Esc 关闭' });
+    panel.appendChild(foot);
+    overlay.appendChild(panel);
+    const m = overlay;
+    m._onKey = (ev) => {
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); this._closeModuleSitesModal(); return; }
+      const vis = visibleRows();
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+        if (document.activeElement === search) {
+          ev.preventDefault();
+          if (!vis.length) return;
+          const cur = vis.indexOf(rows[active]);
+          let next = (cur + (ev.key === 'ArrowDown' ? 1 : -1) + vis.length) % vis.length;
+          active = rows.indexOf(vis[next]);
+          paint(); vis[next].focus(); vis[next].scrollIntoView({ block: 'nearest' });
+        }
+      } else if (ev.key === 'Enter' && document.activeElement === search) {
+        ev.preventDefault();
+        const vis2 = visibleRows();
+        const row = vis2.find((r) => r.classList.contains('is-active')) || vis2[0];
+        if (row) { const idx = rows.indexOf(row); pick(sites[idx]); }
+      }
+    };
+    overlay.addEventListener('pointerdown', (ev) => { if (ev.target === overlay) this._closeModuleSitesModal(); });
+    head.querySelector('.wb-sites-close').addEventListener('click', () => this._closeModuleSitesModal());
+    search.addEventListener('input', () => applyFilter(search.value));
+    panel.addEventListener('pointerdown', (ev) => ev.stopPropagation());
+    document.body.appendChild(overlay);
+    this._modSitesModal = overlay;
+    document.addEventListener('keydown', m._onKey, true);
+    setTimeout(() => {
+      try {
+        if (sites.length > 8) search.focus();
+        else {
+          const row = rows.find((r) => r.classList.contains('is-active')) || rows[0];
+          if (row) row.focus();
+        }
+      } catch { /* ignore */ }
+    }, 30);
   }
 
   /** v0.18.0: context menu for a source signal token — copy its hierarchy path(s). */
@@ -2137,7 +2370,7 @@ export class SourcePanel {
     if (cached && !force && (cached.loading || cached.loaded)) {
       return cached.promise ? cached.promise : cached;
     }
-    const entry = { loading: true, loaded: false, text: '', lines: [], tokens: [], moduleRefs: [], language: '', error: null };
+    const entry = { loading: true, loaded: false, text: '', lines: [], tokens: [], moduleRefs: [], moduleDecls: [], language: '', error: null };
     this.cache.set(file, entry);
     entry.promise = (async () => {
       const [codeRes, idxRes] = await Promise.allSettled([
@@ -2159,10 +2392,13 @@ export class SourcePanel {
         entry.tokens = Array.isArray(data.tokens) ? data.tokens.filter((t) => t && Number.isFinite(t.line)) : [];
         // v0.24.0: module-type names at instantiation sites (jump-to-definition)
         entry.moduleRefs = Array.isArray(data.module_refs) ? data.module_refs.filter((r) => r && Number.isFinite(r.line)) : [];
+        // v0.29.0: module declaration names (`module counter`) → .moddef spans
+        entry.moduleDecls = Array.isArray(data.module_decls) ? data.module_decls.filter((r) => r && Number.isFinite(r.line)) : [];
         if (!entry.language && data.language) entry.language = data.language;
       } else {
         entry.tokens = [];
         entry.moduleRefs = [];
+        entry.moduleDecls = [];
         entry.indexError = idxRes.reason || new Error('source index unavailable');
       }
       return entry;
@@ -2283,6 +2519,14 @@ export class SourcePanel {
       refsByLine.get(r.line).push(r);
     }
     for (const arr of refsByLine.values()) arr.sort((a, b) => a.col - b.col);
+    // v0.29.0: module declaration names (`module counter`) → .moddef spans
+    const declsByLine = new Map();
+    for (const d of (entry.moduleDecls || [])) {
+      if (!d || !Number.isFinite(d.line)) continue;
+      if (!declsByLine.has(d.line)) declsByLine.set(d.line, []);
+      declsByLine.get(d.line).push(d);
+    }
+    for (const arr of declsByLine.values()) arr.sort((a, b) => a.col - b.col);
     const lines = entry.lines.length ? entry.lines : [''];
     for (let ln = 1; ln <= lines.length; ln++) {
       const text = lines[ln - 1];
@@ -2295,9 +2539,14 @@ export class SourcePanel {
       const lineRefs = (refsByLine.get(ln) || [])
         .filter((r) => r.col >= 0 && r.end_col <= text.length && r.end_col > r.col)
         .filter((r) => !tokens.some((t) => r.col < t.end_col && t.col < r.end_col));
-      const items = tokens.map((t) => ({ tok: t, ref: null }))
-        .concat(lineRefs.map((r) => ({ tok: null, ref: r })))
-        .sort((a, b) => (a.tok ? a.tok.col : a.ref.col) - (b.tok ? b.tok.col : b.ref.col));
+      const lineDecls = (declsByLine.get(ln) || [])
+        .filter((r) => r.col >= 0 && r.end_col <= text.length && r.end_col > r.col)
+        .filter((r) => !tokens.some((t) => r.col < t.end_col && t.col < r.end_col))
+        .filter((r) => !lineRefs.some((x) => r.col < x.end_col && x.col < r.end_col));
+      const items = tokens.map((t) => ({ tok: t, ref: null, decl: null }))
+        .concat(lineRefs.map((r) => ({ tok: null, ref: r, decl: null })))
+        .concat(lineDecls.map((r) => ({ tok: null, ref: null, decl: r })))
+        .sort((a, b) => ((a.tok || a.ref || a.decl).col) - ((b.tok || b.ref || b.decl).col));
 
       const emitPlain = (a, b) => {
         let p = a;
@@ -2317,9 +2566,35 @@ export class SourcePanel {
       for (const item of items) {
         const tok = item.tok;
         const ref = item.ref;
+        const mdecl = item.decl;
+        if (mdecl) {
+          // v0.29.0: the module declaration name (`module counter`) — double-click
+          // (or Enter) jumps to its instantiation location(s), not to itself.
+          if (mdecl.col < pos) continue;
+          if (mdecl.col > pos) emitPlain(pos, mdecl.col);
+          const ddef = mdecl.def || {};
+          const dloc = ddef.file ? `${ddef.file}:${ddef.line}` : (mdecl.file ? `${mdecl.file}:${mdecl.line}` : '');
+          const dspan = el('span', {
+            class: 'moddef',
+            dataset: { text: mdecl.text, module: mdecl.module || mdecl.text || '', line: String(ln), col: String(mdecl.col) },
+            attrs: {
+              tabindex: '0', role: 'link',
+              'aria-label': `模块 ${mdecl.text} 的定义；双击跳转到实例化位置`,
+              title: dloc
+                ? `双击跳转到模块 ${mdecl.text} 的实例化位置（定义 ${dloc}）`
+                : `双击跳转到模块 ${mdecl.text} 的实例化位置`,
+            },
+          });
+          dspan._moddef = { text: mdecl.text, module: mdecl.module || mdecl.text, def: ddef, line: ln, col: mdecl.col };
+          dspan.textContent = text.slice(mdecl.col, mdecl.end_col);
+          lc.appendChild(dspan);
+          pos = mdecl.end_col;
+          continue;
+        }
         if (ref) {
-          // v0.24.0: module instantiation name — double-click (or Enter) jumps to
-          // the module definition; single click does not add/trace (stays plain text).
+          // v0.29.0: module-type name at an instantiation site — double-click
+          // (or Enter) jumps to the module's instantiation location(s) (single →
+          // straight there, several → pick from a list).  Single click stays inert.
           if (ref.col < pos) continue;
           if (ref.col > pos) emitPlain(pos, ref.col);
           const def = ref.def || {};
@@ -2329,10 +2604,10 @@ export class SourcePanel {
             dataset: { text: ref.text, module: ref.module || ref.text, instance: ref.instance || '', line: String(ln), col: String(ref.col) },
             attrs: {
               tabindex: '0', role: 'link',
-              'aria-label': `模块 ${ref.text} 的实例化${ref.instance ? '（实例 ' + ref.instance + '）' : ''}；双击跳转到模块定义${locTxt ? ' ' + locTxt : ''}`,
+              'aria-label': `模块 ${ref.text} 的实例化${ref.instance ? '（实例 ' + ref.instance + '）' : ''}；双击跳转到实例化位置（定义${locTxt ? ' ' + locTxt : '未知'}）`,
               title: locTxt
-                ? `双击跳转到模块 ${ref.text} 的定义（${locTxt}）`
-                : `双击跳转到模块 ${ref.text} 的定义（未找到定义位置）`,
+                ? `双击跳转到模块 ${ref.text} 的实例化位置 · 模块 ${ref.text}（定义 ${locTxt}）`
+                : `双击跳转到模块 ${ref.text} 的实例化位置（未找到定义位置）`,
             },
           });
           mspan._modref = ref;
@@ -2355,12 +2630,16 @@ export class SourcePanel {
           attrs: {
             draggable: addable ? 'true' : 'false',
             tabindex: '0', role: 'button',
-            'aria-label': `${tok.text}（${tok.kind || 'signal'}，${(tok.targets || []).length} 个波形目标；双击追踪出处）`,
+            'aria-label': `${tok.text}（${tok.kind || 'signal'}，${(tok.targets || []).length} 个波形目标；双击追踪赋值来源）`,
+            // v0.29.0: signal/port tokens have NO static tooltip — app.js sets
+            // the title on hover to "signal = value @ cursor A" only when a
+            // waveform is loaded; without a waveform nothing is shown.
             title: addable
-              ? `双击追踪出处 · 拖拽到波形 · Ctrl+点击添加全部实例${tok.targets && tok.targets.length > 1 ? '（拖拽按来源实例自动判断；Alt+双击弹出候选菜单；Alt+拖拽可改选）' : ' · Alt+双击候选添加'}`
-              : `双击追踪出处 · ${tok.kind === 'param' ? '参数' : '实例'}：${tok.text}（不参与波形联动）`,
+              ? undefined
+              : `双击追踪赋值来源 · ${tok.kind === 'param' ? '参数' : '实例'}：${tok.text}（不参与波形联动）`,
           },
         });
+        if (addable) span.removeAttribute('title');
         span._token = tok;
         emitInto(span, ranges, text, tok.col, tok.end_col);
         lc.appendChild(span);

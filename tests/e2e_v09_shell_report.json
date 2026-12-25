@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 21:21:35",
-  "elapsed_s": 52.2,
+  "generated_at": "2026-12-25 22:51:48",
+  "elapsed_s": 51.6,
   "total": 77,
   "passed": 77,
   "failed": 0,
@@ -206,24 +206,24 @@
       "detail": "{\"file\": \"rtl/counter.v\", \"line\": 45, \"flash\": null}"
     },
     {
-      "name": "E04 信号追踪 sheet lists origins grouped by signal: tb.dut.q + tb.u_small.q (2 candidates each) and tb.q with no assignment",
+      "name": "E04 信号追踪 sheet lists the tracked signal tb.dut.q with its 2 assignment candidates (1 executed: line 45, 1 not taken: line 42)",
       "ok": true,
-      "detail": "[\"tb.dut.q 8 bit 过渡 00000000 → 00000001 @ 25000 ps 1 匹配 / 2 候选\", \"tb.u_small.q 4 bit 过渡 0000 → 0001 @ 25000 ps 1 匹配 / 2 候选\", \"tb.q 8 bit · 没有找到该信号的赋值语句\"]"
+      "detail": "[\"tb.dut.q 8 bit 过渡 00000000 → 00000001 @ 25000 ps 2 个赋值语句 · 1 个已执行\"]"
     },
     {
-      "name": "E05 best origin is rtl/counter.v:45 (match + is-best + ★ 最佳来源); the 42 q<=START candidate is listed as non-matching (未生效, RHS 0 ≠ 1)",
+      "name": "E05 best origin is rtl/counter.v:45 (executed + is-best + ★ 已执行 · 最近变化); the 42 q<=START candidate is listed as not executed (未生效, RHS 0 ≠ 1)",
       "ok": true,
-      "detail": "[{\"file\": \"rtl/counter.v\", \"line\": 45, \"match\": true, \"best\": true, \"badge\": \"★ 最佳来源\", \"reasons\": \"RHS 求值 = 1，与游标处新值一致 · 分支条件成立\"}]"
+      "detail": "[{\"file\": \"rtl/counter.v\", \"line\": 45, \"match\": true, \"best\": true, \"badge\": \"★ 已执行 · 最近变化\", \"reasons\": \"已执行（该分支条件成立） · RHS 求值 = 1，与变化后的新值一致 · 条件成立（该语句此刻会执行）\"}]"
     },
     {
-      "name": "E06 summary says auto-jumped + reason; transition line shows 00 → 01 @ 25000 ps and 游标 A = 25000 ps",
+      "name": "E06 summary says auto-jumped to the latest-change assignment + RHS; transition line shows 00000000 → 00000001 @ 25000 ps and 游标 A = 25000 ps",
       "ok": true,
-      "detail": "✓ 已自动跳转到最佳来源 rtl/counter.v:45 — RHS 求值 = 1，与游标处新值一致 再次跳转 || 游标处 tb.dut.q 00000000 → 00000001 @ 25000 ps"
+      "detail": "✓ 已跳转到最近一次数值变化的赋值语句 rtl/counter.v:45 — 已执行（该分支条件成立） · RHS 求值 = 1 再次跳转 || 最近变化 tb.dut.q 00000000 → 00000001 @ 25000 ps"
     },
     {
-      "name": "E07 trace badge shows candidate count (4) and has a title",
+      "name": "E07 trace badge shows candidate count (2) and has a title",
       "ok": true,
-      "detail": "4"
+      "detail": "2"
     },
     {
       "name": "E08 candidate card for line 42 is clickable with a title",
@@ -241,14 +241,14 @@
       "detail": "{\"line\": 45, \"mode\": \"data\"}"
     },
     {
-      "name": "F02 multiple origins → NO #trace-modal; bottom 「信号追踪」 sheet auto-shows (data-sheet=trace) with the 4 candidate .tsrc cards (best 45 + alternatives) and 已自动跳转到最佳来源",
+      "name": "F02 multiple origins → NO #trace-modal; bottom 「信号追踪」 sheet auto-shows (data-sheet=trace) with the 2 candidate .tsrc cards (executed 45 + not-taken 42) and 已跳转到最近一次数值变化的赋值语句",
       "ok": true,
-      "detail": "{\"modalOpen\": false, \"dataCards\": 0, \"sheetCards\": 4, \"sheetShown\": true, \"dataSheet\": \"trace\"}"
+      "detail": "{\"modalOpen\": false, \"dataCards\": 0, \"sheetCards\": 2, \"sheetShown\": true, \"dataSheet\": \"trace\"}"
     },
     {
-      "name": "F03 no trace modal was opened; switching the dock back to 波形 hides the sheet but keeps the jump (line 45), trace record and badge (4 candidates)",
+      "name": "F03 no trace modal was opened; switching the dock back to 波形 hides the sheet but keeps the jump (line 45), trace record and badge (2 candidates)",
       "ok": true,
-      "detail": "{\"dataSheet\": \"wave\", \"sheetHidden\": true, \"modalHidden\": true, \"line\": 45, \"badge\": \"4\"}"
+      "detail": "{\"dataSheet\": \"wave\", \"sheetHidden\": true, \"modalHidden\": true, \"line\": 45, \"badge\": \"2\"}"
     },
     {
       "name": "F04 Shift+double-click q forces the v0.7 全部出处 modal (26 occurrences, mode occ)",
@@ -256,9 +256,9 @@
       "detail": "{\"open\": true, \"occ\": 26, \"mode\": \"occ\", \"txt\": \"代码追踪 · q\\nrtl/counter.v:16 中的\\n“q”\\n共 26 处出处；另有 3 个波形信号\\n点击任一出处跳转到源码行（可跨文件）；点击右侧信号添加\"}"
     },
     {
-      "name": "F05 with NO waveform rows (no cursor context) double-click q falls back to the old 全部出处 modal (26 occurrences)",
+      "name": "F05 with NO waveform row selected but a waveform loaded, double-click q still traces via cursor A (no modal; the token's signal is resolved from its targets)",
       "ok": true,
-      "detail": "{\"open\": true, \"occ\": 26, \"mode\": \"occ\"}"
+      "detail": "{\"open\": false, \"occ\": 0, \"mode\": \"data\"}"
     },
     {
       "name": "G01 #btn-side opens the right sidebar (visible, 440px wide, right-aligned inside workbench, button is-active/aria-pressed)",
@@ -273,7 +273,7 @@
     {
       "name": "G03 opening the sidebar auto-starts a real PowerShell session (no click needed): id set, alive, powershell.exe, cwd = …\\examples\\counter",
       "ok": true,
-      "detail": "{\"id\": \"te14b6f7d25\", \"alive\": true, \"cwd\": \"D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter\", \"shell\": \"powershell.exe\"}"
+      "detail": "{\"id\": \"t9078ffb949\", \"alive\": true, \"cwd\": \"D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter\", \"shell\": \"powershell.exe\"}"
     },
     {
       "name": "G04 plain terminal look: no big start card / '启动 PowerShell' button visible; #term-start hidden (only a one-line retry bar when needed); prompt shows PS + short cwd; 停止 button visible while running",
@@ -313,7 +313,7 @@
     {
       "name": "G11 closing the sidebar hides it and restores the wave width, while the PowerShell process stays alive (id kept)",
       "ok": true,
-      "detail": "{\"hidden\": true, \"waveW\": 1600, \"alive\": true, \"id\": \"te14b6f7d25\", \"active\": false}"
+      "detail": "{\"hidden\": true, \"waveW\": 1600, \"alive\": true, \"id\": \"t9078ffb949\", \"active\": false}"
     },
     {
       "name": "G12 reopening the sidebar shows the same running session with its output intact",
@@ -368,7 +368,7 @@
     {
       "name": "H04 version chip is v0.14.x",
       "ok": true,
-      "detail": "v0.28.0"
+      "detail": "v0.29.0"
     },
     {
       "name": "H05 sidebar open state persists across reload (shell.v1.sideOpen) and the auto-started terminal comes back (new session auto-starts, alive)",

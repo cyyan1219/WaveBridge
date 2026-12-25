@@ -51,6 +51,33 @@ class StoreError(VcdError):
     """Raised when a VCD cannot be converted to the disk store."""
 
 
+# v0.29.0: observable build progress — the server's /api/boot polls this while
+# the classic sidecar build runs in a background thread, so the UI can show a
+# real progress bar instead of looking frozen.
+_BUILD_PROGRESS: Optional[dict] = None
+_BUILD_PROGRESS_LOCK = threading.Lock()
+
+
+def _set_build_progress(**kw) -> None:
+    global _BUILD_PROGRESS
+    with _BUILD_PROGRESS_LOCK:
+        if _BUILD_PROGRESS is None:
+            _BUILD_PROGRESS = {}
+        _BUILD_PROGRESS.update(kw)
+
+
+def clear_build_progress() -> None:
+    global _BUILD_PROGRESS
+    with _BUILD_PROGRESS_LOCK:
+        _BUILD_PROGRESS = None
+
+
+def build_progress() -> Optional[dict]:
+    """Snapshot of the in-flight .wbw build, or None when nothing is building."""
+    with _BUILD_PROGRESS_LOCK:
+        return dict(_BUILD_PROGRESS) if _BUILD_PROGRESS is not None else None
+
+
 # --------------------------------------------------------------------------- #
 # cache location
 # --------------------------------------------------------------------------- #
@@ -231,6 +258,9 @@ def _build_store(vcd_path: str, dest: str) -> dict:
     tmpdir = dest + ".build"
     os.makedirs(tmpdir, exist_ok=True)
     os.makedirs(os.path.dirname(dest), exist_ok=True)
+    total_bytes = os.path.getsize(vcd_path)
+    _set_build_progress(path=os.path.abspath(vcd_path), phase="scan", done=0,
+                        total=total_bytes, started=t0, signals=0)
 
     try:
         with open(vcd_path, "r", encoding="utf-8", errors="replace") as fh:
@@ -298,7 +328,13 @@ def _build_store(vcd_path: str, dest: str) -> dict:
 
             import re as _re
             in_comment = False
+            read_chars = 0
+            _nlines = 0
             for raw_line in fh:
+                read_chars += len(raw_line)
+                _nlines += 1
+                if (_nlines & 0x3FFF) == 0:
+                    _set_build_progress(phase="scan", done=min(total_bytes, read_chars), total=total_bytes)
                 line = raw_line.strip()
                 if not line:
                     continue
@@ -393,6 +429,7 @@ def _build_store(vcd_path: str, dest: str) -> dict:
             for st in state.values():
                 flush_buf(st)
             spool.close()
+            _set_build_progress(phase="assemble", done=0, total=max(1, len(state)))
 
             # ---- assemble the final file: MAGIC + header + signal blocks ----
             # ids in header declaration order first, then any extras seen only
@@ -477,7 +514,9 @@ def _build_store(vcd_path: str, dest: str) -> dict:
 
                 # stream the spooled chunks + in-memory buffers per signal
                 spool_r = open(spool_path, "rb")
-                for vid, st in meta:
+                for _mi, (vid, st) in enumerate(meta):
+                    if (_mi & 0x3F) == 0:
+                        _set_build_progress(phase="assemble", done=_mi, total=max(1, len(meta)))
                     for (off, ln) in st["chunks"]:
                         spool_r.seek(off)
                         remain = ln
@@ -491,6 +530,7 @@ def _build_store(vcd_path: str, dest: str) -> dict:
                         out.write(bytes(st["buf"]))
                 spool_r.close()
             os.replace(dest + ".tmp", dest)
+            _set_build_progress(phase="done", done=total_bytes, total=total_bytes)
     finally:
         # clean temp build dir
         try:
@@ -498,6 +538,7 @@ def _build_store(vcd_path: str, dest: str) -> dict:
             shutil.rmtree(tmpdir, ignore_errors=True)
         except Exception:
             pass
+        clear_build_progress()
     return header
 
 

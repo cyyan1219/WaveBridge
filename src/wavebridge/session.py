@@ -292,14 +292,27 @@ class RunSession:
 
     # ------------------------------------------------------- v0.9 data trace
     def trace_data(self, text: str, file: str = "", line: int = 0, col: int = 0,
-                   tick: Optional[int] = None, signal: str = "") -> dict:
-        """Data-aware code trace: where does the value at ``tick`` come from?
+                   tick: Optional[int] = None, signal: str = "", instance: str = "",
+                   legacy: bool = False) -> dict:
+        """Signal trace (v0.29.0): where was this signal last assigned?
 
-        See :mod:`wavebridge.datatrace`.  ``tick=None`` returns an empty
-        result (the UI then falls back to the classic trace modal).
+        See :mod:`wavebridge.sigtrace` for the backward driver trace (port
+        propagation, module-scoped assignments, if/else-if/case guards replayed
+        against the waveform at the signal's latest value change).  Without a
+        waveform / without a change the first assignment is returned.
+        ``legacy=True`` keeps the old v0.9 same-name search (``datatrace``).
         """
-        from .datatrace import trace_data as _trace_data
-        return _trace_data(self, text, file=file, line=line, col=col, tick=tick, signal_path=signal or "")
+        if legacy:
+            from .datatrace import trace_data as _trace_data
+            return _trace_data(self, text, file=file, line=line, col=col, tick=tick, signal_path=signal or "")
+        from .sigtrace import trace_data as _trace_data
+        return _trace_data(self, text, file=file, line=line, col=col, tick=tick,
+                           signal_path=signal or "", instance=instance or "")
+
+    def module_sites(self, module_name: str) -> dict:
+        """v0.29.0: every instantiation site of a module (for double-click on a module name)."""
+        from .sigtrace import module_sites
+        return module_sites(self, module_name)
 
     # ------------------------------------------------------- v0.9 compile log
     def compile_payload(self) -> dict:

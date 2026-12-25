@@ -483,7 +483,9 @@ def main() -> int:
         q_tok_dut = page.locator('#code-view .tok[data-text="q"]').first
         check("v0.6 inference: q in counter.v is a 2-target port token", q_tok_dut.count() == 1 and q_tok_dut.get_attribute("data-ntargets") == "2",
               f"count={q_tok_dut.count()} ntargets={q_tok_dut.get_attribute('data-ntargets') if q_tok_dut.count() else None}")
-        q_tok_dut.dblclick()
+        # v0.29.0: the v0.7 全部出处 modal is now the fallback for tokens without an
+        # assignment / explicit Shift+double-click (plain dblclick runs the signal trace).
+        q_tok_dut.dblclick(modifiers=["Shift"])
         page.wait_for_timeout(700)
         trace_open = page.evaluate("""() => {
             const m = document.querySelector('#trace-modal');
@@ -552,7 +554,7 @@ def main() -> int:
 
         # ---- v0.7: in the trace modal, "添加波形" buttons add the listed signals without closing the modal ----
         page.evaluate("() => document.querySelectorAll('.toast .toast-x').forEach(b => b.click())")
-        page.locator('#code-view .tok[data-text="rst_n"]').first.dblclick()
+        page.locator('#code-view .tok[data-text="rst_n"]').first.dblclick(modifiers=["Shift"])
         page.wait_for_timeout(700)
         rst_sigs = page.evaluate("() => Array.from(document.querySelectorAll('#trace-sig-list .trace-sig')).map(n => n.dataset.path)")
         check("v0.7 trace: double-click rst_n lists the two waveform signals tb.dut.rst_n + tb.u_small.rst_n (and tb.rst_n? only what the index maps)",
@@ -575,7 +577,7 @@ def main() -> int:
         # ---- v0.6: Alt+double-click keeps the candidate menu as an escape hatch ----
         page.evaluate("() => document.querySelectorAll('.toast .toast-x').forEach(b => b.click())")
         page.keyboard.down("Alt")
-        page.locator('#code-view .tok[data-text="q"]').first.dblclick()
+        page.locator('#code-view .tok[data-text="q"]').first.dblclick(modifiers=["Shift"])
         page.keyboard.up("Alt")
         page.wait_for_timeout(500)
         alt_cands = page.evaluate("() => Array.from(document.querySelectorAll('.candidate-menu .candidate-item')).map(n => n.dataset.path)")

@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-12-25 21:30:52",
-  "elapsed_s": 13.5,
+  "generated_at": "2026-12-25 22:48:46",
+  "elapsed_s": 15.6,
   "url": "http://127.0.0.1:8765/",
   "long_url": "http://127.0.0.1:8771/",
-  "total": 14,
-  "passed": 14,
+  "total": 15,
+  "passed": 15,
   "failed": 0,
   "checks": [
     {
       "name": "M01 tb/tb.v shows exactly the 2 instantiation sites as .modref: counter·dut (line 25) and counter·u_small (line 41)",
       "ok": true,
-      "detail": "[{'t': 'counter', 'module': 'counter', 'inst': 'dut', 'line': 25, 'role': 'link', 'tabindex': '0', 'draggable': None, 'title': '双击跳转到模块 counter 的定义（rtl/counter.v:7）', 'aria': '模块 counter 的实例化（实例 dut）；双击跳转到模块定义 rtl/counter.v:7', 'cls': 'modref'}, {'t': 'counter', 'module': 'counter', 'inst': 'u_small', 'line': 41, 'role': 'link', 'tabindex': '0', 'draggable': None, 'title': '双击跳转到模块 counter 的定义（rtl/counter.v:7）', 'aria': '模块 counter 的实例化（实例 u_small）；双击跳转到模块定义 rtl/counter.v:7', 'cls': 'modref'}]"
+      "detail": "[{'t': 'counter', 'module': 'counter', 'inst': 'dut', 'line': 25, 'role': 'link', 'tabindex': '0', 'draggable': None, 'title': '双击跳转到模块 counter 的实例化位置 · 模块 counter（定义 rtl/counter.v:7）', 'aria': '模块 counter 的实例化（实例 dut）；双击跳转到实例化位置（定义 rtl/counter.v:7）', 'cls': 'modref'}, {'t': 'counter', 'module': 'counter', 'inst': 'u_small', 'line': 41, 'role': 'link', 'tabindex': '0', 'draggable': None, 'title': '双击跳转到模块 counter 的实例化位置 · 模块 counter（定义 rtl/counter.v:7）', 'aria': '模块 counter 的实例化（实例 u_small）；双击跳转"
     },
     {
       "name": "M02 .modref spans are links (role=link, tabindex=0, not draggable) with a title naming the definition rtl/counter.v:7",
       "ok": true,
-      "detail": "{'t': 'counter', 'module': 'counter', 'inst': 'dut', 'line': 25, 'role': 'link', 'tabindex': '0', 'draggable': None, 'title': '双击跳转到模块 counter 的定义（rtl/counter.v:7）', 'aria': '模块 counter 的实例化（实例 dut）；双击跳转到模块定义 rtl/counter.v:7', 'cls': 'modref'}"
+      "detail": "{'t': 'counter', 'module': 'counter', 'inst': 'dut', 'line': 25, 'role': 'link', 'tabindex': '0', 'draggable': None, 'title': '双击跳转到模块 counter 的实例化位置 · 模块 counter（定义 rtl/counter.v:7）', 'aria': '模块 counter 的实例化（实例 dut）；双击跳转到实例化位置（定义 rtl/counter.v:7）', 'cls': 'modref'}"
     },
     {
       "name": "M03 .modref is separate from signal/port tokens: tb.v still has 92 .tok and the meta still says 92 个可联动 token (counts unchanged)",
@@ -33,14 +33,19 @@
       "detail": "({'file': 'tb/tb.v', 'rows': 0, 'trace': False}, {'file': 'tb/tb.v', 'rows': 0, 'trace': False})"
     },
     {
-      "name": "M06 double-clicking `counter` (instance dut) jumps to rtl/counter.v line 7, col 7..14 (the module definition), and flashes `counter` on that line",
+      "name": "M06 double-clicking `counter` (instance dut) shows the 2 instantiation sites of module counter (tb.dut @ tb/tb.v:25, tb.u_small @ tb/tb.v:41)",
       "ok": true,
-      "detail": "{'file': 'rtl/counter.v', 'active': {'file': 'rtl/counter.v', 'line': 7, 'col': 7, 'endCol': 14}, 'line': '7', 'flashText': ['7module counter #(', 'counter'], 'hasTokFlash': False, 'tabs': ['tb/tb.v', 'rtl/counter.v']}"
+      "detail": "{'title': '模块 counter 的实例化位置2 处', 'rows': [{'inst': 'tb.dut', 'loc': 'tb/tb.v:25  ·  tb 内'}, {'inst': 'tb.u_small', 'loc': 'tb/tb.v:41  ·  tb 内'}]}"
     },
     {
-      "name": "M07 the tab rtl/counter.v was opened; the target file still has its 39 .tok (nothing about signal tokens changed)",
+      "name": "M07 picking tb.dut jumps to the instantiation site tb/tb.v line 25, col 4..11 (module type name `counter`), closes the list and flashes it",
       "ok": true,
-      "detail": "['tb/tb.v', 'rtl/counter.v']"
+      "detail": "{'file': 'tb/tb.v', 'active': {'file': 'tb/tb.v', 'line': 25, 'col': 4, 'endCol': 11}, 'line': '25', 'modalOpen': False, 'flashText': ['25    counter #(.WID', 'counter'], 'hasFlash': True, 'tabs': ['tb/tb.v'], 'lineText': '    counter #(.WIDTH(WIDTH), .START(START)) dut ('}"
+    },
+    {
+      "name": "M07b only tb/tb.v is open — the source panel now operates on the instantiation file (39 .tok on counter.v untouched)",
+      "ok": true,
+      "detail": "['tb/tb.v']"
     },
     {
       "name": "M08 switching back to the (cached) tb/tb.v still renders both .modref spans",
@@ -48,14 +53,14 @@
       "detail": "{'file': 'tb/tb.v', 'refs': 2}"
     },
     {
-      "name": "M09 Enter on the focused second .modref (u_small) jumps to rtl/counter.v:7 as well",
+      "name": "M09 Enter on the focused second .modref (u_small) opens the site list; picking tb.u_small jumps to tb/tb.v:41 col 4",
       "ok": true,
-      "detail": "{'file': 'rtl/counter.v', 'line': 7}"
+      "detail": "{'file': 'tb/tb.v', 'line': 41, 'col': 4}"
     },
     {
-      "name": "M10 right-click a .modref opens the module menu with 跳转到模块定义 and 复制模块名 (and names the module/instance)",
+      "name": "M10 right-click a .modref opens the module menu with 跳转到实例化位置… / 跳转到模块定义 / 复制模块名 (and names the module/instance)",
       "ok": true,
-      "detail": "{'items': ['跳转到模块定义', '复制模块名'], 'open': True, 'text': '模块 counter  ·  实例 dut跳转到模块定义复制模块名定义位置：rtl/counter.v:7'}"
+      "detail": "{'items': ['跳转到实例化位置…', '跳转到模块定义', '复制模块名'], 'open': True, 'text': '模块 counter  ·  实例 dut跳转到实例化位置…跳转到模块定义复制模块名定义位置：rtl/counter.v:7'}"
     },
     {
       "name": "M11 the context menu item 跳转到模块定义 jumps to rtl/counter.v:7",
@@ -65,12 +70,12 @@
     {
       "name": "M12 picorv32_uvm demo: a source file with module instantiations renders .modref spans (e.g. picorv32.v → picorv32_regs / picorv32_pcpi_mul …) with definition titles",
       "ok": true,
-      "detail": "{'target': 'rtl/picorv32.v', 'got': {'n': 6, 'first': {'t': 'picorv32_pcpi_fast_mul', 'module': 'picorv32_pcpi_fast_mul', 'inst': 'pcpi_mul', 'title': '双击跳转到模块 picorv32_pcpi_fast_mul 的定义（rtl/picorv32.v:2318）', 'line': 273}, 'toks': 2945}}"
+      "detail": "{'target': 'rtl/picorv32.v', 'got': {'n': 6, 'first': {'t': 'picorv32_pcpi_fast_mul', 'module': 'picorv32_pcpi_fast_mul', 'inst': 'pcpi_mul', 'title': '双击跳转到模块 picorv32_pcpi_fast_mul 的实例化位置 · 模块 picorv32_pcpi_fast_mul（定义 rtl/picorv32.v:2318）', 'line': 273}, 'toks': 2945}}"
     },
     {
-      "name": "M13 double-click a .modref in the picorv32 source lands on the `module <name>` definition line (same file can contain several modules) and flashes the module name",
+      "name": "M13 double-click a .modref in the picorv32 source lands on an INSTANTIATION line of that module (line contains the module type name and an instance name; not the `module <name>` definition) and flashes it",
       "ok": true,
-      "detail": "{'from': 'rtl/picorv32.v', 'to': {'file': 'rtl/picorv32.v', 'line': 2318, 'activeLine': {'line': '2318'}, 'activeText': 'module picorv32_pcpi_fast_mul #(', 'flash': ['2318module picorv32_pcpi_fast_', 'picorv32_pcpi_fast_mul']}, 'module': 'picorv32_pcpi_fast_mul'}"
+      "detail": "{'from': 'rtl/picorv32.v', 'to': {'file': 'rtl/picorv32.v', 'line': 273, 'activeLine': {'line': '273'}, 'activeText': '\\t\\tpicorv32_pcpi_fast_mul pcpi_mul (', 'flash': ['273\\t\\tpicorv32_pcpi_fast_mul pc', 'picorv32_pcpi_fast_mul']}, 'module': 'picorv32_pcpi_fast_mul'}"
     },
     {
       "name": "M14 zero page-level JS errors during the whole module-jump run",

@@ -1,6 +1,6 @@
 {
-  "passed": 78,
-  "total": 78,
+  "passed": 40,
+  "total": 40,
   "results": [
     {
       "name": "boot: source panel starts in on-demand empty state (#code-empty visible, no tabs)",
@@ -48,16 +48,6 @@
       "detail": "lines=59 meta='rtl/counter.v\\nVerilog\\n39 个可联动 token'"
     },
     {
-      "name": "screenshot 49-code-trace.png saved (baseline q trace: 26 occurrences, decl rtl/counter.v:16, 3 signals)",
-      "ok": true,
-      "detail": "161618"
-    },
-    {
-      "name": "screenshot 50-code-trace-multi.png saved (baseline cross-file clk trace: 17 occurrences in tb.v + counter.v)",
-      "ok": true,
-      "detail": "146442"
-    },
-    {
       "name": "edit mode: #code-editor textarea replaces the highlighted view (value == /api/code text)",
       "ok": true,
       "detail": "len=1617 orig=1617 codeViewHidden=True"
@@ -85,7 +75,7 @@
     {
       "name": "screenshot 48-source-edit.png saved (1600x960)",
       "ok": true,
-      "detail": "89128"
+      "detail": "88262"
     },
     {
       "name": "shortcuts: f / l / ? are typed into the textarea — no fit, no log drawer, no help modal",
@@ -126,16 +116,6 @@
       "name": "save: app.source.editing == false, dirty == false after save",
       "ok": true,
       "detail": ""
-    },
-    {
-      "name": "save → trace still works: double-click q (still at line 16, line-preserving edit) lists 26 occurrences + 3 signals",
-      "ok": true,
-      "detail": "modal_occ=26 api_occ=26 api_sig=3"
-    },
-    {
-      "name": "save → trace: declaration occurrence is rtl/counter.v:16 (role decl)",
-      "ok": true,
-      "detail": "first=16/decl"
     },
     {
       "name": "reload: source panel is on-demand empty again (#code-empty visible, 0 tabs) — persisted wave view may restore rows",
@@ -208,184 +188,14 @@
       "detail": "cache=39 dom=39 api=39 meta='rtl/counter.v\\nVerilog\\n39 个可联动 token'"
     },
     {
-      "name": "line-shift save: trace q still returns 26 occurrences; declaration moved to rtl/counter.v:17 (was 16)",
-      "ok": true,
-      "detail": "occ=26 first=17/decl sig=3"
-    },
-    {
       "name": "reload after line-shift save: counter.v renders 61 lines / 39 tokens, comment first line (index rebuilt from disk)",
       "ok": true,
       "detail": "{\"toks\": 39, \"lines\": 62, \"hasComment\": true}"
     },
     {
-      "name": "double-click q: trace modal opens (role=dialog, .is-open) — NO candidate menu, NO waveform rows added",
-      "ok": true,
-      "detail": "open=True rows=0 before=0 cand=0"
-    },
-    {
-      "name": "trace q: title '代码追踪 · q'; subtitle says 26 处出处 + 3 个波形信号",
-      "ok": true,
-      "detail": "title='代码追踪 · q' sub='rtl/counter.v:17 中的\\n“q”\\n共 26 处出处；另有 3 个波形信号'"
-    },
-    {
-      "name": "trace q: 26 occurrence rows listed, identical to /api/trace occurrences",
-      "ok": true,
-      "detail": "dom=26 api=26"
-    },
-    {
-      "name": "trace q: first row is rtl/counter.v:17 声明 (green badge, kind port, line text), marked 当前",
-      "ok": true,
-      "detail": "{\"file\": \"rtl/counter.v\", \"line\": \"17\", \"role\": \"decl\", \"kind\": \"port\", \"text\": \"output reg  [WIDTH-1:0] q,\", \"roleText\": \"声明\", \"cur\": true}"
-    },
-    {
-      "name": "trace q: all 3 signals listed with add buttons (tb.dut.q / tb.u_small.q / tb.q, 8/4/8 bit, 声明 links)",
-      "ok": true,
-      "detail": "[{\"path\": \"tb.dut.q\", \"id\": \"2\", \"add\": \"tb.dut.q\", \"text\": \"＋ tb.dut.q 8 bit 添加波形 声明 rtl/counter.v:17 复制\"}, {\"path\": \"tb.u_small.q\", \"id\": \"8\", \"add\": \"tb.u_small.q\", \"text\": \"＋ tb.u_small.q 4 bit 添加波形 声明 rtl/counter.v:17 复制\"}, {\"path\": \"tb.q\", \"id\": \"$\", \"add\": \"tb.q\", \"text\": \"＋ tb.q 8 bit 添加波形 声明 tb/tb.v:17 复制\"}]"
-    },
-    {
-      "name": "trace q: occurrence list is scrollable (overflow-y auto) and rows carry data-file/line/col/role",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "trace modal open: page shortcuts f / l / ? are swallowed (help + log stay closed, modal stays open)",
-      "ok": true,
-      "detail": "{\"trace\": true, \"help\": false, \"log\": false}"
-    },
-    {
-      "name": "trace keyboard: ArrowDown → active index 1, ArrowUp → back to 0",
-      "ok": true,
-      "detail": "down=1 up=0"
-    },
-    {
-      "name": "trace q: click 添加 tb.dut.q → row added, modal stays open, button flips to 已在波形中 (aria-pressed=true)",
-      "ok": true,
-      "detail": "{\"open\": true, \"act\": \"已在波形中\", \"pressed\": \"true\", \"cls\": true, \"rows\": 1, \"ids\": 1}"
-    },
-    {
-      "name": "trace q: adding from the trace modal does NOT add the other instances (only the chosen one)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "trace q: clicking an already-added signal keeps 1 row (flash only) and toast says 已在波形中",
-      "ok": true,
-      "detail": "rows=1 toasts=['“q” 有 2 个波形实例 — 双击追踪出处；拖拽 / Alt+双击可添加', 'tb.dut.q 已在波形中']"
-    },
-    {
-      "name": "trace q: 复制 button copies path instead of adding a row",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "trace q: clicking the signal row itself (tb.u_small.q) also adds it; modal still open",
-      "ok": true,
-      "detail": "rows=2 open=True"
-    },
-    {
-      "name": "trace q: click 引用 rtl/counter.v:32 → modal closes, .code-line.is-active is line 32, token flashes",
-      "ok": true,
-      "detail": "active=32 expected=32 flash=1"
-    },
-    {
-      "name": "trace q at line 32: 当前 badge sits on that use row (not on the declaration); only one .is-current",
-      "ok": true,
-      "detail": "{\"line\": \"32\", \"role\": \"use\", \"badge\": \"\\u5f53\\u524d\", \"count\": 1, \"activeIdx\": \"2\", \"firstLine\": \"17\"}"
-    },
-    {
-      "name": "trace modal: Esc closes it and focus returns to the page (modal hidden, locked class removed)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "double-click rst_n (line 13, decl): trace lists 12 occurrences; first = 声明 line 13; 当前 on it; no rows auto-added",
-      "ok": true,
-      "detail": "{\"occ\": 12, \"decl\": \"decl\", \"declLine\": \"13\", \"cur\": \"13\", \"sigs\": [\"tb.dut.rst_n\", \"tb.u_small.rst_n\", \"tb.rst_n\"], \"rows\": 2, \"title\": \"代码追踪 · rst_n\"}"
-    },
-    {
-      "name": "trace rst_n: 添加 tb.dut.rst_n → row added while modal stays open",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "trace rst_n: 添加 tb.u_small.rst_n → 2 rows added from one trace modal; still open; both buttons 已在波形中",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "trace keyboard: Enter on occurrence #2 (line 41) closes modal and jumps there (active line + .is-flash)",
-      "ok": true,
-      "detail": "active=41 expected=41"
-    },
-    {
-      "name": "trace: 跳到声明 (signal src button) closes modal and jumps to its declaration line (rtl/counter.v:13)",
-      "ok": true,
-      "detail": "active=13"
-    },
-    {
-      "name": "cross-file clk: 17 occurrences spanning tb/tb.v + rtl/counter.v; both files' declarations marked 声明",
-      "ok": true,
-      "detail": "{\"count\": 17, \"files\": [\"tb/tb.v\", \"rtl/counter.v\"], \"decls\": [\"tb/tb.v:12\", \"rtl/counter.v:12\"], \"cur\": \"tb/tb.v:26\", \"rows\": 4} expected_rtl=12"
-    },
-    {
-      "name": "cross-file clk: 当前 marker on the double-clicked tb/tb.v:26 use occurrence; first row is tb/tb.v:12 声明 (decl-first ordering)",
-      "ok": true,
-      "detail": "cur=tb/tb.v:26"
-    },
-    {
-      "name": "cross-file clk: 3 signals (tb.clk, tb.dut.clk, tb.u_small.clk) with per-instance 声明 links",
-      "ok": true,
-      "detail": "[\"tb.clk\", \"tb.dut.clk\", \"tb.u_small.clk\"]"
-    },
-    {
-      "name": "cross-file jump: clicking rtl/counter.v:12 声明 switches to rtl/counter.v tab, active line 12, clk token flashes",
-      "ok": true,
-      "detail": "{\"active\": \"rtl/counter.v\", \"tabs\": [\"rtl/counter.v*\", \"tb/tb.v\"], \"activeLine\": 12, \"flash\": 1, \"flashTok\": \"clk\"} expected_line=12"
-    },
-    {
-      "name": "no mapped signals: 出处列表 still lists 26 rows; signal column shows empty-state hint (0 个 / no add buttons)",
-      "ok": true,
-      "detail": "{\"empty\": true, \"text\": \"没有对应的波形信号\\n可能该标识符未 dump、被优化，或只是参数 / 实例名；出处列表仍然可用。\", \"occ\": 26, \"addBtns\": 0, \"sigCount\": \"0 个\"}"
-    },
-    {
-      "name": "loading: while /api/trace is in flight the modal shows '正在追踪…' (spinner + title 代码追踪 · rst_n)",
-      "ok": true,
-      "detail": "{\"text\": \"正在追踪 rtl/counter.v:13 中的 “rst_n” …\", \"open\": true, \"title\": \"代码追踪 · rst_n\"}"
-    },
-    {
-      "name": "backdrop click closes the trace modal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "trace error (500): modal stays open and shows inline error '代码追踪失败：…' (no page crash)",
-      "ok": true,
-      "detail": "{\"text\": \"代码追踪失败：后端服务内部错误（500）：模拟追踪失败（e2e）\\n请确认后端服务仍在运行；也可以关闭弹窗后用 Ctrl+点击 / 拖拽添加信号。\\n关闭\", \"open\": true}"
-    },
-    {
-      "name": "trace modal: × close button closes it",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "Alt+double-click token = v0.6 candidate menu escape hatch (does NOT open the trace modal)",
-      "ok": true,
-      "detail": "{\"visible\": true, \"text\": \"选择要添加的实例\\nq\\n源码中的 “q” 对应 2 个波形信号\\ndut\\n·\\nq\\ntb.dut.q · 8 bit\\n[8]\\nu_small\\n·\\nq\\ntb.u_small.q · 4 bit\\n[4]\\n↑↓ 选择\\nEnter 添加\\nEsc 取消\", \"traceOpen\": false}"
-    },
-    {
-      "name": "no pageerror during the whole private-backend run",
-      "ok": true,
-      "detail": "[]"
-    },
-    {
-      "name": "no unexpected console errors (only the deliberately mocked 500 save/trace resource errors)",
-      "ok": true,
-      "detail": "{\"unexpected\": [], \"allowed\": [\"Failed to load resource: the server responded with a status of 500 (Internal Server Error)\", \"Failed to load resource: the server responded with a status of 500 (Internal Server Error)\"]}"
-    },
-    {
       "name": "live 8765: page boots; edit button + editor + trace modal present; edit disabled before opening a file",
       "ok": true,
-      "detail": "{\"edit\": true, \"editDisabled\": true, \"editor\": true, \"trace\": true, \"hint\": \"拖拽 / Ctrl+点击加波形 · 双击追踪出处 · Alt+双击候选\", \"app\": true}"
+      "detail": "{\"edit\": true, \"editDisabled\": true, \"editor\": true, \"trace\": true, \"hint\": \"拖拽 / Ctrl+点击加波形 · 双击追踪赋值来源 · Alt+双击候选\", \"app\": true}"
     },
     {
       "name": "live 8765: no pageerror / no console errors on boot (shared app.js + index.html + style.css + source.js)",

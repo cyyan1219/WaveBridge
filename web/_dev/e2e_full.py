@@ -773,7 +773,8 @@ def suite_counter(browser, R: Runner, base: str, opts):
     en = tag_token(page, "t => t.text === 'en' && t.kind === 'port' && (t.targets || []).length === 2", "en-multi")
     # v0.7: double-click = code trace (modal); adding is done from the modal's 添加波形 button
     before_en = rows(page)
-    page.locator('.tok[data-probe="en-multi"]').dblclick(); page.wait_for_timeout(550)
+    # v0.29.0: plain dblclick = signal trace; Shift+dblclick = legacy 全部出处 modal (v0.7)
+    page.locator('.tok[data-probe="en-multi"]').dblclick(modifiers=["Shift"]); page.wait_for_timeout(550)
     tr_en = page.evaluate("""() => ({ open: !document.querySelector('#trace-modal').hidden,
         title: (document.querySelector('#trace-title')||{}).textContent || '',
         occ: document.querySelectorAll('#trace-occ-list .trace-occ').length,
@@ -1326,7 +1327,8 @@ def suite_counter(browser, R: Runner, base: str, opts):
     load_tb = tag_token(page, "t => t.text === 'load' && (t.targets || []).length === 1", "tb-load")
     R.check("G11a tb.v load token (single target tb.load) found", load_tb is not None and load_tb["targets"] == [by_path["tb.load"]["id"]], json.dumps(load_tb, ensure_ascii=False))
     # v0.7: double-click = code trace; add from the modal button
-    page.locator('.tok[data-probe="tb-load"]').dblclick(); page.wait_for_timeout(550)
+    # v0.29.0: Shift+dblclick keeps the legacy 全部出处 modal (plain dblclick = signal trace)
+    page.locator('.tok[data-probe="tb-load"]').dblclick(modifiers=["Shift"]); page.wait_for_timeout(550)
     tr_load = page.evaluate("""() => ({ open: !document.querySelector('#trace-modal').hidden,
         sigs: Array.from(document.querySelectorAll('#trace-sig-list .trace-sig')).map(n => n.dataset.path),
         occ: document.querySelectorAll('#trace-occ-list .trace-occ').length })""")
@@ -1344,7 +1346,7 @@ def suite_counter(browser, R: Runner, base: str, opts):
     page.locator('#tree-root .tree-scope-head[data-path="tb.dut"] .tree-scope-name').click(); page.wait_for_timeout(300)
     clear_toasts(page)
     before = rows(page)
-    page.locator('.tok[data-probe="rst2"]').dblclick(); page.wait_for_timeout(555)
+    page.locator('.tok[data-probe="rst2"]').dblclick(modifiers=["Shift"]); page.wait_for_timeout(555)
     tr_rst = page.evaluate("""() => ({ open: !document.querySelector('#trace-modal').hidden,
         sigs: Array.from(document.querySelectorAll('#trace-sig-list .trace-sig')).map(n => n.dataset.path) })""")
     R.check("G13 v0.7 double-click rst_n opens the trace modal listing tb.dut.rst_n + tb.u_small.rst_n + tb.rst_n; rows unchanged, no candidate chooser",
@@ -1648,7 +1650,15 @@ def suite_counter(browser, R: Runner, base: str, opts):
     R.check("L06 reload restores per-row radix override (en: radix='dec' from the context menu -> decimal digits)", row_radix(page, "tb.en") == "dec" and re.match(r"^\d+$", row_val(page, "tb.en") or "") is not None, f"radix={row_radix(page, 'tb.en')} val={row_val(page, 'tb.en')}")
     R.check("L07 reload restores global radix (BIN: load_value reads 8'b…)", global_radix(page) == "bin" and re.match(r"^8'b[01]{8}$", row_val(page, "tb.load_value") or "") is not None, f"{global_radix(page)} {row_val(page, 'tb.load_value')}")
     R.check("L08 reload restores zoom window", abs(rs["span"] - saved_state["span"]) < 0.5 and abs(rs["t0"] - saved_state["t0"]) < 1, f"{rs['t0']:.1f}..{rs['t1']:.1f} vs {saved_state['t0']:.1f}..{saved_state['t1']:.1f}")
-    R.check("L09 reload restores both cursors and Δ display", rs["cursor"] == saved_state["cursor"] and rs["cursor2"] == saved_state["cursor2"] and (page.text_content("#sb-delta") or "").strip() == "40000 ps" and page.evaluate("document.querySelector('#sb-delta-clear').hidden === false"), f"c1={rs['cursor']} c2={rs['cursor2']} delta={page.text_content('#sb-delta')}")
+    # v0.29.0: opening/reloading a waveform always puts cursor A at the wave start
+    # (source-token hover shows the value at cursor A) and clears cursor B; the
+    # saved view window / rows / radix are still restored above.
+    R.check("L09 reload resets cursor A to the wave start and clears cursor B (Δ = —)",
+            rs["cursor"] == 0 and rs["cursor2"] is None
+            and (page.text_content("#sb-cursor") or "").strip() not in ("", "—")
+            and (page.text_content("#sb-delta") or "").strip() == "—"
+            and page.evaluate("document.querySelector('#sb-delta-clear').hidden === true"),
+            f"c1={rs['cursor']} c2={rs['cursor2']} delta={page.text_content('#sb-delta')}")
     R.shot(page, "10-counter-reloaded-1600x960.png")
 
     # ?signals= takes priority over saved state

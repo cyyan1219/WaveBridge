@@ -483,12 +483,15 @@ function renderTraceSheet() {
   if (!list) return;
   const data = state.lastTrace;
   list.innerHTML = '';
+  // v0.29.0: real driver trace payload (mode 'sigtrace') — module-scoped,
+  // latest-change statement, port/instance chain, static fallback.
+  if (data && data.mode === 'sigtrace') { renderSigtraceSheet(data); return; }
   if (!data) {
     if (empty) {
       empty.hidden = false;
       empty.innerHTML = '<div class="sheet-empty-title">还没有数据来源追踪结果</div>'
-        + '<div class="sheet-empty-sub">把游标 A 放到某个跳变沿（例如计数器从 0 → 1 的时刻），先点选对应的波形行，然后：在源码里<b>双击该信号 token</b>（有游标 + 选中匹配行时自动追踪数据来源并跳转）；或点上方「追踪选中行」。</div>'
-        + '<div class="sheet-empty-sub">多个源头会列在这里；只有唯一来源时会直接跳到它。Shift+双击 token 仍可查看「全部出处」。</div>';
+        + '<div class="sheet-empty-sub">把游标 A 放到想追的时刻（打开波形后默认在起点），然后在源码里<b>双击信号 token</b>：有波形时先找该信号<b>最近一次数值变化</b>，再定位产生这次变化的赋值语句（if / else if / case 分支按当时的波形值判断是否执行）；没有波形时直接跳到第一个赋值位置。也可以选中波形行后点上方「追踪选中行」。</div>'
+        + '<div class="sheet-empty-sub">输入端口会沿父模块的实例化连接向上追，内部线网若由子实例输出驱动会向下钻取；驱动链与全部候选都列在这里。Shift+双击 token 可查看旧的「全部出处」。</div>';
     }
     if (sub) sub.textContent = '';
     return;
@@ -582,6 +585,149 @@ function renderTraceSheet() {
       grp.appendChild(card);
     }
     list.appendChild(grp);
+  }
+}
+
+/**
+ * v0.29.0 — render the "信号追踪" sheet for a sigtrace payload: which statement
+ * last assigned this signal before cursor A (or the first assignment when no
+ * waveform / no change yet), plus the port → instance driver chain.
+ */
+function renderSigtraceSheet(data) {
+  const list = $('#trace-sheet-list');
+  const empty = $('#trace-sheet-empty');
+  const sub = $('#trace-sheet-sub');
+  if (!list) return;
+  if (empty) empty.hidden = true;
+  list.innerHTML = '';
+  const w = wave();
+  const ts = w && w.wave ? w.wave.timescale : null;
+  const tick = data.tick;
+  const best = data.best;
+  const staticMode = !!data.static;
+  const origins = data.origins || [];
+  const sigs = data.signals || [];
+  const executed = origins.filter((o) => o && o.executed).length;
+  if (sub) {
+    sub.textContent = (data.text ? `“${data.text}” · ` : '')
+      + (staticMode ? '没有可用波形跳变 → 第一个赋值位置' : `游标 A = ${tick != null ? fmtTime(tick, ts) : '—'} · 最近一次数值变化对应的赋值语句`);
+  }
+  const sum = document.createElement('div');
+  sum.className = 'tsheet-summary';
+  if (best) {
+    const label = staticMode ? '已定位到第一个赋值位置' : '已跳转到最近一次数值变化的赋值语句';
+    const bo = origins.find((o) => o && o.id === best.origin_id) || null;
+    const rhsTxt = bo && bo.rhs_known ? ` · RHS 求值 = ${escapeHtml(String(bo.rhs_value))}` : '';
+    sum.innerHTML = `<span class="tsheet-ok">✓ ${label}</span> <code>${escapeHtml(best.file)}:${best.line}</code>`
+      + (best.reason ? ` <span class="tsheet-reason">— ${escapeHtml(best.reason)}${rhsTxt}</span>` : '')
+      + ' <button class="mini-btn tsheet-goto" type="button">再次跳转</button>';
+    sum.querySelector('.tsheet-goto').addEventListener('click', () => {
+      const s = source(); if (s) s.reveal({ file: best.file, line: best.line, col: best.col, endCol: best.end_col });
+    });
+  } else {
+    sum.innerHTML = '<span class="tsheet-warn">未找到赋值来源</span> <span class="tsheet-reason">可能是 testbench 直接驱动、端口连接、数组或暂不支持的语法。可改用「全部出处」查看所有出现位置。</span>';
+  }
+  list.appendChild(sum);
+
+  // ---- notes (no change at cursor / signal not in waveform / static fallback)
+  for (const note of (data.notes || [])) {
+    if (!note) continue;
+    const n = document.createElement('div');
+    n.className = 'tsheet-trans tsheet-note';
+    n.innerHTML = `<span class="tsheet-k">提示</span> ${escapeHtml(note)}`;
+    list.appendChild(n);
+  }
+
+  // ---- port / instance driver chain (input port → parent connection → child output …)
+  if (Array.isArray(data.chain) && data.chain.length) {
+    const ch = document.createElement('div');
+    ch.className = 'tsheet-trans tsheet-chain';
+    let html = '<span class="tsheet-k">驱动链</span> ';
+    for (const hop of data.chain) {
+      const kind = hop.kind === 'output-port' ? '输出端口' : '输入端口';
+      const via = hop.kind === 'output-port'
+        ? `由子实例 <code>${escapeHtml(hop.instance || '')}</code>（${escapeHtml(hop.module || '')}）的${kind} <code>${escapeHtml(hop.port || '')}</code> 驱动`
+        : `由父模块实例化连接 <code>.${escapeHtml(hop.port || '')} (${escapeHtml(hop.expr || '')})</code> 驱动`;
+      html += `<span class="tsheet-chain-step">↳ <code>${escapeHtml(hop.from || '')}</code> ${via} → <code>${escapeHtml(hop.to || '')}</code>`
+        + (hop.file ? ` <span class="tsheet-k">@ ${escapeHtml(hop.file)}:${hop.line}</span>` : '') + '</span>';
+    }
+    ch.innerHTML = html;
+    list.appendChild(ch);
+  }
+
+  // ---- focus signal transition
+  const focusSig = sigs.find((s) => s && best && s.path === best.signal_path) || sigs[0] || null;
+  if (focusSig && focusSig.transition) {
+    const tr = document.createElement('div');
+    tr.className = 'tsheet-trans';
+    const trn = focusSig.transition;
+    const tstr = tick != null ? fmtTime(tick, ts) : '';
+    if (trn.t != null && trn.prev != null && String(trn.prev) !== String(trn.next)) {
+      tr.innerHTML = `<span class="tsheet-k">${staticMode ? '信号' : '最近变化'}</span> <code>${escapeHtml(focusSig.path)}</code> `
+        + `<span class="tsheet-val">${escapeHtml(String(trn.prev))}</span> <span class="tsheet-arrow">→</span> <span class="tsheet-val tsheet-new">${escapeHtml(String(trn.next))}</span> @ <code>${fmtTime(trn.t, ts)}</code>`
+        + (trn.t !== tick ? ` <span class="tsheet-k">（游标 A = ${escapeHtml(tstr)} 在此之后 ${fmtTime(Math.max(0, trn.dt || 0), ts)}）</span>` : '');
+    } else {
+      tr.innerHTML = `<span class="tsheet-k">信号</span> <code>${escapeHtml(focusSig.path)}</code> = <span class="tsheet-val">${escapeHtml(String(focusSig.value != null ? focusSig.value : '—'))}</span>`
+        + ` <span class="tsheet-k">— ${staticMode ? '没有可用波形跳变 → 已定位到第一个赋值' : '游标 A 之前没有数值跳变 → 已定位到第一个赋值'}</span>`;
+    }
+    list.appendChild(tr);
+  }
+
+  // ---- candidate statements (grouped per signal)
+  for (const sg of sigs) {
+    if (!sg.origins || !sg.origins.length) {
+      const grp = document.createElement('div');
+      grp.className = 'tsheet-group tsheet-empty-group';
+      grp.innerHTML = `<div class="tsheet-group-head"><code>${escapeHtml(sg.path)}</code> <span class="tsheet-k">${sg.width != null ? sg.width + ' bit · ' : ''}没有找到该信号的赋值语句</span></div>`;
+      list.appendChild(grp);
+      continue;
+    }
+    const grp = document.createElement('div');
+    grp.className = 'tsheet-group';
+    const head = document.createElement('div');
+    head.className = 'tsheet-group-head';
+    const trn = sg.transition || {};
+    head.innerHTML = `<code>${escapeHtml(sg.path)}</code> <span class="tsheet-k">${sg.width != null ? sg.width + ' bit' : ''}</span>`
+      + (trn.prev != null && trn.prev !== trn.next ? ` <span class="tsheet-k">过渡</span> <span class="tsheet-val">${escapeHtml(String(trn.prev))}</span> → <span class="tsheet-val tsheet-new">${escapeHtml(String(trn.next))}</span> @ <code>${trn.t != null ? fmtTime(trn.t, ts) : '—'}</code>` : '')
+      + ` <span class="tsheet-count">${sg.origin_count || 0} 个赋值语句 · ${sg.match_count || 0} 个已执行</span>`;
+    grp.appendChild(head);
+    for (const o of sg.origins) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'tsrc' + (o.match ? ' is-match' : '') + (o.active === true ? ' is-active' : '') + (o.active === false ? ' is-inactive' : '') + (o.executed ? ' is-executed' : '');
+      if (best && best.origin_id === o.id) card.classList.add('is-best');
+      card.dataset.file = o.file; card.dataset.line = String(o.line); card.dataset.col = String(o.col ?? '');
+      card.dataset.endCol = String(o.end_col ?? ''); card.dataset.originId = o.id;
+      const badge = o.executed
+        ? (staticMode
+            ? (best && best.origin_id === o.id ? '★ 第一个赋值' : '✓ 已执行')
+            : (best && best.origin_id === o.id ? '★ 已执行 · 最近变化' : '✓ 已执行'))
+        : (o.active === false ? '✗ 未生效' : (o.match ? '✓ 匹配' : '候选'));
+      const conds = (o.conds || []).map((c) => {
+        const ok = c.ok === true ? '✓ 成立' : c.ok === false ? '✗ 不成立' : '? 未知';
+        return `<span class="tsrc-cond ${c.ok === true ? 'ok' : c.ok === false ? 'no' : 'unk'}">${c.negate ? 'else ' : 'if '}<code>${escapeHtml(c.text)}</code> ${ok}</span>`;
+      }).join(' ');
+      const kindLabel = o.kind === 'nonblocking' ? '非阻塞赋值' : o.kind === 'blocking' ? '阻塞赋值' : o.kind === 'continuous' ? '连续赋值 assign' : o.kind === 'decl' ? '声明初始化' : (o.kind === 'port-connection' ? '端口连接' : (o.kind || '赋值'));
+      const rhsTxt = o.rhs_known ? `RHS = ${escapeHtml(String(o.rhs_value))}` : (o.kind === 'port-connection' ? '端口连接表达式' : 'RHS 无法用已加载波形求值');
+      card.innerHTML = '<span class="tsrc-top">'
+        + `<span class="tsrc-badge ${o.executed || o.match ? 'is-match' : ''}">${badge}</span>`
+        + `<span class="tsrc-loc"><code>${escapeHtml(o.file)}:${o.line}:${o.col}</code></span>`
+        + `<span class="tsrc-op">${escapeHtml(o.op || '=')}</span>`
+        + `<span class="tsrc-rhs">${rhsTxt}</span>`
+        + '</span>'
+        + `<span class="tsrc-stmt"><code>${escapeHtml(o.stmt_text || o.line_text || '')}</code></span>`
+        + `<span class="tsrc-meta">${o.block ? `<span class="tsrc-block">${escapeHtml(o.block)}</span>` : ''}<span class="tsrc-kind">${escapeHtml(kindLabel)}</span>${conds}</span>`
+        + `<span class="tsrc-reasons">${(o.reasons || []).map((r) => escapeHtml(r)).join(' · ')}</span>`;
+      card.title = '点击跳转到该赋值语句';
+      grp.appendChild(card);
+    }
+    list.appendChild(grp);
+  }
+  if (origins.length > 1) {
+    const note = document.createElement('div');
+    note.className = 'tsheet-multi';
+    note.textContent = `共 ${origins.length} 个赋值候选（${executed} 个已执行）——已跳到${staticMode ? '第一个赋值' : '最近一次数值变化对应的赋值语句'}；其余候选如下，点击可跳转：`;
+    list.appendChild(note);
   }
 }
 
