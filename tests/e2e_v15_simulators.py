@@ -200,12 +200,12 @@ def main() -> int:
         page.evaluate("() => window.__wavebridgeShell.term.enterPty()")
         page.wait_for_timeout(3000)
         lh = page.evaluate("""() => { const t = window.__wavebridgeShell.state.term; const x = t.xterm; const d = x._core._renderService.dimensions;
-            return { dpr: window.devicePixelRatio, lineHeight: x.options.lineHeight, cellCss: d.css.cell.height, cellDev: d.device.cell.height, charDev: d.device.char.height, cols: x.cols, rows: x.rows }; }""")
+            return { dpr: window.devicePixelRatio, lineHeight: x.options.lineHeight, fontSize: x.options.fontSize, cellCss: d.css.cell.height, cellDev: d.device.cell.height, charDev: d.device.char.height, cols: x.cols, rows: x.rows }; }""")
         check("B01 at 150% DPI the xterm cell height is a whole CSS pixel (was 18.6667 CSS / 28 device px → 1px painted seam between rows → opencode looked like scanlines / every other line)",
               lh["dpr"] == 1.5 and abs(lh["cellCss"] - round(lh["cellCss"])) < 0.02 and lh["cellDev"] == round(lh["cellDev"])
               and lh["lineHeight"] != 1.25 and lh["rows"] >= 40, lh)
-        check("B01b v0.22.0: the cell stays tight at 150% DPI — 16 CSS / 24 device for char 23 device (no 20 CSS px rows)",
-              abs(lh["cellCss"] - 16) < 0.01 and lh["cellDev"] == 24, lh)
+        check("B01b v0.23.0: at 150% DPI the font is raised to 14px so the row is 16 CSS / 24 device and the block ink fills it (lineHeight 1.0)",
+              abs(lh["cellCss"] - 16) < 0.01 and lh["cellDev"] == 24 and abs(lh["fontSize"] - 14) < 0.01 and abs(lh["lineHeight"] - 1.0) < 0.01, lh)
 
         # pixel proof: a blank column of the terminal background must not alternate 10/20
         png = os.path.join(shots_dir or os.environ.get("TEMP", "."), "_wb_v15_dpr15_pty.png")
@@ -239,11 +239,37 @@ def main() -> int:
         lh1 = page.evaluate("""() => { const t = window.__wavebridgeShell.state.term; const d = t.xterm._core._renderService.dimensions; return { cellCss: d.css.cell.height, cellDev: d.device.cell.height }; }""")
         check("B03 the tuned cell still fits exactly the xterm screen height (cols/rows integer, PTY grid == xterm)",
               page.evaluate("() => { const t = window.__wavebridgeShell.state.term; return t.xterm.cols === t.ptyCols && t.xterm.rows === t.ptyRows; }"), lh1)
-        # v0.22.0: the cell must be TIGHT (ceil(char height)), not "nearest to 1.25 lineHeight"
-        lh_t = page.evaluate("""() => { const t = window.__wavebridgeShell.state.term; const d = t.xterm._core._renderService.dimensions; return { cellCss: d.css.cell.height, charCss: d.device.char.height / window.devicePixelRatio, lineHeight: t.xterm.options.lineHeight, rows: t.xterm.rows }; }""")
-        check("B05 v0.22.0: at 150% DPI the row is tight — cellCss == ceil(charCss) == 16 (was 20: 12.5px font got 20px rows → opencode double-spaced), lineHeight ≈ 1.043",
-              abs(lh_t["cellCss"] - 16) < 0.01 and lh_t["cellCss"] <= lh_t["charCss"] + 1.0 and lh_t["lineHeight"] < 1.1,
-              lh_t)
+        # v0.23.0: pixel proof that TUI full-block glyphs fill the row with NO seam at DPR 1.5
+        # (write 6 rows of U+2588 directly into xterm, screenshot the rows and measure lit runs)
+        block = page.evaluate("""() => { const x = window.__wavebridgeShell.state.term.xterm; x.write('\\x1b[2J\\x1b[H' + ('████████\\r\\n').repeat(6)); return true; }""")
+        page.wait_for_timeout(700)
+        binfo = page.evaluate("""() => { const t = window.__wavebridgeShell.state.term; const x = t.xterm; const d = x._core._renderService.dimensions;
+            const rows = Array.from(document.querySelectorAll('.xterm-rows > div'));
+            const i = rows.findIndex(n => n.textContent.indexOf('████') >= 0);
+            if (i < 0) return null; const r = rows[i].getBoundingClientRect();
+            return { fs: x.options.fontSize, lh: x.options.lineHeight, cellCss: d.css.cell.height, cellDev: d.device.cell.height, rowH: r.height,
+                     clip: { x: r.left, y: r.top, width: Math.min(r.width, 200), height: r.height * 6 } }; }""")
+        block_gaps = None
+        if binfo:
+            from PIL import Image as _Im
+            bpng = os.path.join(shots_dir or os.environ.get("TEMP", "."), "_wb_v15_block_rows.png")
+            page.screenshot(path=bpng, clip=binfo["clip"])
+            im2 = _Im.open(bpng).convert("RGB")
+            w2, h2 = im2.size
+            xx = w2 // 6
+            lit = [(im2.getpixel((xx, y))[0] + im2.getpixel((xx, y))[1] + im2.getpixel((xx, y))[2]) > 100 for y in range(h2)]
+            runs = []; st = None
+            for y, v in enumerate(lit):
+                if v and st is None: st = y
+                if not v and st is not None: runs.append((st, y - 1)); st = None
+            if st is not None: runs.append((st, h2 - 1))
+            runs = [r for r in runs if r[1] - r[0] >= 5]
+            block_gaps = [runs[i + 1][0] - runs[i][1] - 1 for i in range(len(runs) - 1)]
+            try: os.remove(bpng)
+            except OSError: pass
+        check("B05 v0.23.0: TUI full-block rows fill the cell — 6 rows of █ paint as ONE continuous run (no 1px seam; before this fix: gap=1 between every row)",
+              binfo is not None and block_gaps == [] and abs(binfo["fs"] - 14) < 0.01 and abs(binfo["rowH"] - 16) < 0.02,
+              {"gaps": block_gaps, "info": binfo})
         ctx.close()
 
         # DPR 1: v0.22.0 tight row too — 15 CSS px (char height 15) instead of the old 18 (lineHeight 1.25)
@@ -256,10 +282,28 @@ def main() -> int:
         page.evaluate("() => window.__wavebridgeShell.term.enterPty()")
         page.wait_for_timeout(2500)
         lh0 = page.evaluate("""() => { const t = window.__wavebridgeShell.state.term; const d = t.xterm._core._renderService.dimensions; return { dpr: window.devicePixelRatio, lineHeight: t.xterm.options.lineHeight, cellCss: d.css.cell.height, charCss: d.device.char.height / window.devicePixelRatio, rows: t.xterm.rows }; }""")
-        check("B04 v0.22.0 at 100% DPI the row is tight: whole CSS px = char height = 15px (lineHeight 1.0), not the old 18px (1.25)",
+        check("B04 v0.23.0 at integer 100% DPI the default 12.5px font is kept: whole CSS px = char height = 15px, lineHeight 1.0 (no change at integer DPR)",
               lh0["dpr"] == 1 and abs(lh0["cellCss"] - round(lh0["cellCss"])) < 0.02 and abs(lh0["cellCss"] - 15) < 0.01
-              and abs(lh0["lineHeight"] - 1.0) < 0.01 and lh0["cellCss"] <= lh0["charCss"] + 1.0, lh0)
+              and abs(lh0["lineHeight"] - 1.0) < 0.01 and lh0["cellCss"] <= lh0["charCss"] + 1.0
+              and abs(lh0.get("fontSize", 12.5) - 12.5) < 0.01, lh0)
         ctx.close()
+
+        # v0.23.0: at fractional DPRs the font is raised so block ink fills the row; integer DPRs keep 12.5px
+        for dpr_w, exp_fs, exp_cell in [(1.25, 14, 16), (1.75, 14, 16), (2.25, 14, 16), (2.0, 12.5, 15)]:
+            ctx = browser.new_context(viewport={"width": 1600, "height": 960}, device_scale_factor=dpr_w)
+            page = ctx.new_page()
+            page.goto(base, wait_until="domcontentloaded")
+            wait_ready(page)
+            page.evaluate("() => window.__wavebridgeShell.openSide()")
+            page.wait_for_timeout(400)
+            page.evaluate("() => window.__wavebridgeShell.term.enterPty()")
+            page.wait_for_timeout(2200)
+            d = page.evaluate("""() => { const t = window.__wavebridgeShell.state.term; const x = t.xterm; const dd = x._core._renderService.dimensions; return { dpr: window.devicePixelRatio, fs: x.options.fontSize, lh: x.options.lineHeight, cellCss: dd.css.cell.height, cellDev: dd.device.cell.height, rows: x.rows, cols: x.cols, ptyRows: t.ptyRows }; }""")
+            check("B06 v0.23.0 @%d%% DPI: font %.1fpx, row %.0f CSS px, lineHeight %.1f (integer DPR keeps 12.5px / 15px)" % (round(dpr_w * 100), exp_fs, exp_cell, 1.0),
+                  abs(d["dpr"] - dpr_w) < 0.01 and abs(d["fs"] - exp_fs) < 0.01 and abs(d["cellCss"] - exp_cell) < 0.01
+                  and abs(d["cellDev"] - exp_cell * dpr_w) < 0.01 and abs(d["lh"] - 1.0) < 0.01 and d["rows"] >= 45 and d["rows"] == d["ptyRows"],
+                  d)
+            ctx.close()
 
         browser.close()
 

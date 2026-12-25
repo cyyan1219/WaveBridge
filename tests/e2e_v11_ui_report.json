@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 10:44:46",
-  "elapsed_s": 51.3,
+  "generated_at": "2026-12-25 11:46:00",
+  "elapsed_s": 51.7,
   "total": 84,
   "passed": 84,
   "failed": 0,
@@ -388,17 +388,17 @@
     {
       "name": "E01 screenshot 73-v11-theme-violet.png written (> 30KB, 1600×960): violet workbench with 3 wave rows, active source tab, selected tree + wave row, no toasts, no overflow",
       "ok": true,
-      "detail": "{'size': 108274, 'state': {'accent': '#a78bfa', 'bar': 'rgb(167, 139, 250)', 'rows': 3, 'src': True, 'treeSel': True, 'waveSel': True, 'toasts': 0, 'scrollW': 1600}}"
+      "detail": "{'size': 108373, 'state': {'accent': '#a78bfa', 'bar': 'rgb(167, 139, 250)', 'rows': 3, 'src': True, 'treeSel': True, 'waveSel': True, 'toasts': 0, 'scrollW': 1600}}"
     },
     {
       "name": "E02 screenshot 74-v11-submenu.png written: 视图 → 主色调 flyout visible, left == dropdown.right + 2 (±6), top ≈ item.top (±8), fully inside 1600×960",
       "ok": true,
-      "detail": "{'size': 107384, 'geo': {'dd': {'l': 126, 't': 29, 'r': 370, 'b': 216, 'w': 244, 'h': 187}, 'sub': {'l': 372, 't': 69, 'r': 616, 'b': 284, 'w': 244, 'h': 215}, 'row': {'l': 131, 't': 71, 'r': 365, 'b': 99, 'w': 234, 'h': 28}, 'position': 'fixed', 'place': 'right', 'labels': ['翠绿', '青蓝', '紫罗兰', '琥珀', '玫红', '冰青', '自定义颜色…'], 'items': 7, 'subs': 1, 'vw': 1600, 'vh': 960}}"
+      "detail": "{'size': 107481, 'geo': {'dd': {'l': 126, 't': 29, 'r': 370, 'b': 216, 'w': 244, 'h': 187}, 'sub': {'l': 372, 't': 69, 'r': 616, 'b': 284, 'w': 244, 'h': 215}, 'row': {'l': 131, 't': 71, 'r': 365, 'b': 99, 'w': 234, 'h': 28}, 'position': 'fixed', 'place': 'right', 'labels': ['翠绿', '青蓝', '紫罗兰', '琥珀', '玫红', '冰青', '自定义颜色…'], 'items': 7, 'subs': 1, 'vw': 1600, 'vh': 960}}"
     },
     {
       "name": "E03 screenshot 75-v11-tooltip.png written: no custom #help-tip layer; #btn-help keeps its native title 快捷键与帮助 (?)",
       "ok": true,
-      "detail": "{'size': 108521, 'tip': {'tip': False, 'count': 0, 'title': '快捷键与帮助 (?)'}}"
+      "detail": "{'size': 108618, 'tip': {'tip': False, 'count': 0, 'title': '快捷键与帮助 (?)'}}"
     },
     {
       "name": "E04 screenshot 76-v11-emerald.png written: reset → emerald; full content (rows + source) violet-vs-emerald screenshot diff > 80,000 px (actual reported)",

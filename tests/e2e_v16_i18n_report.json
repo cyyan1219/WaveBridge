@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 10:44:38",
-  "elapsed_s": 10.2,
+  "generated_at": "2026-12-25 11:47:03",
+  "elapsed_s": 10.3,
   "url": "http://127.0.0.1:8765/",
   "total": 21,
   "passed": 21,
@@ -114,8 +114,8 @@
   ],
   "page_errors": [],
   "screenshots": [
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v39_shots\\111-v16-english-menu.png",
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v39_shots\\114-v17-help-concise-en.png",
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v39_shots\\115-v17-help-concise-zh.png"
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v40_shots\\111-v16-english-menu.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v40_shots\\114-v17-help-concise-en.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v40_shots\\115-v17-help-concise-zh.png"
   ]
 }

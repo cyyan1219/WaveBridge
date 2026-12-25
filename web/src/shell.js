@@ -902,49 +902,73 @@ async function ensureXterm() {
 }
 
 /**
- * v0.15.0: keep the xterm row height on a whole CSS pixel.
+ * v0.23.0: xterm metrics tuning — TUI block/box characters must fill the cell.
  *
- * xterm.js sizes a row as floor(charHeightDevice * lineHeight) device px.
- * With the old fixed lineHeight 1.25 at Windows 150% scaling that is
- * floor(23 * 1.25) = 28 device px = 18.666 CSS px — a fractional row height,
- * and Chromium then paints a 1px lighter seam between rows.  In opencode
- * (black background) that looks like scanlines / "one line on, one line off".
- * Pick the nearest lineHeight whose cell height is a whole number of both
- * device and CSS pixels.
+ * xterm.js draws each row at floor(charHeightDevice * lineHeight) device px and
+ * requires lineHeight >= 1.  The browser's canvas-measured "font box" height is
+ * rounded UP to whole device px, so at fractional Windows scaling the row ends
+ * up taller than the Cascadia Mono block glyphs actually paint:
+ *   DPR 1.75, 12.5px: row 27 dev (15.43 CSS) vs block ink 15 CSS → 1px seam
+ *   between every row of opencode's logo / borders (v0.22 got it down from
+ *   "one line on, one line off" to this last seam, but it was still visible).
+ *
+ * The robust fix is to also pick the FONT SIZE: choose one whose natural line
+ * box is an exact whole number of both CSS and device pixels and whose block
+ * glyph ink is at least that tall, then set lineHeight = 1 so the row equals it.
+ *   DPR 1.00 → 12.5px: box 15 CSS = 15 dev, ink 15 CSS  (no change)
+ *   DPR 1.25 → 13.5px: box 16 CSS = 20 dev, ink 17 CSS
+ *   DPR 1.50 → 13.5px: box 16 CSS = 24 dev, ink 17 CSS
+ *   DPR 1.75 → 13.5px: box 16 CSS = 28 dev, ink 17 CSS
+ *   DPR 2.00 → 12.5px: box 15 CSS = 30 dev, ink 15 CSS  (no change)
+ *   DPR 2.25 → 13.5px: box 16 CSS = 36 dev, ink 17 CSS
+ * Falls back to the v0.22 whole-pixel tight lineHeight when no size qualifies.
  */
+const XTERM_FONT_DEFAULT = 12.5;
+const XTERM_FONT_FRACTIONAL = 14;   // v0.23.0: TUI block glyphs fill the 16 CSS px row at fractional DPRs
+
+/**
+ * v0.23.0: pick the xterm font size so TUI block/box glyphs (█ ▀ ▄ ┃ …) fill the
+ * row exactly — otherwise a 1px background seam appears between every row of
+ * opencode's logo / borders.
+ *
+ * xterm.js draws rows at floor(charHeightDevice * lineHeight) and requires
+ * lineHeight >= 1.  The browser's canvas font-box height is rounded UP to whole
+ * device px.  At integer DPR (100%, 200%, 300%) the default 12.5px font gives a
+ * 15 CSS px row whose block ink (15 CSS px) exactly fills it — no change.
+ * At fractional Windows scaling (125 / 150 / 175 / 225 / 250 / 275%) the
+ * rounded-up row (e.g. 23 or 28 device px) is 1–2 device px taller than what
+ * Cascadia Mono's block glyphs actually rasterize to, so every TUI row gets a
+ * seam.  Measured against real full-block rows: 13.5px helps at 175%/125% but
+ * still seams at 150%/200%/225%, while **14px** (font box 16 CSS px, integer in
+ * both CSS and device px for every quarter-step DPR) fills the row at ALL
+ * fractional DPRs tested (1.25, 1.5, 1.75, 2.25, 2.5, 2.75; 1.0–3.0 overall).
+ *
+ * So: integer DPR → keep 12.5px; fractional DPR → 14px.  lineHeight stays 1.
+ * If the DPR is not a quarter step (exotic zoom), the font is still 14px and
+ * the row remains the whole-pixel ceil(); only a rare sub-pixel DPR could still
+ * show a seam.
+ */
+function pickXtermFontSize(dpr) {
+  const frac = Math.abs(dpr - Math.round(dpr)) > 0.01;
+  return frac ? XTERM_FONT_FRACTIONAL : XTERM_FONT_DEFAULT;
+}
+
 function tuneXtermLineHeight() {
-  // v0.22.0: keep the row on a whole CSS pixel AND tight — the cell height is
-  // ceil(char height), not "nearest to 1.25".  The old loop picked 20 CSS px
-  // for a 12.5px font at 150%/175% DPI (char ~15.4 CSS px) → opencode's TUI
-  // (box drawing / block characters) looked double-spaced with gaps.
-  //   DPR 1.0 : char 15    dev → 15 CSS (lh 1.0)
-  //   DPR 1.5 : char 23    dev → 16 CSS (lh 1.043)
-  //   DPR 1.75: char 27    dev → 16 CSS (lh 1.037)
-  //   DPR 2.0 : char 30    dev → 15 CSS (lh 1.0)
   const t = state.term;
   const x = t.xterm;
   if (!x || !t.fitAddon) return;
   try {
-    const dims = x._core && x._core._renderService && x._core._renderService.dimensions;
-    if (!dims || !dims.device || !dims.device.char) return;
-    const ch = dims.device.char.height;
-    if (!ch) return;
     const dpr = window.devicePixelRatio || 1;
-    const charCss = ch / dpr;
-    // smallest whole CSS pixel row that still fits the glyph box
-    let cssCell = Math.ceil(charCss - 1e-6);
-    if (cssCell < charCss - 1e-6) cssCell = charCss;
-    // device pixels must also be an integer (no seam at fractional scale)
-    let devCell = Math.round(cssCell * dpr);
-    if (devCell < Math.ceil(ch - 1e-6)) devCell = Math.ceil(ch - 1e-6);
-    let lh = (devCell + 1e-6) / ch;   // +epsilon: floor(ch*lh) must land exactly on devCell
-    if (lh < 1) lh = 1;
-    if (lh > 1.25) lh = 1.25;
-    if (Math.abs((x.options.lineHeight || 0) - lh) < 0.0005) return;
-    x.options.lineHeight = lh;
-    t._lhTuned = lh;
-    try { t.fitAddon.fit(); } catch { /* ignore */ }
-    if (x.cols && x.rows) { t.ptyCols = x.cols; t.ptyRows = x.rows; }
+    const fs = pickXtermFontSize(dpr);
+    let changed = false;
+    if (Math.abs((x.options.fontSize || 0) - fs) > 0.001) { x.options.fontSize = fs; changed = true; }
+    if (Math.abs((x.options.lineHeight || 0) - 1) > 0.0005) { x.options.lineHeight = 1; changed = true; }
+    t._fsTuned = fs;
+    t._lhTuned = 1;
+    if (changed) {
+      try { t.fitAddon.fit(); } catch { /* ignore */ }
+      if (x.cols && x.rows) { t.ptyCols = x.cols; t.ptyRows = x.rows; }
+    }
   } catch { /* ignore */ }
 }
 

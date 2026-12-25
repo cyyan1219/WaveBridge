@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-25 10:41:00",
-  "elapsed_s": 18.6,
+  "generated_at": "2026-12-25 11:39:13",
+  "elapsed_s": 35.5,
   "url": "http://127.0.0.1:8765/",
   "viewport": {
     "width": 1600,
     "height": 960
   },
-  "total": 17,
-  "passed": 17,
+  "total": 21,
+  "passed": 21,
   "failed": 0,
   "checks": [
     {
@@ -68,12 +68,12 @@
     {
       "name": "B01 at 150% DPI the xterm cell height is a whole CSS pixel (was 18.6667 CSS / 28 device px → 1px painted seam between rows → opencode looked like scanlines / every other line)",
       "ok": true,
-      "detail": "{'dpr': 1.5, 'lineHeight': 1.0434783043478262, 'cellCss': 16, 'cellDev': 24, 'charDev': 23, 'cols': 90, 'rows': 55}"
+      "detail": "{'dpr': 1.5, 'lineHeight': 1, 'fontSize': 14, 'cellCss': 16, 'cellDev': 24, 'charDev': 24, 'cols': 81, 'rows': 55}"
     },
     {
-      "name": "B01b v0.22.0: the cell stays tight at 150% DPI — 16 CSS / 24 device for char 23 device (no 20 CSS px rows)",
+      "name": "B01b v0.23.0: at 150% DPI the font is raised to 14px so the row is 16 CSS / 24 device and the block ink fills it (lineHeight 1.0)",
       "ok": true,
-      "detail": "{'dpr': 1.5, 'lineHeight': 1.0434783043478262, 'cellCss': 16, 'cellDev': 24, 'charDev': 23, 'cols': 90, 'rows': 55}"
+      "detail": "{'dpr': 1.5, 'lineHeight': 1, 'fontSize': 14, 'cellCss': 16, 'cellDev': 24, 'charDev': 24, 'cols': 81, 'rows': 55}"
     },
     {
       "name": "B02 pixel check: the PTY background at DPR 1.5 has no repeating lighter 1px seam (0 colour transitions on a blank column; before the fix: 18)",
@@ -86,20 +86,40 @@
       "detail": "{'cellCss': 16, 'cellDev': 24}"
     },
     {
-      "name": "B05 v0.22.0: at 150% DPI the row is tight — cellCss == ceil(charCss) == 16 (was 20: 12.5px font got 20px rows → opencode double-spaced), lineHeight ≈ 1.043",
+      "name": "B05 v0.23.0: TUI full-block rows fill the cell — 6 rows of █ paint as ONE continuous run (no 1px seam; before this fix: gap=1 between every row)",
       "ok": true,
-      "detail": "{'cellCss': 16, 'charCss': 15.333333333333334, 'lineHeight': 1.0434783043478262, 'rows': 55}"
+      "detail": "{'gaps': [], 'info': {'fs': 14, 'lh': 1, 'cellCss': 16, 'cellDev': 24, 'rowH': 16, 'clip': {'x': 927, 'y': 60, 'width': 200, 'height': 96}}}"
     },
     {
-      "name": "B04 v0.22.0 at 100% DPI the row is tight: whole CSS px = char height = 15px (lineHeight 1.0), not the old 18px (1.25)",
+      "name": "B04 v0.23.0 at integer 100% DPI the default 12.5px font is kept: whole CSS px = char height = 15px, lineHeight 1.0 (no change at integer DPR)",
       "ok": true,
-      "detail": "{'dpr': 1, 'lineHeight': 1.0000000666666666, 'cellCss': 15, 'charCss': 15, 'rows': 58}"
+      "detail": "{'dpr': 1, 'lineHeight': 1, 'cellCss': 15, 'charCss': 15, 'rows': 58}"
+    },
+    {
+      "name": "B06 v0.23.0 @125% DPI: font 14.0px, row 16 CSS px, lineHeight 1.0 (integer DPR keeps 12.5px / 15px)",
+      "ok": true,
+      "detail": "{'dpr': 1.25, 'fs': 14, 'lh': 1, 'cellCss': 16, 'cellDev': 20, 'rows': 55, 'cols': 81, 'ptyRows': 55}"
+    },
+    {
+      "name": "B06 v0.23.0 @175% DPI: font 14.0px, row 16 CSS px, lineHeight 1.0 (integer DPR keeps 12.5px / 15px)",
+      "ok": true,
+      "detail": "{'dpr': 1.75, 'fs': 14, 'lh': 1, 'cellCss': 16, 'cellDev': 28, 'rows': 55, 'cols': 81, 'ptyRows': 55}"
+    },
+    {
+      "name": "B06 v0.23.0 @225% DPI: font 14.0px, row 16 CSS px, lineHeight 1.0 (integer DPR keeps 12.5px / 15px)",
+      "ok": true,
+      "detail": "{'dpr': 2.25, 'fs': 14, 'lh': 1, 'cellCss': 16, 'cellDev': 36, 'rows': 55, 'cols': 81, 'ptyRows': 55}"
+    },
+    {
+      "name": "B06 v0.23.0 @200% DPI: font 12.5px, row 15 CSS px, lineHeight 1.0 (integer DPR keeps 12.5px / 15px)",
+      "ok": true,
+      "detail": "{'dpr': 2, 'fs': 12.5, 'lh': 1, 'cellCss': 15, 'cellDev': 30, 'rows': 58, 'cols': 90, 'ptyRows': 58}"
     }
   ],
   "page_errors": [],
   "screenshots": [
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v39_shots\\107-v15-simulator-settings.png",
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v39_shots\\107b-v15-simulator-scan.png",
-    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v39_shots\\108-v15-opencode-dpr15-lineheight.png"
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v40_shots\\107-v15-simulator-settings.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v40_shots\\107b-v15-simulator-scan.png",
+    "C:\\Users\\yanch\\AppData\\Local\\Temp\\wb_v40_shots\\108-v15-opencode-dpr15-lineheight.png"
   ]
 }

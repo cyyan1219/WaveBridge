@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 10:55:15",
-  "elapsed_s": 58.3,
+  "generated_at": "2026-12-25 11:42:32",
+  "elapsed_s": 57.1,
   "url": "http://127.0.0.1:8765/",
   "win_url": "http://127.0.0.1:8791/",
   "viewport": {
@@ -114,12 +114,12 @@
     {
       "name": "D01 opening the sidebar still auto-starts the ordinary line-mode PowerShell; header now has the 交互终端 toggle and #term-pty is hidden",
       "ok": true,
-      "detail": "{'mode': 'line', 'id': 't2d755ed866', 'alive': True, 'toggle': '交互终端', 'ptyHost': True}"
+      "detail": "{'mode': 'line', 'id': 'te0047f1344', 'alive': True, 'toggle': '交互终端', 'ptyHost': True}"
     },
     {
       "name": "D02 clicking 交互终端 switches to ConPTY mode: mode=pty, ptyId set + alive, xterm mounted and visible (#term-pty shown, #term-out/#term-input-row hidden), toggle now says 普通终端",
       "ok": true,
-      "detail": "{'mode': 'pty', 'ptyId': 'tcb563ab6fd', 'alive': True, 'cols': 90, 'rows': 58, 'hostHidden': False, 'hostW': 679, 'hostH': 882, 'outHidden': True, 'inputHidden': True, 'toggle': '普通终端', 'sideW': 680}"
+      "detail": "{'mode': 'pty', 'ptyId': 'tbccbf37fbf', 'alive': True, 'cols': 90, 'rows': 58, 'hostHidden': False, 'hostW': 679, 'hostH': 882, 'outHidden': True, 'inputHidden': True, 'toggle': '普通终端', 'sideW': 680}"
     },
     {
       "name": "D03 the interactive terminal is a real TTY with room: sidebar widened (~660-700px) and xterm sized to ≥ 70 cols × ≥ 18 rows (pseudoconsole has the same size)",
@@ -159,17 +159,17 @@
     {
       "name": "D08 Esc then Ctrl+C leaves the TUI: either the same session is back at the PS prompt and runs 'Write-Output after-tui-ok', or (opencode tearing down the ConPTY on exit) the 会话已结束 bar + 重新启动 gives a fresh working pty that runs the command",
       "ok": true,
-      "detail": "{'back': False, 'recovered': True, 'state': {'mode': 'pty', 'ptyAlive': True, 'ptyId': 't77e7c8b0d9'}, 'tail': 'PS D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter> Write-Output after-tui-ok\\nafter-tui-ok\\nPS D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter> \\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n'}"
+      "detail": "{'back': False, 'recovered': True, 'state': {'mode': 'pty', 'ptyAlive': True, 'ptyId': 't559c3bc6df'}, 'tail': 'PS D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter> Write-Output after-tui-ok\\nafter-tui-ok\\nPS D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter> \\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n'}"
     },
     {
       "name": "D09 普通终端 switches back to line mode: pty closed, #term-out/#term-input-row shown again, the original line session survives, sidebar width restored",
       "ok": true,
-      "detail": "{'mode': 'line', 'ptyId': None, 'id': 't2d755ed866', 'alive': True, 'outHidden': False, 'inputHidden': False, 'hostHidden': True, 'toggle': '交互终端', 'sideW': 440}"
+      "detail": "{'mode': 'line', 'ptyId': None, 'id': 'te0047f1344', 'alive': True, 'outHidden': False, 'inputHidden': False, 'hostHidden': True, 'toggle': '交互终端', 'sideW': 440}"
     },
     {
       "name": "D10 typing 'opencode --version' in the plain line-mode input auto-hands off to the interactive terminal, runs it there, and prints 1.17.18",
       "ok": true,
-      "detail": "{'d3': {'mode': 'pty', 'ptyId': 't649fad29e0', 'alive': True, 'cols': 90}, 'tail': 'PS D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter> opencode --version\\n1.17.18\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n'}"
+      "detail": "{'d3': {'mode': 'pty', 'ptyId': 'tf541250cb5', 'alive': True, 'cols': 90}, 'tail': 'PS D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter> opencode --version\\n1.17.18\\nPS D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter> \\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n\\n'}"
     },
     {
       "name": "D11 停止 ends both the pty session and the line session (ptyId/id cleared, alive=false)",
@@ -179,7 +179,7 @@
     {
       "name": "E01 POST /api/term/start {mode:'pty'} → ok, mode='pty', id, cwd, shell",
       "ok": true,
-      "detail": "{'ok': True, 'mode': 'pty', 'id': 't89d95b3a00', 'cwd': 'D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter', 'error': None}"
+      "detail": "{'ok': True, 'mode': 'pty', 'id': 'td184395794', 'cwd': 'D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter', 'error': None}"
     },
     {
       "name": "E02 the pty session starts a real PowerShell and returns its prompt through /api/term/output (text + base64 chunks, alive=true, mode=pty)",
@@ -199,7 +199,7 @@
     {
       "name": "E05 POST /api/term/start without mode stays line-mode (backward compatible: mode='line', shell=powershell)",
       "ok": true,
-      "detail": "{'ok': True, 'mode': 'line', 'shell': 'powershell.exe', 'id': 't9fbe669342'}"
+      "detail": "{'ok': True, 'mode': 'line', 'shell': 'powershell.exe', 'id': 'td05b1b9032'}"
     },
     {
       "name": "E06 line-mode session still executes commands (line-still-ok in output)",
@@ -265,22 +265,22 @@
     [
       "91-v13-menubar-merged.png",
       true,
-      56866
+      56961
     ],
     [
       "93-v13-first-paint.png",
       true,
-      79112
+      79213
     ],
     [
       "92-v13-single-bit-thick.png",
       true,
-      85380
+      85476
     ],
     [
       "94-v13-pty-opencode.png",
       true,
-      80967
+      80357
     ]
   ]
 }
