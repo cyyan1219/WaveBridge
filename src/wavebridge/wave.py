@@ -346,6 +346,38 @@ class WaveData:
     def _times(self, sid: str):
         return [p[0] for p in self.changes.get(sid, [])]
 
+    def last_change(self, sid: str, t: int) -> Optional[dict]:
+        """v0.30.0: last real value change of a signal at or before ``t``.
+
+        Returned as ``{t, prev, prev_t, next, at, dt}`` or ``None`` when there
+        is no earlier differing value.  Disk/lazy stores answer in O(log N)
+        (no event list materialisation); memory mode bisects the change list.
+        """
+        s = self.get(sid)
+        if s is None or t < 0:
+            return None
+        if self.store is not None:
+            try:
+                return self.store.last_change(self._store_ref(s.id), int(t))
+            except Exception:
+                return None
+        lst = self.changes.get(s.id) or []
+        if len(lst) < 2:
+            return None
+        times = self._times(s.id)
+        i = bisect.bisect_right(times, int(t)) - 1
+        if i < 1:
+            return None
+        cur_v = lst[i][1]
+        j = i - 1
+        while j >= 0 and lst[j][1] == cur_v:
+            j -= 1
+        if j < 0:
+            return None
+        cur_t = int(lst[i][0])
+        return {"t": cur_t, "prev": lst[j][1], "prev_t": int(lst[j][0]),
+                "next": cur_v, "at": cur_t == int(t), "dt": int(t) - cur_t}
+
     def changes_in(
         self, sid: str, start: int, end: int, max_total: Optional[int] = None
     ) -> List[List]:

@@ -43,6 +43,7 @@ from __future__ import annotations
 import os
 import re
 import threading
+from collections import OrderedDict
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from .datatrace import EvalError, _bits_to_int, _fit, eval_expr
@@ -336,7 +337,7 @@ def parse_file_model(path: str, text: str) -> dict:
         st = {"proc": 0, "block": None, "conds": [], "cont": 0}
 
         def add_origin_assign(lhs_name: str, select: Optional[str], op: str, kind: str,
-                              rhs: str, node, loc_node) -> None:
+                              rhs: str, node, loc_node, delay: bool = False) -> None:
             try:
                 line, col0 = ctx.loc(loc_node)
             except Exception:
@@ -349,6 +350,13 @@ def parse_file_model(path: str, text: str) -> dict:
                 stmt = rhs
             stmt = stmt.rstrip(";").strip()
             blk = st.get("block")
+            async_reset = False
+            if blk and blk.get("async_resets"):
+                ctexts = " ".join(str(c.get("text") or "") for c in st.get("conds", []))
+                for _rn in blk["async_resets"]:
+                    if re.search(r"(?<![\w$])" + re.escape(_rn) + r"(?![\w$])", ctexts):
+                        async_reset = True
+                        break
             a = {
                 "name": lhs_name, "lhs": lhs_name + (select or ""), "rhs": rhs or "", "op": op,
                 "kind": kind, "file": path, "module": name, "line": line, "col": col,
@@ -358,6 +366,8 @@ def parse_file_model(path: str, text: str) -> dict:
                 "conds": [dict(c) for c in st.get("conds", [])],
                 "continuous": bool(st.get("cont")),
                 "order": len(mod["assigns"]),
+                "delay": bool(delay),
+                "async_reset": bool(async_reset),
             }
             mod["assigns"].append(a)
             mod["assigns_by_name"].setdefault(lhs_name, []).append(a)
@@ -369,6 +379,19 @@ def parse_file_model(path: str, text: str) -> dict:
             rhs = _clean(_raw(right)) if right is not None else ""
             if not rhs:
                 return
+            # v0.30.0: strip intra-assignment timing controls (#1 dnxt / @(...))
+            # so the RHS can still be evaluated; a delay is recorded and lowers
+            # the confidence (the change may land at a later tick).
+            delay = False
+            m_dly = re.match(r"^#\s*(?:\([^)]*\)|[^\s]+)\s+(.+)$", rhs, flags=re.S)
+            if m_dly and m_dly.group(1).strip():
+                rhs = m_dly.group(1).strip()
+                delay = True
+            else:
+                m_ev = re.match(r"^@\s*(?:\([^)]*\)|\*)\s*(.+)$", rhs, flags=re.S)
+                if m_ev and m_ev.group(1).strip():
+                    rhs = m_ev.group(1).strip()
+                    delay = True
             op = "<=" if kind == "nonblocking" else "="
             try:
                 ot = getattr(node, "operatorToken", None)
@@ -378,7 +401,7 @@ def parse_file_model(path: str, text: str) -> dict:
                 pass
             m = _SIMPLE_LHS_RE.match(lhs)
             if m:
-                add_origin_assign(m.group(1), (m.group(2) or None), op, kind, rhs, node, left)
+                add_origin_assign(m.group(1), (m.group(2) or None), op, kind, rhs, node, left, delay)
                 return
             if lhs.startswith("{") and lhs.endswith("}"):
                 # concatenation LHS: {a, b} <= expr — every plain identifier is driven
@@ -389,12 +412,12 @@ def parse_file_model(path: str, text: str) -> dict:
                     if _IDENT_RE.match(part):
                         names.append(part)
                 for nm in names:
-                    add_origin_assign(nm, "concat", op, kind, rhs, node, left)
+                    add_origin_assign(nm, "concat", op, kind, rhs, node, left, delay)
                 return
             # bit/part select with a simple base: q[3:0] <= ...  → name q, select [3:0]
             m2 = re.match(r"^([A-Za-z_][A-Za-z0-9_$]*)\s*(\[[^\]]+\])$", lhs)
             if m2:
-                add_origin_assign(m2.group(1), m2.group(2), op, kind, rhs, node, left)
+                add_origin_assign(m2.group(1), m2.group(2), op, kind, rhs, node, left, delay)
 
         def add_declaration(node) -> None:
             ds: List[Any] = []
@@ -437,8 +460,11 @@ def parse_file_model(path: str, text: str) -> dict:
                 header = lines[hline - 1].strip() if 0 < hline <= len(lines) else "always"
                 header = re.sub(r"\s*begin\s*$", "", header).strip()
                 clocked = bool(re.search(r"\b(posedge|negedge)\b", header)) or ("FF" in k)
+                edges = re.findall(r"\b(posedge|negedge)\s+([A-Za-z_][A-Za-z0-9_$]*)", header)
+                async_resets = [nm for _edge, nm in edges[1:]] if len(edges) > 1 else []
                 old = (st["block"], st["conds"], st["proc"])
-                st["block"] = {"header": header, "line": hline, "clocked": clocked}
+                st["block"] = {"header": header, "line": hline, "clocked": clocked,
+                               "async_resets": async_resets}
                 st["conds"] = []
                 st["proc"] += 1
                 for c in node:
@@ -505,18 +531,47 @@ def parse_file_model(path: str, text: str) -> dict:
                         kw = "case"
                     wildcard = kw in ("casez", "casex")
                     items = list(getattr(node, "items", []) or [])
+                    # v0.30.0: collect every explicit item first so a `default`
+                    # excludes ALL explicit values (not only those written before
+                    # it); casez/casex record structured wildcard guards
+                    # {case: {expr, pattern, kind}} evaluated 4-state aware.
+                    all_exprs: List[str] = []
+                    item_exprs: List[List[str]] = []
+                    for it in items:
+                        ik0 = _kind(it)
+                        if "Default" in ik0:
+                            item_exprs.append([])
+                            continue
+                        ex0: List[str] = []
+                        try:
+                            for e in (getattr(it, "expressions", None) or []):
+                                if _is_node(e):
+                                    ex0.append(_clean(_raw(e)))
+                        except Exception:
+                            ex0 = []
+                        item_exprs.append(ex0)
+                        all_exprs.extend(ex0)
                     prior: List[str] = []
                     handled_any = False
-                    for it in items:
+                    for _ii, it in enumerate(items):
                         ik = _kind(it)
                         clause = getattr(it, "clause", None)
                         if "Default" in ik:
-                            cond_text = ""
-                            if prior and case_expr and not wildcard:
-                                cond_text = " && ".join("!(%s == %s)" % (case_expr, e) for e in prior)
                             prev_len = len(st["conds"])
-                            if cond_text:
-                                st["conds"].append({"text": cond_text, "negate": False, "line": _safe_line(ctx, it)})
+                            if all_exprs and case_expr:
+                                # default = NONE of the explicit patterns/values
+                                # matched (all items, regardless of textual order)
+                                if wildcard:
+                                    cond_text = " && ".join("!(%s matches %s)" % (case_expr, e) for e in all_exprs)
+                                else:
+                                    cond_text = " && ".join("!(%s == %s)" % (case_expr, e) for e in all_exprs)
+                                st["conds"].append({
+                                    "text": cond_text, "negate": False,
+                                    "line": _safe_line(ctx, it),
+                                    "case": {"expr": case_expr, "patterns": all_exprs,
+                                             "kind": ("casez" if kw == "casez" else "casex" if kw == "casex" else "case"),
+                                             "invert": True},
+                                })
                             if _is_node(clause):
                                 walk(clause)
                             elif isinstance(clause, (list, tuple)):
@@ -526,17 +581,20 @@ def parse_file_model(path: str, text: str) -> dict:
                             del st["conds"][prev_len:]
                             handled_any = True
                             continue
-                        exprs = []
-                        try:
-                            for e in (getattr(it, "expressions", None) or []):
-                                if _is_node(e):
-                                    exprs.append(_clean(_raw(e)))
-                        except Exception:
-                            exprs = []
+                        exprs = item_exprs[_ii] if _ii < len(item_exprs) else []
                         prev_len = len(st["conds"])
-                        if exprs and case_expr and not wildcard:
-                            cond_text = " || ".join("(%s == %s)" % (case_expr, e) for e in exprs)
-                            st["conds"].append({"text": cond_text, "negate": False, "line": _safe_line(ctx, it)})
+                        if exprs and case_expr:
+                            if wildcard:
+                                cond_text = " || ".join("%s matches %s" % (case_expr, e) for e in exprs)
+                            else:
+                                cond_text = " || ".join("(%s == %s)" % (case_expr, e) for e in exprs)
+                            st["conds"].append({
+                                "text": cond_text, "negate": False,
+                                "line": _safe_line(ctx, it),
+                                "case": {"expr": case_expr, "patterns": exprs,
+                                         "kind": ("casez" if kw == "casez" else "casex" if kw == "casex" else "case"),
+                                         "invert": False},
+                            })
                         if _is_node(clause):
                             walk(clause)
                         elif isinstance(clause, (list, tuple)):
@@ -700,6 +758,13 @@ class Design:
         self._instances: Optional[List[dict]] = None
         self._inst_by_path: Dict[str, dict] = {}
         self._inst_sorted: List[dict] = []
+        # v0.30.0: module name → declaring files, built ONCE from the source
+        # index's module_decls (or hierarchy.module_defs) instead of reading +
+        # regex-scanning all 137 files on every trace (P0: 0.1–0.3 s → ~0).
+        self._module_files: Optional[Dict[str, List[str]]] = None
+        self._modules_cache: Dict[str, List[dict]] = {}
+        self._ref_files: Optional[Dict[str, set]] = None
+        self._rev: object = None
 
     # ---- texts / models ---------------------------------------------------
     def text(self, rel: str) -> str:
@@ -782,22 +847,72 @@ class Design:
                     best = mod
         return best
 
+    def _build_module_files(self) -> Dict[str, List[str]]:
+        """module name → files that declare it (from the already-built index)."""
+        out: Dict[str, List[str]] = {}
+        try:
+            idx = self.session.index
+        except Exception:
+            idx = None
+        if idx is not None:
+            try:
+                for rel in (getattr(idx, "source_files", None) or self.files):
+                    fi = idx.file_index(rel) or {}
+                    for d in fi.get("module_decls") or []:
+                        nm = d.get("module") or d.get("text")
+                        f = (d.get("file") or rel or "").replace("\\", "/")
+                        if nm and f:
+                            lst = out.setdefault(nm, [])
+                            if f not in lst:
+                                lst.append(f)
+            except Exception:
+                out = {}
+        if not out:
+            try:
+                defs = ((getattr(idx, "hierarchy", None) or {}).get("module_defs") or {})
+                for nm, d in defs.items():
+                    f = (d.get("file") or "").replace("\\", "/")
+                    if nm and f:
+                        lst = out.setdefault(nm, [])
+                        if f not in lst:
+                            lst.append(f)
+            except Exception:
+                out = {}
+        return out
+
     def modules_named(self, name: str) -> List[dict]:
         name = (name or "").strip()
         if not name:
             return []
-        out = []
-        # fast path: locate files that declare this module by regex
-        pat = re.compile(r"\bmodule\s+(?:automatic\s+|static\s+)?(?:[\w$]+\s+)*?" + re.escape(name) + r"\b")
-        for rel in self.files:
-            txt = self.text(rel)
-            if not txt or name not in txt:
-                continue
-            if not pat.search(_strip_comments(txt)):
-                continue
-            for mod in self.model(rel).get("modules", []):
-                if mod["name"] == name:
-                    out.append(mod)
+        hit = self._modules_cache.get(name)
+        if hit is not None:
+            return hit
+        if self._module_files is None:
+            self._module_files = self._build_module_files()
+        files = list(self._module_files.get(name) or [])
+        out: List[dict] = []
+        if files:
+            # the index already told us where the module is declared: parse only
+            # those files (normally one), never the whole project.
+            for rel in files:
+                if rel not in self.files:
+                    continue
+                for mod in self.model(rel).get("modules", []):
+                    if mod["name"] == name:
+                        out.append(mod)
+        else:
+            # not in the index (e.g. fresh/unindexed file): regex pre-scan fallback
+            pat = re.compile(r"\bmodule\s+(?:automatic\s+|static\s+)?(?:[\w$]+\s+)*?" + re.escape(name) + r"\b")
+            for rel in self.files:
+                txt = self.text(rel)
+                if not txt or name not in txt:
+                    continue
+                if not pat.search(_strip_comments(txt)):
+                    continue
+                for mod in self.model(rel).get("modules", []):
+                    if mod["name"] == name:
+                        out.append(mod)
+        self._modules_cache[name] = out
         return out
 
     def module(self, name: str, prefer_file: str = "") -> Optional[dict]:
@@ -845,7 +960,28 @@ class Design:
             return self._sites_cache[module_name]
         out: List[dict] = []
         insts = self.instances()
-        for m in self.all_models():
+        # v0.30.0: only parse files whose source index says they instantiate
+        # this module (E203: 137 files → 1–19 files; first module_sites 2.9 s → ~0.1 s)
+        try:
+            if self._ref_files is None:
+                rf: Dict[str, set] = {}
+                idx = self.session.index
+                for rel in self.files:
+                    fi = idx.file_index(rel) or {}
+                    for r in (fi.get("module_refs") or []):
+                        nm = r.get("module") or r.get("text")
+                        if nm:
+                            rf.setdefault(nm, set()).add(rel)
+                self._ref_files = rf
+            cand_files = self._ref_files.get(module_name)
+        except Exception:
+            self._ref_files = None
+            cand_files = None
+        if cand_files:
+            models = [self.model(f) for f in self.files if f in cand_files]
+        else:
+            models = list(self.all_models())
+        for m in models:
             for mod in m.get("modules", []):
                 for ins in mod.get("instances", []):
                     if ins["module"] != module_name:
@@ -875,8 +1011,265 @@ class Design:
 
 
 # ---------------------------------------------------------------------------
+# Server-level shared Design snapshot + trace result cache (v0.30.0)
+# ---------------------------------------------------------------------------
+
+def design_rev(session) -> tuple:
+    """Cheap revision token: index / wave identity + source file mtimes."""
+    parts: List[Any] = []
+    try:
+        parts.append(id(getattr(session, "_index", None)))
+    except Exception:
+        parts.append(0)
+    try:
+        parts.append(id(getattr(session, "_wave", None)))
+    except Exception:
+        parts.append(0)
+    try:
+        for s in (session.run.get("sources") or []):
+            p = s.get("path") or ""
+            if not p:
+                continue
+            try:
+                st = os.stat(p)
+                parts.append((p, st.st_mtime_ns, st.st_size))
+            except OSError:
+                parts.append((p, 0, 0))
+    except Exception:
+        pass
+    return tuple(parts)
+
+
+def get_design(session) -> "Design":
+    """One Design (parsed module models, module→file map, sites cache) per
+    session revision — shared across trace requests instead of re-created for
+    every double-click.  Invalidated when the index or any source file changes
+    (save_source rebuilds the index → new revision → new Design)."""
+    rev = design_rev(session)
+    d = getattr(session, "_sigtrace_design", None)
+    if d is not None and getattr(d, "_rev", None) == rev:
+        return d
+    d = Design(session)
+    d._rev = rev
+    try:
+        session._sigtrace_design = d
+    except Exception:
+        pass
+    return d
+
+
+_TRACE_CACHE: "OrderedDict[tuple, dict]" = OrderedDict()
+_TRACE_CACHE_MAX = 48
+
+
+def _cache_get(key):
+    v = _TRACE_CACHE.get(key)
+    if v is not None:
+        _TRACE_CACHE.move_to_end(key)
+    return v
+
+
+def _cache_put(key, value) -> None:
+    _TRACE_CACHE[key] = value
+    _TRACE_CACHE.move_to_end(key)
+    while len(_TRACE_CACHE) > _TRACE_CACHE_MAX:
+        _TRACE_CACHE.popitem(last=False)
+
+
+def clear_caches() -> None:
+    _TRACE_CACHE.clear()
+    try:
+        _FILE_CACHE.clear()
+    except Exception:
+        pass
+
+
+# ---------------------------------------------------------------------------
 # Scope-aware expression environment
 # ---------------------------------------------------------------------------
+
+_RADIX_BITS = {"b": 1, "o": 3, "h": 4}
+
+
+def _pattern_bits(text: str) -> Optional[str]:
+    """Expand a Verilog literal/pattern to its MSB-first bit string.
+
+    ``4'b1?01`` → ``1?01``; ``8'hf`` → ``11111111``; ``3`` → ``11``.  Returns
+    None when the text is not a literal (e.g. an identifier or expression).
+    """
+    t = (text or "").strip().replace("_", "").replace(" ", "")
+    if not t:
+        return None
+    if re.match(r"^\d+$", t):
+        try:
+            return format(int(t), "b")
+        except Exception:
+            return None
+    if t in ("'0", "'1"):
+        return t[1]
+    if t.lower() in ("'x", "'z"):
+        return t[1].lower()
+    m = re.match(r"^(\d+)?'([sS]?)([bBoOdDhH])([0-9a-fA-FxXzZ?]+)$", t)
+    if not m:
+        return None
+    width = int(m.group(1)) if m.group(1) else None
+    base = m.group(3).lower()
+    digits = m.group(4)
+    if base == "d":
+        if any(c in "xXzZ?" for c in digits):
+            return None
+        try:
+            bits = format(int(digits, 10), "b")
+        except Exception:
+            return None
+    else:
+        bpd = _RADIX_BITS[base]
+        out = []
+        for ch in digits:
+            c = ch.lower()
+            if c in ("x", "z"):
+                out.append(c * bpd)
+            elif c == "?":
+                out.append("?" * bpd)
+            else:
+                try:
+                    v = int(c, 16 if base == "h" else (8 if base == "o" else 2))
+                except ValueError:
+                    return None
+                out.append(format(v, "0%db" % bpd))
+        bits = "".join(out)
+    if width is not None:
+        if len(bits) > width:
+            bits = bits[-width:]
+        elif len(bits) < width:
+            # Verilog: a leading x/z digit sign-extends ('bx → xxxx, 'bz → zzzz)
+            pad = bits[0] if (bits and bits[0] in "xz") else "0"
+            bits = pad * (width - len(bits)) + bits
+    return bits
+
+
+def _case_cond_value(env: "ScopeEnv", case: dict) -> Optional[bool]:
+    """4-state aware match for a structured case/casez/casex guard.
+
+    ``case``   : exact per-bit match (x matches x, z matches z)
+    ``casez``  : z / ? in the pattern, and z in the selector, are don't-care
+    ``casex``  : x, z and ? are don't-care on both sides
+    Returns True / False, or None when the value cannot be determined (e.g. an
+    auxiliary signal has not been extracted in lazy mode).
+    """
+    try:
+        kind = (case.get("kind") or "case").lower()
+        expr = case.get("expr") or ""
+        pats = case.get("patterns")
+        if not pats:
+            pats = [case.get("pattern") or ""]
+        invert = bool(case.get("invert"))
+        raw = None
+        try:
+            raw = env.raw_bits(expr)
+        except Exception:
+            raw = None
+        matched = False
+        any_known = False
+        for pattern in pats:
+            pb = _pattern_bits(pattern)
+            if raw is not None and pb is not None and raw:
+                any_known = True
+                w = max(len(raw), len(pb))
+                raw2 = raw.rjust(w, raw[0] if raw else "0")
+                pb2 = pb.rjust(w, "0")
+                ok = True
+                for a, b in zip(raw2, pb2):
+                    a = a.lower()
+                    b = b.lower()
+                    if kind == "casex":
+                        if a in ("x", "z") or b in ("x", "z", "?"):
+                            continue
+                    elif kind == "casez":
+                        if b in ("z", "?") or a == "z":
+                            continue
+                    if a != b:
+                        ok = False
+                        break
+                if ok:
+                    matched = True
+                    break
+            else:
+                # fall back to integer equality for fully-known 0/1 values
+                try:
+                    cv, _cw = env.eval(expr)
+                    pv, _pw = env.eval(pattern)
+                    if cv is not None and pv is not None:
+                        any_known = True
+                        if cv == pv:
+                            matched = True
+                            break
+                except Exception:
+                    pass
+        res: Optional[bool] = matched if any_known else None
+        if res is None:
+            return None
+        return (not res) if invert else res
+    except Exception:
+        return None
+
+
+def _select_overlaps(select: Optional[str], prev_bits: Optional[str], next_bits: Optional[str]) -> Optional[bool]:
+    """Does the changed-bit mask overlap the LHS select (``[hi:lo]`` / ``[i]``)?"""
+    if not select or not prev_bits or not next_bits or len(prev_bits) != len(next_bits):
+        return None
+    w = len(next_bits)
+    changed = [i for i in range(w) if prev_bits[i] != next_bits[i]]  # MSB-first index
+    if not changed:
+        return False
+    m = re.match(r"^\[\s*(\d+)\s*:\s*(\d+)\s*\]$", select)
+    if m:
+        hi, lo = int(m.group(1)), int(m.group(2))
+        if hi < lo:
+            hi, lo = lo, hi
+        for ci in changed:
+            bit = w - 1 - ci
+            if lo <= bit <= hi:
+                return True
+        return False
+    if re.match(r"^\[[^\]]+\]$", select):
+        return None  # dynamic index: cannot tell from the LHS text alone
+    return None
+
+
+def _select_match(select: Optional[str], next_bits: Optional[str], rv: int, env: "ScopeEnv") -> bool:
+    """Compare the RHS value against the bits selected by a partial LHS write."""
+    if not select or not next_bits:
+        return False
+    w = len(next_bits)
+    m = re.match(r"^\[\s*(\d+)\s*:\s*(\d+)\s*\]$", select)
+    if m:
+        hi, lo = int(m.group(1)), int(m.group(2))
+        if hi < lo:
+            hi, lo = lo, hi
+        if hi >= w:
+            return False
+        n = hi - lo + 1
+        part = next_bits[w - 1 - hi: w - lo]
+        try:
+            want = format(int(rv) & ((1 << n) - 1), "0%db" % n)
+        except Exception:
+            return False
+        return part == want
+    m2 = re.match(r"^\[\s*([^\]]+)\s*\]$", select)
+    if m2:
+        try:
+            iv, _iw = env.eval(m2.group(1))
+            if iv is None:
+                return False
+            iv = int(iv)
+        except Exception:
+            return False
+        if iv < 0 or iv >= w:
+            return False
+        return next_bits[w - 1 - iv] == str(int(rv) & 1)
+    return False
+
 
 class ScopeEnv:
     def __init__(self, tracer: "_Tracer", wave, inst_path: str, tick: int, params: Dict[str, str], text: str = ""):
@@ -968,6 +1361,25 @@ class ScopeEnv:
     def eval(self, text: str):
         return eval_expr(text, self.resolve)
 
+    def raw_bits(self, text: str) -> Optional[str]:
+        """Raw MSB-first bit string (may contain x/z) for a simple identifier or
+        literal — used by the 4-state case/casez/casex matcher."""
+        t = (text or "").strip()
+        if not t:
+            return None
+        if _IDENT_RE.match(t):
+            s = self._signal(t)
+            if s is None:
+                return None
+            try:
+                if not self.tracer.can_read_value(s):
+                    return None
+                return self.wave.value_at(s.id, self.tick)
+            except Exception:
+                return None
+        pb = _pattern_bits(t)
+        return pb
+
 
 # ---------------------------------------------------------------------------
 # Tracer
@@ -979,7 +1391,7 @@ class _Tracer:
     def __init__(self, session, text: str, file: str = "", line: int = 0, col: int = 0,
                  tick: Optional[int] = None, signal_path: str = "", instance: str = ""):
         self.session = session
-        self.design = Design(session)
+        self.design = get_design(session)
         self.text = (text or "").strip()
         self.file = (file or "").replace("\\", "/")
         self.line = int(line or 0)
@@ -1077,6 +1489,19 @@ class _Tracer:
         except Exception:
             start, end = 0, int(self.tick or 0)
         t = max(start, min(end, int(self.tick)))
+        # v0.30.0: ask the store for the last change directly (binary search —
+        # no [start, t] event list; a 0.3M-event signal used to cost 100–300 ms
+        # before the trace even started).
+        try:
+            tr = self.wave.last_change(sid, t)
+            if tr is not None:
+                tr = dict(tr)
+                tr["at"] = int(tr.get("t")) == t
+                tr["dt"] = t - int(tr.get("t"))
+                return tr
+            return None
+        except Exception:
+            pass
         try:
             ch = self.wave.changes_in(sid, start, t)
         except Exception:
@@ -1103,6 +1528,46 @@ class _Tracer:
                 "at": cur_t == t, "dt": t - cur_t}
 
     # ---- candidate evaluation ---------------------------------------------
+    def _conds_ok(self, env: "ScopeEnv", conds: List[dict]):
+        """Evaluate a candidate's guard list → (True/False/None, detail list).
+
+        4-state rules (v0.30.0): a structured case/casez/casex guard uses the
+        real wildcard semantics; a plain expression that evaluates to x/z makes
+        an `if` condition FALSE (the else branch is taken); data that is missing
+        altogether (e.g. a lazy-store signal that was never extracted) stays
+        UNKNOWN instead of being guessed.
+        """
+        cond_ok: Optional[bool] = True
+        cdetail: List[dict] = []
+        for c in conds:
+            ok: Optional[bool] = None
+            cv = None
+            if isinstance(c.get("case"), dict):
+                ok = _case_cond_value(env, c["case"])
+                cdetail.append({"text": c["text"], "negate": bool(c.get("negate")), "value": None,
+                                "ok": ok, "case": True})
+            else:
+                evaluated_ok = False
+                try:
+                    cv, _cw = env.eval(c["text"])
+                    evaluated_ok = True
+                except EvalError:
+                    evaluated_ok = False
+                except Exception:
+                    evaluated_ok = False
+                if evaluated_ok:
+                    if cv is not None:
+                        ok = (cv == 0) if c.get("negate") else (cv != 0)
+                    else:
+                        ok = bool(c.get("negate"))
+                cdetail.append({"text": c["text"], "negate": bool(c.get("negate")),
+                                "value": cv, "ok": ok, "xz": bool(evaluated_ok and cv is None)})
+            if ok is False:
+                cond_ok = False
+            elif ok is None and cond_ok is not False:
+                cond_ok = None
+        return cond_ok, cdetail
+
     def _eval_assigns(self, assigns: List[dict], transition: Optional[dict], inst_path: str,
                       module: dict, sig_path: str, width: Optional[int]) -> List[dict]:
         """Evaluate every candidate statement at the change tick."""
@@ -1121,6 +1586,8 @@ class _Tracer:
                 "rhs_known": False, "match": False, "active": None, "executed": False,
                 "constant": bool(re.match(r"^(?:\d+\s*'\s*[sS]?[bBoOdDhH]\s*[0-9a-fA-FxXzZ_?]+|'[01xXzZ]|\d[\d_]*)$", (a["rhs"] or "").strip())),
                 "select": a.get("select"), "order": a.get("order", 0),
+                "delay": bool(a.get("delay")), "async_reset": bool(a.get("async_reset")),
+                "multi_driver": False, "confidence": "low",
                 "score": 0, "reasons": [],
             }
             origin["id"] = "%s@%s:%s:%s" % (sig_path, a["file"], a["line"], a["col"])
@@ -1134,7 +1601,13 @@ class _Tracer:
             T = int(transition["t"])
             kind = a["kind"]
             clocked = bool((a.get("block") or {}).get("clocked"))
-            if kind == "nonblocking" and clocked:
+            # v0.30.0 tick precedence (GPT-6.3):
+            #  * async reset branch (cond mentions the reset edge signal) samples T;
+            #  * clocked non-blocking assigns sample pre-edge values T-1 first;
+            #  * blocking / combinational / continuous / decl initialisers sample T.
+            if a.get("async_reset"):
+                ticks = [T, T - 1]
+            elif kind == "nonblocking" and clocked:
                 ticks = [T - 1, T]
             elif kind == "decl":
                 ticks = [T, T - 1]
@@ -1143,27 +1616,28 @@ class _Tracer:
             ticks = [x for x in ticks if x >= int(self.wave.start_time)]
             if not ticks:
                 ticks = [T]
+            # A clocked always block with an async reset in its sensitivity list:
+            # the reset branch must be sampled AT T (the negedge rst_n event),
+            # while a normal clock edge evaluates it at T-1.  Decide from the
+            # guard: if the branch already holds at T-1 it is a regular clock
+            # edge (keep [T-1, T]); if it only becomes true at T (the reset just
+            # asserted) sample T ([T, T-1]).
+            if (a.get("async_reset") and kind == "nonblocking" and clocked
+                    and ticks and ticks[0] == T and T - 1 >= int(self.wave.start_time)):
+                envP = ScopeEnv(self, self.wave, inst_path, T - 1, module.get("params") if module else {})
+                if self._conds_ok(envP, a.get("conds") or [])[0] is not True:
+                    envT = ScopeEnv(self, self.wave, inst_path, T, module.get("params") if module else {})
+                    if self._conds_ok(envT, a.get("conds") or [])[0] is True:
+                        ticks = [T, T - 1]
+                    else:
+                        ticks = [T - 1, T]
+                else:
+                    ticks = [T - 1, T]
             chosen = None
             evaluated = []
             for _ti, et in enumerate(ticks):
                 env = ScopeEnv(self, self.wave, inst_path, et, module.get("params") if module else {})
-                cond_ok: Optional[bool] = True
-                cdetail = []
-                for c in a.get("conds") or []:
-                    ok: Optional[bool] = None
-                    try:
-                        cv, _cw = env.eval(c["text"])
-                    except EvalError:
-                        cv = None
-                    except Exception:
-                        cv = None
-                    if cv is not None:
-                        ok = (cv == 0) if c.get("negate") else (cv != 0)
-                    cdetail.append({"text": c["text"], "negate": bool(c.get("negate")), "value": cv, "ok": ok})
-                    if ok is False:
-                        cond_ok = False
-                    elif ok is None and cond_ok is not False:
-                        cond_ok = None
+                cond_ok, cdetail = self._conds_ok(env, a.get("conds") or [])
                 rhs_val = None
                 rhs_w = None
                 rhs_known = False
@@ -1175,14 +1649,27 @@ class _Tracer:
                 except Exception:
                     rhs_known = False
                 match = False
-                if rhs_known and not a.get("concat") and not a.get("select"):
-                    try:
-                        new_i = _bits_to_int(str(transition["next"]))
-                    except Exception:
-                        new_i = None
-                    if new_i is not None:
-                        w = width or rw
-                        match = (_fit(int(rv), w) == _fit(int(new_i), w)) if w else (int(rv) == int(new_i))
+                new_bits = str(transition.get("next") or "")
+                old_bits = str(transition.get("prev") or "")
+                sel = a.get("select")
+                if rhs_known:
+                    if sel and sel != "concat":
+                        # partial write: compare only the selected bits, and only
+                        # when the changed-bit mask actually touches the select
+                        ov = _select_overlaps(sel, old_bits, new_bits)
+                        if ov is not False and _select_match(sel, new_bits, int(rv), env):
+                            match = True
+                        elif ov is False:
+                            # this statement executed but did not change the selected bits
+                            match = False
+                    elif not a.get("concat"):
+                        try:
+                            new_i = _bits_to_int(new_bits)
+                        except Exception:
+                            new_i = None
+                        if new_i is not None:
+                            w = width or rw
+                            match = (_fit(int(rv), w) == _fit(int(new_i), w)) if w else (int(rv) == int(new_i))
                 evaluated.append({"tick": et, "cond_ok": cond_ok, "conds": cdetail,
                                   "rhs_value": rhs_val, "rhs_width": rhs_w,
                                   "rhs_known": rhs_known, "match": match})
@@ -1210,6 +1697,17 @@ class _Tracer:
             origin["rhs_known"] = chosen["rhs_known"]
             origin["match"] = bool(chosen["match"])
             origin["active"] = chosen["cond_ok"]
+            # per-origin confidence: high = executed with matching RHS & known
+            # guards; medium = executed but RHS cannot be confirmed; low = unknown.
+            if origin["active"] is True and origin["match"]:
+                # a #delay means the value may land at a later tick than the RHS
+                # sampling tick → downgrade.  An async-reset branch sampled at T
+                # is a legitimate event-driven assignment (kept high).
+                origin["confidence"] = "medium" if origin["delay"] else "high"
+            elif origin["active"] is True:
+                origin["confidence"] = "medium"
+            else:
+                origin["confidence"] = "low"
             out.append(origin)
 
         if static:
@@ -1251,6 +1749,17 @@ class _Tracer:
         if not pool:
             pool = origins
         matched = [o for o in pool if o["match"]]
+        # v0.30.0: a "driver group" is one always/initial process, or one
+        # continuous assign / declaration initialiser (each is its own driver).
+        # The "last active wins" rule is only valid INSIDE one sequential block;
+        # candidates that are active in DIFFERENT groups are parallel, possibly
+        # multi-driver sources — never silently treat them as one process.
+        def _group(o):
+            if o.get("block_line") is not None:
+                return ("proc", int(o["block_line"]))
+            return ("cont", int(o.get("order") or 0))
+        active_groups = {_group(o) for o in active}
+        multi_driver = len(active_groups) > 1
         if matched:
             pick = max(matched, key=_order)
         else:
@@ -1262,6 +1771,22 @@ class _Tracer:
         pick["executed"] = True
         pick["score"] += 1000
         pick["reasons"] = ["已执行" if not pick["conds"] else "已执行（该分支条件成立）"] + pick["reasons"]
+        if multi_driver:
+            for o in active:
+                o["multi_driver"] = True
+                if o is not pick:
+                    o["reasons"] = (o.get("reasons") or []) + [
+                        "⚠ 与其他候选属于不同的 always/assign 驱动源（并列驱动，无法仅凭波形区分）"]
+            pick["reasons"] = pick["reasons"] + [
+                "⚠ 存在 %d 个并列驱动源（不同 always/assign 均可能产生该变化），已按顺序/取值择优" % len(active_groups)]
+            if pick.get("confidence") == "high":
+                pick["confidence"] = "medium"
+        if pick.get("delay"):
+            pick["reasons"] = pick["reasons"] + ["赋值带 #延迟，变化时刻可能与求值时刻不同 → 置信度降级"]
+            if pick.get("confidence") == "high":
+                pick["confidence"] = "medium"
+        if pick.get("async_reset") and pick.get("eval_tick") == int(transition.get("t", -1)):
+            pick["reasons"] = pick["reasons"] + ["异步复位分支：在复位沿按 T（事件时刻）采样条件与 RHS"]
         # sort: executed first, then score, then source order
         origins.sort(key=lambda o: (0 if o.get("executed") else 1, -int(o.get("score") or 0), _order(o)))
 
@@ -1571,6 +2096,49 @@ class _Tracer:
         base["chain"] = all_chain
         base["static"] = any_static
         base["notes"] = self.notes
+        # ---- v0.30.0 result contract (after GPT-6.3-Astra's review) ----------
+        # status: inferred  = waveform replay points to one executed statement
+        #                     whose RHS matches the new value (high confidence);
+        #         candidate = several statements / static first-assignment guess;
+        #         unknown   = guards or RHS could not be evaluated at all.
+        # NOTE: a VCD/FSDB only records values, never *which* statement ran — so
+        # even a unique RHS match is "inferred", never "confirmed".
+        best_o = all_origins[0] if all_origins else None
+        conf = (best_o or {}).get("confidence") or "low"
+        if not all_origins:
+            status = "unknown"
+            reason = "没有找到可用的赋值语句"
+        elif any_static:
+            status = "candidate"
+            reason = "没有可用波形跳变 → 按源码顺序给出第一个赋值（启发式，全部候选已列出）"
+        elif best_o and best_o.get("executed") and conf == "high":
+            status = "inferred"
+            _tr = ((sig_out[0].get("transition") or {}) if sig_out else {})
+            _prev, _next = _tr.get("prev"), _tr.get("next")
+            reason = ("波形回放：分支条件成立且 RHS 求值 = %s，等于变化后的新值（%s → %s）"
+                      % (best_o.get("rhs_value"), _prev, _next))
+        elif best_o and best_o.get("executed"):
+            status = "candidate"
+            reason = "已定位到实际执行的分支，但 RHS / 驱动源存在不确定性（见 reasons）"
+        else:
+            status = "unknown"
+            reason = "无法在游标前最近一次变化处判定实际执行的赋值语句"
+        base["status"] = status
+        base["confidence"] = conf
+        base["primary"] = best
+        base["candidates"] = all_origins
+        base["reason"] = reason
+        base["evidence"] = {
+            "signal": (best or {}).get("signal_path") if best else None,
+            "tick": self.tick,
+            "transition": (sig_out[0].get("transition") if sig_out else None),
+            "executed": bool(best and best.get("executed")),
+            "match": bool(best and best.get("match")),
+            "confidence": conf,
+            "multi_driver": bool(best_o and best_o.get("multi_driver")),
+            "delay": bool(best_o and best_o.get("delay")),
+            "static": any_static,
+        }
         if not all_origins:
             base["notes"].append("没有找到可用的赋值语句")
         return base
@@ -1578,11 +2146,29 @@ class _Tracer:
 
 def trace_data(session, text: str, file: str = "", line: int = 0, col: int = 0,
                tick: Optional[int] = None, signal_path: str = "", instance: str = "") -> dict:
-    """v0.29.0 signal trace entry point (see module docstring)."""
+    """v0.29.0 signal trace entry point (see module docstring).
+
+    v0.30.0: results are cached per (design revision, wave, request) so that
+    re-clicking the same signal at the same tick is free."""
+    key = None
+    try:
+        w = session.wave
+        wtick = int(tick) if tick is not None else None
+        key = (id(session), design_rev(session), id(w) if w is not None else 0,
+               text, (file or "").replace("\\", "/"), int(line or 0), int(col or 0),
+               wtick, (signal_path or "").strip(), (instance or "").strip())
+        hit = _cache_get(key)
+        if hit is not None:
+            return hit
+    except Exception:
+        key = None
     try:
         t = _Tracer(session, text, file=file, line=line, col=col, tick=tick,
                     signal_path=signal_path, instance=instance)
-        return t.run()
+        res = t.run()
+        if key is not None:
+            _cache_put(key, res)
+        return res
     except Exception as e:  # noqa: BLE001 — never break the UI on a trace
         return {"ok": False, "error": "%s: %s" % (type(e).__name__, e), "text": text,
                 "file": file or None, "tick": tick, "signals": [], "origins": [], "best": None,
@@ -1591,7 +2177,7 @@ def trace_data(session, text: str, file: str = "", line: int = 0, col: int = 0,
 
 def module_sites(session, module_name: str) -> dict:
     """All instantiation sites of ``module_name`` (v0.29.0 requirement 5)."""
-    d = Design(session)
+    d = get_design(session)
     name = (module_name or "").strip()
     sites = d.sites(name)
     defn = d.module_def(name)

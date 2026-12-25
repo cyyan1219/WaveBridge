@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 22:56:33",
-  "elapsed_s": 80.8,
+  "generated_at": "2026-12-25 23:48:26",
+  "elapsed_s": 82.0,
   "total": 128,
   "passed": 128,
   "failed": 0,
@@ -183,7 +183,7 @@
     {
       "name": "D14 v0.10 1-bit row (tb.en) double-click = 跳转数据来源: cursor 25000 → auto-jumps to tb/tb.v:88 (en = 1'b1); #trace-modal stays hidden; bottom 「信号追踪」 sheet auto-shows (data-sheet=trace) with 2 .tsrc origins (best tb/tb.v:88), mode data, badge 2; no bits added",
       "ok": true,
-      "detail": "({'open': False, 'title': '代码追踪', 'line': 88, 'file': 'tb/tb.v', 'cards': 3, 'sheetShown': True, 'dataSheet': 'trace', 'best': True, 'bestFile': 'tb/tb.v', 'bestLine': '88', 'sheetText': \"  ◎信号追踪 · 数据来源  “en” · 游标 A = 25000 ps · 最近一次数值变化对应的赋值语句    追踪选中行  全部出处…    ✓ 已跳转到最近一次数值变化的赋值语句 tb/tb.v:88 — 已执行 · RHS 求值 = 1 再次跳转最近变化 tb.en 0 → 1 @ 20000 ps （游标 A = 25000 ps 在此之后 5000 ps）tb.en 1 bit 过渡 0 → 1 @ 20000 ps 3 个赋值语句 · 1 个已执行★ 已执行 · 最近变化tb/tb.v:88:8=RHS = 1en = 1'b1initial阻塞赋值已执行 · RHS 求值 = 1，与变化后的新值一致 · 无分支条件（无条件赋值）候选tb/tb.v:75:8=RHS = 0en = 1'b0initial阻塞赋值RHS 求值 = 0，与变化后的新值不一致 · 无分支条件（无条件赋值）候选tb/"
+      "detail": "({'open': False, 'title': '代码追踪', 'line': 88, 'file': 'tb/tb.v', 'cards': 3, 'sheetShown': True, 'dataSheet': 'trace', 'best': True, 'bestFile': 'tb/tb.v', 'bestLine': '88', 'sheetText': \"  ◎信号追踪 · 数据来源  “en” · 游标 A = 25000 ps · 最近一次数值变化对应的赋值语句    追踪选中行  全部出处…    ✓ 已跳转到最近一次数值变化的赋值语句 tb/tb.v:88 — 已执行 · RHS 求值 = 1 再次跳转判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 1，等于变化后的新值（0 → 1）最近变化 tb.en 0 → 1 @ 20000 ps （游标 A = 25000 ps 在此之后 5000 ps）tb.en 1 bit 过渡 0 → 1 @ 20000 ps 3 个赋值语句 · 1 个已执行★ 已执行 · 最近变化tb/tb.v:88:8=RHS = 1en = 1'b1initial阻塞赋值已执行 · RHS 求值 = 1，与变化后的新值一致 · 无分支条件（无条件赋值）候选tb/tb.v:75:8=RHS = 0en"
     },
     {
       "name": "D15 1-bit row menu: row-bits-expand disabled, hint '1-bit 信号无需展开', label '展开为位'; no row-bits-collapse",
@@ -273,7 +273,7 @@
     {
       "name": "G04 screenshot 52-bits-logic.png written (logic dialog with bit inputs, q_3 alias, formula q_3 & en)",
       "ok": true,
-      "detail": "154100"
+      "detail": "154113"
     },
     {
       "name": "G05 apply → derived row expr:1 'ƒ q_3 & en' (1 bit, inputs q_3→tb.dut.q[3], en→tb.en), rows 11; not a bit row / no toggle; src null",
@@ -353,7 +353,7 @@
     {
       "name": "H07 screenshot 51-bits-expanded.png written (q expanded 8 bits, q[3] +25000 ps offset badge, hidden q[7], en + 2 derived rows)",
       "ok": true,
-      "detail": "131227"
+      "detail": "131216"
     },
     {
       "name": "I01 right-click q[0] → 搜索数值…: title 在 q[0] 中搜索数值, sub 'tb.dut.q[0] · 1 bit', prefill '0' at cursor 95000",
@@ -643,7 +643,7 @@
     {
       "name": "N04 screenshots 51–53 written to docs/screenshots, 1600×960 viewport captures, non-trivial size",
       "ok": true,
-      "detail": "[('51-bits-expanded.png', True, 131227, (1600, 960)), ('52-bits-logic.png', True, 154100, (1600, 960)), ('53-bits-xz.png', True, 89755, (1600, 960))]"
+      "detail": "[('51-bits-expanded.png', True, 131216, (1600, 960)), ('52-bits-logic.png', True, 154113, (1600, 960)), ('53-bits-xz.png', True, 89755, (1600, 960))]"
     }
   ],
   "console_errors": [],

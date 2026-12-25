@@ -629,6 +629,29 @@ function renderSigtraceSheet(data) {
   }
   list.appendChild(sum);
 
+  // ---- v0.30.0 verdict: status (inferred / candidate / unknown) + confidence
+  // A VCD records values, not which statement ran — so even a unique RHS match
+  // is a waveform-replay *inference*; multi-driver / delayed assigns degrade it.
+  if (data.status) {
+    const st = document.createElement('div');
+    // NOTE: no `tsheet-trans` class here — the transition row below keeps that
+    // class (existing code/tests query the first `.tsheet-trans` for the change).
+    st.className = 'tsheet-status tsheet-status-' + data.status;
+    const label = data.status === 'inferred' ? '推断（波形回放）'
+      : data.status === 'candidate' ? '候选（未确认）' : '无法判定';
+    const confLabel = data.confidence === 'high' ? '高' : data.confidence === 'medium' ? '中' : '低';
+    let html = `<span class="tsheet-k">判定</span> <span class="tsheet-status-badge">${label}</span>`
+      + ` <span class="tsheet-k">置信度</span> ${confLabel}`;
+    if (data.reason) html += ` <span class="tsheet-reason">— ${escapeHtml(data.reason)}</span>`;
+    const ev = data.evidence || {};
+    const flags = [];
+    if (ev.multi_driver) flags.push('多驱动并列（不同 always/assign）');
+    if (ev.delay) flags.push('带 #延迟的赋值');
+    if (flags.length) html += ` <span class="tsheet-warn">⚠ ${escapeHtml(flags.join(' · '))}</span>`;
+    st.innerHTML = html;
+    list.appendChild(st);
+  }
+
   // ---- notes (no change at cursor / signal not in waveform / static fallback)
   for (const note of (data.notes || [])) {
     if (!note) continue;

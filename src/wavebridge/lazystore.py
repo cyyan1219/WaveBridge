@@ -547,6 +547,29 @@ class LazyVcdStore:
             i = 0
         return vals[i]
 
+    def last_change(self, sid: str, t: int) -> Optional[dict]:
+        """v0.30.0: last real value change at/before ``t`` (bisect + short scan)."""
+        if sid not in self._width:
+            return None
+        t = int(t)
+        if t < 0:
+            return None
+        ticks, vals = self._load_series(sid)
+        if len(ticks) < 2:
+            return None
+        i = bisect.bisect_right(ticks, t) - 1
+        if i < 1:
+            return None
+        cur_v = vals[i]
+        j = i - 1
+        while j >= 0 and vals[j] == cur_v:
+            j -= 1
+        if j < 0:
+            return None
+        cur_t = int(ticks[i])
+        return {"t": cur_t, "prev": vals[j], "prev_t": int(ticks[j]),
+                "next": cur_v, "at": cur_t == t, "dt": t - cur_t}
+
     def slice(self, sid: str, start: int, end: int, max_points: int = 0) -> Tuple[List[list], int, bool]:
         """Changes in ``[start, end]`` with the carried-in value first (see WaveStore.slice)."""
         width = self._width.get(sid)

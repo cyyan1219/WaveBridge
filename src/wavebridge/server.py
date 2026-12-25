@@ -246,6 +246,13 @@ class WaveBridgeHTTPServer(ThreadingHTTPServer):
             self.boot.reset()
         except Exception:
             pass
+        # v0.30.0: the shared sigtrace Design snapshot + trace LRU are keyed by
+        # session revision; drop them eagerly when the served run changes.
+        try:
+            from .sigtrace import clear_caches as _clear_trace_caches
+            _clear_trace_caches()
+        except Exception:
+            pass
         return new
 
 
@@ -1280,6 +1287,11 @@ class LocalApi:
             self.session = new
         try:
             self.boot.reset()
+        except Exception:
+            pass
+        try:
+            from .sigtrace import clear_caches as _clear_trace_caches
+            _clear_trace_caches()
         except Exception:
             pass
         return new

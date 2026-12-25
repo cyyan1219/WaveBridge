@@ -664,6 +664,32 @@ class WaveStore:
             return "x" * st["width"]
         return self._value(st, i)
 
+    def last_change(self, sid: str, t: int) -> Optional[dict]:
+        """v0.30.0: the last real value change of ``sid`` at or before ``t``.
+
+        O(log N) binary search + a short backward scan over equal-value records
+        — it never materialises the [0, t] event list (a 0.3M-event window used
+        to cost 100–300 ms before the signal tracer could even start).  Returns
+        ``{t, prev, prev_t, next, at, dt}`` or ``None`` when there is no earlier
+        differing value (unknown / never changed / only one value so far).
+        """
+        st = self._by_id.get(sid)
+        if st is None or st["count"] == 0 or t < 0:
+            return None
+        t = int(t)
+        i = self._upper(st, t) - 1
+        if i < 1:
+            return None
+        cur_v = self._value(st, i)
+        j = i - 1
+        while j >= 0 and self._value(st, j) == cur_v:
+            j -= 1
+        if j < 0:
+            return None
+        cur_t = self._tick(st, i)
+        return {"t": cur_t, "prev": self._value(st, j), "prev_t": self._tick(st, j),
+                "next": cur_v, "at": cur_t == t, "dt": t - cur_t}
+
     def slice(self, sid: str, start: int, end: int, max_points: int = 0) -> Tuple[List[list], int, bool]:
         """Changes in ``[start, end]`` with the carried-in value first.
 

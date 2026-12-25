@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """v0.28.0 E2E: lazy on-demand opening of very large VCDs through the real viewer.
 
 Starts its own viewer on port 8793 over a generated multi-MB VCD with
@@ -172,7 +172,7 @@ def main() -> int:
         if not h:
             print("server did not start", flush=True)
             return 2
-        check("L01 viewer runs v0.28.0+", h.get("version") in ("0.28.0", "0.29.0"), h)
+        check("L01 viewer runs v0.28.0+", h.get("version") in ("0.28.0", "0.29.0", "0.30.0"), h)
 
         # ---- cold open: session answers quickly, lazy, no sidecar built ----
         st, raw, dt = http_get(BASE + "api/session")
@@ -247,7 +247,7 @@ def main() -> int:
                 lazy: window.__wavebridge.app.wave.lazy, windowed: window.__wavebridge.app.wave.windowed,
                 end: window.__wavebridge.app.wave.wave.end })""")
             check("L11 UI boots in %.2fs for the lazy waveform: app knows lazy=true, windowed=true, 3 signals, end=240000" % boot_s,
-                  info["ver"] in ("v0.28.0", "v0.29.0") and info["signals"] == 3 and info["lazy"] is True and info["windowed"] is True and info["end"] == 240000, info)
+                  info["ver"] in ("v0.28.0", "v0.29.0", "v0.30.0") and info["signals"] == 3 and info["lazy"] is True and info["windowed"] is True and info["end"] == 240000, info)
             page.evaluate("() => window.__wavebridge.addSignalByPath('tb.clk')")
             page.wait_for_function("() => { const w = window.__wavebridge.app.wave; return w.rows.length === 1 && w.rows[0].series && !w.rows[0].winLoading && !w.rows[0].loading; }", timeout=30000)
             page.wait_for_timeout(600)
