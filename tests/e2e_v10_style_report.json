@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 13:06:11",
-  "elapsed_s": 51.4,
+  "generated_at": "2026-12-25 13:28:49",
+  "elapsed_s": 51.5,
   "total": 99,
   "passed": 99,
   "failed": 0,
@@ -88,7 +88,7 @@
     {
       "name": "A17 status bar keeps #index-engine + #app-version readable in ink on the accent bar",
       "ok": true,
-      "detail": "{'engine': 'index: pyslang', 'ec': 'rgb(4, 21, 14)', 'ver': 'v0.23.0', 'vc': 'rgb(4, 21, 14)'}"
+      "detail": "{'engine': 'index: pyslang', 'ec': 'rgb(4, 21, 14)', 'ver': 'v0.24.0', 'vc': 'rgb(4, 21, 14)'}"
     },
     {
       "name": "A18 status bar help button (#bb-help) is an ink-on-translucent-black chip inside the accent bar",
@@ -288,7 +288,7 @@
     {
       "name": "E02 opening the sidebar (#btn-side) AUTO-STARTS PowerShell: state.term.id set + alive in ≤ 4s, no extra click",
       "ok": true,
-      "detail": "{'dt': 0.05, 'st': {'id': 't67b7de5096', 'alive': True, 'shell': 'powershell.exe', 'cwd': 'D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter'}}"
+      "detail": "{'dt': 0.04, 'st': {'id': 't855517f215', 'alive': True, 'shell': 'powershell.exe', 'cwd': 'D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter'}}"
     },
     {
       "name": "E03 sidebar appears right-aligned at ~440px, own grid column (wave shrinks > 350px), content fits the viewport",
@@ -368,12 +368,12 @@
     {
       "name": "E18 closing the terminal hides the panel and restores the wave width, while PowerShell stays alive (same id)",
       "ok": true,
-      "detail": "{'hidden': True, 'alive': True, 'id': 't67b7de5096', 'waveW': 1600, 'active': False}"
+      "detail": "{'hidden': True, 'alive': True, 'id': 't855517f215', 'waveW': 1600, 'active': False}"
     },
     {
       "name": "E19 reopening the sidebar shows the SAME session (same id, alive) with its output intact (1 + 1 → 2 still there)",
       "ok": true,
-      "detail": "{'hidden': False, 'id': 't67b7de5096', 'alive': True, 'out': 'PS …\\\\examples\\\\counter> 1 + 1\\n2\\r\\n', 'mainHidden': False, 'status': '运行中'}"
+      "detail": "{'hidden': False, 'id': 't855517f215', 'alive': True, 'out': 'PS …\\\\examples\\\\counter> 1 + 1\\n2\\r\\n', 'mainHidden': False, 'status': '运行中'}"
     },
     {
       "name": "E20 the reattached session still executes commands (reattached-ok arrives)",
@@ -398,7 +398,7 @@
     {
       "name": "E24 clicking 重试 restores the API and starts a NEW session (new id ≠ old id, alive, retry bar hidden, 停止 back, 运行中)",
       "ok": true,
-      "detail": "{'id': 't2ced581274', 'alive': True, 'same': False, 'startHidden': True, 'status': '运行中', 'stopHidden': False, 'outTail': 'attached-ok\\r\\n\\n[PowerShell 会话已结束]\\n启动 PowerShell 失败：stub-fail\\n'}"
+      "detail": "{'id': 'tc1c1976903', 'alive': True, 'same': False, 'startHidden': True, 'status': '运行中', 'stopHidden': False, 'outTail': 'attached-ok\\r\\n\\n[PowerShell 会话已结束]\\n启动 PowerShell 失败：stub-fail\\n'}"
     },
     {
       "name": "E25 the retried session executes commands (retry-ok arrives in #term-out)",
@@ -493,7 +493,7 @@
     {
       "name": "H03 all five screenshots (66–70) written, > 20KB each, at 1600×960",
       "ok": true,
-      "detail": "{'66-vscode-main.png': 113227, '67-vscode-source.png': 129509, '68-vscode-terminal.png': 126740, '69-vscode-compile.png': 213223, '70-vscode-collapsed.png': 102133}"
+      "detail": "{'66-vscode-main.png': 113167, '67-vscode-source.png': 129456, '68-vscode-terminal.png': 126683, '69-vscode-compile.png': 213168, '70-vscode-collapsed.png': 102078}"
     },
     {
       "name": "H04 screenshots are 1600×960 PNGs",

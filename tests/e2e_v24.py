@@ -40,7 +40,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-DEFAULT_REPORT = str(ROOT / "tests" / "e2e_v24_onboarding_report.json")
+DEFAULT_REPORT = str(ROOT / "tests" / "e2e_v24_report.json")
 DEFAULT_SHOTS = os.path.normpath(os.path.join(ROOT, "..", "docs", "screenshots"))
 PORT = 8796
 BASE = f"http://127.0.0.1:{PORT}/"
