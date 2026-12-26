@@ -70,8 +70,10 @@ def test_static_mode_never_reads_waveform_values(counter, monkeypatch):
     calls = _poison_wave_reads(monkeypatch)
     d = trace_data(counter, "q", "rtl/counter.v", 11, 4, tick=55000, signal_path="tb.dut.q", mode="static")
     assert d["ok"] is True and d["static"] is True
-    assert d["best"]["line"] == 42                       # source-only first assignment
-    assert d["best"]["kind"] == "nonblocking"
+    # v0.33.0: q is written in two branches of one always block → static target
+    # is the always header (line 40) with both writes listed (42, 45)
+    assert d["best"]["line"] == 40 and d["best"]["kind"] == "block"
+    assert [w["line"] for w in d["best"]["writes"]] == [42, 45]
     assert d["status"] == "candidate" and d["confidence"] == "low"
     assert d["pending"] is False
     assert calls == {"value_at": 0, "last_change": 0, "changes_in": 0}, calls
@@ -81,10 +83,11 @@ def test_static_mode_ignores_tick_and_needs_no_signal_path(counter, monkeypatch)
     calls = _poison_wave_reads(monkeypatch)
     # token with NO signal path (source-only, as if there were no waveform at all)
     d = trace_data(counter, "q", "rtl/counter.v", 11, 4, tick=None, signal_path="", mode="static")
-    assert d["static"] is True and d["best"]["line"] == 42
+    assert d["static"] is True and d["best"]["line"] == 40 and d["best"]["kind"] == "block"
     # same request with a tick: still static, still the same answer
     d2 = trace_data(counter, "q_next", "rtl/counter.v", 20, 20, tick=35000, signal_path="tb.dut.q_next", mode="static")
-    assert d2["static"] is True and d2["best"]["line"] == 26 and d2["tick"] is None
+    assert d2["static"] is True and d2["best"]["line"] == 25 and d2["best"]["kind"] == "block" and d2["tick"] is None
+    assert [w["line"] for w in d2["best"]["writes"]] == [26, 29, 31]
     assert all(v == 0 for v in calls.values()), calls
 
 
@@ -94,7 +97,7 @@ def test_session_trace_data_static_mode_and_cache_key(counter):
     _ = s.index                     # warm the index once: design_rev includes id(index)
     a = s.trace_data("q", "rtl/counter.v", 11, 4, tick=55000, signal="tb.dut.q", mode="static")
     b = s.trace_data("q", "rtl/counter.v", 11, 4, tick=55000, signal="tb.dut.q")   # dynamic
-    assert a["static"] is True and a["best"]["line"] == 42
+    assert a["static"] is True and a["best"]["line"] == 40 and a["best"]["kind"] == "block"
     assert b["static"] is False and b["best"]["line"] == 45
     # the two modes do not collide in the LRU (same tick, different result)
     a2 = s.trace_data("q", "rtl/counter.v", 11, 4, tick=55000, signal="tb.dut.q", mode="static")

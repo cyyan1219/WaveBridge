@@ -1,4 +1,4 @@
-"""Lazy on-demand VCD store for very large files (v0.28.0).
+﻿"""Lazy on-demand VCD store for very large files (v0.28.0).
 
 A 13.6 GB VCD used to take ~65 minutes to open: the first open had to stream
 the whole file through the pure-Python sidecar builder (``wavestore._build_store``)
@@ -37,6 +37,7 @@ import hashlib
 import json
 import mmap
 import os
+import re
 import shutil
 import struct
 import threading
@@ -306,6 +307,9 @@ class LazyVcdStore:
         self._disk_known: Dict[str, str] = {}
         self._loaded = 0
         self.stats = {"extracts": 0, "extract_seconds": 0.0, "disk_hits": 0, "memory_hits": 0, "slices": 0}
+        # v0.33.0: refs whose extraction failed → never schedule them again (the
+        # trace treats them as unknown instead of polling "pending" forever).
+        self._failed: set = set()
         self.last_window: Optional[dict] = None
         self.hits = 0
         self.misses = 0
@@ -623,6 +627,145 @@ class LazyVcdStore:
                 nl = data.rfind(b"\n")
                 carry = data[nl:] if nl >= 0 else data
         return ticks, values
+
+    # ---- v0.33.0: batch extraction (one VCD pass for several signals) -----
+    def _store_series(self, vcd_id: str, rec) -> tuple:
+        """Insert one extracted series into the memory LRU (budgeted)."""
+        with self._lock:
+            cur = self._series.get(vcd_id)
+            if cur is not None:
+                return cur
+            self._series[vcd_id] = rec
+            self._series_bytes += self._rec_bytes(rec)
+            while self._series_bytes > self._budget and len(self._series) > 1:
+                _k, old = self._series.popitem(last=False)
+                self._series_bytes -= self._rec_bytes(old)
+            return rec
+
+    def _scan_many(self, vcd_ids) -> Dict[str, tuple]:
+        """Scan the VCD ONCE for a batch of VCD ids (v0.33.0).
+
+        A trace needs the target signal *and* the identifiers in its branch
+        conditions / RHS / clock / reset.  Scanning one signal per pass made
+        that N full passes over a 13.64 GB file (and the dependencies were
+        skipped altogether → "RHS unknown").  Here one C-level regex sweep per
+        32 MB chunk finds any of the ids; each hit is validated as a whole VCD
+        id at end-of-line and classified from the preceding byte:
+
+          * ``" <id>\r\n"``       → vector line: value = the token before the space
+          * ``"\n<0|1|x|z><id>\r\n"`` → scalar line: value = that one character
+
+        One pass now extracts the target + all dependencies together.
+        Returns ``{vcd_id: (ticks_array, _SeriesValues)}``.
+        """
+        ids = [i for i in dict.fromkeys(vcd_ids) if i and i in self._width]
+        if not ids:
+            return {}
+        if len(ids) == 1:
+            i = ids[0]
+            return {i: self._scan_signal(i, self._width[i])}
+        eol = self._eol
+        el = len(eol)
+        alt = b"|".join(re.escape(i.encode("utf-8", "replace"))
+                        for i in sorted(ids, key=len, reverse=True))
+        pat = re.compile(alt)
+        offs, vals = self._ts_index()
+        nts = len(offs)
+        ticks = {i: array("q") for i in ids}
+        values = {i: _SeriesValues(self._width[i]) for i in ids}
+        last = {i: None for i in ids}
+        id_str = {i.encode("utf-8", "replace"): i for i in ids}
+        norm = _norm_value
+        kk = -1
+        chunk = _SCAN_CHUNK
+        carry = b""
+        file_pos = 0
+        rfind = bytes.rfind
+        with open(self.path, "rb") as fh:
+            while True:
+                buf = fh.read(chunk)
+                if not buf:
+                    break
+                data = carry + buf
+                base = file_pos - len(carry)
+                end = data.rfind(b"\n") + 1
+                if end <= 0:
+                    carry = data
+                    file_pos += len(buf)
+                    continue
+                body = data[:end]
+                for m in pat.finditer(body):
+                    e = m.end()
+                    if body[e:e + el] != eol:
+                        continue                    # not a whole id at end of line
+                    b0 = m.start() - 1
+                    if b0 < 0:
+                        continue
+                    c = body[b0]
+                    if c == 32:                       # "value id"
+                        ls = body.rfind(b"\n", 0, b0) + 1
+                        raw = body[ls + 1:b0]
+                        if not raw:
+                            continue
+                        ls_abs = base + ls
+                    elif c in (48, 49, 120, 122, 88, 90):   # 0/1/x/z/X/Z
+                        if b0 > 0 and body[b0 - 1] not in (10, 13):
+                            continue
+                        raw = body[b0:b0 + 1]
+                        ls_abs = base + b0
+                    else:
+                        continue
+                    key = id_str.get(m.group(0))
+                    if key is None:
+                        continue
+                    while kk + 1 < nts and offs[kk + 1] <= ls_abs:
+                        kk += 1
+                    v = norm(raw, self._width[key])
+                    if v == last[key]:
+                        continue          # only real value changes (like WaveStore.emit)
+                    last[key] = v
+                    ticks[key].append(vals[kk] if kk >= 0 else 0)
+                    values[key].append(v)
+                carry = data[end:]
+                file_pos += len(buf)
+        return {i: (ticks[i], values[i]) for i in ids}
+
+    def extract_many(self, vcd_ids) -> Dict[str, tuple]:
+        """Extract + cache a batch of VCD ids in one pass (v0.33.0).
+
+        Used by the background prefetch worker: the trace's target signal and
+        its condition/RHS/clock dependencies are scanned together, written to
+        the per-signal disk cache and inserted into the memory LRU.  Ids that
+        are already cached are returned from memory (or left on disk)."""
+        refs = [r for r in dict.fromkeys(vcd_ids) if r and r in self._width]
+        need = [r for r in refs if not self.has_cached(r)]
+        recs: Dict[str, tuple] = {}
+        for r in refs:
+            rec = self._series.get(r)
+            if rec is not None:
+                recs[r] = rec
+        if need:
+            t = time.time()
+            try:
+                if len(need) == 1:
+                    i = need[0]
+                    scanned = {i: self._scan_signal(i, self._width[i])}
+                else:
+                    scanned = self._scan_many(need)
+            except Exception:
+                scanned = {}
+                for r in need:
+                    self._failed.add(r)
+            for r, rec in scanned.items():
+                try:
+                    self._write_sig_cache(self._disk_path(r), rec[0], rec[1], self._width[r])
+                except Exception:
+                    pass
+                recs[r] = self._store_series(r, rec)
+            with self._lock:
+                self.stats["extracts"] += len(scanned)
+                self.stats["extract_seconds"] += time.time() - t
+        return recs
 
     # ---- per-signal disk cache --------------------------------------------
     def _write_sig_cache(self, path: str, ticks: array, values, width: int) -> None:

@@ -149,6 +149,11 @@ function languageLabel(lang) {
   return lang || 'Verilog';
 }
 
+/** v0.33: escape a literal string for use inside `new RegExp(...)`. */
+function escapeRegExp(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function restartClass(node, cls, ms = 1300) {
   if (!node) return;
   node.classList.remove(cls);
@@ -246,9 +251,29 @@ export class SourcePanel {
     this.scrollEl = root.querySelector('#code-scroll');
     this.metaEl = root.querySelector('#source-meta');
     this.countEl = root.querySelector('#source-count');
+    // v0.33: the 「来源实例」 chip was removed from the DOM (#src-context is
+    // null); `_updateContext()` tolerates it.  `instancePath` itself is still
+    // tracked for drag-inference / history.
     this.ctxEl = root.querySelector('#src-context');
     this.filesBtn = root.querySelector('#btn-source-files');
     this.closeAllBtn = root.querySelector('#btn-source-close-all');
+
+    // v0.33: in-file string search (current file only).
+    this.findBtn = root.querySelector('#btn-source-find');
+    this.findBar = root.querySelector('#source-find');
+    this.findInput = root.querySelector('#source-find-input');
+    this.findCount = root.querySelector('#source-find-count');
+    this.findPrev = root.querySelector('#source-find-prev');
+    this.findNext = root.querySelector('#source-find-next');
+    this.findCase = root.querySelector('#source-find-case');
+    this.findClose = root.querySelector('#source-find-close');
+    this.findOpen = false;
+    this.findQuery = '';
+    this.findCaseSensitive = false;
+    this.findMatches = [];
+    this.findIndex = -1;
+    this._findTimer = 0;
+    this._findDirty = false;
 
     this.editBtn = root.querySelector('#btn-source-edit');
     this.saveBtn = root.querySelector('#btn-source-save');
@@ -271,6 +296,7 @@ export class SourcePanel {
     if (this.forwardBtn) this.forwardBtn.addEventListener('click', () => this.histGo(1));
 
     this._bind();
+    this._bindFind();
     this._bindEditor();
     this._bindTraceModal();
     this._installTraceDebugHook();
@@ -1200,12 +1226,19 @@ export class SourcePanel {
     const bestOrigin = this._bestOriginFor(data);
     const multi = this._traceDataIsMulti(data);
     const staticMode = !!data.static;
+    // v0.33.0: static answer for a signal written several times inside ONE
+    // always/initial block → best is the block header + `writes` lists every
+    // assignment to highlight.  (Single write → plain assignment line.)
+    const blockJump = !!(best && best.kind === 'block');
+    const writes = blockJump && Array.isArray(best.writes) ? best.writes : null;
     const key = `${file}:${line}:${col}:${text}@${tick}`;
     const before = this._traceSeq;
     let jumped = false;
     if (autoJump && best && best.file) {
       jumped = await this._jumpToLoc(best.file, best.line, best.col, best.end_col, { histFrom, replaceHist });
+      if (writes) this._markStaticWrites(writes);
     }
+    if (!staticMode) this._clearStaticWrites();
     const stale = autoJump && this._traceSeq !== before + 1;
     this._lastTraceData = data;
     this._trace = {
@@ -1216,13 +1249,19 @@ export class SourcePanel {
       best, multi, jumped, autoJumped: !!jumped,
     };
     const o = bestOrigin || {};
-    const stmt = String(o.stmt_text || o.line_text || text).trim();
+    const stmt = blockJump
+      ? String(best.block || (best.reason || '') || 'always 块').trim()
+      : String(o.stmt_text || o.line_text || text).trim();
     const rs = Array.isArray(o.reasons) ? o.reasons : [];
     const why = staticMode
-      ? '没有可用波形跳变 → 第一个赋值位置'
+      ? (blockJump ? `同一 always 块内 ${writes.length} 处写入 → 跳到块头并高亮全部写入` : '没有可用波形跳变 → 第一个赋值位置')
       : (rs.find((r) => r && r !== '已执行') || best.reason || '已执行');
     if (staticMode) {
-      if (refining) this.onToast(`已跳到赋值候选：${best.file}:${best.line}（${stmt}）· 正在按波形细化…`, 'success', { timeout: 2400, key: 'trace-data' });
+      if (blockJump) {
+        const linesTxt = writes.map((w) => `L${w.line}`).join('、');
+        if (refining) this.onToast(`已跳到 always 块头：${best.file}:${best.line}（${stmt}；高亮 ${writes.length} 处写入 ${linesTxt}）· 正在按波形细化…`, 'success', { timeout: 2800, key: 'trace-data' });
+        else this.onToast(`已跳到 always 块头：${best.file}:${best.line}（${stmt}；高亮 ${writes.length} 处写入 ${linesTxt}）`, 'success', { timeout: 4000, key: 'trace-data' });
+      } else if (refining) this.onToast(`已跳到赋值候选：${best.file}:${best.line}（${stmt}）· 正在按波形细化…`, 'success', { timeout: 2400, key: 'trace-data' });
       else this.onToast(`已定位到第一个赋值位置：${best.file}:${best.line}（${stmt}）`, 'success', { timeout: 3600, key: 'trace-data' });
     } else if (multi) {
       const alts = Math.max(0, origins.length - 1);
@@ -2467,7 +2506,10 @@ export class SourcePanel {
     this.countEl.title = `已打开 / 可用源文件数（共 ${this.files.length} 个；默认不自动打开，双击层级实例 / 点击波形行 / 源文件 ▾ 按需打开）`;
   }
 
-  /** v0.6: source-context chip in the panel header ("来源实例 <path>"). */
+  /** v0.6: source-context chip in the panel header ("来源实例 <path>").
+   *  v0.33: the chip was removed from the DOM (#src-context is null) — this is
+   *  a harmless no-op now; `instancePath` is still maintained for drag
+   *  inference and history. */
   _updateContext() {
     if (!this.ctxEl) return;
     const ctx = this.instancePath;
@@ -2502,6 +2544,357 @@ export class SourcePanel {
       el('div', { class: 'code-empty-tip', text: '也可以点击上方「源文件 ▾」手动打开任意文件（package / interface 等没有实例层级的文件）。' }),
       el('button', { class: 'btn btn-soft btn-sm code-empty-btn', id: 'btn-source-empty-open', type: 'button', text: '打开源文件 ▾' }),
     ));
+    this._reapplyFind({ scroll: false });
+  }
+
+  /* ========================================================================
+   * v0.33 — in-file string search (current source file only)
+   *
+   * `#btn-source-find` / Ctrl+F opens `#source-find`; the query is matched
+   * against the text of the rendered `.code-line .lc` rows of the ACTIVE file
+   * only.  Every hit is wrapped in `<mark class="src-hit">` by splitting the
+   * existing text nodes (never innerHTML), so token spans keep their identity,
+   * expando (`_token`) and event/drag bindings.  The current hit additionally
+   * gets `.is-current`; stepping only toggles that class (no re-render).
+   * ====================================================================== */
+
+  _bindFind() {
+    const bar = this.findBar;
+    if (!bar) return;
+    if (this.findBtn) {
+      this.findBtn.addEventListener('click', () => this.openFind({ select: true }));
+    }
+    if (this.findClose) this.findClose.addEventListener('click', () => this.closeFind());
+    if (this.findPrev) this.findPrev.addEventListener('click', () => this.findStep(-1));
+    if (this.findNext) this.findNext.addEventListener('click', () => this.findStep(1));
+    if (this.findCase) {
+      this.findCase.addEventListener('click', () => {
+        this.findCaseSensitive = !this.findCaseSensitive;
+        this.findCase.setAttribute('aria-pressed', this.findCaseSensitive ? 'true' : 'false');
+        this.findCase.classList.toggle('is-on', this.findCaseSensitive);
+        this.findIndex = 0;
+        this._runFind({ reset: true, scroll: true });
+      });
+    }
+    if (this.findInput) {
+      this.findInput.addEventListener('input', () => this._scheduleFind());
+      this.findInput.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          this._flushFind();
+          this.findStep(ev.shiftKey ? -1 : 1);
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          this.closeFind();
+        }
+      });
+    }
+    // Ctrl+F / ⌘F: open + focus the find box.  Never steal it from the edit
+    // textarea (browser find stays available there) nor from another field.
+    document.addEventListener('keydown', (ev) => {
+      if (ev.defaultPrevented) return;
+      if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;
+      if (ev.key !== 'f' && ev.key !== 'F') return;
+      if (this.editing) return;
+      const t = ev.target;
+      const editable = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'
+        || t.tagName === 'SELECT' || t.isContentEditable === true);
+      if (editable && t !== this.findInput) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.openFind({ select: true });
+    }, true);
+    // Esc anywhere inside the source panel (tabs / code view / find buttons)
+    // closes the bar; the find input handles its own Esc above.
+    this.root.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape' || !this.findOpen || ev.defaultPrevented) return;
+      if (this.editing) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.closeFind();
+    });
+  }
+
+  /** Open (and focus) the in-file search bar.  Idempotent. */
+  openFind({ focus = true, select = false } = {}) {
+    if (!this.findBar) return false;
+    const wasOpen = this.findOpen;
+    this.findOpen = true;
+    this.findBar.hidden = false;
+    if (this.root) this.root.classList.add('is-finding');
+    if (this.findBtn) {
+      this.findBtn.classList.add('is-on');
+      this.findBtn.setAttribute('aria-expanded', 'true');
+    }
+    if (focus && this.findInput) {
+      try { this.findInput.focus({ preventScroll: true }); } catch { /* ignore */ }
+      if (select && this.findInput.value) {
+        try { this.findInput.select(); } catch { /* ignore */ }
+      }
+    }
+    if (!wasOpen) this._runFind({ reset: true, scroll: true });
+    return true;
+  }
+
+  /** Close the bar and drop every highlight / the query (source is untouched). */
+  closeFind({ restoreFocus = true } = {}) {
+    this._cancelFindTimer();
+    this._findDirty = false;
+    const wasOpen = this.findOpen;
+    this.findOpen = false;
+    this.findQuery = '';
+    if (this.findInput) this.findInput.value = '';
+    this._clearFindMarks();
+    this.findMatches = [];
+    this.findIndex = -1;
+    this._setFindCount(0, 0);
+    if (this.findBar) this.findBar.hidden = true;
+    if (this.root) this.root.classList.remove('is-finding');
+    if (this.findBtn) {
+      this.findBtn.classList.remove('is-on');
+      this.findBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (restoreFocus && wasOpen) {
+      const ae = document.activeElement;
+      if (ae === document.body || (this.findBar && this.findBar.contains(ae))) {
+        try { (this.findBtn || this.codeView).focus({ preventScroll: true }); } catch { /* ignore */ }
+      }
+    }
+    return true;
+  }
+
+  _cancelFindTimer() {
+    if (this._findTimer) {
+      clearTimeout(this._findTimer);
+      this._findTimer = 0;
+    }
+  }
+
+  /** Input handler: search after a short debounce; an emptied box clears at once. */
+  _scheduleFind() {
+    this._cancelFindTimer();
+    this._findDirty = true;
+    const q = this.findInput ? String(this.findInput.value || '') : '';
+    if (!q) { this._runFind({ reset: true, scroll: false }); return; }
+    this._findTimer = setTimeout(() => {
+      this._findTimer = 0;
+      this._runFind({ reset: true, scroll: true });
+    }, 100);
+  }
+
+  /** Run a pending debounced search before acting on Enter / next / prev. */
+  _flushFind() {
+    if (this._findTimer) {
+      clearTimeout(this._findTimer);
+      this._findTimer = 0;
+    }
+    if (this._findDirty) this._runFind({ reset: true, scroll: true });
+  }
+
+  _setFindCount(cur, total) {
+    const elc = this.findCount;
+    if (!elc) return;
+    // No active file (empty state): keep the counter hidden rather than
+    // claiming 无结果 for a file that is not even open.
+    const q = this.activeFile ? (this.findQuery || (this.findInput && this.findInput.value) || '') : '';
+    if (!total) {
+      if (q) {
+        elc.textContent = '无结果';
+        elc.hidden = false;
+        elc.classList.add('is-empty');
+        elc.title = `当前文件内没有匹配「${q}」`;
+      } else {
+        elc.textContent = '';
+        elc.hidden = true;
+        elc.classList.remove('is-empty');
+        elc.removeAttribute('title');
+      }
+    } else {
+      elc.textContent = `${cur} / ${total}`;
+      elc.hidden = false;
+      elc.classList.remove('is-empty');
+      elc.title = `当前第 ${cur} 个，共 ${total} 个匹配`;
+    }
+    if (this.findPrev) this.findPrev.disabled = !total;
+    if (this.findNext) this.findNext.disabled = !total;
+  }
+
+  /**
+   * Search the ACTIVE file's rendered lines and (re)wrap every hit.
+   * @param {{reset?:boolean, scroll?:boolean}} opts
+   */
+  _runFind({ reset = true, scroll = true } = {}) {
+    this._cancelFindTimer();
+    this._findDirty = false;
+    if (!this.findOpen) return;
+    const query = this.findInput ? String(this.findInput.value || '') : '';
+    this.findQuery = query;
+    this._clearFindMarks();
+    this.findMatches = [];
+    this.findIndex = -1;
+    if (!query) {
+      this._setFindCount(0, 0);
+      return;
+    }
+    let re = null;
+    try {
+      re = new RegExp(escapeRegExp(query), this.findCaseSensitive ? 'g' : 'gi');
+    } catch { re = null; }
+    const lines = this.codeView ? this.codeView.querySelectorAll('.code-line') : [];
+    if (re) {
+      for (const lineEl of lines) {
+        const lc = lineEl.querySelector('.lc');
+        if (!lc) continue;
+        const text = lc.textContent || '';
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          if (!m[0].length) { re.lastIndex++; continue; }
+          this.findMatches.push({
+            lineEl, lc, line: Number(lineEl.dataset.line) || 0,
+            start: m.index, end: m.index + m[0].length,
+          });
+          if (m.index === re.lastIndex) re.lastIndex++;
+        }
+      }
+    }
+    if (!this.findMatches.length) {
+      this._setFindCount(0, 0);
+      return;
+    }
+    let idx = reset ? 0 : this.findIndex;
+    if (!(idx >= 0 && idx < this.findMatches.length)) idx = 0;
+    this.findIndex = idx;
+    this._wrapFindMarks();
+    this._applyFindCurrent({ scroll });
+  }
+
+  /** Re-run the current query after the active file was (re)rendered. */
+  _reapplyFind({ scroll = false } = {}) {
+    if (!this.findOpen || !this.findBar || this.findBar.hidden) return;
+    if (this.findInput) this.findQuery = String(this.findInput.value || '');
+    this._runFind({ reset: true, scroll });
+  }
+
+  /** Remove every `<mark class="src-hit">`, restoring the original text nodes. */
+  _clearFindMarks() {
+    if (!this.codeView) return;
+    const marks = Array.from(this.codeView.querySelectorAll('mark.src-hit'));
+    const parents = new Set();
+    for (const m of marks) {
+      const parent = m.parentNode;
+      if (!parent) continue;
+      parents.add(parent);
+      parent.replaceChild(document.createTextNode(m.textContent || ''), m);
+    }
+    for (const p of parents) {
+      try { p.normalize(); } catch { /* ignore */ }
+    }
+  }
+
+  /** Wrap all matches: for each line, split its text nodes at the hit offsets. */
+  _wrapFindMarks() {
+    if (!this.codeView) return;
+    const byLine = new Map();
+    for (let i = 0; i < this.findMatches.length; i++) {
+      const m = this.findMatches[i];
+      m.index = i;
+      if (!byLine.has(m.lineEl)) byLine.set(m.lineEl, []);
+      byLine.get(m.lineEl).push(m);
+    }
+    for (const [lineEl, ranges] of byLine) {
+      const lc = lineEl.querySelector('.lc');
+      if (lc) this._wrapLineMatches(lc, ranges);
+    }
+  }
+
+  /**
+   * Wrap [start,end) ranges (sorted, non-overlapping, line-relative offsets)
+   * inside one `.lc`.  Walks its text nodes — including those inside token
+   * spans — and replaces each affected text node with a fragment that keeps
+   * the original characters and injects `<mark class="src-hit">` for the hit
+   * parts.  A hit may span several text nodes / token spans; the mark is then
+   * emitted as several adjacent marks (same data-hit-index).
+   */
+  _wrapLineMatches(lc, ranges) {
+    const walker = document.createTreeWalker(lc, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n);
+    let off = 0;
+    let ri = 0;
+    for (const node of nodes) {
+      const text = node.nodeValue || '';
+      const nodeStart = off;
+      const nodeEnd = off + text.length;
+      off = nodeEnd;
+      if (!text.length) continue;
+      while (ri < ranges.length && ranges[ri].end <= nodeStart) ri++;
+      let k = ri;
+      let cursor = 0;
+      let frag = null;
+      while (k < ranges.length && ranges[k].start < nodeEnd) {
+        const r = ranges[k];
+        const s = Math.max(r.start, nodeStart) - nodeStart;
+        const e = Math.min(r.end, nodeEnd) - nodeStart;
+        if (e <= cursor) {
+          if (r.end <= nodeEnd) k++;
+          else break;
+          continue;
+        }
+        if (!frag) frag = document.createDocumentFragment();
+        if (s > cursor) frag.appendChild(document.createTextNode(text.slice(cursor, s)));
+        const mark = document.createElement('mark');
+        mark.className = 'src-hit' + (r.index === this.findIndex ? ' is-current' : '');
+        mark.dataset.hitIndex = String(r.index);
+        mark.textContent = text.slice(Math.max(s, cursor), e);
+        frag.appendChild(mark);
+        cursor = e;
+        if (r.end <= nodeEnd) k++;
+        else break;
+      }
+      if (!frag) continue;
+      if (cursor < text.length) frag.appendChild(document.createTextNode(text.slice(cursor)));
+      if (node.parentNode) node.parentNode.replaceChild(frag, node);
+    }
+  }
+
+  /** Toggle `.is-current` on the marks (no re-render) and optionally scroll. */
+  _applyFindCurrent({ scroll = false } = {}) {
+    const total = this.findMatches.length;
+    if (!total) {
+      this.findIndex = -1;
+      this._setFindCount(0, 0);
+      return;
+    }
+    let i = this.findIndex;
+    if (!(i >= 0 && i < total)) i = 0;
+    this.findIndex = i;
+    const marks = this.codeView ? this.codeView.querySelectorAll('mark.src-hit') : [];
+    let current = null;
+    for (const m of marks) {
+      const on = Number(m.dataset.hitIndex) === i;
+      m.classList.toggle('is-current', on);
+      if (on) current = m;
+    }
+    this._setFindCount(i + 1, total);
+    if (scroll && current) {
+      try { current.scrollIntoView({ block: 'center' }); } catch { /* ignore */ }
+    }
+  }
+
+  /** Move to the next (+1) / previous (-1) hit, wrapping at both ends. */
+  findStep(dir) {
+    if (!this.findOpen) return false;
+    this._flushFind();
+    const total = this.findMatches.length;
+    if (!total) return false;
+    const cur = this.findIndex >= 0 && this.findIndex < total ? this.findIndex : 0;
+    const next = (cur + (dir < 0 ? -1 : 1) + total) % total;
+    this.findIndex = next;
+    this._applyFindCurrent({ scroll: true });
+    return true;
   }
 
   /** v0.6: manual file picker (源文件 ▾) — lists every available source file. */
@@ -2613,6 +3006,9 @@ export class SourcePanel {
     const entry = await this.loadFile(file);
     if (seq !== this._loadSeq || this.activeFile !== file) return true;
     this.renderEntry(file, entry);
+    // v0.33: with the find bar open, re-run the same query on the newly shown
+    // file and bring its first hit into view.
+    if (this.findOpen) this._applyFindCurrent({ scroll: true });
     this._updateEditButtons();
     if (user) this.onFileChange(file);
     return true;
@@ -2678,6 +3074,8 @@ export class SourcePanel {
       ));
       this.updateMeta(file, entry);
       this._updateEditButtons();
+      // v0.33: keep the find bar consistent (no .code-line → 无结果).
+      this._reapplyFind({ scroll: false });
       return;
     }
     const frag = document.createDocumentFragment();
@@ -2830,6 +3228,9 @@ export class SourcePanel {
     this.updateMeta(file, entry);
     this.updateTokenAdded();
     this._applyActiveLine(false);
+    // v0.33: re-apply the in-file search highlights after a (re)render — a
+    // file switch, reload, or save all end up here.
+    this._reapplyFind({ scroll: false });
     this._updateEditButtons();
   }
 
@@ -2967,6 +3368,24 @@ export class SourcePanel {
     this._updateHistButtons();
   }
 
+  /** v0.33.0: mark every write of the static always-block answer. */
+  _markStaticWrites(writes) {
+    this._clearStaticWrites();
+    if (!Array.isArray(writes) || !this.codeView) return;
+    for (const w of writes) {
+      const ln = Number(w && w.line);
+      if (!ln) continue;
+      const lineEl = this.codeView.querySelector(`.code-line[data-line="${ln}"]`);
+      if (lineEl) lineEl.classList.add('is-static-write');
+    }
+  }
+
+  _clearStaticWrites() {
+    try {
+      for (const n of this.codeView.querySelectorAll('.code-line.is-static-write')) n.classList.remove('is-static-write');
+    } catch { /* ignore */ }
+  }
+
   _updateHistButtons() {
     const h = this.hist || { entries: [], cursor: -1 };
     const total = h.entries.length;
@@ -2994,6 +3413,7 @@ export class SourcePanel {
     if (!loc || !loc.file) return false;
     const file = this.resolveFile(loc.file);
     if (!file) return false;
+    this._clearStaticWrites();
     loc = { ...loc, file };
     if (!loc.noHist) {
       const entry = {
@@ -3062,6 +3482,9 @@ export class SourcePanel {
     if (!target) target = lineEl.querySelector('.tok');
     restartClass(lineEl, 'is-flash', 1500);
     if (target) restartClass(target, 'is-flash', 1500);
+    // v0.33: a plain-text range flash may wrap / replace nodes that held
+    // search marks; re-apply the search so the DOM still matches the count.
+    if (this.findOpen) this._reapplyFind({ scroll: false });
   }
 
   /**

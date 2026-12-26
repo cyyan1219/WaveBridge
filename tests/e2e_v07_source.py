@@ -14,7 +14,7 @@ A. Source editing & saving (user feature #8)
    * Ctrl+S saves → toast "已保存 ...", highlighted `.code-line` view returns,
      disk file + /api/code contain the change, tokens/index are rebuilt (39)
    * reload → source panel is on-demand empty again → opening tb.dut shows the
-     persisted edited text; 来源实例 chip survives save
+     persisted edited text; 来源实例框已移除（instancePath 仍保留）
    * 取消 (button) and Esc discard the edit and leave disk untouched
    * failed save (HTTP 500 via route interception): error toast, edit mode +
      unsaved text + dirty marker are kept, disk untouched; retry via 保存 works
@@ -318,10 +318,10 @@ def main() -> int:
                 check("edit entry: 编辑 is enabled once a file is open; 保存/取消 still hidden",
                       page.locator("#btn-source-edit").is_enabled() and page.locator("#btn-source-edit").is_visible()
                       and page.locator("#btn-source-save").is_hidden() and page.locator("#btn-source-cancel").is_hidden())
-                check("context chip shows the origin instance (来源实例 tb.dut)",
-                      page.evaluate("""() => { const c = document.querySelector('#src-context');
-                            return !c.hidden && (c.textContent || '').includes('tb.dut'); }"""),
-                      page.locator("#src-context").inner_text() if page.locator("#src-context").count() else "")
+                check("来源实例框已移除（只保留源码工具栏）",
+                      page.evaluate("() => document.querySelector('#src-context') === null")
+                      and page.evaluate("() => window.__wavebridge.app.source.instancePath") == "tb.dut",
+                      page.evaluate("() => ({ctx: !!document.querySelector('#src-context'), instancePath: window.__wavebridge.app.source.instancePath})"))
                 check("meta row shows 39 tokens and 58 lines rendered as 59 .code-line rows",
                       page.locator("#code-view .code-line").count() == len(orig_text.split("\n"))
                       and "39 个可联动 token" in page.locator("#source-meta").inner_text(),
@@ -486,8 +486,8 @@ def main() -> int:
                 src_state = page.evaluate(
                     """() => { const s = window.__wavebridge.app.source; const e = s.cache.get('rtl/counter.v') || {};
                                return { text: e.text || '', tokens: (e.tokens || []).length, loaded: !!e.loaded,
-                                        editing: s.editing, dirty: s.dirty, chipHidden: document.querySelector('#src-context').hidden,
-                                        chip: document.querySelector('#src-context').textContent || '',
+                                        editing: s.editing, dirty: s.dirty,
+                                        chipExists: !!document.querySelector('#src-context'),
                                         instancePath: s.instancePath,
                                         meta: document.querySelector('#source-meta').innerText || '',
                                         domTok: document.querySelectorAll('#code-view .tok').length }; }"""
@@ -498,11 +498,11 @@ def main() -> int:
                       and norm(src_state["text"]) == norm(edited_text)
                       and len(idx_after.get("tokens", [])) == 39 and "39 个可联动 token" in src_state["meta"],
                       f"tokens={src_state['tokens']} dom={src_state['domTok']} api={len(idx_after.get('tokens', []))} meta={src_state['meta']!r}")
-                check("save: 来源实例 chip stays 'tb.dut' (instancePath/tab preserved across save)",
-                      not src_state["chipHidden"] and "tb.dut" in src_state["chip"]
+                check("save: 来源实例框已移除，instancePath 保留为 'tb.dut'（保存后不丢失）",
+                      src_state["chipExists"] is False
                       and src_state["instancePath"] == "tb.dut"
                       and page.evaluate("() => window.__wavebridge.app.source.activeFile") == "rtl/counter.v",
-                      f"chip={src_state['chip']!r} instancePath={src_state['instancePath']!r}")
+                      f"ctxExists={src_state['chipExists']} instancePath={src_state['instancePath']!r}")
                 check("save: app.source.editing == false, dirty == false after save",
                       src_state["editing"] is False and src_state["dirty"] is False)
 
@@ -540,9 +540,9 @@ def main() -> int:
                       EDIT_LINE in rendered_text and page.locator("#code-view .code-line").count() == len(edited_text.split("\n"))
                       and page.locator("#code-view .tok").count() == 39,
                       f"hasComment={EDIT_LINE in rendered_text} lines={page.locator('#code-view .code-line').count()}")
-                check("reload → open tb.dut: origin chip + 编辑 button restored",
-                      page.evaluate("""() => { const c = document.querySelector('#src-context');
-                            return !c.hidden && (c.textContent || '').includes('tb.dut'); }""")
+                check("reload → open tb.dut: 来源实例框已移除，实例上下文与 编辑 按钮仍在",
+                      page.evaluate("""() => { const s = window.__wavebridge.app.source;
+                            return document.querySelector('#src-context') === null && s.instancePath === 'tb.dut'; }""")
                       and page.locator("#btn-source-edit").is_enabled())
 
                 # --- cancel via button: Tab inserts 2 spaces, then 取消 discards ---

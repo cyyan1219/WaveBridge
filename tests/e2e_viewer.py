@@ -408,7 +408,7 @@ def main() -> int:
               tip: (q('#code-empty .code-empty-tip') || {}).textContent || '',
               meta: (q('#source-meta').textContent || '').trim(),
               count: (q('#source-count').textContent || '').trim(),
-              ctxHidden: q('#src-context').hidden,
+              ctxExists: !!q('#src-context'),
               open: window.__wavebridge.app.source.openFiles.slice(),
               files: window.__wavebridge.app.source.files.length,
               active: window.__wavebridge.app.source.activeFile,
@@ -424,8 +424,8 @@ def main() -> int:
               boot_src["emptyVisible"] and boot_src["title"] == "尚未打开源码文件"
               and "双击实例" in boot_src["sub"] and "模块徽标" in boot_src["sub"] and "点击波形行" in boot_src["sub"]
               and "源文件 ▾" in boot_src["tip"] and "任意文件" in boot_src["tip"], json.dumps({"title": boot_src["title"], "sub": boot_src["sub"], "tip": boot_src["tip"]}, ensure_ascii=False)[:280])
-        check("v0.6 source on-demand: #source-meta empty, #source-count '0 / 2' (opened / available), context chip hidden, 源文件 ▾ button present",
-              boot_src["meta"] == "" and boot_src["count"] == "0 / 2" and boot_src["ctxHidden"] is True
+        check("v0.6 source on-demand: #source-meta empty, #source-count '0 / 2' (opened / available), 来源实例框已移除, 源文件 ▾ button present",
+              boot_src["meta"] == "" and boot_src["count"] == "0 / 2" and boot_src["ctxExists"] is False
               and boot_src["hasFilesBtn"] and boot_src["filesBtnTitle"] == "打开任意源文件（不自动打开全部）", json.dumps(boot_src, ensure_ascii=False)[:220])
         check("source: empty state guides to source tokens + instance-only hierarchy (no '双击层级中的信号')",
               "左上方" in (page.text_content("#wave-empty .empty-sub") or "") and "右上方" in (page.text_content("#wave-empty .empty-sub") or "")
@@ -463,9 +463,7 @@ def main() -> int:
             closeBtns: document.querySelectorAll('.source-tab .source-tab-close').length,
             meta: (document.querySelector('#source-meta').textContent || '').trim(),
             count: (document.querySelector('#source-count').textContent || '').trim(),
-            ctx: (document.querySelector('#src-context').textContent || '').trim(),
-            ctxHidden: document.querySelector('#src-context').hidden,
-            ctxTitle: document.querySelector('#src-context').title,
+            ctxExists: !!document.querySelector('#src-context'),
             ip: window.__wavebridge.app.source.instancePath,
             ibf: window.__wavebridge.app.source.instanceByFile.get('rtl/counter.v') || null,
             open: window.__wavebridge.app.source.openFiles.slice(),
@@ -474,10 +472,10 @@ def main() -> int:
               src_after_dut["tabs"] == ["rtl/counter.v"] and src_after_dut["active"] == "rtl/counter.v" and src_after_dut["closeBtns"] == 1
               and src_after_dut["count"] == "1 / 2" and "rtl/counter.v" in src_after_dut["meta"] and src_after_dut["open"] == ["rtl/counter.v"],
               json.dumps(src_after_dut, ensure_ascii=False)[:240])
-        check("v0.6 context chip: double-click tb.dut records origin instance tb.dut (instancePath, instanceByFile, chip '来源实例 tb.dut' + title)",
-              src_after_dut["ctxHidden"] is False and src_after_dut["ctx"] == "来源实例 tb.dut"
-              and src_after_dut["ip"] == "tb.dut" and src_after_dut["ibf"] == "tb.dut"
-              and "拖拽同名信号时优先取该实例的信号" in (src_after_dut["ctxTitle"] or ""), json.dumps(src_after_dut, ensure_ascii=False)[:240])
+        check("v0.6 context: double-click tb.dut records origin instance tb.dut (instancePath, instanceByFile) — 来源实例框已移除",
+              src_after_dut["ctxExists"] is False
+              and src_after_dut["ip"] == "tb.dut" and src_after_dut["ibf"] == "tb.dut",
+              json.dumps(src_after_dut, ensure_ascii=False)[:240])
 
         # ---- v0.7: double-click a token = CODE TRACE (not add; no candidate menu) ----
         q_tok_dut = page.locator('#code-view .tok[data-text="q"]').first
@@ -529,13 +527,12 @@ def main() -> int:
             selDom: !!document.querySelector('#tree-root .tree-scope-head[data-path="tb.u_small"].is-selected'),
             ip: window.__wavebridge.app.source.instancePath,
             ibf: window.__wavebridge.app.source.instanceByFile.get('rtl/counter.v') || null,
-            chip: (document.querySelector('#src-context').textContent || '').trim(),
-            hidden: document.querySelector('#src-context').hidden,
+            ctxExists: !!document.querySelector('#src-context'),
             tabs: Array.from(document.querySelectorAll('.source-tab')).map(n => n.dataset.file),
         })""")
-        check("v0.6 context: clicking the tb.u_small module badge selects the instance (is-selected) and switches the origin chip to 来源实例 tb.u_small",
+        check("v0.6 context: clicking the tb.u_small module badge selects the instance (is-selected) and records origin instance tb.u_small（来源实例框已移除）",
               ctx_small["sel"] == "tb.u_small" and ctx_small["selDom"] is True and ctx_small["ip"] == "tb.u_small"
-              and ctx_small["ibf"] == "tb.u_small" and ctx_small["chip"] == "来源实例 tb.u_small" and ctx_small["hidden"] is False
+              and ctx_small["ibf"] == "tb.u_small" and ctx_small["ctxExists"] is False
               and ctx_small["tabs"] == ["rtl/counter.v"], json.dumps(ctx_small, ensure_ascii=False))
 
         # same token, new origin context → drag infers tb.u_small.q
@@ -548,8 +545,8 @@ def main() -> int:
               rows_q_small == ["tb.dut.q", "tb.u_small.q"] and page.locator(".candidate-menu").count() == 0
               and any("tb.u_small.q" in t and "按来源实例 tb.u_small 推断" in t for t in toasts_q_small),
               json.dumps({"rows": rows_q_small, "toasts": toasts_q_small}, ensure_ascii=False)[:300])
-        check("v0.6 inference: the chip still reads 来源实例 tb.u_small and the token click did not move the hierarchy selection to tb.dut",
-              page.evaluate("() => ({ sel: window.__wavebridge.app.tree.selectedPath, chip: document.querySelector('#src-context').textContent.trim(), hidden: document.querySelector('#src-context').hidden })") == {"sel": "tb.u_small", "chip": "来源实例 tb.u_small", "hidden": False})
+        check("v0.6 inference: the token click did not move the hierarchy selection to tb.dut and 来源实例框已移除",
+              page.evaluate("() => ({ sel: window.__wavebridge.app.tree.selectedPath, ctxExists: !!document.querySelector('#src-context') })") == {"sel": "tb.u_small", "ctxExists": False})
         page.screenshot(path=os.path.join(shots, "40-source-context-infer.png"))
 
         # ---- v0.7: in the trace modal, "添加波形" buttons add the listed signals without closing the modal ----
@@ -1615,12 +1612,12 @@ def main() -> int:
         page.locator('#tree-root .tree-scope-head[data-path="tb.u_small"] .hier-module').click()
         page.wait_for_timeout(650)
         ctx_before_drag = page.evaluate("""() => ({ sel: window.__wavebridge.app.tree.selectedPath, ip: window.__wavebridge.app.source.instancePath,
-            chip: document.querySelector('#src-context').textContent.trim(), hidden: document.querySelector('#src-context').hidden,
+            ctxExists: !!document.querySelector('#src-context'),
             active: document.querySelector('.source-tab.is-active') ? document.querySelector('.source-tab.is-active').dataset.file : null,
             q: document.querySelectorAll('#code-view .tok[data-text="q"]').length })""")
-        check("v0.6 drag precondition: after reload, clicking the tb.u_small module badge reopens counter.v (source still on demand: no tabs at boot) and sets the origin context",
+        check("v0.6 drag precondition: after reload, clicking the tb.u_small module badge reopens counter.v (source still on demand: no tabs at boot) and sets the origin context（来源实例框已移除）",
               ctx_before_drag["sel"] == "tb.u_small" and ctx_before_drag["ip"] == "tb.u_small" and ctx_before_drag["active"] == "rtl/counter.v"
-              and ctx_before_drag["chip"] == "来源实例 tb.u_small" and ctx_before_drag["hidden"] is False and ctx_before_drag["q"] >= 1,
+              and ctx_before_drag["ctxExists"] is False and ctx_before_drag["q"] >= 1,
               json.dumps(ctx_before_drag, ensure_ascii=False))
         v05_reset(["tb.clk", "tb.dut.q", "tb.dut.q_next"])
         rb1 = page.locator('#wave-labels .wave-row[data-path="tb.dut.q_next"]').bounding_box()

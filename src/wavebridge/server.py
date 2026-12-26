@@ -104,7 +104,7 @@ class BootTracker:
     def _fresh_state() -> dict:
         return {"stage": "idle", "text": "正在启动…", "progress": 0, "done": False,
                 "error": None, "detail": "", "started": time.time(), "elapsed": 0.0,
-                "signals": 0, "engine": ""}
+                "signals": 0, "engine": "", "stages": ["idle"]}
 
     def reset(self) -> None:
         with self._lock:
@@ -123,6 +123,11 @@ class BootTracker:
         with self._lock:
             if stage:
                 self._state["stage"] = stage
+                # v0.33.0: keep a stage history — a fast (cached) open can pass
+                # index/payload in <100 ms, too quick for a UI poll to observe.
+                hist = self._state.setdefault("stages", ["idle"])
+                if not hist or hist[-1] != stage:
+                    hist.append(stage)
             if text:
                 self._state["text"] = text
             if progress is not None:

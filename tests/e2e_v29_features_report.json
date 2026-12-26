@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26 10:05:13",
+  "generated_at": "2026-12-26 11:29:58",
   "elapsed_s": 36.4,
   "total": 39,
   "passed": 39,
@@ -8,22 +8,22 @@
     {
       "name": "A01 viewer (counter) starts with v0.29.0+",
       "ok": true,
-      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.32.0', 'run_id': 'demo'}"
+      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.33.0', 'run_id': 'demo'}"
     },
     {
       "name": "A02 GET /api/boot answers immediately (<2s, non-blocking) with stage/progress/text/done",
       "ok": true,
-      "detail": "{'dt': 0.01, 'd': {'ok': True, 'stage': 'project', 'text': '正在读取项目…', 'progress': 4, 'done': False, 'error': None, 'detail': '', 'started': 1798250678.693351, 'elapsed': 0.0, 'signals': 0, 'engine': ''}}"
+      "detail": "{'dt': 0.01, 'd': {'ok': True, 'stage': 'project', 'text': '正在读取项目…', 'progress': 4, 'done': False, 'error': None, 'detail': '', 'started': 1798255762.9629998, 'elapsed': 0.0, 'signals': 0, 'engine': '', 'stages': ['idle']}}"
     },
     {
       "name": "A03 /api/boot reaches done=true, progress=100, reports engine/signals; progress is monotonic",
       "ok": true,
-      "detail": "{'stages': ['done', 'project', 'wave'], 'signals': 40, 'pcts': [4, 10, 100]}"
+      "detail": "{'stages': ['done', 'payload', 'project'], 'signals': 40, 'pcts': [4, 96, 100]}"
     },
     {
-      "name": "A04 /api/boot reports real pipeline stages (project → wave → index → payload → done)",
+      "name": "A04 /api/boot reports real pipeline stages (project → wave → index → payload → done; stage history included for fast/cached opens)",
       "ok": true,
-      "detail": "['done', 'project', 'wave']"
+      "detail": "['done', 'idle', 'index', 'payload', 'project', 'wave']"
     },
     {
       "name": "A05 boot overlay DOM exists (percent bar + 4 stage bars) and is hidden once the app is ready",
@@ -33,7 +33,7 @@
     {
       "name": "A06 UI shows v0.29.0+",
       "ok": true,
-      "detail": "v0.32.0"
+      "detail": "v0.33.0"
     },
     {
       "name": "C01 opening a waveform puts cursor A at the wave start and cursor B is empty",
@@ -73,12 +73,12 @@
     {
       "name": "D01 cursor A=55000, double-click `q` in counter.v → jumps to rtl/counter.v:45 (`q <= q_next;`) — the executed else branch — not to the reset branch at line 42",
       "ok": true,
-      "detail": "{'file': 'rtl/counter.v', 'line': 45, 'col': 12, 'activeCls': 'code-line is-active', 'sheetSub': '“q” · 游标 A = 55000 ps · 最近一次数值变化对应的赋值语句', 'sheetHidden': False, 'bestText': '★ 已执行 · 最近变化rtl/counter.v:45:12<=RHS = 4q <= q_nextalways @(posedge clk or negedge rst_n)非阻塞赋值else !rst_n ✓ 成立已执行（该分支条件成立） · RHS 求值 = 4，与变化后的新值一致 · 条件成立（该语句此刻会执行）', 'nCards': 2, 'modalOpen': False}"
+      "detail": "{'file': 'rtl/counter.v', 'line': 45, 'col': 12, 'activeCls': 'code-line is-active is-flash', 'sheetSub': '“q” · 游标 A = 55000 ps · 最近一次数值变化对应的赋值语句', 'sheetHidden': False, 'bestText': '★ 已执行 · 最近变化rtl/counter.v:45:12<=RHS = 4q <= q_nextalways @(posedge clk or negedge rst_n)非阻塞赋值else !rst_n ✓ 成立已执行（该分支条件成立） · RHS 求值 = 4，与变化后的新值一致 · 条件成立（该语句此刻会执行）', 'nCards': 2, 'modalOpen': False}"
     },
     {
       "name": "D02 the 信号追踪 sheet reports the latest value change and marks line 45 as executed with RHS 4 matching new value (3 → 4 @55000)",
       "ok": true,
-      "detail": "{'file': 'rtl/counter.v', 'line': 45, 'col': 12, 'activeCls': 'code-line is-active', 'sheetSub': '“q” · 游标 A = 55000 ps · 最近一次数值变化对应的赋值语句', 'sheetHidden': False, 'bestText': '★ 已执行 · 最近变化rtl/counter.v:45:12<=RHS = 4q <= q_nextalways @(posedge clk or negedge rst_n)非阻塞赋值else !rst_n ✓ 成立已执行（该分支条件成立） · RHS 求值 = 4，与变化后的新值一致 · 条件成立（该语句此刻会执行）', 'nCards': 2, 'modalOpen': False}"
+      "detail": "{'file': 'rtl/counter.v', 'line': 45, 'col': 12, 'activeCls': 'code-line is-active is-flash', 'sheetSub': '“q” · 游标 A = 55000 ps · 最近一次数值变化对应的赋值语句', 'sheetHidden': False, 'bestText': '★ 已执行 · 最近变化rtl/counter.v:45:12<=RHS = 4q <= q_nextalways @(posedge clk or negedge rst_n)非阻塞赋值else !rst_n ✓ 成立已执行（该分支条件成立） · RHS 求值 = 4，与变化后的新值一致 · 条件成立（该语句此刻会执行）', 'nCards': 2, 'modalOpen': False}"
     },
     {
       "name": "D03 double-click `q_next` at cursor 55000 → jumps to rtl/counter.v:31 (`q_next = q + ...;`, the else-if taken) with RHS 5; other candidates listed (line 26 default, line 29 load branch maybe shown)",
@@ -93,7 +93,7 @@
     {
       "name": "D05 input port `en` in counter.v @20000 → follows the parent connection tb.dut.en ← tb.en and jumps to the driver in tb/tb.v:88 (`en = 1'b1;`), sheet shows the 驱动链",
       "ok": true,
-      "detail": "{'file': 'tb/tb.v', 'line': 88, 'bestText': \"★ 已执行 · 最近变化tb/tb.v:88:8=RHS = 1en = 1'b1initial阻塞赋值已执行 · RHS 求值 = 1，与变化后的新值一致 · 无分支条件（无条件赋值）\", 'listText': \"✓ 已跳转到最近一次数值变化的赋值语句 tb/tb.v:88 — 已执行 · RHS 求值 = 1 再次跳转判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 1，等于变化后的新值（0 → 1）驱动链 ↳ tb.dut.en 由父模块实例化连接 .en (en) 驱动 → tb.en @ tb/tb.v:28最近变化 tb.dut.en 0 → 1 @ 20000 pstb.dut.en 1 bit 过渡 0 → 1 @ 20000 ps 3 个赋值语句 · 1 个已执行★ 已执行 · 最近变化tb/tb.v:88:8=RHS = 1en = 1'b1initial阻塞赋值已执行 · RHS 求值 = 1，与变化后的新值一致 · 无分支条件（无条件赋值）候选tb/tb.v:75:8=RHS = 0en = 1'b0initial阻塞赋值RHS 求值 = 0，与变化后的新值不一致 · 无分支条件（无条件赋值）候选tb/tb.v:119:8=RHS = 0en = 1'b0initial阻塞赋值RHS 求值 = 0，与变化后的新值不一致 · 无分支条件（无条\"}"
+      "detail": "{'file': 'tb/tb.v', 'line': 88, 'bestText': \"★ 已执行 · 最近变化tb/tb.v:88:8=RHS = 1en = 1'b1initial阻塞赋值已执行 · RHS 求值 = 1，与变化后的新值一致 · 无分支条件（无条件赋值）\", 'listText': \"✓ 已跳转到最近一次数值变化的赋值语句 tb/tb.v:88 — 已执行 · RHS 求值 = 1 再次跳转判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 1，等于变化后的新值（0 → 1）驱动链 ↳ tb.dut.en 由父模块实例化连接 .en (en) 驱动 → tb.en @ tb/tb.v:28最近变化 tb.dut.en 0 → 1 @ 20000 pstb.dut.en 1 bit 过渡 0 → 1 @ 20000 ps 3 个赋值语句 · 1 个已执行▾ initial 组合L70 · 3 处写入★ 已执行 · 最近变化tb/tb.v:88:8=RHS = 1en = 1'b1initial阻塞赋值已执行 · RHS 求值 = 1，与变化后的新值一致 · 无分支条件（无条件赋值）候选tb/tb.v:75:8=RHS = 0en = 1'b0initial阻塞赋值RHS 求值 = 0，与变化后的新值不一致 · 无分支条件（无条件赋值）候选tb/tb.v:119:8=RHS = 0en = 1'b0initial阻塞赋值RHS 求值 = \"}"
     },
     {
       "name": "E01 .modref titles now say 双击跳转到模块 <name> 的实例化位置 (still naming the definition)",
@@ -146,14 +146,14 @@
       "detail": "{'title': None, 'aria': 'q（port，0 个波形目标；双击追踪赋值来源）'}"
     },
     {
-      "name": "F03 without a waveform, double-click `q` → jumps to the FIRST assignment rtl/counter.v:42 (`q <= START;`) and the sheet says 第一个赋值位置",
+      "name": "F03 without a waveform, double-click `q` → jumps to the always-block header rtl/counter.v:40 with writes 42 & 45 highlighted; sheet says 同一 always 块 / 块头",
       "ok": true,
-      "detail": "{'file': 'rtl/counter.v', 'line': 42, 'sheetSub': '“q” · 没有可用波形跳变 → 第一个赋值位置', 'listText': '✓ 已定位到第一个赋值位置 rtl/counter.v:42 — 没有可用波形跳变 → 跳到第一个赋值位置（nonblocking） 再次跳转判定 候选（未确认） 置信度 低 — 没有可用波形跳变 → 按源码顺序给出第一个赋值（启发式，全部候选已列出）提示 未载入波形 → 已定位到第一个赋值位置信号 q = — — 没有可用波形跳变 → 已定位到第一个赋值q 1 个赋值语句 · 1 个已执行★ 第一个赋值rtl/counter.v:42:12<=RHS 无法用已加载波形求值q <= STARTalways @(posedge clk or negedge rst_n)非阻塞赋值没有可用波形跳变 → 跳到第一个赋值位置（nonblocking）', 'modalOpen': False}"
+      "detail": "{'file': 'rtl/counter.v', 'line': 40, 'sheetSub': '“q” · 没有可用波形跳变 → 同一 always 块内多处写入：跳到块头并高亮全部写入', 'listText': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:40 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转判定 候选（未确认） 置信度 低 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条提示 未载入波形 → 同一 always 块内有多处写入，已定位到 always 块头并高亮全部写入信号 q = — — 没有可用波形跳变 → 已定位到第一个赋值q 2 个赋值语句 · 等待波形细化▾ always @(posedge clk or negedge rst_n) 时', 'writes': [42, 45], 'modalOpen': False}"
     },
     {
-      "name": "F04 without a waveform, double-click `q_next` → first assignment rtl/counter.v:26 (`q_next = q;`)",
+      "name": "F04 without a waveform, double-click `q_next` → always-block header rtl/counter.v:25 (`always @(*)`) with writes 26, 29, 31 highlighted",
       "ok": true,
-      "detail": "{'line': 26, 'file': 'rtl/counter.v'}"
+      "detail": "{'line': 25, 'file': 'rtl/counter.v', 'writes': [26, 29, 31]}"
     },
     {
       "name": "Z02 zero page-level JS errors in the no-wave run",
@@ -183,12 +183,12 @@
     {
       "name": "H02 while the 30 MB VCD is indexed the overlay stays visible and reports real progress: '正在解析波形并建立磁盘索引…' with intermediate percents (10→86%)",
       "ok": true,
-      "detail": "{'seen': [('正在读取项目…', '0%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '14%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '16%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '21%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '26%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '30%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '32%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '38%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '43%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '46%')], 'pcts': [0, 14, 16, 21, 26, 30, 32, 38, 43, 46, 51, 56, 100]}"
+      "detail": "{'seen': [('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '14%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '17%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '23%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '28%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '32%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '37%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '43%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '49%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '53%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '58%')], 'pcts': [14, 17, 23, 28, 32, 37, 43, 49, 53, 58, 99]}"
     },
     {
-      "name": "H03 the overlay hides and the app becomes interactive (aria-busy=false) after the load finishes (3.1s)",
+      "name": "H03 the overlay hides and the app becomes interactive (aria-busy=false) after the load finishes (2.6s)",
       "ok": true,
-      "detail": "{'ready_s': 3.1}"
+      "detail": "{'ready_s': 2.6}"
     },
     {
       "name": "H04 after the slow load the app is usable: cursor A at start, full time range and signal list present",

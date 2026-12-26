@@ -1584,6 +1584,9 @@ class _Tracer:
         except Exception:
             self.wave = None
         self._aux_cache: Dict[str, bool] = {}
+        # v0.33.0: waveform ids needed by the static candidates (branch guards,
+        # RHS, case selectors) → extracted together with the target in ONE pass.
+        self._dep_sids: List[str] = []
 
     # ---- lazy-store policy -------------------------------------------------
     def can_read_value(self, sig) -> bool:
@@ -1656,6 +1659,119 @@ class _Tracer:
         s = sig
         return {"id": s.id, "path": s.path, "name": getattr(s, "name", "") or s.path.split(".")[-1],
                 "width": getattr(s, "width", None), "bit": None, "from": "wave"}
+
+    # ---- v0.33.0: batch prefetch dependencies ------------------------------
+    def _collect_deps(self, assigns: List[dict], inst_path: str, module: dict) -> None:
+        """Remember the waveform ids the static candidates would need.
+
+        v0.33.0: the lazy (huge VCD) trace used to treat every RHS / condition
+        identifier that was not extracted yet as "unknown" → the dynamic trace
+        could not tell which branch actually ran.  These ids are now extracted
+        together with the target signal in a single VCD pass (see
+        ``LazyVcdStore._scan_many``)."""
+        if self.wave is None or self.mode == "static":
+            return
+        env = None
+        try:
+            env = ScopeEnv(self, self.wave, inst_path or "", int(self.tick or 0),
+                           (module or {}).get("params") or {})
+        except Exception:
+            env = None
+        exprs: List[str] = []
+        for a in assigns:
+            if a.get("rhs"):
+                exprs.append(str(a["rhs"]))
+            for c in (a.get("conds") or []):
+                if isinstance(c.get("text"), str) and c.get("text"):
+                    exprs.append(c["text"])
+                case = c.get("case")
+                if isinstance(case, dict):
+                    if case.get("expr"):
+                        exprs.append(str(case["expr"]))
+                    for pat in (case.get("patterns") or []):
+                        if isinstance(pat, str) and pat:
+                            exprs.append(pat)
+        for e in exprs:
+            for nm in _expr_identifiers(e):
+                if nm in ("posedge", "negedge"):
+                    continue
+                s = env._signal(nm) if env is not None else None
+                if s is None:
+                    continue
+                sid = getattr(s, "id", None)
+                if sid is not None and sid not in self._dep_sids:
+                    self._dep_sids.append(sid)
+                    if len(self._dep_sids) >= 16:
+                        return
+
+    def _missing_dep_refs(self) -> List[str]:
+        """Lazy refs among the collected guard/RHS deps that are not cached yet."""
+        if self.mode == "static" or self.tick is None or self.wave is None or not self._dep_sids:
+            return []
+        store = getattr(self.wave, "store", None)
+        if store is None or not getattr(store, "lazy", False):
+            return []
+        out: List[str] = []
+        try:
+            width = getattr(store, "_width", {}) or {}
+            for sid in self._dep_sids:
+                try:
+                    r = self.wave._store_ref(sid)
+                except Exception:
+                    continue
+                if (r and r in width and r not in out and not store.has_cached(r)
+                        and r not in getattr(store, "_failed", ())):
+                    out.append(r)
+        except Exception:
+            return []
+        return out
+
+    def _prefetch_lazy(self, specs: List[dict]) -> List[str]:
+        """Kick off ONE background VCD pass for the target + its dependencies.
+
+        Returns the lazy-store refs that are being (or were just) extracted, []
+        when everything needed is already cached (or the store is not lazy)."""
+        if self.mode == "static" or self.tick is None or self.wave is None:
+            return []
+        store = getattr(self.wave, "store", None)
+        if store is None or not getattr(store, "lazy", False):
+            return []
+        sids: List[str] = []
+        for sp in specs:
+            if sp.get("id") is not None:
+                sids.append(sp["id"])
+        sids.extend(self._dep_sids)
+        try:
+            width = getattr(store, "_width", {}) or {}
+            refs: List[str] = []
+            for sid in dict.fromkeys(sids):
+                try:
+                    r = self.wave._store_ref(sid)
+                except Exception:
+                    continue
+                if (r and r in width and not store.has_cached(r) and r not in refs
+                        and r not in getattr(store, "_failed", ())):
+                    refs.append(r)
+            if not refs:
+                return []
+            ok = self.session.request_signals_async(refs)
+            return refs if ok else []
+        except Exception:
+            return []
+
+    def _block_col(self, file: str, block_line: int, header: str) -> int:
+        """Column of the always/initial keyword on a block-header line."""
+        try:
+            lines = (self.design.text(file or "") or "").splitlines()
+            if 0 < int(block_line) <= len(lines):
+                lt = lines[int(block_line) - 1]
+                for kw in ("always_ff", "always_comb", "always_latch", "always", "initial"):
+                    k = lt.find(kw)
+                    if k >= 0:
+                        return k
+        except Exception:
+            pass
+        return 0
 
     # ---- transition --------------------------------------------------------
     def _transition(self, sid: str) -> Optional[dict]:
@@ -2194,14 +2310,68 @@ class _Tracer:
             assigns = list((module or {}).get("assigns_by_name", {}).get(sig_name, []))
             if assigns:
                 if static:
+                    # v0.33.0 static primary semantics (GPT-6.3-Astra review):
+                    #  * one write               → jump to that assignment;
+                    #  * several writes in the SAME always/initial block
+                    #                            → jump to the block header and
+                    #                              highlight every write (jumping to
+                    #                              `if (!rst_n) q <= 0;` alone was
+                    #                              misleading before the waveform
+                    #                              replay had refined the result);
+                    #  * independent drivers     → first write + grouped list.
+                    self._collect_deps(assigns, inst_path, module)
+                    evaluated = self._eval_assigns(assigns, None, inst_path, module, full_path, width)
                     first = self._first_static(assigns)
-                    evaluated = self._eval_assigns([first], None, inst_path, module, full_path, width)
                     for o in evaluated:
-                        o["executed"] = True
-                        o["score"] = 1000
-                        o["reasons"] = ["没有可用波形跳变 → 跳到第一个赋值位置（%s）" % first["kind"]]
+                        # unknown ≠ not executed: without the waveform replay we
+                        # simply do not know which write ran (GPT review, v0.33.0)
+                        o["executed"] = None
+                        o["score"] = 0
+                        o["static"] = True
+                    by_line = {int((a.get("block") or {}).get("line") or 0) for a in assigns}
+                    all_blocked = all(bool((a.get("block") or {}).get("line")) for a in assigns)
+                    same_block = all_blocked and len(by_line) == 1 and len(assigns) > 1
+                    if same_block:
+                        blk_line = int(next(iter(by_line)))
+                        header = ""
+                        for a in assigns:
+                            if (a.get("block") or {}).get("line"):
+                                header = (a.get("block") or {}).get("header") or ""
+                                break
+                        col = self._block_col(assigns[0].get("file"), blk_line, header)
+                        writes = [{"line": int(a.get("line") or 0), "col": int(a.get("col") or 0),
+                                   "end_col": int(a.get("end_col") or 0),
+                                   "stmt_text": a.get("stmt_text") or a.get("line_text") or ""}
+                                  for a in assigns]
+                        writes.sort(key=lambda w: (w["line"], w["col"]))
+                        for o, a in zip(evaluated, assigns):
+                            o["score"] = 900
+                            o["static_primary"] = False
+                            o["reasons"] = [
+                                "没有可用波形跳变 → 同一 always 块（第 %d 行）内有 %d 处写入：已跳到块头并高亮全部写入；波形回放会再细化到实际执行的那条" % (blk_line, len(assigns))]
+                        # the block header is the primary jump target
+                        evaluated[0]["block_jump"] = {
+                            "file": assigns[0].get("file") or self.file,
+                            "line": blk_line, "col": col, "header": header,
+                            "block": header, "writes": writes,
+                            "reason": "同一 always 块（%s，第 %d 行）内有 %d 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条" % (header or "always", blk_line, len(assigns)),
+                        }
+                    else:
+                        for i, (o, a) in enumerate(zip(evaluated, assigns)):
+                            is_first = (int(a.get("line") or 0), int(a.get("col") or 0)) == (int(first.get("line") or 0), int(first.get("col") or 0))
+                            o["executed"] = None
+                            o["score"] = 1000 if is_first else 0
+                            if is_first:
+                                o["static_primary"] = True
+                                o["reasons"] = ["没有可用波形跳变 → 跳到第一个赋值位置（%s）" % first["kind"]]
+                            else:
+                                o["reasons"] = ["静态候选（源码顺序第 %d 个赋值位置）" % (i + 1)]
                     origins = evaluated
                 else:
+                    # v0.33.0: also remember the guard/RHS ids on the dynamic
+                    # path — if the target is cached but a dependency is not yet,
+                    # the caller stays "pending" until the batch extraction lands.
+                    self._collect_deps(assigns, inst_path, module)
                     origins = self._eval_assigns(assigns, transition, inst_path, module, full_path, width)
                 decl_info = (module or {}).get("decls", {}).get(sig_name)
                 return {"origins": origins, "chain": chain, "decl": decl_info, "notes": notes, "signal_name": sig_name}
@@ -2342,10 +2512,6 @@ class _Tracer:
                     pending_any = True
                     pending_signal = spec["path"]
                     transition = None
-                    try:
-                        self.session.request_signal_async(spec["id"])
-                    except Exception:
-                        pass
             static_mode = transition is None
             any_static = any_static or static_mode
             res = self._trace_driver(spec, transition, static_module if spec.get("from") == "static" else None)
@@ -2397,22 +2563,53 @@ class _Tracer:
             all_chain.extend(chain)
             if best is None and origins:
                 o = origins[0]
-                best = {"signal_path": spec["path"], "file": o["file"], "line": o["line"], "col": o["col"],
-                        "end_col": o["end_col"], "origin_id": o["id"],
-                        "match": bool(o.get("match")), "executed": bool(o.get("executed")),
-                        "score": o.get("score", 0), "kind": o.get("kind"),
-                        "reason": (o["reasons"][0] if o.get("reasons") else "")}
+                bj = o.get("block_jump")
+                if bj:
+                    # v0.33.0: same-always-block static target → block header
+                    best = {"signal_path": spec["path"], "file": bj.get("file") or o["file"],
+                            "line": bj["line"], "col": bj.get("col", 0),
+                            "end_col": bj.get("col", 0) + len("always"),
+                            "origin_id": None, "match": False, "executed": False,
+                            "score": 900, "kind": "block", "block": bj.get("block"),
+                            "writes": bj.get("writes") or [], "reason": bj.get("reason", "")}
+                else:
+                    best = {"signal_path": spec["path"], "file": o["file"], "line": o["line"], "col": o["col"],
+                            "end_col": o["end_col"], "origin_id": o["id"],
+                            "match": bool(o.get("match")), "executed": bool(o.get("executed")),
+                            "score": o.get("score", 0), "kind": o.get("kind"),
+                            "reason": (o["reasons"][0] if o.get("reasons") else "")}
             if static_mode:
-                self.notes.append("游标 A 处之前没有发生数值跳变 → 已定位到第一个赋值位置" if spec["id"] is not None
-                                  else "未载入波形 → 已定位到第一个赋值位置")
+                if best and best.get("kind") == "block":
+                    self.notes.append("游标 A 处之前没有发生数值跳变 → 同一 always 块内有多处写入，已定位到 always 块头并高亮全部写入"
+                                      if spec["id"] is not None else
+                                      "未载入波形 → 同一 always 块内有多处写入，已定位到 always 块头并高亮全部写入")
+                else:
+                    self.notes.append("游标 A 处之前没有发生数值跳变 → 已定位到第一个赋值位置" if spec["id"] is not None
+                                      else "未载入波形 → 已定位到第一个赋值位置")
                 if pending_here:
                     self.notes[-1] = "该信号尚未按需提取（大 VCD）→ 已先在后台提取，这里先显示第一个赋值；提取完成后会自动重试"
+        # ---- v0.33.0: one-pass batch prefetch (target + cond/RHS deps) -----
+        # v0.33.0: the target may already be cached (e.g. from an earlier trace)
+        # while a guard/RHS dependency is not → keep polling (pending) until the
+        # batch extraction has landed, instead of returning a half-evaluated
+        # dynamic answer ("candidate") that would never be refined again.
+        deps_missing = self._missing_dep_refs()
+        pending_deps = bool(pending_any) and not bool(deps_missing)
+        prefetched = self._prefetch_lazy(specs)
+        pending_deps = bool(prefetched) and not pending_deps
+        if prefetched or deps_missing:
+            pending_any = True
+            if not pending_signal:
+                pending_signal = (best or {}).get("signal_path") or text
         base["signals"] = sig_out
         base["origins"] = all_origins
         base["best"] = best
         base["chain"] = all_chain
         base["static"] = any_static
         base["notes"] = self.notes
+        base["pending_refs"] = list(prefetched)
+        base["pending_count"] = len(prefetched)
+        base["pending_deps_only"] = bool(pending_deps)
         # ---- v0.30.0 result contract (after GPT-6.3-Astra's review) ----------
         # status: inferred  = waveform replay points to one executed statement
         #                     whose RHS matches the new value (high confidence);
@@ -2427,7 +2624,10 @@ class _Tracer:
             reason = "没有找到可用的赋值语句"
         elif any_static:
             status = "candidate"
-            reason = "没有可用波形跳变 → 按源码顺序给出第一个赋值（启发式，全部候选已列出）"
+            if best and best.get("kind") == "block":
+                reason = best.get("reason") or "同一 always 块内有多处写入 → 已跳到块头并高亮全部写入（启发式，全部候选已列出）"
+            else:
+                reason = "没有可用波形跳变 → 按源码顺序给出第一个赋值（启发式，全部候选已列出）"
         elif best_o and best_o.get("executed") and conf == "high":
             status = "inferred"
             _tr = ((sig_out[0].get("transition") or {}) if sig_out else {})
@@ -2462,7 +2662,11 @@ class _Tracer:
             # the static answer is only provisional — the real (dynamic) trace
             # runs once the background extraction finishes.
             base["status"] = "pending"
-            base["reason"] = "信号尚未按需提取（大 VCD）→ 正在后台提取，完成后自动重新追踪"
+            if best and best.get("kind") == "block":
+                base["status"] = "pending"
+            base["reason"] = ("信号尚未按需提取（大 VCD）→ 正在后台一次扫描提取目标信号与条件/RHS 依赖，完成后自动重新追踪"
+                              if base.get("pending_deps_only") else
+                              "信号及其条件/RHS 依赖尚未按需提取（大 VCD）→ 正在后台一次扫描提取，完成后自动重新追踪")
         if not all_origins:
             base["notes"].append("没有找到可用的赋值语句")
         return base

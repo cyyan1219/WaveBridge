@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-12-26 11:27:46",
+  "elapsed_s": 17.9,
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "V01 viewer starts with v0.33.0",
+      "ok": true,
+      "detail": "v0.33.0"
+    },
+    {
+      "name": "D01 no-wave q → always-block header line 40; writes 42 & 45 highlighted (.is-static-write); ONE driver group 「always @(posedge clk or negedge rst_n) · L40 · 2 处写入」 with 2 cards marked ● 写入; sheet says 同一 always 块 / 块头",
+      "ok": true,
+      "detail": "{'file': 'rtl/counter.v', 'line': 40, 'writes': [42, 45], 'drivers': [{'cls': 'tsheet-driver tsheet-driver-proc', 'blockLine': '40', 'head': '▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入', 'cards': [{'line': 42, 'badge': '● 写入'}, {'line': 45, 'badge': '● 写入'}]}], 'cards': [{'line': 42, 'badge': '● 写入'}, {'line': 45, 'badge': '● 写入'}], 'sub': '“q” · 没有可用波形跳变 → 同一 always 块内多处写入：跳到块头并高亮全部写入', 'summary': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:40 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转', 'listText': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:40 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转 判定 候选（未确认） 置信度 低 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 提示 未载入波形 → 同一 always 块内有多处写入，已定位到 always 块头并高亮全部写入 信号 q = — — 没有可用波形跳变 → 已定位到第一个赋值 q 2 个赋值语句 · 等待波形细化 ▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入 ● 写入 rtl/counter.v:42:12 <= RHS 无法用已加载波形求值 q <= START always @(posedge clk or neg'}"
+    },
+    {
+      "name": "D02 「再次跳转」 on the block target keeps line 40 and re-applies the 2 write highlights",
+      "ok": true,
+      "detail": "{'line': 40, 'writes': [42, 45]}"
+    },
+    {
+      "name": "D03 clicking the line-42 write card jumps to that assignment",
+      "ok": true,
+      "detail": "{'line': 42}"
+    },
+    {
+      "name": "D04 no-wave q_next → header line 25 (always @(*)), writes 26/29/31 highlighted, ONE driver group「always @(*) · L25 · 3 处写入」with 3 cards",
+      "ok": true,
+      "detail": "{'file': 'rtl/counter.v', 'line': 25, 'writes': [26, 29, 31], 'drivers': [{'cls': 'tsheet-driver tsheet-driver-proc', 'blockLine': '25', 'head': '▾ always @(*) 组合 L25 · 3 处写入', 'cards': [{'line': 26, 'badge': '● 写入'}, {'line': 29, 'badge': '● 写入'}, {'line': 31, 'badge': '● 写入'}]}], 'cards': [{'line': 26, 'badge': '● 写入'}, {'line': 29, 'badge': '● 写入'}, {'line': 31, 'badge': '● 写入'}], 'sub': '“q_next” · 没有可用波形跳变 → 同一 always 块内多处写入：跳到块头并高亮全部写入', 'summary': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:25 — 同一 always 块（always @(*)，第 25 行）内有 3 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转', 'listText': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:25 — 同一 always 块（always @(*)，第 25 行）内有 3 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转 判定 候选（未确认） 置信度 低 — 同一 always 块（always @(*)，第 25 行）内有 3 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 提示 未载入波形 → 同一 always 块内有多处写入，已定位到 always 块头并高亮全部写入 信号 q_next = — — 没有可用波形跳变 → 已定位到第一个赋值 q_next 3 个赋值语句 · 等待波形细化 ▾ always @(*) 组合 L25 · 3 处写入 ● 写入 rtl/counter.v:26:8 = RHS 无法用已加载波形求值 q_next = q always @(*) 阻塞赋值 没有可用波形跳变 → 同一 always 块（第 25 行）内有 3 处写入：已跳到块头并高亮全部写入；波形回放会再细化到实际执行的那条 ● 写入 rtl/count'}"
+    },
+    {
+      "name": "D05 with waveform (cursor 55000): refined to line 45; static-write highlights cleared; ONE driver group 「always @(posedge clk or negedge rst_n) · L40」; 2 cards: 45 = ★ 已执行 · 最近变化, 42 = ✗ 未生效 (verdict marks, group unchanged)",
+      "ok": true,
+      "detail": "{'file': 'rtl/counter.v', 'line': 45, 'writes': [], 'drivers': [{'cls': 'tsheet-driver tsheet-driver-proc', 'blockLine': '40', 'head': '▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入', 'cards': [{'line': 45, 'badge': '★ 已执行 · 最近变化'}, {'line': 42, 'badge': '✗ 未生效'}]}], 'cards': [{'line': 45, 'badge': '★ 已执行 · 最近变化'}, {'line': 42, 'badge': '✗ 未生效'}], 'sub': '“q” · 游标 A = 55000 ps · 最近一次数值变化对应的赋值语句', 'summary': '✓ 已跳转到最近一次数值变化的赋值语句 rtl/counter.v:45 — 已执行（该分支条件成立） · RHS 求值 = 4 再次跳转', 'listText': '✓ 已跳转到最近一次数值变化的赋值语句 rtl/counter.v:45 — 已执行（该分支条件成立） · RHS 求值 = 4 再次跳转 判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100） 最近变化 tb.dut.q 00000011 → 00000100 @ 55000 ps tb.dut.q 8 bit 过渡 00000011 → 00000100 @ 55000 ps 2 个赋值语句 · 1 个已执行 ▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入 ★ 已执行 · 最近变化 rtl/counter.v:45:12 <= RHS = 4 q <= q_next always @(posedge clk or negedge rst_n) 非阻塞赋值 else !rst_n ✓ 成立 已执行（该分支条件成立） · RHS 求值 = 4，与变化后的新值一致 · 条件成立（该语句此刻会执行） ✗ 未生效 rtl/counter.'}"
+    },
+    {
+      "name": "D06 crafted 2-always + 1-assign payload → THREE driver groups in source order (proc L2, proc L4, continuous), each with its own card; verdict badges ✗ 未生效 / ★ 已执行 · 最近变化 / ✗ 未生效; card order kept [3, 5, 8]",
+      "ok": true,
+      "detail": "{'heads': ['▾ always @(posedge clk) 时序 L2 · 1 处写入', '▾ always @(posedge clk) 时序 L4 · 1 处写入', '▾ 独立驱动（assign / 声明初始化） · 1 处'], 'classes': ['tsheet-driver tsheet-driver-proc', 'tsheet-driver tsheet-driver-proc', 'tsheet-driver tsheet-driver-cont'], 'cards': [{'line': 3, 'badge': '✗ 未生效'}, {'line': 5, 'badge': '★ 已执行 · 最近变化'}, {'line': 8, 'badge': '✗ 未生效'}]}"
+    },
+    {
+      "name": "D07a counter run opened through the on-demand (lazy) store",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D07b lazy store: after the pending batch extraction the trace refines to line 45 (inferred), static-write highlights are cleared, ONE driver group with cards [45 ★, 42 ✗]",
+      "ok": true,
+      "detail": "{'file': 'rtl/counter.v', 'line': 45, 'writes': [], 'drivers': [{'cls': 'tsheet-driver tsheet-driver-proc', 'blockLine': '40', 'head': '▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入', 'cards': [{'line': 45, 'badge': '★ 已执行 · 最近变化'}, {'line': 42, 'badge': '✗ 未生效'}]}], 'cards': [{'line': 45, 'badge': '★ 已执行 · 最近变化'}, {'line': 42, 'badge': '✗ 未生效'}], 'sub': '“q” · 游标 A = 55000 ps · 最近一次数值变化对应的赋值语句', 'summary': '✓ 已跳转到最近一次数值变化的赋值语句 rtl/counter.v:45 — 已执行（该分支条件成立） · RHS 求值 = 4 再次跳转', 'listText': '✓ 已跳转到最近一次数值变化的赋值语句 rtl/counter.v:45 — 已执行（该分支条件成立） · RHS 求值 = 4 再次跳转 判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100） 最近变化 tb.dut.q 00000011 → 00000100 @ 55000 ps tb.dut.q 8 bit 过渡 00000011 → 00000100 @ 55000 ps 2 个赋值语句 · 1 个已执行 ▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入 ★ 已执行 · 最近变化 rtl/counter.v:45:12 <= RHS = 4 q <= q_next always @(posedge clk or negedge rst_n) 非阻塞赋值 else !rst_n ✓ 成立 已执行（该分支条件成立） · RHS 求值 = 4，与变化后的新值一致 · 条件成立（该语句此刻会执行） ✗ 未生效 rtl/counter.'}"
+    },
+    {
+      "name": "Z01 zero page-level JS errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "v33-01-static-always-block.png",
+    "v33-02-static-qnext-block.png",
+    "v33-03-dynamic-grouped-drivers.png",
+    "v33-04-multi-driver-groups.png"
+  ],
+  "note": "v0.33.0: always-block static jump + write highlights + per-process driver grouping"
+}

@@ -608,21 +608,30 @@ function renderSigtraceSheet(data) {
   const origins = data.origins || [];
   const sigs = data.signals || [];
   const executed = origins.filter((o) => o && o.executed).length;
+  const blockJump = !!(staticMode && best && best.kind === 'block');
   if (sub) {
     sub.textContent = (data.text ? `“${data.text}” · ` : '')
-      + (staticMode ? '没有可用波形跳变 → 第一个赋值位置' : `游标 A = ${tick != null ? fmtTime(tick, ts) : '—'} · 最近一次数值变化对应的赋值语句`);
+      + (blockJump ? '没有可用波形跳变 → 同一 always 块内多处写入：跳到块头并高亮全部写入'
+        : staticMode ? '没有可用波形跳变 → 第一个赋值位置'
+          : `游标 A = ${tick != null ? fmtTime(tick, ts) : '—'} · 最近一次数值变化对应的赋值语句`);
   }
   const sum = document.createElement('div');
   sum.className = 'tsheet-summary';
   if (best) {
-    const label = staticMode ? '已定位到第一个赋值位置' : '已跳转到最近一次数值变化的赋值语句';
+    const label = blockJump ? '已跳到 always 块头（高亮全部写入）'
+      : staticMode ? '已定位到第一个赋值位置' : '已跳转到最近一次数值变化的赋值语句';
     const bo = origins.find((o) => o && o.id === best.origin_id) || null;
     const rhsTxt = bo && bo.rhs_known ? ` · RHS 求值 = ${escapeHtml(String(bo.rhs_value))}` : '';
     sum.innerHTML = `<span class="tsheet-ok">✓ ${label}</span> <code>${escapeHtml(best.file)}:${best.line}</code>`
       + (best.reason ? ` <span class="tsheet-reason">— ${escapeHtml(best.reason)}${rhsTxt}</span>` : '')
       + ' <button class="mini-btn tsheet-goto" type="button">再次跳转</button>';
     sum.querySelector('.tsheet-goto').addEventListener('click', () => {
-      const s = source(); if (s) s.reveal({ file: best.file, line: best.line, col: best.col, endCol: best.end_col });
+      const s = source();
+      if (s) {
+        s.reveal({ file: best.file, line: best.line, col: best.col, endCol: best.end_col }).then(() => {
+          if (blockJump && typeof s._markStaticWrites === 'function') s._markStaticWrites(best.writes || []);
+        });
+      }
     });
   } else {
     sum.innerHTML = '<span class="tsheet-warn">未找到赋值来源</span> <span class="tsheet-reason">可能是 testbench 直接驱动、端口连接、数组或暂不支持的语法。可改用「全部出处」查看所有出现位置。</span>';
@@ -714,7 +723,11 @@ function renderSigtraceSheet(data) {
     list.appendChild(tr);
   }
 
-  // ---- candidate statements (grouped per signal)
+  // ---- candidate statements (grouped per signal, then by driver process)
+  // v0.33.0 (GPT-6.3-Astra): a driver list grouped per always/initial block
+  // (or per continuous assign), with the waveform verdict on each write:
+  //   ● 实际执行 / ✓ 匹配 / ✗ 未生效 / ○ 候选 · ? 未知
+  // Order never changes with the waveform verdict — only the marks do.
   for (const sg of sigs) {
     if (!sg.origins || !sg.origins.length) {
       const grp = document.createElement('div');
@@ -730,44 +743,86 @@ function renderSigtraceSheet(data) {
     const trn = sg.transition || {};
     head.innerHTML = `<code>${escapeHtml(sg.path)}</code> <span class="tsheet-k">${sg.width != null ? sg.width + ' bit' : ''}</span>`
       + (trn.prev != null && trn.prev !== trn.next ? ` <span class="tsheet-k">过渡</span> <span class="tsheet-val">${escapeHtml(String(trn.prev))}</span> → <span class="tsheet-val tsheet-new">${escapeHtml(String(trn.next))}</span> @ <code>${trn.t != null ? fmtTime(trn.t, ts) : '—'}</code>` : '')
-      + ` <span class="tsheet-count">${sg.origin_count || 0} 个赋值语句 · ${sg.match_count || 0} 个已执行</span>`;
+      + (staticMode
+        ? ` <span class="tsheet-count">${sg.origin_count || 0} 个赋值语句 · 等待波形细化</span>`
+        : ` <span class="tsheet-count">${sg.origin_count || 0} 个赋值语句 · ${sg.match_count || 0} 个已执行</span>`);
     grp.appendChild(head);
+
+    // group by driver: one always/initial block = one group (stable order of
+    // first appearance); continuous assigns / declarations are each their own.
+    const drivers = [];
+    const dmap = new Map();
     for (const o of sg.origins) {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'tsrc' + (o.match ? ' is-match' : '') + (o.active === true ? ' is-active' : '') + (o.active === false ? ' is-inactive' : '') + (o.executed ? ' is-executed' : '');
-      if (best && best.origin_id === o.id) card.classList.add('is-best');
-      card.dataset.file = o.file; card.dataset.line = String(o.line); card.dataset.col = String(o.col ?? '');
-      card.dataset.endCol = String(o.end_col ?? ''); card.dataset.originId = o.id;
-      const badge = o.executed
-        ? (staticMode
-            ? (best && best.origin_id === o.id ? '★ 第一个赋值' : '✓ 已执行')
-            : (best && best.origin_id === o.id ? '★ 已执行 · 最近变化' : '✓ 已执行'))
-        : (o.active === false ? '✗ 未生效' : (o.match ? '✓ 匹配' : '候选'));
-      const conds = (o.conds || []).map((c) => {
-        const ok = c.ok === true ? '✓ 成立' : c.ok === false ? '✗ 不成立' : '? 未知';
-        return `<span class="tsrc-cond ${c.ok === true ? 'ok' : c.ok === false ? 'no' : 'unk'}">${c.negate ? 'else ' : 'if '}<code>${escapeHtml(c.text)}</code> ${ok}</span>`;
-      }).join(' ');
-      const kindLabel = o.kind === 'nonblocking' ? '非阻塞赋值' : o.kind === 'blocking' ? '阻塞赋值' : o.kind === 'continuous' ? '连续赋值 assign' : o.kind === 'decl' ? '声明初始化' : (o.kind === 'port-connection' ? '端口连接' : (o.kind || '赋值'));
-      const rhsTxt = o.rhs_known ? `RHS = ${escapeHtml(String(o.rhs_value))}` : (o.kind === 'port-connection' ? '端口连接表达式' : 'RHS 无法用已加载波形求值');
-      card.innerHTML = '<span class="tsrc-top">'
-        + `<span class="tsrc-badge ${o.executed || o.match ? 'is-match' : ''}">${badge}</span>`
-        + `<span class="tsrc-loc"><code>${escapeHtml(o.file)}:${o.line}:${o.col}</code></span>`
-        + `<span class="tsrc-op">${escapeHtml(o.op || '=')}</span>`
-        + `<span class="tsrc-rhs">${rhsTxt}</span>`
-        + '</span>'
-        + `<span class="tsrc-stmt"><code>${escapeHtml(o.stmt_text || o.line_text || '')}</code></span>`
-        + `<span class="tsrc-meta">${o.block ? `<span class="tsrc-block">${escapeHtml(o.block)}</span>` : ''}<span class="tsrc-kind">${escapeHtml(kindLabel)}</span>${conds}</span>`
-        + `<span class="tsrc-reasons">${(o.reasons || []).map((r) => escapeHtml(r)).join(' · ')}</span>`;
-      card.title = '点击跳转到该赋值语句';
-      grp.appendChild(card);
+      const bl = o.block_line != null ? Number(o.block_line) : null;
+      const key = bl != null ? `proc:${bl}` : `cont:${o.order != null ? o.order : (o.line + ':' + o.col)}`;
+      let d = dmap.get(key);
+      if (!d) {
+        d = { key, block: o.block || '', blockLine: bl, clocked: !!o.block_clocked, origins: [] };
+        dmap.set(key, d);
+        drivers.push(d);
+      }
+      d.origins.push(o);
+    }
+    for (const d of drivers) {
+      let cardsHost = grp;
+      if (drivers.length > 1 || d.block) {
+        const dw = document.createElement('div');
+        dw.className = 'tsheet-driver' + (d.block ? ' tsheet-driver-proc' : ' tsheet-driver-cont');
+        dw.dataset.blockLine = d.blockLine != null ? String(d.blockLine) : '';
+        const dh = document.createElement('div');
+        dh.className = 'tsheet-driver-head';
+        dh.innerHTML = (d.block
+          ? `<span class="tsheet-driver-mark" aria-hidden="true">▾</span> <code>${escapeHtml(d.block)}</code>${d.clocked ? ' <span class="tsheet-k">时序</span>' : ' <span class="tsheet-k">组合</span>'}`
+            + `<span class="tsheet-k tsheet-driver-loc">L${d.blockLine}</span> <span class="tsheet-k">· ${d.origins.length} 处写入</span>`
+          : `<span class="tsheet-driver-mark" aria-hidden="true">▾</span> <span class="tsheet-k">独立驱动（assign / 声明初始化）</span> <span class="tsheet-k">· ${d.origins.length} 处</span>`);
+        dw.appendChild(dh);
+        cardsHost = document.createElement('div');
+        cardsHost.className = 'tsheet-driver-cards';
+        dw.appendChild(cardsHost);
+        grp.appendChild(dw);
+      }
+      for (const o of d.origins) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'tsrc' + (o.match ? ' is-match' : '') + (o.active === true ? ' is-active' : '') + (o.active === false ? ' is-inactive' : '') + (o.executed ? ' is-executed' : '');
+        if (best && best.origin_id === o.id) card.classList.add('is-best');
+        card.dataset.file = o.file; card.dataset.line = String(o.line); card.dataset.col = String(o.col ?? '');
+        card.dataset.endCol = String(o.end_col ?? ''); card.dataset.originId = o.id;
+        card.dataset.blockLine = d.blockLine != null ? String(d.blockLine) : '';
+        const badge = o.executed
+          ? (best && best.origin_id === o.id ? '★ 已执行 · 最近变化' : '✓ 已执行')
+          : (blockJump ? '● 写入'
+            : (staticMode && o.static_primary) ? '★ 第一个赋值'
+              : (o.active === false ? '✗ 未生效' : (o.match ? '✓ 匹配' : '候选')));
+        const conds = (o.conds || []).map((c) => {
+          const ok = c.ok === true ? '✓ 成立' : c.ok === false ? '✗ 不成立' : '? 未知';
+          return `<span class="tsrc-cond ${c.ok === true ? 'ok' : c.ok === false ? 'no' : 'unk'}">${c.negate ? 'else ' : 'if '}<code>${escapeHtml(c.text)}</code> ${ok}</span>`;
+        }).join(' ');
+        const kindLabel = o.kind === 'nonblocking' ? '非阻塞赋值' : o.kind === 'blocking' ? '阻塞赋值' : o.kind === 'continuous' ? '连续赋值 assign' : o.kind === 'decl' ? '声明初始化' : (o.kind === 'port-connection' ? '端口连接' : (o.kind || '赋值'));
+        const rhsTxt = o.rhs_known ? `RHS = ${escapeHtml(String(o.rhs_value))}` : (o.kind === 'port-connection' ? '端口连接表达式' : 'RHS 无法用已加载波形求值');
+        card.innerHTML = '<span class="tsrc-top">'
+          + `<span class="tsrc-badge ${o.executed || o.match ? 'is-match' : ''}${blockJump && !o.executed ? ' is-static-write' : ''}">${badge}</span>`
+          + `<span class="tsrc-loc"><code>${escapeHtml(o.file)}:${o.line}:${o.col}</code></span>`
+          + `<span class="tsrc-op">${escapeHtml(o.op || '=')}</span>`
+          + `<span class="tsrc-rhs">${rhsTxt}</span>`
+          + '</span>'
+          + `<span class="tsrc-stmt"><code>${escapeHtml(o.stmt_text || o.line_text || '')}</code></span>`
+          + `<span class="tsrc-meta">${o.block ? `<span class="tsrc-block">${escapeHtml(o.block)}</span>` : ''}<span class="tsrc-kind">${escapeHtml(kindLabel)}</span>${conds}</span>`
+          + `<span class="tsrc-reasons">${(o.reasons || []).map((r) => escapeHtml(r)).join(' · ')}</span>`;
+        card.title = '点击跳转到该赋值语句';
+        cardsHost.appendChild(card);
+      }
     }
     list.appendChild(grp);
   }
   if (origins.length > 1) {
     const note = document.createElement('div');
     note.className = 'tsheet-multi';
-    note.textContent = `共 ${origins.length} 个赋值候选（${executed} 个已执行）——已跳到${staticMode ? '第一个赋值' : '最近一次数值变化对应的赋值语句'}；其余候选如下，点击可跳转：`;
+    note.textContent = blockJump
+      ? `同一 always 块内有 ${origins.length} 处写入（${executed} 个已执行）——已跳到 always 块头并高亮全部写入；波形回放会再细化到实际执行的那条，点任意候选可跳转：`
+      : (staticMode
+        ? `共 ${origins.length} 个赋值候选（静态启发式，等待波形细化）——已跳到第一个赋值；其余候选如下，点击可跳转：`
+        : `共 ${origins.length} 个赋值候选（${executed} 个已执行）——已跳到最近一次数值变化对应的赋值语句；其余候选如下，点击可跳转：`);
     list.appendChild(note);
   }
 }

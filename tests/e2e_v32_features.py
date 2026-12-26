@@ -6,15 +6,17 @@ Run:  python tests/e2e_v32_features.py [--shots DIR] [--report FILE] [--headed]
 Checks:
   V01 viewer starts with v0.32.0
   S01 counter: double-click q @55000 → the FIRST visible jump is the static
-      first assignment (line 42, < ~500 ms, before the dynamic answer is used);
-      the dynamic replay then refines to the executed else branch (line 45);
-      history stays [16, 45]; sheet ends in the dynamic verdict.
+      answer (v0.33.0: q is written in one always block → the block header
+      line 40, < ~500 ms, before the dynamic answer is used); the dynamic replay
+      then refines to the executed else branch (line 45); history stays [16, 45];
+      sheet ends in the dynamic verdict.
   S02 the network order is STATIC first, then FULL (full trace is NOT on the jump path).
   S03 simulated slow dynamic refinement (FULL delayed 1.6 s in-page): the static
       jump (42) stays; the late dynamic result does NOT steal the viewport; the
       sheet shows 「跳到实际执行的赋值」 and clicking it moves to 45 (history replaced).
-  S04 no-waveform run: double-click q → line 42 with only a static request
-      (no FULL request at all) and no pending / extraction toast.
+  S04 no-waveform run: double-click q → always-block header line 40 (static)
+      with only a static request (no FULL request at all) and no pending /
+      extraction toast; all writes (42, 45) are highlighted in the code view.
   S05 tiny lazy-threshold run (WAVEBRIDGE_LAZY_VCD_MIN=100): two-phase still ends
       at 45 with history [16, 45] and zero JS errors (pending poll path works).
 """
@@ -241,7 +243,7 @@ def main() -> int:
         assert wait_health(PORT), "counter viewer did not start"
         page = open_page(PORT)
         ver = page.evaluate("() => (document.getElementById('app-version')||{}).textContent")
-        check("V01 viewer starts with v0.32.0", ver == "v0.32.0", ver)
+        check("V01 viewer starts with v0.32.0+", ver in ("v0.32.0", "v0.33.0"), ver)
         prep_counter(page)
 
         page.evaluate(INSTR)
@@ -249,8 +251,8 @@ def main() -> int:
         page.wait_for_timeout(1800)
         r = collect(page)
         first = next((s for s in r["seq"] if s["line"]), None)
-        check("S01 double-click q @55000: the FIRST jump is the static first assignment (line 42) quickly (~<500 ms), then the waveform replay refines it to the executed else branch (line 45)",
-              first is not None and first["line"] == 42 and first["t"] <= 600
+        check("S01 double-click q @55000: the FIRST jump is the static always-block header (line 40) quickly (~<500 ms), then the waveform replay refines it to the executed else branch (line 45)",
+              first is not None and first["line"] == 40 and first["t"] <= 600
               and r["line"] == 45 and r["hist"] == [16, 45] and r["cursor"] == 1, r)
         check("S01b the sheet ends in the dynamic verdict (inferred, RHS 4) with 2 candidate cards",
               "推断（波形回放）" in r["status"] and r["cards"] == 2, {"status": r["status"], "cards": r["cards"]})
@@ -271,8 +273,8 @@ def main() -> int:
         mid = collect(page)
         page.wait_for_timeout(1800)          # the delayed FULL has arrived by now
         late = collect(page)
-        check("S03 delayed dynamic refinement (FULL +1.6 s): static jump stays on line 42 after 700 ms AND after the late FULL arrives (no viewport stealing)",
-              mid["line"] == 42 and late["line"] == 42 and late["refineBtn"] is True, {"mid": mid, "late": late})
+        check("S03 delayed dynamic refinement (FULL +1.6 s): static jump stays on the always-block header (line 40) after 700 ms AND after the late FULL arrives (no viewport stealing)",
+              mid["line"] == 40 and late["line"] == 40 and late["refineBtn"] is True, {"mid": mid, "late": late})
         rtext = page.evaluate("() => (document.querySelector('.tsheet-refine')||{}).innerText || ''")
         check("S03b the sheet offers 「跳到实际执行的赋值」 and reports the dynamic target (line 45)",
               late["refineBtn"] is True and "45" in rtext and "跳到实际执行的赋值" in rtext, {"refine": rtext[:200], "btn": late["refineBtn"]})
@@ -308,9 +310,11 @@ def main() -> int:
         r = collect(page)
         kinds = [m["u"] for m in r["marks"]]
         first = next((s for s in r["seq"] if s["line"]), None)
-        check("S04 no waveform: double-click q → line 42 (static first assignment) with ONLY a static request (no FULL), no pending/extraction wait",
-              r["line"] == 42 and kinds == ["STATIC"] and first is not None and first["t"] <= 600
-              and r["status"].startswith("判定 候选"), {"line": r["line"], "marks": r["marks"], "seq": r["seq"], "status": r["status"]})
+        sw = page.evaluate("() => Array.from(document.querySelectorAll('#code-view .code-line.is-static-write')).map(e => Number(e.dataset.line))")
+        check("S04 no waveform: double-click q → always-block header line 40 (static) with ONLY a static request (no FULL), no pending/extraction wait; the 2 writes (42, 45) are highlighted",
+              r["line"] == 40 and kinds == ["STATIC"] and first is not None and first["t"] <= 600
+              and r["status"].startswith("判定 候选") and sw == [42, 45],
+              {"line": r["line"], "marks": r["marks"], "seq": r["seq"], "status": r["status"], "writes": sw})
         check("Z02 zero page-level JS errors in the no-wave run", [e for e in errors if e.startswith("p%d:" % PORT_NOWAVE)] == [], errors[:3])
     finally:
         try:
@@ -338,8 +342,8 @@ def main() -> int:
         page.wait_for_timeout(2500)
         r = collect(page)
         first = next((s for s in r["seq"] if s["line"]), None)
-        check("S05b on-demand store: static jump first (42, ≤600 ms), pending poll then refines to 45; history [16, 45]",
-              first is not None and first["line"] == 42 and first["t"] <= 600 and r["line"] == 45 and r["hist"] == [16, 45], r)
+        check("S05b on-demand store: static jump first (always header 40, ≤600 ms), pending poll then refines to 45; history [16, 45]",
+              first is not None and first["line"] == 40 and first["t"] <= 600 and r["line"] == 45 and r["hist"] == [16, 45], r)
         check("Z03 zero page-level JS errors in the lazy run", [e for e in errors if e.startswith("p%d:" % PORT_LAZY)] == [], errors[:3])
     finally:
         try:

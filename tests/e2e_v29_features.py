@@ -291,7 +291,7 @@ def main() -> int:
     try:
         h = wait_health(PORT_COUNTER)
         base = "http://127.0.0.1:%d/" % PORT_COUNTER
-        check("A01 viewer (counter) starts with v0.29.0+", h and h.get("version") in ("0.29.0", "0.30.0", "0.31.0", "0.32.0"), h)
+        check("A01 viewer (counter) starts with v0.29.0+", h and h.get("version") in ("0.29.0", "0.30.0", "0.31.0", "0.32.0", "0.33.0"), h)
         # --- /api/boot contract ---
         d0, dt0 = http_json(base + "api/boot")
         check("A02 GET /api/boot answers immediately (<2s, non-blocking) with stage/progress/text/done",
@@ -310,8 +310,11 @@ def main() -> int:
               d.get("done") is True and d.get("progress") == 100 and not d.get("error")
               and d.get("signals", 0) >= 40 and all(pcts[i] <= pcts[i + 1] for i in range(len(pcts) - 1)),
               {"stages": sorted(stages), "signals": d.get("signals"), "pcts": pcts[:12]})
-        check("A04 /api/boot reports real pipeline stages (project → wave → index → payload → done)",
-              {"project", "index", "payload", "done"} & stages == {"project", "index", "payload", "done"}
+        # v0.33.0: a warm source-index cache makes index+payload finish in ~0.1 s —
+        # too fast for a 50 ms poll, so /api/boot also keeps the stage history.
+        stages |= set(d.get("stages") or [])
+        check("A04 /api/boot reports real pipeline stages (project → wave → index → payload → done; stage history included for fast/cached opens)",
+              {"project", "wave", "index", "payload", "done"} <= stages
               or (len(stages) >= 3 and "done" in stages), sorted(stages))
 
         browser = pw.chromium.launch(headless=not args.headed, executable_path=find_chrome())
@@ -327,7 +330,7 @@ def main() -> int:
         check("A05 boot overlay DOM exists (percent bar + 4 stage bars) and is hidden once the app is ready",
               ov is not None and ov["hidden"] is True and ov["bar"] is True and ov["stages"] == 4, ov)
         ver = page.evaluate("() => (document.getElementById('app-version') || {}).textContent")
-        check("A06 UI shows v0.29.0+", ver in ("v0.29.0", "v0.30.0", "v0.31.0", "v0.32.0"), ver)
+        check("A06 UI shows v0.29.0+", ver in ("v0.29.0", "v0.30.0", "v0.31.0", "v0.32.0", "v0.33.0"), ver)
 
         # --- cursor A at wave start on open, and after reload even if it was moved ---
         st0 = page.evaluate("() => { const w = window.__wavebridge.app.wave; return { cursor: w.cursor, cursor2: w.cursor2, start: w.wave.start, end: w.wave.end }; }")
@@ -562,15 +565,20 @@ def main() -> int:
             const list = document.getElementById('trace-sheet-list');
             return { file: s.activeFile, line: a.line, sheetSub: (document.getElementById('trace-sheet-sub') || {}).textContent || '',
                      listText: list ? list.textContent.replace(/\\s+/g, ' ').slice(0, 400) : '',
+                     writes: Array.from(document.querySelectorAll('#code-view .code-line.is-static-write')).map(e => Number(e.dataset.line)),
                      modalOpen: !!document.querySelector('#trace-modal.is-open') }; }""")
-        check("F03 without a waveform, double-click `q` → jumps to the FIRST assignment rtl/counter.v:42 (`q <= START;`) and the sheet says 第一个赋值位置",
-              f3["file"] == "rtl/counter.v" and f3["line"] == 42 and "第一个赋值" in f3["sheetSub"] and "第一个赋值" in f3["listText"] and f3["modalOpen"] is False, f3)
+        # v0.33.0 (GPT-6.3-Astra): q is written in two branches of ONE always block →
+        # the static target is the always header (line 40), both writes highlighted.
+        check("F03 without a waveform, double-click `q` → jumps to the always-block header rtl/counter.v:40 with writes 42 & 45 highlighted; sheet says 同一 always 块 / 块头",
+              f3["file"] == "rtl/counter.v" and f3["line"] == 40 and "块头" in f3["sheetSub"]
+              and "同一 always 块" in f3["listText"] and f3["writes"] == [42, 45] and f3["modalOpen"] is False, f3)
         nw_page.evaluate("() => window.__wavebridge.app.source.showFile('rtl/counter.v')")
         nw_page.wait_for_timeout(300)
         nw_page.locator('#code-view .tok[data-text="q_next"]').first.dblclick()
         nw_page.wait_for_timeout(1500)
-        f4 = nw_page.evaluate("() => ({ line: (window.__wavebridge.app.source.active || {}).line, file: window.__wavebridge.app.source.activeFile })")
-        check("F04 without a waveform, double-click `q_next` → first assignment rtl/counter.v:26 (`q_next = q;`)", f4["file"] == "rtl/counter.v" and f4["line"] == 26, f4)
+        f4 = nw_page.evaluate("() => ({ line: (window.__wavebridge.app.source.active || {}).line, file: window.__wavebridge.app.source.activeFile, writes: Array.from(document.querySelectorAll('#code-view .code-line.is-static-write')).map(e => Number(e.dataset.line)) })")
+        check("F04 without a waveform, double-click `q_next` → always-block header rtl/counter.v:25 (`always @(*)`) with writes 26, 29, 31 highlighted",
+              f4["file"] == "rtl/counter.v" and f4["line"] == 25 and f4["writes"] == [26, 29, 31], f4)
         check("Z02 zero page-level JS errors in the no-wave run", [e for e in errors if e.startswith("nowave:")] == [], errors[:3])
     finally:
         try:

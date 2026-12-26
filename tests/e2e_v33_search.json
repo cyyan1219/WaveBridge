@@ -1,0 +1,253 @@
+{
+  "generated_at": "2026-12-26 11:06:20",
+  "elapsed_s": 13.6,
+  "total": 47,
+  "passed": 47,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "A1 入口：#btn-source-find 是面板工具条里的 mini-btn（文本「查找」、title 提到 Ctrl+F），保留 编辑/保存/源文件数 等既有控件",
+      "ok": true,
+      "detail": "{\"btn\": true, \"btnText\": \"查找\", \"btnTitle\": \"在当前文件中查找字符串（Ctrl+F）\", \"btnMini\": true, \"btnInTools\": true, \"panelTools\": true}"
+    },
+    {
+      "name": "A2 搜索条 #source-find 默认 hidden，位于 #source-meta 之后、#code-scroll 之前；输入框/计数/上一下一/大小写/关闭齐全，大小写默认关、空输入计数隐藏",
+      "ok": true,
+      "detail": "{\"btn\": true, \"btnText\": \"查找\", \"btnTitle\": \"在当前文件中查找字符串（Ctrl+F）\", \"btnMini\": true, \"btnInTools\": true, \"panelTools\": true, \"bar\": true, \"barHidden\": true, \"afterMeta\": true, \"beforeCode\": true, \"input\": true, \"placeholder\": \"在当前文件中搜索…\", \"count\": true, \"prev\": true, \"next\": true, \"caseBtn\": true, \"closeBtn\": true, \"casePressed\": \"false\", \"ctx\": true, \"ctxHiddenLeftover\": 0, \"countHidden\": true, \"hasEdit\": true, \"hasSave\": true, \"hasCount\": true, \"hasEmpty\": true}"
+    },
+    {
+      "name": "A3 来源实例框已移除：#src-context 不存在（DOM 中也没有任何 .src-ctx 残留），源码面板照常启动到空态",
+      "ok": true,
+      "detail": "{\"ctx\": true, \"left\": 0}"
+    },
+    {
+      "name": "B1 通过 源文件 ▾ 打开 rtl/counter.v：59 行 .code-line、39 个 .tok，搜索条仍隐藏，来源实例框仍不存在",
+      "ok": true,
+      "detail": "{\"lines\": 59, \"toks\": 39, \"barHidden\": true, \"ctx\": true}"
+    },
+    {
+      "name": "B2 初始渲染的每行文本与 /api/code 一致（拆行基准，供后续校验 mark 注入不丢字）",
+      "ok": true,
+      "detail": "rendered==orig: True (59 vs 59)"
+    },
+    {
+      "name": "B3 点「查找」打开搜索条并聚焦 #source-find-input；按钮 aria-expanded=true/.is-on；空查询不显示计数、无 mark",
+      "ok": true,
+      "detail": "{\"barVisible\": true, \"focused\": \"source-find-input\", \"btnExpanded\": \"true\", \"btnOn\": true, \"countHidden\": true, \"marks\": 0, \"prevDisabled\": true, \"nextDisabled\": true}"
+    },
+    {
+      "name": "B4 输入 q_next → 计数 '1 / 5'，5 个 mark.src-hit 全在 5 行（21/26/29/31/45），第 1 个带 is-current，行文本/39 tok 不变",
+      "ok": true,
+      "detail": "{\"count\": \"1 / 5\", \"marks\": 5, \"curMarks\": 1, \"curIdx\": [\"0\"], \"curLines\": [21], \"hitLines\": [21, 26, 29, 31, 45], \"toks\": 39, \"lines\": 59}"
+    },
+    {
+      "name": "B5 高亮由遍历 .lc 文本节点切分包裹：mark 嵌在 .tok 内，token 仍是原 span（_token 挂载 / data-text 不变 / draggable 不变），全部 39 个 token 绑定完好",
+      "ok": true,
+      "detail": "{\"inTok\": 5, \"tokText\": \"q_next\", \"tokData\": \"q_next\", \"tokToken\": true, \"tokDraggable\": \"true\", \"draggableAll\": 39, \"tokenAll\": true} baseline={'draggable': 39, 'allBound': True, 'tok': 39}"
+    },
+    {
+      "name": "B6 搜索条适配面板宽度：位于面板内、输入框仍可用（宽度 > 100px）、工具条按钮完整可见",
+      "ok": true,
+      "detail": "{\"bar\": {\"x\": 271, \"y\": 112, \"w\": 1229, \"h\": 33, \"right\": 1500, \"bottom\": 145}, \"panel\": {\"x\": 271, \"y\": 26, \"w\": 1229, \"h\": 379, \"right\": 1500, \"bottom\": 405}, \"input\": {\"x\": 296, \"y\": 116, \"w\": 1046, \"h\": 24, \"right\": 1342, \"bottom\": 140}}"
+    },
+    {
+      "name": "B7 窄窗口（1100×780）下搜索条仍不撑破面板：bar 在面板内、输入框仍可输入（>60px）、文档无横向溢出、计数仍 '1 / 5'",
+      "ok": true,
+      "detail": "{\"bar\": {\"x\": 271, \"y\": 112, \"w\": 829, \"h\": 33, \"right\": 1100, \"bottom\": 145}, \"panel\": {\"x\": 271, \"y\": 26, \"w\": 829, \"h\": 307, \"right\": 1100, \"bottom\": 333}, \"input\": {\"x\": 296, \"y\": 116, \"w\": 646, \"h\": 24, \"right\": 942, \"bottom\": 140}, \"scrollW\": 1100}"
+    },
+    {
+      "name": "C1 Enter：跳到下一个 '2 / 5'（line 26），仅 1 个 is-current；仍是 5 个 mark、39 tok（切换只改 class，不重渲染）",
+      "ok": true,
+      "detail": "{\"count\": \"2 / 5\", \"curMarks\": 1, \"curLines\": [26], \"curIdx\": [\"1\"], \"marks\": 5, \"toks\": 39}"
+    },
+    {
+      "name": "C2 再按 Enter → '3 / 5'（line 29）",
+      "ok": true,
+      "detail": "{\"count\": \"3 / 5\", \"curLines\": [29]}"
+    },
+    {
+      "name": "C3 点「下一个」→ '4 / 5'（line 31）",
+      "ok": true,
+      "detail": "{\"count\": \"4 / 5\", \"curLines\": [31]}"
+    },
+    {
+      "name": "C4 跳到末尾 '5 / 5'（line 45）：当前项被 scrollIntoView 滚到 #code-scroll 可视区中部（scrollTop>0 且 rect 在视口内）",
+      "ok": true,
+      "detail": "{\"count\": \"5 / 5\", \"curLines\": [45], \"scrollTop\": 766, \"curInView\": true}"
+    },
+    {
+      "name": "C5 点「上一个」→ '4 / 5'（line 31）",
+      "ok": true,
+      "detail": "{\"count\": \"4 / 5\", \"curLines\": [31]}"
+    },
+    {
+      "name": "C6 Shift+Enter：回退到 '3 / 5'（line 29），输入框值仍为 q_next（没有插入换行）",
+      "ok": true,
+      "detail": "{\"count\": \"3 / 5\", \"curLines\": [29], \"value\": \"q_next\"}"
+    },
+    {
+      "name": "C7 Shift+Enter 连续回退到 '1 / 5' 后循环到 '5 / 5'（首尾回绕），当前项仍是唯一 is-current",
+      "ok": true,
+      "detail": "{\"s8\": \"1 / 5\", \"s9\": \"5 / 5\", \"cur\": [45]}"
+    },
+    {
+      "name": "C8 末尾再按 Enter 回到 '1 / 5'（line 21）",
+      "ok": true,
+      "detail": "{\"count\": \"1 / 5\", \"curLines\": [21]}"
+    },
+    {
+      "name": "D1 默认不区分大小写：Q_NEXT 也命中 5 处，计数 '1 / 5'，5 个 mark 显示原文小写 q_next",
+      "ok": true,
+      "detail": "{\"count\": \"1 / 5\", \"marks\": 5, \"texts\": [\"q_next\", \"q_next\", \"q_next\", \"q_next\", \"q_next\"]}"
+    },
+    {
+      "name": "D2 点 Aa 开启区分大小写（aria-pressed=true/.is-on）：Q_NEXT → 「无结果」，0 个 mark，计数可见且带 .is-empty，上/下一个禁用",
+      "ok": true,
+      "detail": "{\"casePressed\": \"true\", \"caseOn\": true, \"count\": \"无结果\", \"countHidden\": false, \"countCls\": \"source-find-count is-empty\", \"marks\": 0, \"prevDisabled\": true, \"nextDisabled\": true}"
+    },
+    {
+      "name": "D3 再点 Aa 关闭区分大小写：Q_NEXT 恢复 '1 / 5'、5 个 mark，aria-pressed=false",
+      "ok": true,
+      "detail": "{\"casePressed\": \"false\", \"marks\": 5}"
+    },
+    {
+      "name": "D4 真实大小写差异：Counter 不区分大小写命中 4 处（counter/Counter），开启 Aa 后「无结果」0 mark，关闭后恢复 4 处",
+      "ok": true,
+      "detail": "{\"on\": \"\\u65e0\\u7ed3\\u679c\", \"off\": \"1 / 4\", \"marksOff\": 4}"
+    },
+    {
+      "name": "D5 搜索不存在的串 → 「无结果」、0 个 mark、无报错、上/下一个禁用；源码与 39 个 tok 原样",
+      "ok": true,
+      "detail": "{\"count\": \"无结果\", \"marks\": 0, \"prevDisabled\": true, \"nextDisabled\": true, \"toks\": 39} errors=[]"
+    },
+    {
+      "name": "D6 清空输入（空查询）：不报错，计数隐藏、0 mark、上/下一个禁用；源码不变",
+      "ok": true,
+      "detail": "{\"countHidden\": true, \"marks\": 0, \"prevDisabled\": true, \"nextDisabled\": true, \"toks\": 39}"
+    },
+    {
+      "name": "D7 正则元字符按字面量搜索：[WIDTH-1:0] → 计数 '1 / 4'、4 个逻辑命中（按 data-hit-index 合并碎片后逐字为 [WIDTH-1:0]）、落在 9/15/16/21 行，无 JS 报错",
+      "ok": true,
+      "detail": "{\"count\": \"1 / 4\", \"marks\": 20, \"curMarks\": 5} {\"distinct\": 4, \"texts\": [\"[WIDTH-1:0]\", \"[WIDTH-1:0]\", \"[WIDTH-1:0]\", \"[WIDTH-1:0]\"], \"lines\": [9, 15, 16, 21]} errors=[]"
+    },
+    {
+      "name": "E1 跨 token 命中 'q_next = q'（line 31：q_next token + 纯文本 ' = ' + q token）→ 计数 '1 / 1'，3 段相邻 mark 共享 data-hit-index=0 且都带 is-current，拼接文本 = 'q_next = q'",
+      "ok": true,
+      "detail": "{\"count\": \"1 / 1\", \"marks\": 3, \"hitIdx\": [\"0\", \"0\", \"0\"], \"curMarks\": 3, \"curIdx\": [\"0\"], \"curLines\": [31], \"curJoined\": \"q_next = q\"} {\"idx\": [\"0\", \"0\", \"0\"], \"cur\": 3, \"parents\": [\"tok tok-signal\", \"lc\", \"tok tok-port\"], \"tokens\": [\"q_next\", null, \"q\"], \"tokOk\": true, \"draggable\": 39, \"line31\": \"            q_next = q + {{(WIDTH-1){1'b0}}, 1'b1};\"}"
+    },
+    {
+      "name": "E2 跨节点高亮后：第 31 行文本与原文完全一致，39 个 token 仍各自绑定 _token、可拖拽数不变（未破坏事件/拖拽绑定）",
+      "ok": true,
+      "detail": "{\"line31ok\": true, \"tokOk\": true, \"draggable\": 39, \"tokens\": [\"q_next\", null, \"q\"]} baseline=39"
+    },
+    {
+      "name": "E3 跨节点命中的 mark 分布：q_next token 内 1 段、纯文本 ' = ' 1 段、q token 内 1 段",
+      "ok": true,
+      "detail": "[\"tok tok-signal\", \"lc\", \"tok tok-port\"] [\"q_next\", null, \"q\"]"
+    },
+    {
+      "name": "F1 Esc 关闭搜索条：条隐藏、所有 mark 清除（0 个）、输入框清空、计数隐藏；39 tok / 59 行 / 源码文本与原文一致",
+      "ok": true,
+      "detail": "{\"barHidden\": true, \"marks\": 0, \"value\": \"\", \"countHidden\": true, \"toks\": 39, \"btnExpanded\": \"false\"}"
+    },
+    {
+      "name": "F2 关闭高亮不触发保存：期间没有任何 /api/code/save 请求，editing=false、dirty=false，磁盘/接口文本未变",
+      "ok": true,
+      "detail": "fetches=[] editing=False dirty=False"
+    },
+    {
+      "name": "F3 关闭后再点「查找」重新打开：输入框聚焦、空查询（计数隐藏、0 mark、上/下一个禁用），搜索条正常可用",
+      "ok": true,
+      "detail": "{\"barVisible\": true, \"focused\": \"source-find-input\", \"value\": \"\", \"countHidden\": true, \"marks\": 0}"
+    },
+    {
+      "name": "F4 关闭按钮（✕）收起搜索条：mark 清零、输入框清空、计数隐藏，源码不变",
+      "ok": true,
+      "detail": "{\"barHidden\": true, \"marks\": 0, \"value\": \"\", \"countHidden\": true, \"toks\": 39}"
+    },
+    {
+      "name": "F5 非编辑态在源码区按 Ctrl+F：打开搜索条并聚焦输入框（阻止浏览器默认查找），空查询无计数",
+      "ok": true,
+      "detail": "{\"barVisible\": true, \"focused\": \"source-find-input\", \"btnExpanded\": \"true\", \"countHidden\": true}"
+    },
+    {
+      "name": "F6 搜索条已打开时再按 Ctrl+F：输入框重新聚焦并全选已有查询词（selection 0..len），高亮保留 3 个/计数仍 '1 / 3'",
+      "ok": true,
+      "detail": "{\"focused\": \"source-find-input\", \"value\": \"always\", \"sel\": [0, 6], \"marks\": 3, \"count\": \"1 / 3\"}"
+    },
+    {
+      "name": "F7 查询 counter（同时是模块名）→ '1 / 4'、4 个 mark，行文本不变",
+      "ok": true,
+      "detail": "{\"count\": \"1 / 4\", \"marks\": 4}"
+    },
+    {
+      "name": "G1 搜索条保持打开时切到 tb/tb.v：同一 query（load_value）在新文件上重新搜索 → '1 / 7'、7 个 mark，全部在 tb.v 的行上，输入框值不变",
+      "ok": true,
+      "detail": "{\"activeFile\": \"tb/tb.v\", \"value\": \"load_value\", \"count\": \"1 / 7\", \"marks\": 7, \"curLines\": [16], \"hitLines\": [16, 30, 30, 46, 46, 77, 100], \"toks\": 92} expect=[16, 30, 30, 46, 46, 77, 100]"
+    },
+    {
+      "name": "G2 编辑态（textarea 聚焦）按 Ctrl+F 不被源码搜索抢占：搜索条保持隐藏、焦点仍在 #code-editor（留给浏览器/编辑器默认查找）",
+      "ok": true,
+      "detail": "{\"editing\": true, \"barHidden\": true, \"focused\": \"code-editor\"}"
+    },
+    {
+      "name": "G3 点标签页切回 rtl/counter.v：同一 query 同样重搜 → '1 / 2'、2 个 mark，当前项为首个命中（line 15），7 个 tb 命中 mark 已清掉",
+      "ok": true,
+      "detail": "{\"activeFile\": \"rtl/counter.v\", \"value\": \"load_value\", \"count\": \"1 / 2\", \"marks\": 2, \"curLines\": [15], \"hitLines\": [15, 29], \"toks\": 39}"
+    },
+    {
+      "name": "G4 文件重新渲染（reload）后搜索条仍打开 → 自动重新应用高亮：'1 / 2'、2 个 mark、39 tok、行文本与原文一致",
+      "ok": true,
+      "detail": "{\"count\": \"1 / 2\", \"marks\": 2, \"toks\": 39, \"curMarks\": 1, \"value\": \"load_value\"}"
+    },
+    {
+      "name": "G5 进入编辑态：搜索条保留可见（高亮失效无妨），无 pageerror",
+      "ok": true,
+      "detail": "{\"editing\": true, \"barVisible\": true, \"value\": \"load_value\"} errors=[]"
+    },
+    {
+      "name": "G6 取消编辑退出（Esc）后：搜索条仍开、高亮仍在（'1 / 2'、2 个 mark），源码未变",
+      "ok": true,
+      "detail": "{\"editing\": false, \"barVisible\": true, \"count\": \"1 / 2\", \"marks\": 2, \"toks\": 39}"
+    },
+    {
+      "name": "G7 编辑保存（Ctrl+S）重新渲染后：搜索条仍开、load_value 高亮重新应用（'1 / 2'、2 mark）、新增注释行在渲染结果里（60 行）",
+      "ok": true,
+      "detail": "{\"editing\": false, \"value\": \"load_value\", \"count\": \"1 / 2\", \"marks\": 2, \"lines\": 60, \"toks\": 39} last=['// search-save-probe find-me']"
+    },
+    {
+      "name": "G8 保存后继续搜新增内容 find-me → '1 / 1'、1 个 mark 落在第 60 行",
+      "ok": true,
+      "detail": "{\"count\": \"1 / 1\", \"marks\": 1, \"curLines\": [60]}"
+    },
+    {
+      "name": "G9 关闭全部文件 → 空态：无 mark、无报错、计数隐藏（无当前文件时不显示「无结果」），搜索条仍在但可安全重开文件",
+      "ok": true,
+      "detail": "{\"marks\": 0, \"toks\": 0, \"lines\": 0, \"activeFile\": null, \"countHidden\": true, \"value\": \"load_value\"} errors=[]"
+    },
+    {
+      "name": "G10 空态后重新打开 rtl/counter.v：同一 query 自动重搜 → '1 / 2'、2 个 mark，命中在第 15/29 行",
+      "ok": true,
+      "detail": "{\"count\": \"1 / 2\", \"marks\": 2, \"hitLines\": [15, 29], \"curMarks\": 1}"
+    },
+    {
+      "name": "G11 收尾再按 Esc：搜索条隐藏、mark 清零、输入框清空；源码面板仍停留在 rtl/counter.v 且可编辑",
+      "ok": true,
+      "detail": "{\"barHidden\": true, \"marks\": 0, \"value\": \"\", \"countHidden\": true, \"activeFile\": \"rtl/counter.v\", \"toks\": 39}"
+    },
+    {
+      "name": "Z01 zero page-level JS errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "page_errors": [],
+  "console_errors": [],
+  "screenshots": [
+    "v33-01-search-q-next.png",
+    "v33-02-search-last-hit.png",
+    "v33-03-search-cross-node.png",
+    "v33-04-after-close.png"
+  ],
+  "note": "v0.33: in-file search in the source panel + removal of the 来源实例 chip"
+}

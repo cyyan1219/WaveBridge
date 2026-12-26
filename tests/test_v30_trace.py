@@ -488,7 +488,9 @@ def test_static_trace_status_is_candidate(synth):
     line, col = _src_line(synth, "rtl/m.v", "z")
     d = trace_data(synth, "z", "rtl/m.v", line, col, tick=None, signal_path="tb.dut.z")
     assert d["static"] is True and d["status"] == "candidate" and d["confidence"] == "low"
-    assert "启发式" in d["reason"] or "第一个赋值" in d["reason"]
+    # v0.33.0: a multi-write always block now reports the block-header reason
+    assert ("启发式" in d["reason"] or "第一个赋值" in d["reason"]
+            or "同一 always 块" in d["reason"])
     assert len(d["candidates"]) == len(d["origins"]) >= 1
     assert d["evidence"]["static"] is True
 

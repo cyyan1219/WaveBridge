@@ -155,6 +155,50 @@ class RunSession:
             th.start()
             return True
 
+    def request_signals_async(self, refs) -> bool:
+        """v0.33.0: extract a batch of lazy-store signals in ONE background pass.
+
+        ``refs`` are lazy-store VCD ids (``wave._store_ref(sid)``): the trace's
+        target signal plus the condition / RHS / case identifiers it needs.
+        They are scanned together by ``LazyVcdStore.extract_many`` (one regex
+        sweep over each 32 MB chunk) instead of one full VCD pass per signal.
+        Single-flight: if a worker for these refs is already running, reuse it.
+        Returns True when extraction is (or was already) in flight.
+        """
+        try:
+            w = self.wave
+            store = getattr(w, "store", None)
+            if store is None or not getattr(store, "lazy", False):
+                return False
+            failed = getattr(store, "_failed", ())
+            todo = [r for r in dict.fromkeys(refs) if r and not store.has_cached(r) and r not in failed]
+        except Exception:
+            return False
+        if not todo:
+            return False
+        with self._extract_lock:
+            live = [r for r in todo
+                    if self._extract_threads.get(r) is not None and self._extract_threads[r].is_alive()]
+            if len(live) == len(todo):
+                return True
+            # only start what is not already covered by a running worker
+            start = [r for r in todo if r not in live]
+
+            def _work() -> None:
+                try:
+                    store.extract_many(start)
+                except Exception:
+                    try:
+                        store._failed.update(start)
+                    except Exception:
+                        pass
+
+            th = threading.Thread(target=_work, daemon=True, name="wb-extract-batch")
+            for r in start:
+                self._extract_threads[r] = th
+            th.start()
+            return True
+
     def close_wave(self) -> dict:
         """v0.31.0: detach the loaded waveform from this session (in-memory).
 

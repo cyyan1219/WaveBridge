@@ -67,22 +67,29 @@ def _sig(s, path):
 # A. static trace (no waveform / no tick) → first assignment
 # ---------------------------------------------------------------------------
 
-def test_static_trace_without_waveform_picks_first_assignment(counter):
+def test_static_trace_without_waveform_picks_always_block_header(counter):
+    """v0.33.0 (GPT-6.3-Astra): several writes in ONE always block → the static
+    target is the always block header, with every write listed for highlighting
+    (previously: the first assignment line only, which misled before the
+    waveform replay refined the result)."""
     d = trace_data(counter, "q", "rtl/counter.v", 11, 4, tick=None)
     assert d["ok"] is True and d["static"] is True
     best = d["best"]
-    # first `q` assignment in source order is the reset branch: q <= START;
-    assert best["file"] == "rtl/counter.v" and best["line"] == 42
-    assert best["kind"] == "nonblocking" and best["executed"] is True
-    assert d["origins"][0]["line"] == 42
-    assert any("第一个赋值" in r for r in d["origins"][0]["reasons"])
+    assert best["file"] == "rtl/counter.v" and best["line"] == 40   # always @(posedge clk or negedge rst_n)
+    assert best["kind"] == "block" and not best["executed"]
+    assert best["block"] == "always @(posedge clk or negedge rst_n)"
+    assert [w["line"] for w in best["writes"]] == [42, 45]
+    assert d["origins"][0]["line"] == 42                # candidates keep source order
+    assert any("同一 always 块" in r for r in d["origins"][0]["reasons"])
 
 
-def test_static_trace_for_q_next_picks_line_26(counter):
+def test_static_trace_for_q_next_picks_always_block_header(counter):
     d = trace_data(counter, "q_next", "rtl/counter.v", 20, 20, tick=None)
-    assert d["best"]["line"] == 26 and d["static"] is True  # q_next = q; (first assignment)
+    assert d["best"]["line"] == 25 and d["best"]["kind"] == "block" and d["static"] is True
+    assert d["best"]["block"] == "always @(*)"
+    assert [w["line"] for w in d["best"]["writes"]] == [26, 29, 31]
     lines = [o["line"] for o in d["origins"]]
-    assert lines == [26]           # only the first assignment is returned in static mode
+    assert lines == [26, 29, 31]    # all writes of the block are returned as candidates
 
 
 def test_sig_without_any_assignment_reports_declaration(counter):
@@ -161,7 +168,8 @@ def test_trace_at_wave_start_falls_back_to_first_assignment(counter):
     s = counter
     q = _sig(s, "tb.dut.q")
     d = trace_data(s, "q", "rtl/counter.v", 11, 4, tick=0, signal_path=q.path)
-    assert d["static"] is True and d["best"]["line"] == 42
+    assert d["static"] is True and d["best"]["line"] == 40 and d["best"]["kind"] == "block"
+    assert [w["line"] for w in d["best"]["writes"]] == [42, 45]
     assert any("游标 A 处之前没有发生数值跳变" in n for n in d["notes"])
 
 

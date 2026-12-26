@@ -38,9 +38,9 @@
       "detail": ""
     },
     {
-      "name": "context chip shows the origin instance (来源实例 tb.dut)",
+      "name": "来源实例框已移除（只保留源码工具栏）",
       "ok": true,
-      "detail": "来源实例 tb.dut"
+      "detail": "{'ctx': False, 'instancePath': 'tb.dut'}"
     },
     {
       "name": "meta row shows 39 tokens and 58 lines rendered as 59 .code-line rows",
@@ -75,7 +75,7 @@
     {
       "name": "screenshot 48-source-edit.png saved (1600x960)",
       "ok": true,
-      "detail": "89204"
+      "detail": "88067"
     },
     {
       "name": "shortcuts: f / l / ? are typed into the textarea — no fit, no log drawer, no help modal",
@@ -108,9 +108,9 @@
       "detail": "tokens=39 dom=39 api=39 meta='rtl/counter.v\\nVerilog\\n39 个可联动 token'"
     },
     {
-      "name": "save: 来源实例 chip stays 'tb.dut' (instancePath/tab preserved across save)",
+      "name": "save: 来源实例框已移除，instancePath 保留为 'tb.dut'（保存后不丢失）",
       "ok": true,
-      "detail": "chip='来源实例 tb.dut' instancePath='tb.dut'"
+      "detail": "ctxExists=False instancePath='tb.dut'"
     },
     {
       "name": "save: app.source.editing == false, dirty == false after save",
@@ -128,7 +128,7 @@
       "detail": "hasComment=True lines=60"
     },
     {
-      "name": "reload → open tb.dut: origin chip + 编辑 button restored",
+      "name": "reload → open tb.dut: 来源实例框已移除，实例上下文与 编辑 按钮仍在",
       "ok": true,
       "detail": ""
     },

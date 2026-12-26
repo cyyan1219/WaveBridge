@@ -12,8 +12,11 @@ does not understand macros / generate / interfaces in depth).
 
 from __future__ import annotations
 
+import hashlib
 import os
+import pickle
 import re
+import time
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Any
 
 from .wave import SignalInfo
@@ -213,6 +216,33 @@ def _offset_to_line_col(text: str, offset: int) -> Tuple[int, int]:
 # Index data
 # ---------------------------------------------------------------------------
 
+_INDEX_CACHE_VERSION = "v33.1"
+_INDEX_CACHE_KEEP = 12          # prune old cache files (per project / per edit)
+
+
+def _index_cache_dir() -> str:
+    d = os.environ.get("WAVEBRIDGE_SOURCE_INDEX_CACHE", "").strip()
+    if not d:
+        d = os.path.join(os.path.expanduser("~"), ".wavebridge", "cache", "sourceindex")
+    return d
+
+
+def _index_cache_enabled() -> bool:
+    return os.environ.get("WAVEBRIDGE_NO_INDEX_CACHE", "").strip().lower() not in ("1", "true", "yes", "on")
+
+
+def _slang_version() -> str:
+    try:
+        from importlib.metadata import version
+        return version("pyslang")
+    except Exception:
+        try:
+            import pyslang  # type: ignore
+            return str(getattr(pyslang, "__version__", "?"))
+        except Exception:
+            return "none"
+
+
 class SourceIndex:
     """Per-run source index (tokens + signal source locations)."""
 
@@ -263,6 +293,7 @@ class SourceIndex:
         self.diag: Dict[str, Any] = {"total": 0, "errors": 0, "warnings": 0,
                                      "include_missing": 0, "include_missing_files": [], "codes": []}
         self.hierarchy: Dict[str, Any] = {"instances": [], "roots": [], "module_defs": {}}
+        self.cache_status = "off"          # v0.33.0: hit | miss | built+saved | off
         self._build()
 
     # -------------------------------------------------------------- hierarchy
@@ -462,20 +493,160 @@ class SourceIndex:
                 raise ImportError("pyslang disabled by WAVEBRIDGE_NO_PYSLANG")
             from . import indexer_slang  # local module (keeps pyslang optional)
 
-            model = indexer_slang.build_model(self.project_dir, self.source_files,
-                                              incdirs=self.incdirs, defines=self.defines)
-            if model is not None:
-                self._build_from_model(model)
+            # v0.33.0 (GPT-6.3-Astra): persist the elaborated *lightweight* index
+            # (tokens / hierarchy / src_map — plain Python data, no pyslang AST).
+            # A cache hit skips the whole pyslang build: E203 iter1 9.7 s → ~0.1 s.
+            t_cache = time.time()
+            cache_key = self._cache_key()
+            state = self._load_state(cache_key) if cache_key else None
+            if state is not None:
+                self._apply_state(state)
                 used_pyslang = True
                 self.engine = "pyslang"
-                self.diag = model.get("diag") or self.diag
-                for n in (model.get("notes") or []):
-                    if n not in self.notes:
-                        self.notes.append(n)
+                self.cache_status = "hit"
+            else:
+                self.cache_status = "miss"
+                model = indexer_slang.build_model(self.project_dir, self.source_files,
+                                                  incdirs=self.incdirs, defines=self.defines)
+                if model is not None:
+                    self._build_from_model(model)
+                    used_pyslang = True
+                    self.engine = "pyslang"
+                    self.diag = model.get("diag") or self.diag
+                    for n in (model.get("notes") or []):
+                        if n not in self.notes:
+                            self.notes.append(n)
+                    if cache_key:
+                        try:
+                            self._save_state(cache_key, time.time() - t_cache)
+                            self.cache_status = "built+saved" if _index_cache_enabled() else "off"
+                        except Exception:
+                            pass
         except Exception as e:  # noqa: BLE001 - fall back to regex
             self.notes.append(f"pyslang 不可用或解析失败，使用正则回退: {type(e).__name__}: {e}")
         if not used_pyslang:
             self._build_from_regex()
+
+    # ---- v0.33.0: lightweight index persistence ---------------------------
+    _STATE_KEYS = ("tokens_by_file", "decl_by_file", "module_refs_by_file", "src_map",
+                   "diag", "notes", "hierarchy")
+
+    def _cache_key(self) -> Optional[str]:
+        """Fingerprint of everything that affects the elaborated index.
+
+        Sources + every file under the include dirs (content hash), the defines,
+        include dirs, pyslang version and an indexer format version.  Any edit →
+        a different key → a fresh build (no incremental / stale reuse)."""
+        try:
+            h = hashlib.sha1()
+            h.update(_INDEX_CACHE_VERSION.encode("utf-8"))
+            h.update(("pyslang:" + _slang_version()).encode("utf-8"))
+            h.update(("|incdirs:" + "|".join(sorted(self.incdirs))).encode("utf-8"))
+            h.update(("|defines:" + "|".join(sorted(self.defines))).encode("utf-8"))
+            # the index resolves token targets against the waveform's signal
+            # table → the signal set (ids + paths) is part of the cache key.
+            sigs = []
+            for sg in (self.signals or []):
+                try:
+                    sigs.append("%s|%s|%s|%s|%s" % (getattr(sg, "id", ""), getattr(sg, "path", ""),
+                                                   getattr(sg, "scope", ""), getattr(sg, "name", ""),
+                                                   getattr(sg, "width", "")))
+                except Exception:
+                    pass
+            sigs.sort()
+            h.update(("|signals:%d:" % len(sigs)).encode("utf-8"))
+            h.update(hashlib.sha1("\n".join(sigs).encode("utf-8", "replace")).digest())
+            base = self.project_dir
+
+            def add_file(absp: str, rel: str) -> None:
+                try:
+                    st = os.stat(absp)
+                    h.update(("|f:" + rel + ":" + str(st.st_size) + ":").encode("utf-8"))
+                    with open(absp, "rb") as fh:
+                        data = fh.read()
+                    h.update(hashlib.sha1(data).digest())
+                except OSError:
+                    h.update(("|f:" + rel + ":missing").encode("utf-8"))
+
+            for rel in sorted(self.source_files):
+                absp = rel if (os.path.isabs(rel) or re.match(r"^[A-Za-z]:/", rel)) else os.path.join(base, rel)
+                add_file(os.path.abspath(absp), rel)
+            exts = (".v", ".sv", ".vh", ".svh", ".vams", ".h", ".inc", ".f")
+            for d in sorted(self.incdirs):
+                dd = d if (os.path.isabs(d) or re.match(r"^[A-Za-z]:[\\/]", d)) else os.path.join(base, d)
+                dd = os.path.abspath(dd)
+                if not os.path.isdir(dd):
+                    continue
+                try:
+                    for root, _dirs, files in os.walk(dd):
+                        for fn in sorted(files):
+                            if not fn.lower().endswith(exts):
+                                continue
+                            fp = os.path.join(root, fn)
+                            rel = os.path.relpath(fp, dd).replace("\\", "/")
+                            add_file(fp, "inc:" + rel)
+                except OSError:
+                    pass
+            return h.hexdigest()[:24]
+        except Exception:
+            return None
+
+    def _cache_path(self, key: str) -> str:
+        return os.path.join(_index_cache_dir(), "srcidx-%s.pkl" % key)
+
+    def _load_state(self, key: str) -> Optional[dict]:
+        if not _index_cache_enabled():
+            return None
+        path = self._cache_path(key)
+        if not os.path.isfile(path):
+            return None
+        try:
+            with open(path, "rb") as fh:
+                state = pickle.load(fh)
+            if not isinstance(state, dict) or state.get("version") != _INDEX_CACHE_VERSION:
+                return None
+            for k in self._STATE_KEYS:
+                if k not in state:
+                    return None
+            return state
+        except Exception:
+            return None
+
+    def _apply_state(self, state: dict) -> None:
+        for k in self._STATE_KEYS:
+            setattr(self, k, state.get(k))
+        if not isinstance(self.hierarchy, dict):
+            self.hierarchy = {"instances": [], "roots": [], "module_defs": {}}
+
+    def _save_state(self, key: str, build_seconds: float) -> None:
+        if not _index_cache_enabled():
+            return
+        try:
+            d = _index_cache_dir()
+            os.makedirs(d, exist_ok=True)
+            state = {"version": _INDEX_CACHE_VERSION, "key": key,
+                     "created": time.time(), "build_seconds": round(build_seconds, 2),
+                     "engine": "pyslang"}
+            for k in self._STATE_KEYS:
+                state[k] = getattr(self, k, None)
+            path = self._cache_path(key)
+            tmp = path + ".%d.tmp" % os.getpid()
+            with open(tmp, "wb") as fh:
+                pickle.dump(state, fh, protocol=pickle.HIGHEST_PROTOCOL)
+            os.replace(tmp, path)
+            # prune old cache files (keep the most recent _INDEX_CACHE_KEEP)
+            try:
+                files = [os.path.join(d, f) for f in os.listdir(d) if f.startswith("srcidx-") and f.endswith(".pkl")]
+                files.sort(key=lambda f: os.path.getmtime(f), reverse=True)
+                for old in files[_INDEX_CACHE_KEEP:]:
+                    try:
+                        os.remove(old)
+                    except OSError:
+                        pass
+            except Exception:
+                pass
+        except Exception:
+            pass
 
     def _build_from_model(self, model: dict) -> None:
         """model = {files: {rel: text}, instances: [...], modules: {...}}."""
