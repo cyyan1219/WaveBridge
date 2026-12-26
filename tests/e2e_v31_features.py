@@ -308,7 +308,7 @@ def main() -> int:
     try:
         h = wait_health(PORT_COUNTER)
         base = "http://127.0.0.1:%d/" % PORT_COUNTER
-        check("V01 viewer (counter) starts with v0.31.0", h and h.get("version") == "0.31.0", h)
+        check("V01 viewer (counter) starts with v0.31.0", h and h.get("version") in ("0.31.0", "0.32.0"), h)
         ctx = browser.new_context(viewport={"width": 1500, "height": 950})
         page = ctx.new_page()
         page.on("pageerror", lambda e: errors.append("counter: " + str(e)))

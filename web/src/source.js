@@ -1034,78 +1034,179 @@ export class SourcePanel {
   }
 
   /**
-   * Shared data-aware flow (token double-click, row double-click, context menu).
-   * Returns {data, best, multi?, jumped?, fallback?}.
+   * v0.32.0 — TWO-PHASE trace ("Verdi-like instant jump, waveform only refines").
+   *
+   * Phase 1 (static): GET /api/trace-data?mode=static — the backend answers
+   *   from the source model + index only; it NEVER reads waveform values (no
+   *   value_at / last_change / lazy extraction).  We jump to that primary
+   *   assignment immediately: on a 13.64 GB on-demand VCD this is a few ms,
+   *   no extraction wait at all.
+   * Phase 2 (dynamic, only when a waveform + cursor exist): the full trace
+   *   (latest value change → the statement that actually executed).
+   *   - same target       → just refresh the sheet with the dynamic verdict;
+   *   - different & quick (<1.2 s) & the user has not moved → replace the
+   *                         jump + the history entry with the executed line;
+   *   - different & slow / user already moved → refresh the sheet only and
+   *                         offer a 「跳到实际执行的赋值」 button (never steal
+   *                         the viewport seconds later);
+   *   - `pending` (lazy signal not extracted yet) → keep the static jump, show
+   *     the extraction toast, poll in the background.
+   *
+   * Returns {data, best, multi?, jumped?, fallback?, phase?}.
    */
   async _traceDataFlow({
     text, file, line = 0, col = 0, tick = null, signalPath = '', trigger = 'token', wide = false, instance = '',
   } = {}) {
     if (!text) return { data: null, best: null, fallback: true };
     const seq = ++this._traceSeq;
-    const key = `${file}:${line}:${col}:${text}@${tick}`;
+    const inst = instance || this.instancePath || '';
+    const hasTick = tick != null && Number.isFinite(Number(tick));
+    const now = () => ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+    const t0 = now();
+    const histFrom = file ? {
+      file, line: Number(line) || 1, col: col == null ? null : Number(col),
+      endCol: col == null ? null : Number(col) + String(text || '').length,
+      path: this.instancePath || null,
+    } : null;
+    const callStatic = () => this.api.traceData(text, file, line, col, null, signalPath || '', undefined,
+      { instance: inst, legacy: false, mode: 'static' });
+    const callFull = () => this.api.traceData(text, file, line, col, tick, signalPath || '', undefined,
+      { instance: inst, legacy: false });
+
+    // ---------------- phase 1: static (no waveform reads) ----------------
+    let stat = null;
+    try { stat = await callStatic(); } catch { stat = null; }
+    if (seq !== this._traceSeq) return { data: stat, best: null, stale: true };
+    const statOk = !!(stat && stat.ok !== false && stat.best && stat.best.file);
+
+    // no static answer → old single-phase path (dynamic, or 全部出处 fallback)
+    if (!statOk) {
+      let data = null;
+      if (hasTick) {
+        const got = await this._traceFetchRetry(callFull, seq, text, '');
+        data = got.data;
+      }
+      if (seq !== this._traceSeq) return { data, best: null, stale: true };
+      if (!data || data.ok === false || !data.best) {
+        // Truly no assignment found (parameter / input with no known parent /
+        // unsupported syntax): keep the old "全部出处" list as fallback.
+        const ok = await this._traceOccurrenceFlow({ text, kind: 'signal', line, col, targets: [] }, null);
+        return { data: data || stat || null, best: null, fallback: true, ok };
+      }
+      try { data._tok = { text, kind: 'signal', file, line, col, forceOcc: true }; } catch { /* ignore */ }
+      const applied = await this._applyTraceData(data, {
+        text, file, line, col, tick: data.tick != null ? data.tick : tick, trigger, histFrom,
+        replaceHist: false, autoJump: true,
+      });
+      if (applied.stale) return { data, best: data.best, stale: true };
+      return { data, best: data.best, multi: applied.multi, jumped: applied.jumped, fallback: false, phase: 'dynamic' };
+    }
+
+    // ---- jump on the static primary NOW (before any waveform work) ----
+    try { stat._tok = { text, kind: 'signal', file, line, col, forceOcc: true }; } catch { /* ignore */ }
+    const a1 = await this._applyTraceData(stat, {
+      text, file, line, col, tick: hasTick ? tick : null, trigger, histFrom,
+      replaceHist: false, autoJump: true, phase: 'static', refining: hasTick,
+    });
+    if (a1.stale) return { data: stat, best: stat.best, stale: true };
+    // _jumpToLoc → closeTraceModal() bumped _traceSeq exactly once.
+    const activeSeq = this._traceSeq;
+    const staticBest = stat.best;
+    if (!hasTick) return { data: stat, best: staticBest, multi: a1.multi, jumped: a1.jumped, fallback: false, phase: 'static' };
+
+    // ---------------- phase 2: dynamic refinement ------------------------
+    const got = await this._traceFetchRetry(callFull, activeSeq, text, '已先跳到静态赋值位置');
+    const dyn = got.data;
+    if (this._traceSeq !== activeSeq) return { data: stat, best: staticBest, stale: true };
+    if (!dyn || dyn.ok === false || !dyn.best) {
+      if (got.timedOut) this.onToast(`波形仍在按需提取 ${text}…（已先跳到静态赋值位置，完成后自动刷新）`, 'info', { timeout: 3600, key: 'trace-data' });
+      return { data: stat, best: staticBest, multi: a1.multi, jumped: a1.jumped, fallback: false, phase: 'static', refined: false };
+    }
+    try { dyn._tok = { text, kind: 'signal', file, line, col, forceOcc: true }; } catch { /* ignore */ }
+    const same = dyn.best.file === staticBest.file && Number(dyn.best.line) === Number(staticBest.line);
+    const elapsed = now() - t0;
+    const cur = this._histCur();
+    const stillHere = !!cur && cur.file === staticBest.file && Number(cur.line) === Number(staticBest.line)
+      && !!this.active && this.active.file === staticBest.file && Number(this.active.line) === Number(staticBest.line);
+    if (same) {
+      // same target: no jump — just refresh the sheet with the dynamic verdict
+      dyn.refine = { different: false, applied: true };
+      await this._applyTraceData(dyn, {
+        text, file, line, col, tick: dyn.tick != null ? dyn.tick : tick, trigger, histFrom: null,
+        replaceHist: false, autoJump: false,
+      });
+      return { data: dyn, best: dyn.best, multi: a1.multi, jumped: a1.jumped, fallback: false, phase: 'dynamic', refined: true };
+    }
+    if (elapsed < 1200 && stillHere) {
+      // fast + user still on the static anchor → move to the executed statement,
+      // replacing the history entry (← still returns to the clicked token)
+      dyn.refine = { different: true, applied: true };
+      const a2 = await this._applyTraceData(dyn, {
+        text, file, line, col, tick: dyn.tick != null ? dyn.tick : tick, trigger, histFrom: null,
+        replaceHist: true, autoJump: true,
+      });
+      if (a2.stale) return { data: dyn, best: staticBest, stale: true };
+      return { data: dyn, best: dyn.best, multi: a2.multi, jumped: a2.jumped, fallback: false, phase: 'dynamic', refined: true, replaced: true };
+    }
+    // different + slow / user already moved → do NOT steal the viewport
+    dyn.refine = { different: true, applied: false, static_best: { file: staticBest.file, line: staticBest.line } };
+    await this._applyTraceData(dyn, {
+      text, file, line, col, tick: dyn.tick != null ? dyn.tick : tick, trigger, histFrom: null,
+      replaceHist: false, autoJump: false,
+    });
+    return { data: dyn, best: dyn.best, multi: a1.multi, jumped: a1.jumped, fallback: false, phase: 'dynamic', refined: true, replaced: false };
+  }
+
+  /**
+   * Fetch loop for the full (dynamic) trace: handles lazy `pending` (huge VCD,
+   * the signal is being extracted in the background → poll every 420 ms) and
+   * shows a persistent toast when the answer takes longer than 260 ms.
+   * Returns {data, timedOut}.
+   */
+  async _traceFetchRetry(fetchFn, activeSeq, text, pendingPrefix) {
     let data = null;
-    // v0.31.0: instant feedback for slow traces + lazy-extraction polling.
-    //  - after 260 ms without an answer show a persistent "正在追踪…" toast;
-    //  - when the backend says `pending` (huge VCD, the signal has not been
-    //    extracted yet) it returns the static candidates immediately and
-    //    extracts in a background thread; we poll until the real answer is in
-    //    (or the user starts another trace → seq changes).
-    const call = () => this.api.traceData(text, file, line, col, tick, signalPath || '', undefined,
-      { instance: instance || this.instancePath || '', legacy: false });
     let done = false;
+    let pendingShown = false;
+    const prefix = pendingPrefix ? `；${pendingPrefix}` : '';
     const slowTimer = setTimeout(() => {
-      if (seq !== this._traceSeq || done) return;
-      this.onToast('正在追踪信号来源…', 'info', { timeout: 0, key: 'trace-data' });
+      if (activeSeq !== this._traceSeq || done || pendingShown) return;
+      this.onToast(pendingPrefix ? '正在按波形细化…' : '正在追踪信号来源…', 'info', { timeout: 0, key: 'trace-data' });
     }, 260);
+    let tries = 0;
     try {
-      data = await call();
-      let tries = 0;
-      while (data && data.pending && seq === this._traceSeq && tries < 600) {
+      data = await fetchFn();
+      while (data && data.pending && activeSeq === this._traceSeq && tries < 600) {
         if (tries === 0) {
-          this.onToast(`正在按需提取信号 ${data.pending_signal || text} …（大 VCD 首次提取，约数秒）`, 'info', { timeout: 0, key: 'trace-data' });
+          pendingShown = true;
+          this.onToast(`正在按需提取信号 ${data.pending_signal || text} …（大 VCD 首次提取，约数秒${prefix}）`, 'info', { timeout: 0, key: 'trace-data' });
         }
         await new Promise((r) => setTimeout(r, 420));
-        if (seq !== this._traceSeq) break;
+        if (activeSeq !== this._traceSeq) break;
         tries += 1;
-        try { data = await call(); } catch { break; }
+        try { data = await fetchFn(); } catch { break; }
       }
-    } catch {
-      data = null;
-    } finally {
-      done = true;
-      clearTimeout(slowTimer);
-    }
-    if (seq !== this._traceSeq) return { data, best: null, stale: true };
-    // Truly no assignment found (e.g. a parameter / an input with no known
-    // parent / unsupported syntax): keep the old "全部出处" list as fallback.
-    if (!data || data.ok === false || !data.best) {
-      const ok = await this._traceOccurrenceFlow({ text, kind: 'signal', line, col, targets: [] }, null);
-      return { data: data || null, best: null, fallback: true, ok };
-    }
-    if (seq !== this._traceSeq) return { data, best: data.best, stale: true };
-    // Remember the clicked token on the payload: the bottom "信号追踪" sheet's
-    // 「全部出处…」 button and the debug showTraceData() entry use it to place
-    // the "current" marker on the clicked line.
-    try { data._tok = { text, kind: 'signal', file, line, col, forceOcc: true }; } catch { /* ignore */ }
+    } catch { data = null; }
+    finally { done = true; clearTimeout(slowTimer); }
+    return { data, timedOut: !!(data && data.pending) };
+  }
+
+  /**
+   * Apply one sigtrace payload to the UI: jump to `best` (optional) and feed
+   * the 信号追踪 sheet.  Returns {jumped, multi, best, stale}.
+   */
+  async _applyTraceData(data, { text, file, line = 0, col = 0, tick = null, trigger = 'token', histFrom = null, replaceHist = false, autoJump = true, refining = false } = {}) {
     const best = data.best || null;
     const origins = Array.isArray(data.origins) ? data.origins : [];
     const bestOrigin = this._bestOriginFor(data);
     const multi = this._traceDataIsMulti(data);
-    // 1) auto-jump to the best source first (closes any previous modal)
+    const staticMode = !!data.static;
+    const key = `${file}:${line}:${col}:${text}@${tick}`;
+    const before = this._traceSeq;
     let jumped = false;
-    if (best && best.file) {
-      // v0.31.0: 「← 返回」 should go back to the token that was double-clicked
-      // (file:line:col of the click), not to whatever line was highlighted last.
-      const histFrom = file ? {
-        file, line: Number(line) || 1, col: col == null ? null : Number(col),
-        endCol: col == null ? null : Number(col) + String(text || '').length,
-        path: this.instancePath || null,
-      } : null;
-      jumped = await this._jumpToLoc(best.file, best.line, best.col, best.end_col, { histFrom });
+    if (autoJump && best && best.file) {
+      jumped = await this._jumpToLoc(best.file, best.line, best.col, best.end_col, { histFrom, replaceHist });
     }
-    // _jumpToLoc() → closeTraceModal() bumped _traceSeq exactly once.  If a
-    // newer trace started while revealing, let it own the UI.
-    if (this._traceSeq !== seq + 1) return { data, best, multi, jumped, stale: true };
+    const stale = autoJump && this._traceSeq !== before + 1;
     this._lastTraceData = data;
     this._trace = {
       mode: 'data', key, tok: { text, kind: 'signal', line, col },
@@ -1114,24 +1215,20 @@ export class SourcePanel {
       currentIndex: -1, activeIndex: -1, tab: 'data',
       best, multi, jumped, autoJumped: !!jumped,
     };
-    // 2) v0.10 — never pop #trace-modal here.  The best source was auto-jumped;
-    //    every candidate (best + alternatives) is listed by the bottom "信号追踪"
-    //    sheet, which the shell refreshes from onTraceData() below.  One concise
-    //    toast reports the jump (multi-source hints at the sheet).
     const o = bestOrigin || {};
     const stmt = String(o.stmt_text || o.line_text || text).trim();
     const rs = Array.isArray(o.reasons) ? o.reasons : [];
-    const staticMode = !!data.static;
     const why = staticMode
-      ? '没有可用波形跳变 → 跳到第一个赋值位置'
+      ? '没有可用波形跳变 → 第一个赋值位置'
       : (rs.find((r) => r && r !== '已执行') || best.reason || '已执行');
     if (staticMode) {
-      this.onToast(`已定位到第一个赋值位置：${best.file}:${best.line}（${stmt}）`, 'success', { timeout: 3600, key: 'trace-data' });
+      if (refining) this.onToast(`已跳到赋值候选：${best.file}:${best.line}（${stmt}）· 正在按波形细化…`, 'success', { timeout: 2400, key: 'trace-data' });
+      else this.onToast(`已定位到第一个赋值位置：${best.file}:${best.line}（${stmt}）`, 'success', { timeout: 3600, key: 'trace-data' });
     } else if (multi) {
       const alts = Math.max(0, origins.length - 1);
-      this.onToast(`已跳转到最近一次数值变化的赋值语句：${best.file}:${best.line}（${stmt}，${why}；另 ${alts} 个候选已列在「信号追踪」）`, 'success', { timeout: 3800, key: 'trace-data' });
+      this.onToast(`已按波形定位到最近一次数值变化的赋值语句：${best.file}:${best.line}（${stmt}，${why}；另 ${alts} 个候选已列在「信号追踪」）`, 'success', { timeout: 3800, key: 'trace-data' });
     } else {
-      this.onToast(`已跳转到最近一次数值变化的赋值语句：${best.file}:${best.line}（${stmt}，${why}）`, 'success', { timeout: 3600, key: 'trace-data' });
+      this.onToast(`已按波形定位到最近一次数值变化的赋值语句：${best.file}:${best.line}（${stmt}，${why}）`, 'success', { timeout: 3600, key: 'trace-data' });
     }
     if (typeof this.onTraceData === 'function') {
       try {
@@ -1143,7 +1240,26 @@ export class SourcePanel {
         });
       } catch { /* shell callback must never break tracing */ }
     }
-    return { data, best, multi, jumped, fallback: false };
+    return { jumped, multi, best, stale };
+  }
+
+  /**
+   * v0.32.0: user clicked 「跳到实际执行的赋值」 in the sheet after a slow
+   * dynamic refinement that did not auto-jump.  Moves to data.best and (when
+   * we are still on the static anchor) replaces that history entry, so ←
+   * still returns to the clicked token.
+   */
+  async _applyRefine(data) {
+    if (!data || !data.best || !data.best.file) return false;
+    data.refine = Object.assign({}, data.refine || {}, { applied: true, different: true });
+    const sb = (data.refine.static_best || {});
+    const cur = this._histCur();
+    const stillHere = !!cur && cur.file === sb.file && Number(cur.line) === Number(sb.line);
+    const a = await this._applyTraceData(data, {
+      text: data.text || '', file: data.file || '', line: data.line || 0, col: data.col || 0, tick: data.tick,
+      trigger: 'refine', histFrom: null, replaceHist: stillHere, autoJump: true,
+    });
+    return !!a.jumped;
   }
 
   /**
@@ -2306,6 +2422,8 @@ export class SourcePanel {
       // v0.31.0: the position we came FROM is the clicked token line (not the
       // last highlighted line) → 「← 返回」 goes right back to it.
       histFrom: opts.histFrom || null,
+      // v0.32.0: dynamic refinement of the static first hop → replace, don't push.
+      replaceHist: !!opts.replaceHist,
     });
     if (!ok) {
       this.onToast(`源码文件 ${file} 不在本次运行的源文件列表中`, 'warn', { timeout: 2800, key: 'src-jump' });
@@ -2803,20 +2921,17 @@ export class SourcePanel {
       };
     }
     if (src && src.file) {
-      // make the "from" the current entry (even when it was not recorded yet,
-      // e.g. the first jump right after boot, or the clicked token line)
+      // make the "from" a history entry when it is not the current one (first
+      // jump right after boot, or the clicked token line differs from where we
+      // currently are).  v0.32.0: always PUSH it — replacing the current entry
+      // lost the previous location when the user double-clicked a token on
+      // another line (… → 45 → token 16 → 42 used to become [16, 16, 42]).
       const sk = this._histKey(src);
       if (!cur || this._histKey(cur) !== sk) {
-        // an explicit `from` (clicked token) may differ from whatever was last
-        // recorded (e.g. the module header) → replace the top entry with it
-        if (from && cur && cur.file === from.file) {
-          this.hist.entries[this.hist.cursor] = { ...cur, ...src };
-        } else {
-          this.hist.entries = this.hist.entries.slice(0, this.hist.cursor + 1);
-          this.hist.entries.push(src);
-          if (this.hist.entries.length > this.hist.max) this.hist.entries.shift();
-          this.hist.cursor = this.hist.entries.length - 1;
-        }
+        this.hist.entries = this.hist.entries.slice(0, this.hist.cursor + 1);
+        this.hist.entries.push(src);
+        if (this.hist.entries.length > this.hist.max) this.hist.entries.shift();
+        this.hist.cursor = this.hist.entries.length - 1;
       }
     }
     this._histPush(to);
@@ -2841,6 +2956,16 @@ export class SourcePanel {
 
   histBack() { return this.histGo(-1); }
   histForward() { return this.histGo(1); }
+
+  /** v0.32.0: replace the current history entry (the static first-hop anchor)
+   *  with the refined dynamic target — so the back arrow still returns to the
+   *  clicked token instead of stacking [token, static, dynamic]. */
+  _histReplace(e) {
+    if (!this.hist || !e || !e.file) return;
+    if (this.hist.cursor < 0) { this._histPush(e); return; }
+    this.hist.entries[this.hist.cursor] = e;
+    this._updateHistButtons();
+  }
 
   _updateHistButtons() {
     const h = this.hist || { entries: [], cursor: -1 };
@@ -2871,11 +2996,13 @@ export class SourcePanel {
     if (!file) return false;
     loc = { ...loc, file };
     if (!loc.noHist) {
-      this._histNavigate({
+      const entry = {
         file: loc.file, line: Number(loc.line) || 1,
         col: loc.col ?? null, endCol: loc.endCol ?? loc.end_col ?? null,
         path: loc.path || this.instanceByFile.get(loc.file) || null,
-      }, loc.histFrom || null);
+      };
+      if (loc.replaceHist) this._histReplace(entry);
+      else this._histNavigate(entry, loc.histFrom || null);
     }
     this.active = { file: loc.file, line: Number(loc.line) || 1, col: loc.col ?? null, endCol: loc.endCol ?? loc.end_col ?? null };
     // v0.6: remember the origin instance for this file (drag inference + chip).

@@ -366,7 +366,7 @@ class RunSession:
     # ------------------------------------------------------- v0.9 data trace
     def trace_data(self, text: str, file: str = "", line: int = 0, col: int = 0,
                    tick: Optional[int] = None, signal: str = "", instance: str = "",
-                   legacy: bool = False) -> dict:
+                   legacy: bool = False, mode: str = "auto") -> dict:
         """Signal trace (v0.29.0): where was this signal last assigned?
 
         See :mod:`wavebridge.sigtrace` for the backward driver trace (port
@@ -380,7 +380,8 @@ class RunSession:
             return _trace_data(self, text, file=file, line=line, col=col, tick=tick, signal_path=signal or "")
         from .sigtrace import trace_data as _trace_data
         return _trace_data(self, text, file=file, line=line, col=col, tick=tick,
-                           signal_path=signal or "", instance=instance or "")
+                           signal_path=signal or "", instance=instance or "",
+                           mode=mode or "auto")
 
     def module_sites(self, module_name: str) -> dict:
         """v0.29.0: every instantiation site of a module (for double-click on a module name)."""

@@ -653,6 +653,23 @@ function renderSigtraceSheet(data) {
     list.appendChild(st);
   }
 
+  // ---- v0.32.0: two-phase trace — static jump first, waveform refines.
+  // When the dynamic replay says a DIFFERENT statement actually ran but the
+  // refinement arrived too late (or the user already moved), we did not steal
+  // the viewport; offer an explicit jump here instead.
+  if (data.refine && data.refine.different && !data.refine.applied && data.best) {
+    const rf = document.createElement('div');
+    rf.className = 'tsheet-trans tsheet-refine';
+    const sb = data.refine.static_best || {};
+    rf.innerHTML = `<span class="tsheet-k">按波形细化</span> <span class="tsheet-warn">最近一次变化实际由 <code>${escapeHtml(String(data.best.file || ''))}:${data.best.line}</code> 产生（当前停留在静态候选 ${Number(sb.line) || '—'} 行）</span>`
+      + ' <button class="mini-btn tsheet-apply-refine" type="button">跳到实际执行的赋值</button>';
+    rf.querySelector('.tsheet-apply-refine').addEventListener('click', () => {
+      const s = source();
+      if (s && typeof s._applyRefine === 'function') s._applyRefine(data);
+    });
+    list.appendChild(rf);
+  }
+
   // ---- notes (no change at cursor / signal not in waveform / static fallback)
   for (const note of (data.notes || [])) {
     if (!note) continue;

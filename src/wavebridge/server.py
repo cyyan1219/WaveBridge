@@ -623,7 +623,8 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
             with self.server.session_lock:
                 data = s.trace_data(text, f, ln, cl, tick=tick, signal=sig,
                                     instance=self._q1(q, "instance", ""),
-                                    legacy=self._q1(q, "legacy", "0") in ("1", "true", "yes"))
+                                    legacy=self._q1(q, "legacy", "0") in ("1", "true", "yes"),
+                                    mode=self._q1(q, "mode", "auto"))
             self._json(data)
             return
 

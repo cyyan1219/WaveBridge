@@ -172,7 +172,7 @@ def main() -> int:
         if not h:
             print("server did not start", flush=True)
             return 2
-        check("L01 viewer runs v0.28.0+", h.get("version") in ("0.28.0", "0.29.0", "0.30.0", "0.31.0"), h)
+        check("L01 viewer runs v0.28.0+", h.get("version") in ("0.28.0", "0.29.0", "0.30.0", "0.31.0", "0.32.0"), h)
 
         # ---- cold open: session answers quickly, lazy, no sidecar built ----
         st, raw, dt = http_get(BASE + "api/session")

@@ -1558,9 +1558,18 @@ class _Tracer:
     MAX_HOPS = 10
 
     def __init__(self, session, text: str, file: str = "", line: int = 0, col: int = 0,
-                 tick: Optional[int] = None, signal_path: str = "", instance: str = ""):
+                 tick: Optional[int] = None, signal_path: str = "", instance: str = "",
+                 mode: str = "auto"):
         self.session = session
         self.design = get_design(session)
+        self.mode = (mode or "auto").strip().lower()
+        # v0.32.0: static-first navigation.  `mode="static"` NEVER reads waveform
+        # values (no value_at / last_change / lazy extraction): the answer comes
+        # from the source model + index alone, so a double-click can jump
+        # immediately even on a 13.64 GB lazy VCD.  The dynamic replay is a
+        # separate request that only refines which statement actually ran.
+        if self.mode == "static":
+            tick = None
         self.text = (text or "").strip()
         self.file = (file or "").replace("\\", "/")
         self.line = int(line or 0)
@@ -2106,12 +2115,14 @@ class _Tracer:
                                     if sg is None:
                                         continue
                                     # lazy store: never force a scan for an auxiliary
-                                    # operand just to rank/choose a candidate
-                                    try:
-                                        if not self.can_read_value(sg):
-                                            continue
-                                    except Exception:
-                                        pass
+                                    # operand just to rank/choose a candidate (static mode
+                                    # is pure source analysis — no cache filter at all)
+                                    if self.mode != "static":
+                                        try:
+                                            if not self.can_read_value(sg):
+                                                continue
+                                        except Exception:
+                                            pass
                                     cand_paths.append((ident, p, sg))
                                 follow = None
                                 if len(cand_paths) == 1:
@@ -2458,7 +2469,8 @@ class _Tracer:
 
 
 def trace_data(session, text: str, file: str = "", line: int = 0, col: int = 0,
-               tick: Optional[int] = None, signal_path: str = "", instance: str = "") -> dict:
+               tick: Optional[int] = None, signal_path: str = "", instance: str = "",
+               mode: str = "auto") -> dict:
     """v0.29.0 signal trace entry point (see module docstring).
 
     v0.30.0: results are cached per (design revision, wave, request) so that
@@ -2469,7 +2481,8 @@ def trace_data(session, text: str, file: str = "", line: int = 0, col: int = 0,
         wtick = int(tick) if tick is not None else None
         key = (id(session), design_rev(session), id(w) if w is not None else 0,
                text, (file or "").replace("\\", "/"), int(line or 0), int(col or 0),
-               wtick, (signal_path or "").strip(), (instance or "").strip())
+               wtick, (signal_path or "").strip(), (instance or "").strip(),
+               (mode or "auto").strip().lower())
         hit = _cache_get(key)
         if hit is not None:
             return hit
@@ -2477,7 +2490,7 @@ def trace_data(session, text: str, file: str = "", line: int = 0, col: int = 0,
         key = None
     try:
         t = _Tracer(session, text, file=file, line=line, col=col, tick=tick,
-                    signal_path=signal_path, instance=instance)
+                    signal_path=signal_path, instance=instance, mode=(mode or "auto"))
         res = t.run()
         # v0.31.0: a "pending" result is only a provisional static answer (the
         # lazy signal is being extracted in the background) → never cache it,

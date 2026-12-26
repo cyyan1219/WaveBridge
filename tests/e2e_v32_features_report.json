@@ -1,0 +1,85 @@
+{
+  "generated_at": "2026-12-26 10:03:21",
+  "elapsed_s": 18.3,
+  "total": 14,
+  "passed": 14,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "V01 viewer starts with v0.32.0",
+      "ok": true,
+      "detail": "v0.32.0"
+    },
+    {
+      "name": "S01 double-click q @55000: the FIRST jump is the static first assignment (line 42) quickly (~<500 ms), then the waveform replay refines it to the executed else branch (line 45)",
+      "ok": true,
+      "detail": "{'marks': [{'u': 'STATIC', 'ms': 10}, {'u': 'FULL', 'ms': 23}], 'seq': [{'t': 8, 'line': None}, {'t': 71, 'line': 42}, {'t': 81, 'line': 45}], 'line': 45, 'hist': [16, 45], 'cursor': 1, 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100）', 'cards': 2, 'refineBtn': False}"
+    },
+    {
+      "name": "S01b the sheet ends in the dynamic verdict (inferred, RHS 4) with 2 candidate cards",
+      "ok": true,
+      "detail": "{'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100）', 'cards': 2}"
+    },
+    {
+      "name": "S02 network order is STATIC first, then FULL (the waveform trace is not on the jump path)",
+      "ok": true,
+      "detail": "[{'u': 'STATIC', 'ms': 10}, {'u': 'FULL', 'ms': 23}]"
+    },
+    {
+      "name": "S03 delayed dynamic refinement (FULL +1.6 s): static jump stays on line 42 after 700 ms AND after the late FULL arrives (no viewport stealing)",
+      "ok": true,
+      "detail": "{'mid': {'marks': [{'u': 'STATIC', 'ms': 2}, {'u': 'STATIC', 'ms': 2}], 'seq': [{'t': 8, 'line': 45}, {'t': 36, 'line': 42}], 'line': 42, 'hist': [16, 45, 16, 42], 'cursor': 3, 'status': '判定 候选（未确认） 置信度 低 — 没有可用波形跳变 → 按源码顺序给出第一个赋值（启发式，全部候选已列出）', 'cards': 1, 'refineBtn': False}, 'late': {'marks': [{'u': 'STATIC', 'ms': 2}, {'u': 'STATIC', 'ms': 2}, {'u': 'FULL', 'ms': 3}, {'u': 'FULL', 'ms': 1603}], 'seq': [{'t': 8, 'line': 45}, {'t': 36, 'line': 42}], 'line': 42, 'hist': [16, 45, 16, 42], 'cursor': 3, 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100）', 'cards': 2, 'refineBtn': True}}"
+    },
+    {
+      "name": "S03b the sheet offers 「跳到实际执行的赋值」 and reports the dynamic target (line 45)",
+      "ok": true,
+      "detail": "{'refine': '按波形细化 最近一次变化实际由 rtl/counter.v:45 产生（当前停留在静态候选 42 行） 跳到实际执行的赋值', 'btn': True}"
+    },
+    {
+      "name": "S03c clicking 跳到实际执行的赋值 moves to line 45 and replaces the history entry → ← still returns to the clicked token (…, 16, 45)",
+      "ok": true,
+      "detail": "{'marks': [{'u': 'STATIC', 'ms': 2}, {'u': 'STATIC', 'ms': 2}, {'u': 'FULL', 'ms': 3}, {'u': 'FULL', 'ms': 1603}], 'seq': [{'t': 8, 'line': 45}, {'t': 36, 'line': 42}], 'line': 45, 'hist': [16, 45, 16, 45], 'cursor': 3, 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100）', 'cards': 2, 'refineBtn': False}"
+    },
+    {
+      "name": "S03d the refine button disappears after applying",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Z01 zero page-level JS errors in the counter run",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "S04 no waveform: double-click q → line 42 (static first assignment) with ONLY a static request (no FULL), no pending/extraction wait",
+      "ok": true,
+      "detail": "{'line': 42, 'marks': [{'u': 'STATIC', 'ms': 9}], 'seq': [{'t': 9, 'line': None}, {'t': 40, 'line': 42}], 'status': '判定 候选（未确认） 置信度 低 — 没有可用波形跳变 → 按源码顺序给出第一个赋值（启发式，全部候选已列出）'}"
+    },
+    {
+      "name": "Z02 zero page-level JS errors in the no-wave run",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "S05a counter run opened through the on-demand (lazy) store",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "S05b on-demand store: static jump first (42, ≤600 ms), pending poll then refines to 45; history [16, 45]",
+      "ok": true,
+      "detail": "{'marks': [{'u': 'STATIC', 'ms': 10}, {'u': 'FULL', 'ms': 22}], 'seq': [{'t': 9, 'line': None}, {'t': 69, 'line': 42}, {'t': 79, 'line': 45}], 'line': 45, 'hist': [16, 45], 'cursor': 1, 'status': '判定 候选（未确认） 置信度 低 — 已定位到实际执行的分支，但 RHS / 驱动源存在不确定性（见 reasons）', 'cards': 2, 'refineBtn': False}"
+    },
+    {
+      "name": "Z03 zero page-level JS errors in the lazy run",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "v32-01-static-first-then-refine.png",
+    "v32-02-slow-refine-button.png"
+  ],
+  "note": "v0.32.0: static-first instant jump + waveform refinement / lazy pending poll"
+}

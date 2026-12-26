@@ -1,4 +1,4 @@
-// WaveBridge viewer — same-origin HTTP API client (docs/CONTRACT.md §4).
+﻿// WaveBridge viewer — same-origin HTTP API client (docs/CONTRACT.md §4).
 // No dependencies, no build step. All endpoints are relative to the origin
 // that served index.html (the `wavebridge view` server or web/mock/server.py).
 
@@ -217,6 +217,9 @@ export class Api {
     if (signalPath) params.signal = signalPath;
     if (opts && opts.instance) params.instance = opts.instance;
     if (opts && opts.legacy) params.legacy = 1;
+    // v0.32.0: mode=static → source-only driver trace (never reads waveform values);
+    // the two-phase flow jumps on it immediately, then refines with the dynamic one.
+    if (opts && opts.mode) params.mode = opts.mode;
     return this._request('/api/trace-data', { params, signal });
   }
 

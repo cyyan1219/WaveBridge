@@ -10,9 +10,9 @@ before ``/api/session`` could answer.  This module flips that around:
   available immediately.  ``end_time`` comes from a tiny tail scan for the last
   ``#<tick>`` marker.
 * **signal data is extracted on demand** — the first time a signal is needed
-  (``slice`` / ``value_at`` / ``count_in`` / ``iter_series``), the VCD is
-  memory-mapped and scanned for the lines ending in that signal's VCD id
-  (``bytes.find`` — a few seconds for a 13.6 GB file).  The timestamps are
+  (``slice`` / ``value_at`` / ``count_in`` / ``iter_series``), the VCD is scanned in
+  32 MB chunks (``bytes.find``) for the lines ending in that signal's VCD id
+  (a few seconds for a 13.6 GB file; working set stays bounded — v0.32.0).  The timestamps are
   looked up through a lazily built, persisted timestamp index (``*.ts``).
 * **extracted series are cached** — in memory (LRU, ``WAVEBRIDGE_LAZY_CACHE_MB``)
   and on disk next to the wavestore cache (``<wbw>.lazy/sig-*.bin``), so the
@@ -114,6 +114,94 @@ def _norm_value(raw: bytes, width: int) -> str:
     return _normalize_vector(raw.decode("ascii", "replace"), width)
 
 
+# v0.32.0: one reusable 32 MB read buffer bounds the scan working set.  Before
+# this the extractor ran ``mm.find`` over the whole memory-mapped VCD, which made
+# Windows count every touched mmap page in the process working set: scanning
+# the 13.64 GB coremark VCD pushed RSS from 88 MB to ~14 GB.
+_SCAN_CHUNK = 32 << 20
+
+
+class _SeriesValues:
+    """Compact value storage for one extracted lazy signal (v0.32.0).
+
+    Before: ``List[str]`` — a 315k-change 32-bit signal took ~28 MB of Python
+    strings (≈60–80 B/value) and filled the 192 MB memory LRU after ~6 signals.
+    Now the common all-0/1 case is stored as integers (``array('Q')`` for
+    width ≤ 64 → 8 B/value, Python ints for wider) and only values containing
+    x/z keep their original string in a sparse ``special`` dict; strings are
+    formatted on demand (value_at / last_change / slice windows).
+    """
+
+    __slots__ = ("width", "n", "vals", "special", "_q")
+
+    def __init__(self, width: int):
+        self.width = int(width)
+        self.n = 0
+        self._q = self.width <= 64
+        self.vals = array("Q") if self._q else []
+        self.special: Dict[int, str] = {}
+
+    def append(self, s: str) -> None:
+        i = self.n
+        self.n = i + 1
+        if "x" in s or "z" in s:
+            self.special[i] = s
+            self.vals.append(0)
+        else:
+            self.vals.append(int(s, 2) if s else 0)
+
+    def key(self, i: int):
+        """Cheap comparable key for 'did the value change' checks."""
+        sp = self.special.get(i)
+        if sp is not None:
+            return sp
+        return int(self.vals[i])
+
+    def get(self, i: int) -> str:
+        sp = self.special.get(i)
+        if sp is not None:
+            return sp
+        return format(int(self.vals[i]), "0%db" % self.width)
+
+    def __len__(self):
+        return self.n
+
+    def __getitem__(self, i):
+        return self.get(i)
+
+    def __iter__(self):
+        for i in range(self.n):
+            yield self.get(i)
+
+    def memory_bytes(self) -> int:
+        if self._q:
+            base = self.n * 8
+        else:
+            base = self.n * (8 + 28 + 4 * ((self.width // 8) + 1))
+        return base + sum(len(v) + 49 for v in self.special.values())
+
+    def to_ascii(self) -> bytes:
+        w = self.width
+        out = bytearray(self.n * w)
+        for i in range(self.n):
+            out[i * w:(i + 1) * w] = self.get(i).encode("ascii", "replace")
+        return bytes(out)
+
+    @classmethod
+    def from_ascii(cls, blob: bytes, width: int, count: int) -> "_SeriesValues":
+        vals = cls(width)
+        if b"x" not in blob and b"z" not in blob and b"X" not in blob and b"Z" not in blob:
+            v = vals.vals
+            w = width
+            for i in range(count):
+                v.append(int(blob[i * w:(i + 1) * w], 2))
+            vals.n = count
+            return vals
+        for i in range(count):
+            vals.append(blob[i * width:(i + 1) * width].decode("ascii", "replace"))
+        return vals
+
+
 # --------------------------------------------------------------------------- #
 # header parsing (shared token walker from wavestore)
 # --------------------------------------------------------------------------- #
@@ -208,6 +296,7 @@ class LazyVcdStore:
         # timestamp index (offsets + ticks), built lazily and persisted
         self._ts_offs: Optional[array] = None
         self._ts_vals: Optional[array] = None
+        self._ts_lock = threading.Lock()
         # decoded series cache: vcd_id -> (array('q') ticks, list[str] values)
         self._series: "OrderedDict[str, tuple]" = OrderedDict()
         self._series_bytes = 0
@@ -295,10 +384,19 @@ class LazyVcdStore:
         Used by the v0.29 signal tracer: auxiliary operands are only read when
         they are already extracted, so a single trace never triggers a fresh
         multi-second scan of the whole VCD for every condition/RHS identifier.
+
+        v0.32.0: LOCK-FREE — it used to take ``self._lock`` while the
+        background extraction thread was building the 12 s timestamp index
+        UNDER that lock, which blocked every "is it cached yet?" probe for the
+        whole scan (the UI's pending poll and the hover-value request both
+        stalled ~14 s).  Dict membership is atomic under the GIL; the lock is
+        not needed for a hint.
         """
-        with self._lock:
+        try:
             if vcd_id in self._series:
                 return True
+        except Exception:
+            pass
         try:
             return os.path.isfile(self._disk_path(vcd_id))
         except Exception:
@@ -319,7 +417,7 @@ class LazyVcdStore:
         """(offsets of '#' line starts, tick values) — built once, persisted."""
         if self._ts_offs is not None and self._ts_vals is not None:
             return self._ts_offs, self._ts_vals
-        with self._lock:
+        with self._ts_lock:
             if self._ts_offs is not None:
                 return self._ts_offs, self._ts_vals
             offs = vals = None
@@ -352,30 +450,48 @@ class LazyVcdStore:
             return offs, vals
 
     def _build_ts_index(self) -> Tuple[array, array]:
-        mm = self._mm
-        size = self._size
+        # v0.32.0: sequential chunk reads (32 MB buffer, re-read state kept in a
+        # tiny carry) instead of scanning the whole mmap → the process working
+        # set stays bounded even for a 13.64 GB VCD.
         offs = array("Q")
         vals = array("q")
-        find = mm.find
-        pos = 0
-        while True:
-            k = find(b"\n#", pos)
-            if k < 0:
-                break
-            e = find(b"\n", k + 2)
-            if e < 0:
-                e = size
-            raw = mm[k + 2:e]
-            if raw.endswith(b"\r"):
-                raw = raw[:-1]
-            try:
-                t = int(raw)
-            except ValueError:
-                pos = k + 2
-                continue
-            offs.append(k + 1)
-            vals.append(t)
-            pos = e
+        chunk = _SCAN_CHUNK
+        carry = b""
+        file_pos = 0
+        with open(self.path, "rb") as fh:
+            while True:
+                buf = fh.read(chunk)
+                if not buf:
+                    break
+                data = carry + buf
+                base = file_pos - len(carry)
+                i = 0
+                incomplete = -1
+                while True:
+                    k = data.find(b"\n#", i)
+                    if k < 0:
+                        break
+                    e = data.find(b"\n", k + 2)
+                    if e < 0:
+                        incomplete = k
+                        break
+                    raw = data[k + 2:e]
+                    if raw.endswith(b"\r"):
+                        raw = raw[:-1]
+                    try:
+                        t = int(raw)
+                    except ValueError:
+                        i = k + 2
+                        continue
+                    offs.append(base + k + 1)
+                    vals.append(t)
+                    i = e
+                file_pos += len(buf)
+                if incomplete >= 0:
+                    carry = data[incomplete:]
+                else:
+                    nl = data.rfind(b"\n")
+                    carry = data[nl:] if nl >= 0 else data
         return offs, vals
 
     # ---- extraction --------------------------------------------------------
@@ -435,58 +551,81 @@ class LazyVcdStore:
     @staticmethod
     def _rec_bytes(rec) -> int:
         ticks, vals = rec
+        if hasattr(vals, "memory_bytes"):
+            return len(ticks) * 8 + vals.memory_bytes()
         return len(ticks) * 8 + sum(8 + len(v) + 8 for v in vals)
 
-    def _scan_signal(self, vcd_id: str, width: int) -> Tuple[array, List[str]]:
-        """Scan the mmap'd VCD for every line carrying ``vcd_id``."""
-        mm = self._mm
+    def _scan_signal(self, vcd_id: str, width: int) -> Tuple[array, "_SeriesValues"]:
+        """Scan the VCD in 32 MB chunks for every line carrying ``vcd_id``.
+
+        v0.32.0: replaced the whole-file ``mmap.find`` with sequential
+        ``read()`` + ``bytes.find`` on a reusable chunk (with an overlap carry
+        from the last newline so patterns spanning a chunk boundary are found).
+        Result is identical; peak working set no longer grows with the file
+        size (13.64 GB: RSS 14 GB → < 400 MB).
+        """
         size = self._size
         pat = vcd_id.encode("utf-8", "replace") + self._eol
         patlen = len(pat)
-        find = mm.find
-        rfind = mm.rfind
         offs, vals = self._ts_index()
         nts = len(offs)
         ticks = array("q")
-        values: List[str] = []
+        values = _SeriesValues(width)
+        append = values.append
         norm = _norm_value
         # timestamp cursor: matches arrive in increasing line order → O(1) amortized
         kk = -1
-        pos = 0
         last: Optional[str] = None
-        while True:
-            i = find(pat, pos)
-            if i < 0:
-                break
-            pos = i + patlen
-            j = i - 1
-            if j < 0:
-                continue
-            c = mm[j]
-            if c == 32:                                   # "value id"
-                ls = rfind(b"\n", 0, j) + 1
-                raw = mm[ls + 1:j]
-                if not raw:
-                    continue
-            elif c in (48, 49, 120, 122, 88, 90):         # scalar "0id" / "1id" / ...
-                if j > 0 and mm[j - 1] not in (10, 13):
-                    continue
-                ls = j
-                raw = mm[j:j + 1]
-            else:
-                continue
-            while kk + 1 < nts and offs[kk + 1] <= ls:
-                kk += 1
-            v = norm(raw, width)
-            if v == last:
-                continue          # same as WaveStore.emit: only real value changes are stored
-            last = v
-            ticks.append(vals[kk] if kk >= 0 else 0)
-            values.append(v)
+        chunk = _SCAN_CHUNK
+        carry = b""
+        file_pos = 0
+        with open(self.path, "rb") as fh:
+            while True:
+                buf = fh.read(chunk)
+                if not buf:
+                    break
+                data = carry + buf
+                base = file_pos - len(carry)
+                pos = 0
+                while True:
+                    i = data.find(pat, pos)
+                    if i < 0:
+                        break
+                    pos = i + patlen
+                    j = i - 1
+                    if j < 0:
+                        continue
+                    c = data[j]
+                    if c == 32:                                   # "value id"
+                        ls = data.rfind(b"\n", 0, j) + 1
+                        raw = data[ls + 1:j]
+                        if not raw:
+                            continue
+                    elif c in (48, 49, 120, 122, 88, 90):         # scalar "0id" / "1id" / ...
+                        if j > 0 and data[j - 1] not in (10, 13):
+                            continue
+                        ls = j
+                        raw = data[j:j + 1]
+                    else:
+                        continue
+                    ls_abs = base + ls
+                    while kk + 1 < nts and offs[kk + 1] <= ls_abs:
+                        kk += 1
+                    v = norm(raw, width)
+                    if v == last:
+                        continue          # same as WaveStore.emit: only real value changes are stored
+                    last = v
+                    ticks.append(vals[kk] if kk >= 0 else 0)
+                    append(v)
+                file_pos += len(buf)
+                # keep the tail from the last newline so a pattern / value line
+                # spanning the boundary is seen intact in the next iteration
+                nl = data.rfind(b"\n")
+                carry = data[nl:] if nl >= 0 else data
         return ticks, values
 
     # ---- per-signal disk cache --------------------------------------------
-    def _write_sig_cache(self, path: str, ticks: array, values: List[str], width: int) -> None:
+    def _write_sig_cache(self, path: str, ticks: array, values, width: int) -> None:
         try:
             os.makedirs(os.path.dirname(path), exist_ok=True)
             tmp = path + ".tmp"
@@ -494,13 +633,16 @@ class LazyVcdStore:
                 fh.write(_SIG_MAGIC)
                 fh.write(struct.pack("<IQ", width, len(ticks)))
                 fh.write(ticks.tobytes())
-                for v in values:
-                    b = v.encode("ascii", "replace")
-                    if len(b) < width:
-                        b = b + b"0" * (width - len(b))
-                    elif len(b) > width:
-                        b = b[-width:]
-                    fh.write(b)
+                if hasattr(values, "to_ascii"):
+                    fh.write(values.to_ascii())
+                else:
+                    for v in values:
+                        b = v.encode("ascii", "replace")
+                        if len(b) < width:
+                            b = b + b"0" * (width - len(b))
+                        elif len(b) > width:
+                            b = b[-width:]
+                        fh.write(b)
             os.replace(tmp, path)
         except OSError:
             try:
@@ -523,7 +665,7 @@ class LazyVcdStore:
             blob = fh.read()
         if len(blob) < cnt * width:
             return None
-        values = [blob[i * width:(i + 1) * width].decode("ascii", "replace") for i in range(cnt)]
+        values = _SeriesValues.from_ascii(blob[:cnt * width], width, cnt)
         return ticks, values
 
     # ---- record access (WaveStore-compatible) -----------------------------
@@ -560,14 +702,25 @@ class LazyVcdStore:
         i = bisect.bisect_right(ticks, t) - 1
         if i < 1:
             return None
-        cur_v = vals[i]
-        j = i - 1
-        while j >= 0 and vals[j] == cur_v:
-            j -= 1
-        if j < 0:
-            return None
+        if hasattr(vals, "key"):
+            cur_k = vals.key(i)
+            j = i - 1
+            while j >= 0 and vals.key(j) == cur_k:
+                j -= 1
+            if j < 0:
+                return None
+            prev_v = vals.get(j)
+            cur_v = vals.get(i)
+        else:
+            cur_v = vals[i]
+            j = i - 1
+            while j >= 0 and vals[j] == cur_v:
+                j -= 1
+            if j < 0:
+                return None
+            prev_v = vals[j]
         cur_t = int(ticks[i])
-        return {"t": cur_t, "prev": vals[j], "prev_t": int(ticks[j]),
+        return {"t": cur_t, "prev": prev_v, "prev_t": int(ticks[j]),
                 "next": cur_v, "at": cur_t == t, "dt": t - cur_t}
 
     def slice(self, sid: str, start: int, end: int, max_points: int = 0) -> Tuple[List[list], int, bool]:

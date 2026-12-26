@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-26 00:44:10",
-  "elapsed_s": 35.5,
+  "generated_at": "2026-12-26 10:05:13",
+  "elapsed_s": 36.4,
   "total": 39,
   "passed": 39,
   "failed": 0,
@@ -8,22 +8,22 @@
     {
       "name": "A01 viewer (counter) starts with v0.29.0+",
       "ok": true,
-      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.31.0', 'run_id': 'demo'}"
+      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.32.0', 'run_id': 'demo'}"
     },
     {
       "name": "A02 GET /api/boot answers immediately (<2s, non-blocking) with stage/progress/text/done",
       "ok": true,
-      "detail": "{'dt': 0.02, 'd': {'ok': True, 'stage': 'project', 'text': '正在读取项目…', 'progress': 4, 'done': False, 'error': None, 'detail': '', 'started': 1798217016.6118486, 'elapsed': 0.0, 'signals': 0, 'engine': ''}}"
+      "detail": "{'dt': 0.01, 'd': {'ok': True, 'stage': 'project', 'text': '正在读取项目…', 'progress': 4, 'done': False, 'error': None, 'detail': '', 'started': 1798250678.693351, 'elapsed': 0.0, 'signals': 0, 'engine': ''}}"
     },
     {
       "name": "A03 /api/boot reaches done=true, progress=100, reports engine/signals; progress is monotonic",
       "ok": true,
-      "detail": "{'stages': ['done', 'index', 'project'], 'signals': 40, 'pcts': [4, 88, 100]}"
+      "detail": "{'stages': ['done', 'project', 'wave'], 'signals': 40, 'pcts': [4, 10, 100]}"
     },
     {
       "name": "A04 /api/boot reports real pipeline stages (project → wave → index → payload → done)",
       "ok": true,
-      "detail": "['done', 'index', 'project']"
+      "detail": "['done', 'project', 'wave']"
     },
     {
       "name": "A05 boot overlay DOM exists (percent bar + 4 stage bars) and is hidden once the app is ready",
@@ -33,7 +33,7 @@
     {
       "name": "A06 UI shows v0.29.0+",
       "ok": true,
-      "detail": "v0.31.0"
+      "detail": "v0.32.0"
     },
     {
       "name": "C01 opening a waveform puts cursor A at the wave start and cursor B is empty",
@@ -178,17 +178,17 @@
     {
       "name": "H01 /api/boot answers immediately on the 30 MB VCD run while the classic index build is in progress",
       "ok": true,
-      "detail": "{'dt': 0.0, 'd': {'stage': 'project', 'text': '正在读取项目…', 'progress': 4, 'detail': ''}}"
+      "detail": "{'dt': 0.01, 'd': {'stage': 'project', 'text': '正在读取项目…', 'progress': 4, 'detail': ''}}"
     },
     {
       "name": "H02 while the 30 MB VCD is indexed the overlay stays visible and reports real progress: '正在解析波形并建立磁盘索引…' with intermediate percents (10→86%)",
       "ok": true,
-      "detail": "{'seen': [('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '12%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '18%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '24%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '27%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '32%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '39%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '45%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '48%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '54%'), ('正在构建信号树与源码面板…', '99%')], 'pcts': [12, 18, 24, 27, 32, 39, 45, 48, 54, 99]}"
+      "detail": "{'seen': [('正在读取项目…', '0%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '14%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '16%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '21%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '26%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '30%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '32%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '38%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '43%'), ('正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）', '46%')], 'pcts': [0, 14, 16, 21, 26, 30, 32, 38, 43, 46, 51, 56, 100]}"
     },
     {
-      "name": "H03 the overlay hides and the app becomes interactive (aria-busy=false) after the load finishes (2.4s)",
+      "name": "H03 the overlay hides and the app becomes interactive (aria-busy=false) after the load finishes (3.1s)",
       "ok": true,
-      "detail": "{'ready_s': 2.4}"
+      "detail": "{'ready_s': 3.1}"
     },
     {
       "name": "H04 after the slow load the app is usable: cursor A at start, full time range and signal list present",
