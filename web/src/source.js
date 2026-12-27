@@ -255,6 +255,7 @@ export class SourcePanel {
     this.codeView = root.querySelector('#code-view');
     this.scrollEl = root.querySelector('#code-scroll');
     this.metaEl = root.querySelector('#source-meta');
+    this.pathEl = root.querySelector('#source-path');   // v0.35.0: path in the title row
     this.countEl = root.querySelector('#source-count');
     // v0.33: the 「来源实例」 chip was removed from the DOM (#src-context is
     // null); `_updateContext()` tolerates it.  `instancePath` itself is still
@@ -1217,7 +1218,7 @@ export class SourcePanel {
       while (data && data.pending && activeSeq === this._traceSeq && tries < 480) {
         if (tries === 0) {
           pendingShown = true;
-          this.onToast(`正在按需提取信号 ${data.pending_signal || text} …（大 VCD 首次提取，约数秒${prefix}）`, 'info', { timeout: 0, key: 'trace-data' });
+          this.onToast(`正在提取信号 ${data.pending_signal || text} …${prefix}`, 'info', { timeout: 0, key: 'trace-data' });
         }
         await new Promise((r) => setTimeout(r, 420));
         if (activeSeq !== this._traceSeq) break;
@@ -1549,7 +1550,7 @@ export class SourcePanel {
     this.traceBody.appendChild(el('div', { class: 'trace-error', id: 'trace-error', role: 'alert' },
       el('div', { class: 'code-error-ico', html: icon('warn', 22) }),
       el('div', { class: 'trace-error-msg', text: `代码追踪失败：${(err && err.message) || err}` }),
-      el('div', { class: 'trace-hint', text: '请确认后端服务仍在运行；也可以关闭弹窗后用 Ctrl+点击 / 拖拽添加信号。' }),
+      el('div', { class: 'trace-hint', text: '请确认后端服务仍在运行。' }),
       el('button', { class: 'btn btn-soft btn-sm', type: 'button', text: '关闭', on: { click: () => this.closeTraceModal() } }),
     ));
   }
@@ -2007,7 +2008,7 @@ export class SourcePanel {
       srcScroll.appendChild(el('div', { class: 'trace-empty', id: 'trace-src-empty' },
         el('div', { class: 'trace-empty-ico', html: icon('search', 22) }),
         el('div', { text: '没有找到可用于数据追踪的波形信号' }),
-        el('div', { class: 'trace-hint', text: '选中波形行后再双击 token 可追踪数据来源；也可以切到「全部出处」查看标识符的所有出现位置。' }),
+        el('div', { class: 'trace-hint', text: '双击源码中的信号 token 可追踪数据来源。' }),
       ));
     } else {
       let it = 0;
@@ -2550,6 +2551,12 @@ export class SourcePanel {
 
   _clearMeta() {
     if (this.metaEl) clear(this.metaEl);
+    if (this.pathEl) {
+      this.pathEl.textContent = '';
+      this.pathEl.title = '';
+      this.pathEl.hidden = true;
+      this.pathEl.classList.remove('is-error', 'is-warn');
+    }
   }
 
   /** v0.6: empty state shown until the user opens a source file. */
@@ -3269,21 +3276,25 @@ export class SourcePanel {
     this._updateEditButtons();
   }
 
-  updateMeta(file, entry) {
-    if (!this.metaEl) return;
-    clear(this.metaEl);
-    const lang = entry.language || this.langByFile.get(file) || 'verilog';
-    this.metaEl.appendChild(el('span', { class: 'meta-path', text: file, title: file }));
-    this.metaEl.appendChild(el('span', { class: 'meta-chip', text: languageLabel(lang) }));
+  /**
+   * v0.35.0: the current file path now lives in the source panel title row
+   * (`#source-path`); the old #source-meta row and its 「N 个可联动 token」
+   * counter were removed (user request).  Only the path + a compact error /
+   * index-degraded hint stay — no token counts.
+   */
+  updateMeta(file, entry = {}) {
+    const pe = this.pathEl;
+    if (!pe) return;
+    pe.hidden = false;
+    pe.textContent = file || '';
+    pe.title = file || '';
+    pe.classList.remove('is-error', 'is-warn');
     if (entry.error) {
-      this.metaEl.appendChild(el('span', { class: 'meta-tokens is-error', text: '加载失败' }));
-    } else if (!entry.tokens.length) {
-      this.metaEl.appendChild(el('span', { class: 'meta-tokens is-warn', text: '无可联动 token' }));
-    } else {
-      this.metaEl.appendChild(el('span', { class: 'meta-tokens', text: `${entry.tokens.length} 个可联动 token` }));
-      if (entry.indexError) {
-        this.metaEl.appendChild(el('span', { class: 'meta-tokens is-warn', text: '索引降级：仅语法高亮' }));
-      }
+      pe.classList.add('is-error');
+      pe.title = `${file} — 加载失败`;
+    } else if (entry.indexError) {
+      pe.classList.add('is-warn');
+      pe.title = `${file} — 索引降级：仅语法高亮`;
     }
   }
 

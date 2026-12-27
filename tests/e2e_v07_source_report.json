@@ -43,9 +43,9 @@
       "detail": "{'ctx': False, 'instancePath': 'tb.dut'}"
     },
     {
-      "name": "meta row shows 39 tokens and 58 lines rendered as 59 .code-line rows",
+      "name": "source path is shown in the panel title row (#source-path = rtl/counter.v); the old #source-meta row and its token counter are gone; 58 lines rendered as 59 .code-line rows, 39 .tok",
       "ok": true,
-      "detail": "lines=59 meta='rtl/counter.v\\nVerilog\\n39 个可联动 token'"
+      "detail": "lines=59 v35={'path': 'rtl/counter.v', 'pathHidden': False, 'inTitle': True, 'metaRow': False, 'tokCount': 39}"
     },
     {
       "name": "edit mode: #code-editor textarea replaces the highlighted view (value == /api/code text)",
@@ -75,7 +75,7 @@
     {
       "name": "screenshot 48-source-edit.png saved (1600x960)",
       "ok": true,
-      "detail": "88071"
+      "detail": "88353"
     },
     {
       "name": "shortcuts: f / l / ? are typed into the textarea — no fit, no log drawer, no help modal",
@@ -103,9 +103,9 @@
       "detail": "disk_eq=True api_eq=True"
     },
     {
-      "name": "save: cache refreshed from server — tokens rebuilt (39), 39 .tok spans, meta says 39 个可联动 token",
+      "name": "save: cache refreshed from server — tokens rebuilt (39), 39 .tok spans, path still rtl/counter.v in the title row (no #source-meta row / token counter)",
       "ok": true,
-      "detail": "tokens=39 dom=39 api=39 meta='rtl/counter.v\\nVerilog\\n39 个可联动 token'"
+      "detail": "tokens=39 dom=39 api=39 path='rtl/counter.v'"
     },
     {
       "name": "save: 来源实例框已移除，instancePath 保留为 'tb.dut'（保存后不丢失）",
@@ -183,9 +183,9 @@
       "detail": "disk_eq=True first='1\\n// wb-edit-test: edited in WaveBridge' lines=62"
     },
     {
-      "name": "line-shift save: server rebuilt the index after the line shift — 39 tokens (cache/DOM/API), meta 39 个可联动 token",
+      "name": "line-shift save: server rebuilt the index after the line shift — 39 tokens (cache/DOM/API); path still in the title row, no #source-meta row",
       "ok": true,
-      "detail": "cache=39 dom=39 api=39 meta='rtl/counter.v\\nVerilog\\n39 个可联动 token'"
+      "detail": "cache=39 dom=39 api=39 path='rtl/counter.v'"
     },
     {
       "name": "reload after line-shift save: counter.v renders 61 lines / 39 tokens, comment first line (index rebuilt from disk)",

@@ -242,7 +242,7 @@ def main() -> int:
         print("\n--- D. compile sheet -----------------------------------------", flush=True)
         page.locator("#dock-tab-compile").click()
         page.wait_for_timeout(1000)
-        R.check("D01 counter (Icarus) compile sheet: empty state explains no compile.log is saved + points to sim.log / examples", page.locator("#compile-empty").is_visible() and "没有保存编译日志" in (page.locator("#compile-empty").inner_text() or "") and "sim.log" in (page.locator("#compile-empty").inner_text() or "") and page.locator("#compile-lines .compile-line").count() == 0, (page.locator("#compile-empty").inner_text() or "")[:120])
+        R.check("D01 counter (Icarus) compile sheet: empty state says only 本次 run 没有保存编译日志 (no long Icarus essay / examples plug)", page.locator("#compile-empty").is_visible() and "没有保存编译日志" in (page.locator("#compile-empty").inner_text() or "") and "Icarus" not in (page.locator("#compile-empty").inner_text() or "") and page.locator("#compile-lines .compile-line").count() == 0, (page.locator("#compile-empty").inner_text() or "")[:120])
         R.check("D02 counter: compile badge hidden (no compile.log); tab still clickable", page.evaluate("document.querySelector('#dock-compile-badge').hidden === true"))
 
         # picorv32 page (separate context so storage does not leak)
@@ -282,35 +282,45 @@ def main() -> int:
         add_and_select_q(page)
         page.locator("#dock-tab-trace").click()
         page.wait_for_timeout(600)
-        R.check("E01 信号追踪 sheet before any trace: empty-state guide explains how to trace + no cards", page.locator("#trace-sheet-empty").is_visible() and "还没有数据来源追踪结果" in (page.locator("#trace-sheet-empty").inner_text() or "") and page.locator("#trace-sheet-list .tsrc").count() == 0)
+        R.check("E01 信号追踪 sheet before any trace: empty-state title + one short hint + no cards", page.locator("#trace-sheet-empty").is_visible() and "还没有数据来源追踪结果" in (page.locator("#trace-sheet-empty").inner_text() or "") and "双击源码中的信号 token" in (page.locator("#trace-sheet-empty").inner_text() or "") and page.locator("#trace-sheet-list .tsrc").count() == 0)
         R.check("E02 trace badge hidden before any data trace", page.evaluate("document.querySelector('#dock-trace-badge').hidden === true"))
         page.locator("#trace-sheet-track").click()
         page.wait_for_timeout(2200)
-        ts = page.evaluate("""() => ({ cards: Array.from(document.querySelectorAll('#trace-sheet-list .tsrc')).map(c => ({file: c.dataset.file, line: Number(c.dataset.line), match: c.classList.contains('is-match'), best: c.classList.contains('is-best'), badge: (c.querySelector('.tsrc-badge')||{}).textContent, reasons: (c.querySelector('.tsrc-reasons')||{}).textContent })),
-            groups: Array.from(document.querySelectorAll('#trace-sheet-list .tsheet-group-head')).map(g => g.innerText.replace(/\\s+/g, ' ').trim()),
-            summary: (document.querySelector('.tsheet-summary')||{}).innerText || '', trans: (document.querySelector('.tsheet-trans')||{}).innerText || '',
+        ts = page.evaluate("""() => ({ cards: Array.from(document.querySelectorAll('#trace-sheet-list .tsrc')).map(c => ({file: c.dataset.file, line: Number(c.dataset.line), kind: c.dataset.traceKind, best: c.classList.contains('is-best'), flag: ((c.querySelector('.tsrc-flag')||{}).innerText||'').trim(), stmt: ((c.querySelector('.tsrc-stmt')||{}).innerText||'').trim(), title: c.title, borderLeft: getComputedStyle(c).borderLeftColor})),
+            status: ((document.querySelector('#trace-sheet-list .tsheet-status')||{}).innerText || '').replace(/\\s+/g, ' ').trim(),
             sub: (document.querySelector('#trace-sheet-sub')||{}).textContent || '', badge: (document.querySelector('#dock-trace-badge')||{}).textContent || '',
+            oldChrome: document.querySelectorAll('#trace-sheet-list .tsheet-driver, #trace-sheet-list .tsheet-summary, #trace-sheet-list .tsheet-group, #trace-sheet-list .tsheet-multi, #trace-sheet-list .tsrc-reasons').length,
             src: { file: window.__wavebridge.app.source.activeFile, line: (() => { const l = document.querySelector('#code-view .code-line.is-active'); return l ? Number(l.dataset.line) : null; })(), flash: (() => { const t = document.querySelector('#code-view .tok.is-flash'); return t ? t.textContent : null; })() } })""")
         R.check("E03 traceDataAt(q @ 25000) auto-jumps the source panel to rtl/counter.v line 45 (q <= q_next;)", ts["src"]["file"] == "rtl/counter.v" and ts["src"]["line"] == 45 and ts["src"]["flash"] in ("q", None), json.dumps(ts["src"], ensure_ascii=False))
         # v0.29.0: the trace is instance-scoped (Verdi-style driver trace) — the
         # tracked row tb.dut.q only lists ITS module's assignment candidates.
-        R.check("E04 信号追踪 sheet lists the tracked signal tb.dut.q with its 2 assignment candidates (1 executed: line 45, 1 not taken: line 42)",
-                any("tb.dut.q" in g and "2 个赋值语句" in g and "1 个已执行" in g for g in ts["groups"])
-                and len(ts["cards"]) == 2, json.dumps(ts["groups"], ensure_ascii=False)[:300])
+        # v0.35.0: the sheet was simplified to one row per source assignment.
+        R.check("E04 simplified 信号追踪 sheet lists ONLY the tracked signal's 2 source assignments, one row each (line 45, line 42) — no candidate cards / driver groups / reasons blocks",
+                len(ts["cards"]) == 2 and [c["line"] for c in ts["cards"]] == [45, 42] and ts["oldChrome"] == 0,
+                json.dumps(ts["cards"], ensure_ascii=False)[:300])
         best_cards = [c for c in ts["cards"] if c["best"]]
-        line45 = [c for c in ts["cards"] if c["line"] == 45]
         line42 = [c for c in ts["cards"] if c["line"] == 42]
-        R.check("E05 best origin is rtl/counter.v:45 (executed + is-best + ★ 已执行 · 最近变化); the 42 q<=START candidate is listed as not executed (未生效, RHS 0 ≠ 1)", len(best_cards) == 1 and best_cards[0]["line"] == 45 and best_cards[0]["match"] and ("已执行" in (best_cards[0]["badge"] or "")) and line42 and all((not c["match"]) and "未生效" in (c["badge"] or "") for c in line42) and "RHS 求值 = 0" in (line42[0]["reasons"] or ""), json.dumps(best_cards[:1], ensure_ascii=False)[:240])
-        R.check("E06 summary says auto-jumped to the latest-change assignment + RHS; transition line shows 00000000 → 00000001 @ 25000 ps and 游标 A = 25000 ps", ("已跳转到最近一次数值变化的赋值语句" in ts["summary"]) and "rtl/counter.v:45" in ts["summary"] and "RHS 求值 = 1" in ts["summary"] and "00000000" in ts["trans"] and "00000001" in ts["trans"] and "25000" in ts["trans"] and "25000" in ts["sub"] and "tb.dut.q" in ts["trans"], (ts["summary"] + " || " + ts["trans"])[:300])
+        R.check("E05 row 45 = 最近变化 (is-best, green border) with the statement q <= q_next; row 42 (q <= START) = normal (no flag); hover title carries RHS 1 / the reason",
+                len(best_cards) == 1 and best_cards[0]["line"] == 45 and best_cards[0]["kind"] == "recent"
+                and best_cards[0]["flag"] == "最近变化" and "q_next" in best_cards[0]["stmt"]
+                and "RHS 求值 = 1" in best_cards[0]["title"] and best_cards[0]["borderLeft"] == "rgb(94, 230, 168)"
+                and line42 and line42[0]["kind"] == "normal" and line42[0]["flag"] == ""
+                and line42[0]["borderLeft"] != "rgb(94, 230, 168)",
+                json.dumps({"best": best_cards[:1], "line42": line42[:1]}, ensure_ascii=False)[:400])
+        R.check("E06 status row says 推断（波形回放） + 置信度 高 + RHS 1 / 00000000 → 00000001; sub says 游标 A = 25000 ps and 最近一次数值变化对应的赋值语句",
+                "推断（波形回放）" in ts["status"] and "置信度 高" in ts["status"] and "RHS 求值 = 1" in ts["status"]
+                and "00000000" in ts["status"] and "00000001" in ts["status"]
+                and "25000" in ts["sub"] and "最近一次数值变化对应的赋值语句" in ts["sub"],
+                (ts["status"] + " || " + ts["sub"])[:300])
         R.check("E07 trace badge shows candidate count (2) and has a title", ts["badge"].strip() == "2" and "候选" in (page.evaluate("document.querySelector('#dock-trace-badge').title") or ""), ts["badge"])
         R.shot(page, "61-trace-sheet.png", args.shots)
-        # click the non-best candidate at line 42 → jumps there
-        card42 = page.locator('#trace-sheet-list .tsrc.is-inactive[data-line="42"]').first
-        R.check("E08 candidate card for line 42 is clickable with a title", card42.count() == 1)
+        # click the non-best row at line 42 → jumps there
+        card42 = page.locator('#trace-sheet-list .tsrc[data-line="42"]').first
+        R.check("E08 raw row for line 42 is clickable with a full hover title", card42.count() == 1 and "RHS" in (card42.get_attribute("title") or ""))
         card42.click()
         page.wait_for_timeout(1400)
         act2 = page.evaluate("""() => { const l = document.querySelector('#code-view .code-line.is-active'); return { line: l ? Number(l.dataset.line) : null, text: l ? l.textContent.trim() : '' }; }""")
-        R.check("E09 clicking the 42 candidate jumps the source to line 42 (q <= START, reset branch)", act2["line"] == 42 and "q" in act2["text"] and "START" in act2["text"], json.dumps(act2, ensure_ascii=False)[:140])
+        R.check("E09 clicking the 42 row jumps the source to line 42 (q <= START, reset branch)", act2["line"] == 42 and "q" in act2["text"] and "START" in act2["text"], json.dumps(act2, ensure_ascii=False)[:140])
         R.shot(p2 if False else page, "61b-trace-sheet-jump42.png", args.shots)
 
         # ================= F. token double-click integration ================
@@ -341,8 +351,8 @@ def main() -> int:
         R.check("F01 double-click q token with q row selected + cursor 25000 auto-jumps to line 45 (the assignment that produced 0→1)", td["line"] == 45 and td["mode"] == "data", json.dumps({k: td[k] for k in ("line", "mode")}, ensure_ascii=False)[:220])
         R.check("F02 multiple origins → NO #trace-modal; bottom 「信号追踪」 sheet auto-shows (data-sheet=trace) with the 2 candidate .tsrc cards (executed 45 + not-taken 42) and 已跳转到最近一次数值变化的赋值语句",
               td["modalOpen"] is False and td["dataCards"] == 0 and td["sheetShown"] and td["dataSheet"] == "trace"
-              and td["sheetCards"] == 2 and "已跳转到最近一次数值变化的赋值语句 rtl/counter.v:45" in td["sheetTxt"]
-              and "共 2 个赋值候选（1 个已执行）" in td["sheetTxt"] and "rtl/counter.v:42" in td["sheetTxt"],
+              and td["sheetCards"] == 2 and "rtl/counter.v:45" in td["sheetTxt"] and "rtl/counter.v:42" in td["sheetTxt"]
+              and "最近变化" in td["sheetTxt"] and "q <= q_next" in td["sheetTxt"] and "q <= START" in td["sheetTxt"],
               json.dumps({k: (td[k][:180] if isinstance(td[k], str) else td[k]) for k in ("modalOpen", "dataCards", "sheetCards", "sheetShown", "dataSheet")}, ensure_ascii=False)[:300])
         page.screenshot(path=os.path.join(args.shots, "_wb_v10_trace_sheet_probe.png"))
         # clicking 波形 returns the dock to the wave; the jump + trace record stay
@@ -470,7 +480,7 @@ def main() -> int:
         help = page.text_content("#help-modal") or ""
         R.check("H03 v0.17 concise help documents the bottom panel tabs (波形/日志/编译/信号追踪), the terminal sidebar, and T 主色调", all(k in help for k in ["编译", "信号追踪", "终端", "主色调"]), "missing: " + ",".join(k for k in ["编译", "信号追踪", "终端", "主色调"] if k not in help))
         page.keyboard.press("Escape"); page.wait_for_timeout(350)
-        R.check("H04 version chip is v0.14.x", (page.text_content("#app-version") or "").strip() in ("v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0", "v0.25.0", "v0.26.0", "v0.27.0", "v0.28.0", "v0.29.0", "v0.30.0", "v0.31.0", "v0.32.0", "v0.33.0", "v0.34.0"), page.text_content("#app-version"))
+        R.check("H04 version chip is v0.14.x", (page.text_content("#app-version") or "").strip() in ("v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0", "v0.25.0", "v0.26.0", "v0.27.0", "v0.28.0", "v0.29.0", "v0.30.0", "v0.31.0", "v0.32.0", "v0.33.0", "v0.34.0", "v0.35.0"), page.text_content("#app-version"))
         # sidebar open state persists across reload; v0.10: an open sidebar auto-starts a terminal
         page.locator("#btn-side").click(); page.wait_for_timeout(500)
         page.reload(wait_until="domcontentloaded"); wait_ready(page)

@@ -78,7 +78,8 @@ def main() -> int:
                 title: n.title, aria: n.getAttribute('aria-label'), cls: n.className }));
             return { file: window.__wavebridge.app.source.activeFile, refs,
                      toks: document.querySelectorAll('#code-view .tok').length,
-                     meta: (document.getElementById('source-meta') || {}).textContent || '' };
+                     path: (document.getElementById('source-path') || {}).textContent || '',
+                     metaRow: !!document.getElementById('source-meta') };
         }""")
         refs = info["refs"]
         check("M01 tb/tb.v shows exactly the 2 instantiation sites as .modref: counter·dut (line 25) and counter·u_small (line 41)",
@@ -88,8 +89,8 @@ def main() -> int:
               all(r["role"] == "link" and r["tabindex"] == "0" and r["draggable"] in (None, "false") for r in refs)
               and all("rtl/counter.v:7" in r["title"] and "跳转" in r["title"] for r in refs)
               and all("模块 counter" in r["aria"] for r in refs), refs[0] if refs else None)
-        check("M03 .modref is separate from signal/port tokens: tb.v still has 92 .tok and the meta still says 92 个可联动 token (counts unchanged)",
-              info["toks"] == 92 and "92 个可联动 token" in info["meta"], (info["toks"], info["meta"][:60]))
+        check("M03 .modref is separate from signal/port tokens: tb.v still has 92 .tok; the title row path is tb/tb.v and there is no #source-meta row / token counter any more",
+              info["toks"] == 92 and info["path"] == "tb/tb.v" and info["metaRow"] is False, (info["toks"], info["path"]))
         check("M04 .modref spans are not counted as .tok and have no is-added marker; the module name keeps the highlight colour of the line",
               page.locator("#code-view .modref.tok").count() == 0 and page.locator("#code-view .modref.is-added").count() == 0)
         page.evaluate("() => { const e = document.querySelector('#code-view .modref'); e.scrollIntoView({ block: 'center' }); }")

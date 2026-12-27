@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-27 12:50:51",
-  "elapsed_s": 26.4,
+  "generated_at": "2026-12-27 14:31:35",
+  "elapsed_s": 26.3,
   "total": 14,
   "passed": 14,
   "failed": 0,
@@ -8,12 +8,12 @@
     {
       "name": "V01 viewer starts with v0.33.0+",
       "ok": true,
-      "detail": "v0.34.0"
+      "detail": "v0.35.0"
     },
     {
-      "name": "D01 no-wave q → always-block header line 40; writes 42 & 45 highlighted (.is-static-write); ONE driver group 「always @(posedge clk or negedge rst_n) · L40 · 2 处写入」 with 2 cards marked ● 写入; sheet says 同一 always 块 / 块头",
+      "name": "D01 no-wave q → always-block header line 40; writes 42 & 45 highlighted (.is-static-write); the simplified sheet has ONLY 2 source rows (42, 45) — both 「不确定」 (amber) because several writes in one block; no old summary/driver-group/card chrome; sheet says 同一 always 块 / 块头",
       "ok": true,
-      "detail": "{'file': 'rtl/counter.v', 'line': 40, 'writes': [42, 45], 'drivers': [{'cls': 'tsheet-driver tsheet-driver-proc', 'blockLine': '40', 'head': '▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入', 'cards': [{'line': 42, 'badge': '● 写入'}, {'line': 45, 'badge': '● 写入'}]}], 'cards': [{'line': 42, 'badge': '● 写入'}, {'line': 45, 'badge': '● 写入'}], 'sub': '“q” · 没有可用波形跳变 → 同一 always 块内多处写入：跳到块头并高亮全部写入', 'summary': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:40 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转 写入 1/2 ↑ 写入 ↓ 写入', 'listText': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:40 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转 写入 1/2 ↑ 写入 ↓ 写入 判定 候选（未确认） 置信度 低 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 提示 未载入波形 → 同一 always 块内有多处写入，已定位到 always 块头并高亮全部写入 信号 q = — — 没有可用波形跳变 → 已定位到第一个赋值 q 2 个赋值语句 · 等待波形细化 ▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入 ● 写入 rtl/counter.v:42:12 <= RHS 无法用已加载波形求值 q <= START always @(p'}"
+      "detail": "{'file': 'rtl/counter.v', 'line': 40, 'writes': [42, 45], 'rows': [{'file': 'rtl/counter.v', 'line': 42, 'kind': 'uncertain', 'flag': '不确定', 'loc': 'rtl/counter.v:42', 'stmt': 'q <= START', 'best': False, 'borderLeft': 'rgb(255, 180, 84)', 'bg': 'rgba(255, 180, 84, 0.06)', 'title': 'rtl/counter.v:42:12  q <= START\\nRHS: START（无法求值）\\n· 没有可用波形跳变 → 同一 always 块（第 40 行）内有 2 处写入：已跳到块头并高亮全部写入；波形回放会再细化到实际执行的那条'}, {'file': 'rtl/counter.v', 'line': 45, 'kind': 'uncertain', 'flag': '不确定', 'loc': 'rtl/counter.v:45', 'stmt': 'q <= q_next', 'best': False, 'borderLeft': 'rgb(255, 180, 84)', 'bg': 'rgba(255, 180, 84, 0.06)', 'title': 'rtl/counter.v:45:12  q <= q_next\\nRHS: q_next（无法求值）\\n· 没有可用波形跳变 → 同一 always 块（第 40 行）内有 2 处写入：已跳到块头并高亮全部写入；波形回放会再细化到实际执行的那条'}], 'cards': [{'line': 42, 'kind': 'uncertain'}, {'line': 45, 'kind': 'uncertain'}], 'sub': '“q” · 没有可用波形跳变 → 同一 always 块内多处写入：跳到块头并高亮全部写入', 'status': '判定 候选（未确认） 置信度 低 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 最近变化 不确定 其他 再次跳转 写入 1/2 ↑ 写入 ↓ 写入', 'listText': '判定 候选（未确认） 置信度 低 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 最近变化 不确定 其他 再次跳转"
     },
     {
       "name": "D02 「再次跳转」 on the block target keeps line 40 and re-applies the 2 write highlights",
@@ -26,9 +26,9 @@
       "detail": "{'line': 42}"
     },
     {
-      "name": "D04 no-wave q_next → header line 25 (always @(*)), writes 26/29/31 highlighted, ONE driver group「always @(*) · L25 · 3 处写入」with 3 cards",
+      "name": "D04 no-wave q_next → header line 25 (always @(*)), writes 26/29/31 highlighted, 3 source rows [26, 29, 31] all 「不确定」 (amber)",
       "ok": true,
-      "detail": "{'file': 'rtl/counter.v', 'line': 25, 'writes': [26, 29, 31], 'drivers': [{'cls': 'tsheet-driver tsheet-driver-proc', 'blockLine': '25', 'head': '▾ always @(*) 组合 L25 · 3 处写入', 'cards': [{'line': 26, 'badge': '● 写入'}, {'line': 29, 'badge': '● 写入'}, {'line': 31, 'badge': '● 写入'}]}], 'cards': [{'line': 26, 'badge': '● 写入'}, {'line': 29, 'badge': '● 写入'}, {'line': 31, 'badge': '● 写入'}], 'sub': '“q_next” · 没有可用波形跳变 → 同一 always 块内多处写入：跳到块头并高亮全部写入', 'summary': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:25 — 同一 always 块（always @(*)，第 25 行）内有 3 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转 写入 1/3 ↑ 写入 ↓ 写入', 'listText': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:25 — 同一 always 块（always @(*)，第 25 行）内有 3 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转 写入 1/3 ↑ 写入 ↓ 写入 判定 候选（未确认） 置信度 低 — 同一 always 块（always @(*)，第 25 行）内有 3 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 提示 未载入波形 → 同一 always 块内有多处写入，已定位到 always 块头并高亮全部写入 信号 q_next = — — 没有可用波形跳变 → 已定位到第一个赋值 q_next 3 个赋值语句 · 等待波形细化 ▾ always @(*) 组合 L25 · 3 处写入 ● 写入 rtl/counter.v:26:8 = RHS 无法用已加载波形求值 q_next = q always @(*) 阻塞赋值 没有可用波形跳变 → 同一 always 块（第 25 行）内有 3 处写入：已跳到块头并高亮全部写入；波形回放会再细化到实际执行的'}"
+      "detail": "{'file': 'rtl/counter.v', 'line': 25, 'writes': [26, 29, 31], 'rows': [{'file': 'rtl/counter.v', 'line': 26, 'kind': 'uncertain', 'flag': '不确定', 'loc': 'rtl/counter.v:26', 'stmt': 'q_next = q', 'best': False, 'borderLeft': 'rgb(255, 180, 84)', 'bg': 'rgba(255, 180, 84, 0.06)', 'title': 'rtl/counter.v:26:8  q_next = q\\nRHS: q（无法求值）\\n· 没有可用波形跳变 → 同一 always 块（第 25 行）内有 3 处写入：已跳到块头并高亮全部写入；波形回放会再细化到实际执行的那条'}, {'file': 'rtl/counter.v', 'line': 29, 'kind': 'uncertain', 'flag': '不确定', 'loc': 'rtl/counter.v:29', 'stmt': 'q_next = load_value', 'best': False, 'borderLeft': 'rgb(255, 180, 84)', 'bg': 'rgba(255, 180, 84, 0.06)', 'title': 'rtl/counter.v:29:12  q_next = load_value\\nRHS: load_value（无法求值）\\n· 没有可用波形跳变 → 同一 always 块（第 25 行）内有 3 处写入：已跳到块头并高亮全部写入；波形回放会再细化到实际执行的那条'}, {'file': 'rtl/counter.v', 'line': 31, 'kind': 'uncertain', 'flag': '不确定', 'loc': 'rtl/counter.v:31', 'stmt': \"q_next = q + {{(WIDTH-1){1'b0}}, 1'b1}\", 'best': False, 'borderLeft': 'rgb(255, 180, 84)', 'bg': 'rgba(255, 180, 84, 0.06)', 'title': \"rtl/counter.v:31:12  q_next = q + {{(WIDTH-1){1'b0}}, 1'b1}\\nRHS: q + {{(WIDTH-1){1'b0}}, 1'b1}（无法求值）\\n· 没有可用波形跳变 → 同一 always 块（第 25 行）内有 3 处写入：已跳到块头并高亮全部写入；波形回放会再细化到实际执行的那条\"}], 'car"
     },
     {
       "name": "D08 static always block write navigation: header 40 → 「↓ 写入」 42 (写入 1/2) → 45 (写入 2/2) → wraps 42 (写入 1/2) → Alt+↓ 45 (写入 2/2) → Alt+↑ 42 (写入 1/2); the 2 write highlights stay on every step and history is untouched",
@@ -46,14 +46,14 @@
       "detail": "{'state': {'marks': 0, 'barHidden': True, 'toks': 39, 'bound': True}, 'same': True}"
     },
     {
-      "name": "D05 with waveform (cursor 55000): refined to line 45; static-write highlights cleared; ONE driver group 「always @(posedge clk or negedge rst_n) · L40」; 2 cards: 45 = ★ 已执行 · 最近变化, 42 = ✗ 未生效 (verdict marks, group unchanged)",
+      "name": "D05 with waveform (cursor 55000): refined to line 45; static-write highlights cleared; 2 rows — 45 = 最近变化 (green, first, is-best) and 42 = normal (other); hover title carries RHS = 4 and the reason; row 45 is green (rgb(94, 230, 168)), row 42 is not",
       "ok": true,
-      "detail": "{'file': 'rtl/counter.v', 'line': 45, 'writes': [], 'drivers': [{'cls': 'tsheet-driver tsheet-driver-proc', 'blockLine': '40', 'head': '▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入', 'cards': [{'line': 45, 'badge': '★ 已执行 · 最近变化'}, {'line': 42, 'badge': '✗ 未生效'}]}], 'cards': [{'line': 45, 'badge': '★ 已执行 · 最近变化'}, {'line': 42, 'badge': '✗ 未生效'}], 'sub': '“q” · 游标 A = 55000 ps · 最近一次数值变化对应的赋值语句', 'summary': '✓ 已跳转到最近一次数值变化的赋值语句 rtl/counter.v:45 — 已执行（该分支条件成立） · RHS 求值 = 4 再次跳转', 'listText': '✓ 已跳转到最近一次数值变化的赋值语句 rtl/counter.v:45 — 已执行（该分支条件成立） · RHS 求值 = 4 再次跳转 判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100） 最近变化 tb.dut.q 00000011 → 00000100 @ 55000 ps tb.dut.q 8 bit 过渡 00000011 → 00000100 @ 55000 ps 2 个赋值语句 · 1 个已执行 ▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入 ★ 已执行 · 最近变化 rtl/counter.v:45:12 <= RHS = 4 q <= q_next always @(posedge clk or negedge rst_n) 非阻塞赋值 else !rst_n ✓ 成立 已执行（该分支条件成立） · RHS 求值 = 4，与变化后的新值一致 · 条件成立（该语句此刻会执行） ✗ 未生效 rtl/counter.'}"
+      "detail": "{'file': 'rtl/counter.v', 'line': 45, 'writes': [], 'rows': [{'file': 'rtl/counter.v', 'line': 45, 'kind': 'recent', 'flag': '最近变化', 'loc': 'rtl/counter.v:45', 'stmt': 'q <= q_next', 'best': True, 'borderLeft': 'rgb(94, 230, 168)', 'bg': 'rgba(94, 230, 168, 0.07)', 'title': 'rtl/counter.v:45:12  q <= q_next\\nRHS 求值 = 4\\nelse if !rst_n → 成立\\n· 已执行（该分支条件成立）\\n· RHS 求值 = 4，与变化后的新值一致\\n· 条件成立（该语句此刻会执行）'}, {'file': 'rtl/counter.v', 'line': 42, 'kind': 'normal', 'flag': '', 'loc': 'rtl/counter.v:42', 'stmt': 'q <= START', 'best': False, 'borderLeft': 'rgba(0, 0, 0, 0)', 'bg': 'rgba(0, 0, 0, 0)', 'title': 'rtl/counter.v:42:12  q <= START\\nRHS 求值 = 0\\nif !rst_n → 不成立\\n· RHS 求值 = 0，与变化后的新值不一致\\n· 分支条件不成立（该语句此刻不会执行）'}], 'cards': [{'line': 45, 'kind': 'recent'}, {'line': 42, 'kind': 'normal'}], 'sub': '“q” · 游标 A = 55000 ps · 最近一次数值变化对应的赋值语句', 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100） 最近变化 不确定 其他 再次跳转', 'listText': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100） 最近变化 不确定 其他 再次跳转 rtl/counter.v:45 q <= q_next 最近变化 rtl/counter.v:42 q <= START', 'oldChrome': 0}"
     },
     {
-      "name": "D06 crafted 2-always + 1-assign payload → THREE driver groups in source order (proc L2, proc L4, continuous), each with its own card; verdict badges ✗ 未生效 / ★ 已执行 · 最近变化 / ✗ 未生效; card order kept [3, 5, 8]",
+      "name": "D06 crafted 2-always + 1-assign payload → 3 source rows: the executed high-confidence one (line 5) is 最近变化 (green) and listed first; the clearly-not-taken ones (3, 8) are normal (plain); no driver-group/candidate-card chrome; hover title keeps the reasons",
       "ok": true,
-      "detail": "{'heads': ['▾ always @(posedge clk) 时序 L2 · 1 处写入', '▾ always @(posedge clk) 时序 L4 · 1 处写入', '▾ 独立驱动（assign / 声明初始化） · 1 处'], 'classes': ['tsheet-driver tsheet-driver-proc', 'tsheet-driver tsheet-driver-proc', 'tsheet-driver tsheet-driver-cont'], 'cards': [{'line': 3, 'badge': '✗ 未生效'}, {'line': 5, 'badge': '★ 已执行 · 最近变化'}, {'line': 8, 'badge': '✗ 未生效'}]}"
+      "detail": "{'rows': [{'file': 'rtl/m.v', 'line': 5, 'kind': 'recent', 'flag': '最近变化', 'loc': 'rtl/m.v:5', 'stmt': \"if (b) y <= 1'b0;\", 'best': True, 'borderLeft': 'rgb(94, 230, 168)', 'bg': 'rgba(94, 230, 168, 0.07)', 'title': \"rtl/m.v:5:4  if (b) y <= 1'b0;\\nRHS 求值 = 1\\n· 测试\"}, {'file': 'rtl/m.v', 'line': 3, 'kind': 'normal', 'flag': '', 'loc': 'rtl/m.v:3', 'stmt': \"if (a) y <= 1'b1;\", 'best': False, 'borderLeft': 'rgba(0, 0, 0, 0)', 'bg': 'rgba(0, 0, 0, 0)', 'title': \"rtl/m.v:3:4  if (a) y <= 1'b1;\\nRHS 求值 = 1\\n· 测试\"}, {'file': 'rtl/m.v', 'line': 8, 'kind': 'normal', 'flag': '', 'loc': 'rtl/m.v:8', 'stmt': 'assign y = c;', 'best': False, 'borderLeft': 'rgba(0, 0, 0, 0)', 'bg': 'rgba(0, 0, 0, 0)', 'title': 'rtl/m.v:8:4  assign y = c;\\nRHS 求值 = 1\\n· 测试'}], 'oldChrome': 0}"
     },
     {
       "name": "D09 race: slow static response for q (900 ms) superseded by a fast q_next double-click → the stale q response is aborted and never commits; active line = q_next's dynamic result (31), _lastTraceData.text = q_next",
@@ -66,9 +66,9 @@
       "detail": ""
     },
     {
-      "name": "D07b lazy store: after the pending batch extraction the trace refines to line 45 (inferred), static-write highlights are cleared, ONE driver group with cards [45 ★, 42 ✗]",
+      "name": "D07b lazy store: after the pending batch extraction the trace refines to line 45 (inferred), static-write highlights are cleared; rows [45 最近变化 (green), 42 normal]",
       "ok": true,
-      "detail": "{'file': 'rtl/counter.v', 'line': 45, 'writes': [], 'drivers': [{'cls': 'tsheet-driver tsheet-driver-proc', 'blockLine': '40', 'head': '▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入', 'cards': [{'line': 45, 'badge': '★ 已执行 · 最近变化'}, {'line': 42, 'badge': '✗ 未生效'}]}], 'cards': [{'line': 45, 'badge': '★ 已执行 · 最近变化'}, {'line': 42, 'badge': '✗ 未生效'}], 'sub': '“q” · 游标 A = 55000 ps · 最近一次数值变化对应的赋值语句', 'summary': '✓ 已跳转到最近一次数值变化的赋值语句 rtl/counter.v:45 — 已执行（该分支条件成立） · RHS 求值 = 4 再次跳转', 'listText': '✓ 已跳转到最近一次数值变化的赋值语句 rtl/counter.v:45 — 已执行（该分支条件成立） · RHS 求值 = 4 再次跳转 判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100） 最近变化 tb.dut.q 00000011 → 00000100 @ 55000 ps tb.dut.q 8 bit 过渡 00000011 → 00000100 @ 55000 ps 2 个赋值语句 · 1 个已执行 ▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入 ★ 已执行 · 最近变化 rtl/counter.v:45:12 <= RHS = 4 q <= q_next always @(posedge clk or negedge rst_n) 非阻塞赋值 else !rst_n ✓ 成立 已执行（该分支条件成立） · RHS 求值 = 4，与变化后的新值一致 · 条件成立（该语句此刻会执行） ✗ 未生效 rtl/counter.'}"
+      "detail": "{'file': 'rtl/counter.v', 'line': 45, 'writes': [], 'rows': [{'file': 'rtl/counter.v', 'line': 45, 'kind': 'recent', 'flag': '最近变化', 'loc': 'rtl/counter.v:45', 'stmt': 'q <= q_next', 'best': True, 'borderLeft': 'rgb(94, 230, 168)', 'bg': 'rgba(94, 230, 168, 0.07)', 'title': 'rtl/counter.v:45:12  q <= q_next\\nRHS 求值 = 4\\nelse if !rst_n → 成立\\n· 已执行（该分支条件成立）\\n· RHS 求值 = 4，与变化后的新值一致\\n· 条件成立（该语句此刻会执行）'}, {'file': 'rtl/counter.v', 'line': 42, 'kind': 'normal', 'flag': '', 'loc': 'rtl/counter.v:42', 'stmt': 'q <= START', 'best': False, 'borderLeft': 'rgba(0, 0, 0, 0)', 'bg': 'rgba(0, 0, 0, 0)', 'title': 'rtl/counter.v:42:12  q <= START\\nRHS 求值 = 0\\nif !rst_n → 不成立\\n· RHS 求值 = 0，与变化后的新值不一致\\n· 分支条件不成立（该语句此刻不会执行）'}], 'cards': [{'line': 45, 'kind': 'recent'}, {'line': 42, 'kind': 'normal'}], 'sub': '“q” · 游标 A = 55000 ps · 最近一次数值变化对应的赋值语句', 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100） 最近变化 不确定 其他 再次跳转', 'listText': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100） 最近变化 不确定 其他 再次跳转 rtl/counter.v:45 q <= q_next 最近变化 rtl/counter.v:42 q <= START', 'oldChrome': 0}"
     },
     {
       "name": "Z01 zero page-level JS errors",
@@ -81,8 +81,8 @@
     "v33-01-static-always-block.png",
     "v33-02-static-qnext-block.png",
     "v33-05-write-nav.png",
-    "v33-03-dynamic-grouped-drivers.png",
-    "v33-04-multi-driver-groups.png"
+    "v33-03-simplified-trace-sheet.png",
+    "v33-04-simplified-trace-rows.png"
   ],
-  "note": "v0.33.0: always-block static jump + write highlights + per-process driver grouping"
+  "note": "v0.33.0/v0.35.0: always-block static jump + write highlights + simplified one-row-per-source trace sheet (green/yellow/normal)"
 }

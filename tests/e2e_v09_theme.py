@@ -672,7 +672,7 @@ def main() -> int:
               e6)
 
         # E07: main text contrast under every preset (regression of v0.7 H group)
-        main_sels = [".panel-title", ".row-scope", ".row-val", ".source-meta", ".tree-scope-name", ".wave-head .panel-ico"]
+        main_sels = [".panel-title", ".row-scope", ".row-val", "#source-path", ".tree-scope-name", ".wave-head .panel-ico"]
         low = []
         table = {}
         for pid, cn, accent, accent2, ink in PRESETS:
@@ -805,8 +805,9 @@ def main() -> int:
         n_b = len(re.findall(r"rgba\(76,\s*201,\s*240", css))
         n_va = len(re.findall(r"rgba\(var\(--accent-rgb\)", css))
         n_vb = len(re.findall(r"rgba\(var\(--accent-2-rgb\)", css))
-        n_lit_a = len(re.findall(r"#5ee6a8", css))
-        n_lit_b = len(re.findall(r"#4cc9f0", css))
+        # v0.35: `var(--accent, #5ee6a8)` fallbacks are not literals — count only real hard-coded uses
+        n_lit_a = len(re.findall(r"(?<!var\(--accent, )#5ee6a8", css))
+        n_lit_b = len(re.findall(r"(?<!var\(--accent-2, )#4cc9f0", css))
         check("F04 style.css 变量化审计：不再有 rgba(94,230,168…)/rgba(76,201,240…) 字面量（0/0）；hex 字面量 #5ee6a8 仅 :root 的 --accent 定义（1 处）、#4cc9f0 仅 --accent-2 定义（1 处）；rgba(var(--accent-rgb), …) ≥ 90 处、rgba(var(--accent-2-rgb), …) ≥ 35 处",
               n_a == 0 and n_b == 0 and n_va >= 90 and n_vb >= 35 and n_lit_a == 1 and n_lit_b == 1,
               {"rgba_accent_left": n_a, "rgba_accent2_left": n_b, "hex_accent_left": n_lit_a, "hex_accent2_left": n_lit_b, "var_accent": n_va, "var_accent2": n_vb})

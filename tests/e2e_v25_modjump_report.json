@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-26 11:15:10",
-  "elapsed_s": 14.4,
+  "generated_at": "2026-12-27 14:30:19",
+  "elapsed_s": 13.4,
   "url": "http://127.0.0.1:8765/",
   "long_url": "http://127.0.0.1:8771/",
   "total": 15,
@@ -18,9 +18,9 @@
       "detail": "{'t': 'counter', 'module': 'counter', 'inst': 'dut', 'line': 25, 'role': 'link', 'tabindex': '0', 'draggable': None, 'title': '双击跳转到模块 counter 的实例化位置 · 模块 counter（定义 rtl/counter.v:7）', 'aria': '模块 counter 的实例化（实例 dut）；双击跳转到实例化位置（定义 rtl/counter.v:7）', 'cls': 'modref'}"
     },
     {
-      "name": "M03 .modref is separate from signal/port tokens: tb.v still has 92 .tok and the meta still says 92 个可联动 token (counts unchanged)",
+      "name": "M03 .modref is separate from signal/port tokens: tb.v still has 92 .tok; the title row path is tb/tb.v and there is no #source-meta row / token counter any more",
       "ok": true,
-      "detail": "(92, 'tb/tb.vVerilog92 个可联动 token')"
+      "detail": "(92, 'tb/tb.v')"
     },
     {
       "name": "M04 .modref spans are not counted as .tok and have no is-added marker; the module name keeps the highlight colour of the line",

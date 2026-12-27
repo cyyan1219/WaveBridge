@@ -243,7 +243,7 @@ def main() -> int:
         assert wait_health(PORT), "counter viewer did not start"
         page = open_page(PORT)
         ver = page.evaluate("() => (document.getElementById('app-version')||{}).textContent")
-        check("V01 viewer starts with v0.32.0+", ver in ("v0.32.0", "v0.33.0", "v0.34.0"), ver)
+        check("V01 viewer starts with v0.32.0+", ver in ("v0.32.0", "v0.33.0", "v0.34.0", "v0.35.0"), ver)
         prep_counter(page)
 
         page.evaluate(INSTR)
@@ -254,7 +254,7 @@ def main() -> int:
         check("S01 double-click q @55000: the FIRST jump is the static always-block header (line 40) quickly (~<500 ms), then the waveform replay refines it to the executed else branch (line 45)",
               first is not None and first["line"] == 40 and first["t"] <= 600
               and r["line"] == 45 and r["hist"] == [16, 45] and r["cursor"] == 1, r)
-        check("S01b the sheet ends in the dynamic verdict (inferred, RHS 4) with 2 candidate cards",
+        check("S01b the sheet ends in the dynamic verdict (inferred, RHS 4) with 2 source rows (45 最近变化 + 42)",
               "推断（波形回放）" in r["status"] and r["cards"] == 2, {"status": r["status"], "cards": r["cards"]})
         kinds = [m["u"] for m in r["marks"]]
         st_i = kinds.index("STATIC") if "STATIC" in kinds else -1

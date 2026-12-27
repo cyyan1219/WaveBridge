@@ -311,7 +311,7 @@ def main() -> int:
         check("A04 GTKWave: page has no visible 'GTKWave' text", "gtkwave" not in body_txt.lower())
         check("A05 GTKWave: menubar has no GTKWave item", "gtkwave" not in (page.text_content("#menubar") or "").lower())
         ver = (page.text_content("#app-version") or "").strip()
-        check("A06 version chip is v0.12.0 / v0.13.0 / v0.14.0", ver in ("v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0", "v0.25.0", "v0.26.0", "v0.27.0", "v0.28.0", "v0.29.0", "v0.30.0", "v0.31.0", "v0.32.0", "v0.33.0", "v0.34.0"), ver)
+        check("A06 version chip is v0.12.0 / v0.13.0 / v0.14.0", ver in ("v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0", "v0.25.0", "v0.26.0", "v0.27.0", "v0.28.0", "v0.29.0", "v0.30.0", "v0.31.0", "v0.32.0", "v0.33.0", "v0.34.0", "v0.35.0"), ver)
         # v0.11: the toolbar 逻辑运算 button is gone; the entry lives in the row menu.
         logic_btn = page.evaluate(
             "() => { const b = document.querySelector('.wave-head #btn-logic'); return b ? { text: b.textContent.trim() } : null; }"
@@ -883,15 +883,15 @@ def main() -> int:
         page.wait_for_timeout(380)
 
         main_sels = [".row-name", ".row-val", ".panel-title", ".code-line .lc", ".ctx-item", ".ctx-header", ".ctx-hint",
-                     ".row-scope", ".row-width", ".row-l2", ".panel-hint", ".tree-foot .hint-text", ".source-meta", ".bottombar",
+                     ".row-scope", ".row-width", ".row-l2", ".panel-hint", ".tree-foot .hint-text", "#source-path", ".bottombar",
                      ".sb-hint", ".sb-k", ".colh-sub", ".colh-val", ".code-line .ln", ".syn-comment",
-                     ".cur-k", ".ts-k", ".bb-engine", ".bb-brand", ".source-tab"]
+                     ".cur-k", ".bb-engine", ".bb-brand", ".source-tab"]
         c1 = contrast(page, main_sels)
         contrast_table.update({("main", k): v for k, v in c1.items()})
 
         main7 = [".row-name", ".row-val", ".panel-title", ".code-line .lc", ".ctx-item"]
-        main45 = [".row-scope", ".row-width", ".row-l2", ".panel-hint", ".tree-foot .hint-text", ".source-meta", ".bottombar",
-                  ".sb-hint", ".sb-k", ".colh-sub", ".colh-val", ".code-line .ln", ".syn-comment", ".cur-k", ".ts-k", ".bb-engine", ".bb-brand", ".source-tab"]
+        main45 = [".row-scope", ".row-width", ".row-l2", ".panel-hint", ".tree-foot .hint-text", "#source-path", ".bottombar",
+                  ".sb-hint", ".sb-k", ".colh-sub", ".colh-val", ".code-line .ln", ".syn-comment", ".cur-k", ".bb-engine", ".bb-brand", ".source-tab"]
         bad7 = {k: (c1[k]["ratio"] if c1.get(k) else None) for k in main7 if not c1.get(k) or c1[k]["ratio"] < 7}
         # v0.11 提示精简（shell11）CSS-hides the long inline hints (.panel-hint /
         # .tree-foot .hint-text / .sb-hint → display:none; content moved to the

@@ -185,6 +185,7 @@ code { font-family: var(--mono); }
   white-space: nowrap;
 }
 .uvm-chip.is-pass { color: #86d9c1; border-color: rgba(var(--accent-rgb), 0.3); background: rgba(var(--accent-rgb), 0.07); }
+.uvm-chip[hidden] { display: none !important; }
 .uvm-chip.is-fail { color: #ff8a95; border-color: rgba(255, 93, 108, 0.4); background: var(--red-dim); }
 
 .top-actions { display: flex; align-items: center; gap: 7px; flex: none; }
@@ -346,6 +347,13 @@ body.is-resizing.resize-row, body.is-resizing.resize-row * { cursor: row-resize 
 .panel-title { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; letter-spacing: 0.3px; color: #cfdcea; white-space: nowrap; }
 .panel-ico { display: inline-flex; color: #6ea8c9; }
 .panel-hint { font-weight: 400; font-size: 10.5px; color: var(--dim); margin-left: 4px; letter-spacing: 0; }
+/* v0.35.0: current file path in the source panel title row (was the #source-meta row) */
+#source-panel .panel-title { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+#source-path { font-family: var(--mono); font-size: 11px; font-weight: 400; color: #93a7bd; margin-left: 6px;
+  flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#source-path[hidden] { display: none !important; }
+#source-path.is-error { color: var(--red, #f48771); }
+#source-path.is-warn { color: var(--amber, #e2a24a); }
 .panel-tools { display: flex; align-items: center; gap: 5px; }
 .count-pill { font-family: var(--mono); font-size: 10px; font-weight: 400; color: var(--dim); padding: 1px 6px; border-radius: 8px; background: #0b1219; border: 1px solid #182432; white-space: nowrap; }
 

@@ -200,9 +200,11 @@ def main() -> int:
                   and m["runMeta"]["l"] >= m["right"]["l"] and m["runMeta"]["w"] > 60 and m["proj"] == "counter" and m["badge"] == "PASS"
                   and m["tops"] == [{"id": "mb-file", "r": m["tops"][0]["r"]}, {"id": "mb-sim", "r": m["tops"][1]["r"]}, {"id": "mb-settings", "r": m["tops"][2]["r"]}, {"id": "mb-view", "r": m["tops"][3]["r"]}, {"id": "mb-help", "r": m["tops"][4]["r"]}],
                   {"right": m["right"], "tops": m["tops"], "runMeta": m["runMeta"], "proj": m["proj"], "badge": m["badge"]})
-            check("A04 v0.13: timescale chip + #btn-side + #btn-help are merged into the same right cluster, inside the menubar height and viewport",
-                  m["chip"] and m["chip"]["l"] >= m["runMeta"]["r"] and m["chip"]["b"] <= 26 and m["chip"]["t"] >= 0 and m["ts"] == "1ps"
-                  and m["side"] and m["side"]["l"] >= m["chip"]["r"] and m["side"]["b"] <= 26
+            # v0.35.0: the top-right timescale chip was removed — #btn-side + #btn-help
+            # are the only actions left in the right cluster (wave toolbar 时间单位 select).
+            check("A04 v0.35: #btn-side + #btn-help are merged into the same right cluster, inside the menubar height and viewport; the timescale chip is gone",
+                  m["chip"] is None and m["ts"] is None
+                  and m["side"] and m["side"]["l"] >= m["runMeta"]["r"] and m["side"]["b"] <= 26
                   and m["help"] and m["help"]["l"] >= m["side"]["r"] and m["help"]["r"] <= 1599 and m["help"]["b"] <= 26,
                   {"chip": m["chip"], "side": m["side"], "help": m["help"]})
             # menus still work, and clicking the right cluster closes an open dropdown
@@ -233,9 +235,10 @@ def main() -> int:
             # narrow window: 1100 wide still fits (run-id shrinks, ts chip hidden)
             page.set_viewport_size({"width": 1100, "height": 800})
             page.wait_for_timeout(400)
-            nw = page.evaluate("""() => { const q = s => document.querySelector(s); const mr = q('.menubar-right').getBoundingClientRect(); const hp = q('#btn-help').getBoundingClientRect(); const bar = q('#menubar'); return { sw: document.documentElement.scrollWidth, vw: innerWidth, barSW: bar.scrollWidth, barCW: bar.clientWidth, rightR: Math.round(mr.right), helpR: Math.round(hp.right), chip: getComputedStyle(q('#timescale-chip')).display, runId: getComputedStyle(q('#run-id')).display }; }""")
-            check("A09 narrow window 1100px: no horizontal overflow, right cluster still inside the viewport (#btn-help visible), timescale chip hidden by the media query",
-                  nw["sw"] <= 1100 and nw["barSW"] <= nw["barCW"] + 1 and nw["helpR"] <= 1100 and nw["rightR"] <= 1100 and nw["chip"] == "none", nw)
+            nw = page.evaluate("""() => { const q = s => document.querySelector(s); const mr = q('.menubar-right').getBoundingClientRect(); const hp = q('#btn-help').getBoundingClientRect(); const bar = q('#menubar'); const tc = q('#timescale-chip'); return { sw: document.documentElement.scrollWidth, vw: innerWidth, barSW: bar.scrollWidth, barCW: bar.clientWidth, rightR: Math.round(mr.right), helpR: Math.round(hp.right), chip: tc ? getComputedStyle(tc).display : 'removed', runId: getComputedStyle(q('#run-id')).display }; }""")
+            # v0.35.0: the timescale chip is removed entirely (was hidden by the media query before)
+            check("A09 narrow window 1100px: no horizontal overflow, right cluster still inside the viewport (#btn-help visible), timescale chip removed",
+                  nw["sw"] <= 1100 and nw["barSW"] <= nw["barCW"] + 1 and nw["helpR"] <= 1100 and nw["rightR"] <= 1100 and nw["chip"] == "removed", nw)
             page.set_viewport_size({"width": 1600, "height": 960})
             page.wait_for_timeout(300)
             snap(page, "91-v13-menubar-merged.png")

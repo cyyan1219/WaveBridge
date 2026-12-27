@@ -235,11 +235,12 @@ def main() -> int:
               right: R('.menubar-right'), runMeta: R('.menubar-right .run-meta'), proj: (q('#run-project') || {}).textContent, badge: (q('#status-badge') || {}).textContent,
               chip: R('#timescale-chip'), ts: (q('#wave-timescale') || {}).textContent, side: R('#btn-side'), help: R('#btn-help'),
               bar: R('#menubar'), vw: innerWidth, ver: (q('#app-version') || {}).textContent }; }""")
-        R.check("A06 v0.13: run meta (project › run · status) + timescale chip + side/help sit INSIDE the 26px menubar at the far right, after the menus, inside the viewport",
+        R.check("A06 v0.13/v0.35: run meta (project › run · status) + side/help sit INSIDE the 26px menubar at the far right, after the menus, inside the viewport; the timescale chip is gone (wave toolbar 时间单位 select is the single unit control)",
                 brand["right"] and brand["right"]["l"] > max(brand["menus"]) and brand["right"]["r"] <= 1599 and brand["right"]["t"] == 0 and 24 <= brand["right"]["b"] <= 26
-                and brand["runMeta"]["w"] > 60 and brand["proj"] == "counter" and brand["badge"] == "PASS" and brand["ts"] == "1ps"
-                and brand["chip"]["b"] <= 26 and brand["side"]["b"] <= 26 and brand["help"]["b"] <= 26 and brand["help"]["r"] <= 1599
-                and brand["bar"]["h"] == 26 and (brand["ver"] or "").strip() in ("v0.9.0", "v0.10.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0", "v0.25.0", "v0.26.0", "v0.27.0", "v0.28.0", "v0.29.0", "v0.30.0", "v0.31.0", "v0.32.0", "v0.33.0", "v0.34.0"), brand)
+                and brand["runMeta"]["w"] > 60 and brand["proj"] == "counter" and brand["badge"] == "PASS"
+                and brand["chip"] is None and brand["ts"] is None
+                and brand["side"]["b"] <= 26 and brand["help"]["b"] <= 26 and brand["help"]["r"] <= 1599
+                and brand["bar"]["h"] == 26 and (brand["ver"] or "").strip() in ("v0.9.0", "v0.10.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0", "v0.25.0", "v0.26.0", "v0.27.0", "v0.28.0", "v0.29.0", "v0.30.0", "v0.31.0", "v0.32.0", "v0.33.0", "v0.34.0", "v0.35.0"), brand)
 
         tree = css(page, ".tree-panel", ["backgroundColor", "backgroundImage", "borderRadius", "boxShadow"])
         R.check("A07 .tree-panel = sidebar: rgb(37,37,38), flat, radius ≤ 6px, no glow",
@@ -281,7 +282,7 @@ def main() -> int:
                 and bb["_h"] <= 28 and bb["_h"] >= 20 and bb["borderTopColor"] == "rgb(94, 230, 168)", bb)
         bbc = page.evaluate("""() => { const e = document.querySelector('#index-engine'); const c = getComputedStyle(e); const v = document.querySelector('#app-version'); return { engine: e.textContent.trim(), ec: c.color, ver: (v.textContent || '').trim(), vc: getComputedStyle(v).color }; }""")
         R.check("A17 status bar keeps #index-engine + #app-version readable in ink on the accent bar",
-                bbc["engine"].startswith("index:") and bbc["ec"] == "rgb(4, 21, 14)" and bbc["ver"] in ("v0.9.0", "v0.10.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0", "v0.25.0", "v0.26.0", "v0.27.0", "v0.28.0", "v0.29.0", "v0.30.0", "v0.31.0", "v0.32.0", "v0.33.0", "v0.34.0") and bbc["vc"] == "rgb(4, 21, 14)", bbc)
+                bbc["engine"].startswith("index:") and bbc["ec"] == "rgb(4, 21, 14)" and bbc["ver"] in ("v0.9.0", "v0.10.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0", "v0.14.1", "v0.14.2", "v0.14.3", "v0.14.4", "v0.14.5", "v0.14.6", "v0.14.7", "v0.14.8", "v0.15.0", "v0.16.0", "v0.17.0", "v0.17.1", "v0.18.0", "v0.18.1", "v0.19.0", "v0.19.1", "v0.20.0", "v0.21.0", "v0.22.0", "v0.23.0", "v0.24.0", "v0.25.0", "v0.26.0", "v0.27.0", "v0.28.0", "v0.29.0", "v0.30.0", "v0.31.0", "v0.32.0", "v0.33.0", "v0.34.0", "v0.35.0") and bbc["vc"] == "rgb(4, 21, 14)", bbc)
 
         R.check("A18 status bar help button (#bb-help) is an ink-on-translucent-black chip inside the accent bar",
                 page.evaluate("""() => { const k = document.getElementById('bb-help'); if (!k) return false; const c = getComputedStyle(k); return c.color === 'rgb(4, 21, 14)' && c.backgroundColor.startsWith('rgba(0, 0, 0') && c.borderRadius === '2px'; }"""))
@@ -409,9 +410,10 @@ def main() -> int:
         # v0.11: the always-on verbose hints (.panel-hint / .tree-foot .hint-text
         # / .sb-hint) are hidden; the status bar is solid accent with ink text,
         # and the help chip + top-bar secondary text join the secondary set.
-        sec = [".row-scope", ".row-width", ".row-l2", ".source-meta", ".bottombar",
+        # v0.35.0: .source-meta row and .ts-k removed → #source-path is the new secondary text
+        sec = [".row-scope", ".row-width", ".row-l2", "#source-path", ".bottombar",
                ".sb-k", ".colh-sub", ".colh-val", ".code-line .ln", ".syn-comment",
-               ".cur-k", ".ts-k", ".bb-engine", ".bb-brand", ".bb-help"]
+               ".cur-k", ".bb-engine", ".bb-brand", ".bb-help"]
         c2 = contrast(page, sec)
         bad2 = failed(c2, sec, 4.5)
         R.check("B02 secondary text contrast ≥ 4.5:1: row-scope/width/l2, source-meta, accent status bar (ink) + help chip, gutter numbers, comment, cursor/ts/brand chips",
@@ -507,14 +509,12 @@ def main() -> int:
         page.wait_for_timeout(500)
         page.locator("#trace-sheet-track").click()
         page.wait_for_timeout(2800)
-        tr = page.evaluate("""() => ({ cards: document.querySelectorAll('#trace-sheet-list .tsrc').length, best: document.querySelectorAll('#trace-sheet-list .tsrc.is-best').length, active: (document.querySelector('.code-line.is-active') || {}).textContent || '', sheet: window.__wavebridgeShell.state.sheet })""")
-        R.check("D02 信号追踪 sheet renders under the new skin: ≥ 2 candidate cards, 1 best, source jumped to counter.v:45",
-                tr["cards"] >= 2 and tr["best"] == 1 and "q_next" in tr["active"] and tr["sheet"] == "trace", tr)
-        trs = page.evaluate("""() => { const card = document.querySelector('#trace-sheet-list .tsrc.is-best'); const c = getComputedStyle(card); const other = document.querySelector('#trace-sheet-list .tsrc:not(.is-best)'); const oc = other ? getComputedStyle(other) : null; const sum = getComputedStyle(document.querySelector('.tsheet-summary')); return { bg: c.backgroundColor, radius: c.borderRadius, shadow: c.boxShadow, border: c.borderLeftColor, otherBg: oc ? oc.backgroundColor : null, sumBg: sum.backgroundColor, sumRadius: sum.borderRadius }; }""")
-        R.check("D03 trace cards are flat ≤2px-radius cards with no glow: best origin = accent-tinted card + accent left edge, other candidates #252526",
-                float(trs["radius"].replace("px", "") or 0) <= 2 and trs["shadow"] == "none" and trs["border"] in ("rgb(94, 230, 168)", "rgba(94, 230, 168, 0.5)")
-                and trs["bg"] in ("rgba(94, 230, 168, 0.055)", "rgb(37, 37, 38)") and trs["otherBg"] == "rgb(37, 37, 38)"
-                and trs["sumBg"] == "rgb(37, 37, 38)" and float(trs["sumRadius"].replace("px", "") or 0) <= 2, trs)
+        tr = page.evaluate("""() => ({ cards: document.querySelectorAll('#trace-sheet-list .tsrc.tsrc-row').length, best: document.querySelectorAll('#trace-sheet-list .tsrc.is-best').length, active: (document.querySelector('.code-line.is-active') || {}).textContent || '', sheet: window.__wavebridgeShell.state.sheet })""")
+        R.check("D02 simplified 信号追踪 sheet renders under the new skin: ≥ 2 one-per-source rows, 1 best, source jumped to counter.v:45", tr["cards"] >= 2 and tr["best"] == 1 and "q_next" in tr["active"] and tr["sheet"] == "trace", tr)
+        trs = page.evaluate("""() => { const card = document.querySelector('#trace-sheet-list .tsrc.is-best'); const c = getComputedStyle(card); const other = document.querySelector('#trace-sheet-list .tsrc:not(.is-best)'); const oc = other ? getComputedStyle(other) : null; return { radius: c.borderTopLeftRadius, shadow: c.boxShadow, border: c.borderLeftColor, bg: c.backgroundColor, otherBg: oc ? oc.backgroundColor : null, otherBorder: oc ? oc.borderLeftColor : null, h: Math.round(card.getBoundingClientRect().height) }; }""")
+        R.check("D03 simplified trace rows are flat ≤2px-radius rows with no glow: the 最近变化 row has a green left edge (rgb(94,230,168)), the normal row has no coloured edge; single-line compact row",
+                float(trs["radius"].replace("px", "") or 0) <= 2 and trs["shadow"] == "none" and trs["border"] == "rgb(94, 230, 168)"
+                and trs["otherBorder"] != "rgb(94, 230, 168)" and trs["h"] <= 40, trs)
         page.evaluate("() => { document.querySelectorAll('.toast').forEach(n => n.remove()); }")
         R.shot(page, "67-vscode-source.png", shots)
         R.check("D04 screenshot 67-vscode-source.png written (source + 信号追踪 trace sheet, VS Code skin)",

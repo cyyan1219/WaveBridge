@@ -291,7 +291,7 @@ def main() -> int:
     try:
         h = wait_health(PORT_COUNTER)
         base = "http://127.0.0.1:%d/" % PORT_COUNTER
-        check("A01 viewer (counter) starts with v0.29.0+", h and h.get("version") in ("0.29.0", "0.30.0", "0.31.0", "0.32.0", "0.33.0", "0.34.0"), h)
+        check("A01 viewer (counter) starts with v0.29.0+", h and h.get("version") in ("0.29.0", "0.30.0", "0.31.0", "0.32.0", "0.33.0", "0.34.0", "0.35.0"), h)
         # --- /api/boot contract ---
         d0, dt0 = http_json(base + "api/boot")
         check("A02 GET /api/boot answers immediately (<2s, non-blocking) with stage/progress/text/done",
@@ -330,7 +330,7 @@ def main() -> int:
         check("A05 boot overlay DOM exists (percent bar + 4 stage bars) and is hidden once the app is ready",
               ov is not None and ov["hidden"] is True and ov["bar"] is True and ov["stages"] == 4, ov)
         ver = page.evaluate("() => (document.getElementById('app-version') || {}).textContent")
-        check("A06 UI shows v0.29.0+", ver in ("v0.29.0", "v0.30.0", "v0.31.0", "v0.32.0", "v0.33.0", "v0.34.0"), ver)
+        check("A06 UI shows v0.29.0+", ver in ("v0.29.0", "v0.30.0", "v0.31.0", "v0.32.0", "v0.33.0", "v0.34.0", "v0.35.0"), ver)
 
         # --- cursor A at wave start on open, and after reload even if it was moved ---
         st0 = page.evaluate("() => { const w = window.__wavebridge.app.wave; return { cursor: w.cursor, cursor2: w.cursor2, start: w.wave.start, end: w.wave.end }; }")
@@ -428,14 +428,15 @@ def main() -> int:
             const best = document.querySelector('#trace-sheet-list .tsrc.is-best'); const sub = document.getElementById('trace-sheet-sub');
             return { file: s.activeFile, line: a.line, col: a.col, activeCls: (document.querySelector('#code-view .code-line.is-active') || {}).className || '',
                      sheetSub: sub ? sub.textContent : '', sheetHidden: !!document.getElementById('sheet-trace').hidden,
-                     bestText: best ? best.textContent.replace(/\\s+/g, ' ').slice(0, 320) : '', nCards: document.querySelectorAll('#trace-sheet-list .tsrc').length,
+                     bestText: best ? best.textContent.replace(/\\s+/g, ' ').slice(0, 320) : '', bestTitle: best ? (best.title || '') : '', bestKind: best ? best.dataset.traceKind : '', nCards: document.querySelectorAll('#trace-sheet-list .tsrc').length,
                      modalOpen: !!document.querySelector('#trace-modal.is-open') }; }""")
         check("D01 cursor A=55000, double-click `q` in counter.v → jumps to rtl/counter.v:45 (`q <= q_next;`) — the executed else branch — not to the reset branch at line 42",
               tr1["file"] == "rtl/counter.v" and tr1["line"] == 45 and "is-active" in tr1["activeCls"]
               and tr1["modalOpen"] is False and tr1["nCards"] >= 2, tr1)
-        check("D02 the 信号追踪 sheet reports the latest value change and marks line 45 as executed with RHS 4 matching new value (3 → 4 @55000)",
+        check("D02 the simplified 信号追踪 sheet marks the 45 row as 最近变化 (is-best, green) with the statement q <= q_next; its hover title carries RHS 求值 = 4 and 已执行; sub says 最近一次数值变化对应的赋值语句 @55000",
               "最近一次数值变化对应的赋值语句" in tr1["sheetSub"] and tr1["sheetHidden"] is False
-              and "q <= q_next" in tr1["bestText"] and "RHS = 4" in tr1["bestText"] and "已执行" in tr1["bestText"]
+              and "q <= q_next" in tr1["bestText"] and tr1["bestKind"] == "recent"
+              and "RHS 求值 = 4" in tr1["bestTitle"] and "已执行" in tr1["bestTitle"]
               and "55000" in tr1["sheetSub"], tr1)
         shot(page, "159-v29-sigtrace-q.png")
         # q_next at the same tick → else if (en) branch line 31
@@ -443,10 +444,10 @@ def main() -> int:
         page.wait_for_timeout(1500)
         tr2 = page.evaluate("""() => { const s = window.__wavebridge.app.source; const a = s.active || {};
             const best = document.querySelector('#trace-sheet-list .tsrc.is-best');
-            return { file: s.activeFile, line: a.line, col: a.col, bestText: best ? best.textContent.replace(/\\s+/g, ' ').slice(0, 300) : '',
+            return { file: s.activeFile, line: a.line, col: a.col, bestText: best ? best.textContent.replace(/\\s+/g, ' ').slice(0, 300) : '', bestTitle: best ? (best.title || '') : '', bestKind: best ? best.dataset.traceKind : '',
                      cards: Array.from(document.querySelectorAll('#trace-sheet-list .tsrc')).map(n => n.textContent.replace(/\\s+/g, ' ').slice(0, 90)) }; }""")
         check("D03 double-click `q_next` at cursor 55000 → jumps to rtl/counter.v:31 (`q_next = q + ...;`, the else-if taken) with RHS 5; other candidates listed (line 26 default, line 29 load branch maybe shown)",
-              tr2["line"] == 31 and "q_next = q +" in tr2["bestText"] and "RHS = 5" in tr2["bestText"], tr2)
+              tr2["line"] == 31 and "q_next = q +" in tr2["bestText"] and tr2["bestKind"] == "recent" and "RHS 求值 = 5" in tr2["bestTitle"], tr2)
         # move cursor to 101000 (load); q_next becomes 0xFE via if (load) line 29
         page.evaluate("() => window.__wavebridge.app.wave.setCursor(101000, 'a')")
         page.wait_for_timeout(500)
@@ -454,10 +455,10 @@ def main() -> int:
         page.wait_for_timeout(1500)
         tr3 = page.evaluate("""() => { const s = window.__wavebridge.app.source; const a = s.active || {};
             const best = document.querySelector('#trace-sheet-list .tsrc.is-best');
-            return { line: a.line, col: a.col, bestText: best ? best.textContent.replace(/\\s+/g, ' ').slice(0, 300) : '',
+            return { line: a.line, col: a.col, bestText: best ? best.textContent.replace(/\\s+/g, ' ').slice(0, 300) : '', bestTitle: best ? (best.title || '') : '',
                      sheetSub: (document.getElementById('trace-sheet-sub') || {}).textContent || '' }; }""")
         check("D04 cursor A=101000 (load=1, q_next becomes 0xFE): double-click `q_next` → line 29 (`q_next = load_value;`, the if (load) branch) with RHS 254",
-              tr3["line"] == 29 and "q_next = load_value" in tr3["bestText"] and "RHS = 254" in tr3["bestText"], tr3)
+              tr3["line"] == 29 and "q_next = load_value" in tr3["bestText"] and "RHS 求值 = 254" in tr3["bestTitle"], tr3)
         shot(page, "160-v29-sigtrace-load.png")
 
         # input port → parent connection → driver (tb.dut.en ← tb.en at tb/tb.v:88)

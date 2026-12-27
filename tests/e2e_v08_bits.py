@@ -735,8 +735,8 @@ def main() -> int:
               and en_trace["sheetShown"] and en_trace["dataSheet"] == "trace"
               and en_trace["cards"] == 3 and en_trace["best"] and en_trace["bestFile"] == "tb/tb.v" and en_trace["bestLine"] == "88"
               and en_trace["mode"] == "data" and en_trace["badge"] == "3"
-              and "已跳转到最近一次数值变化的赋值语句 tb/tb.v:88" in en_trace["sheetText"]
-              and "共 3 个赋值候选（1 个已执行）" in en_trace["sheetText"]
+              and "tb/tb.v:88" in en_trace["sheetText"] and "最近变化" in en_trace["sheetText"]
+              and "en = 1'b1" in en_trace["sheetText"]
               and en_before["file"] == "tb/tb.v" and en_after["file"] == "tb/tb.v" and en_after["line"] == 88
               and len(m_en) == 2 and not by_id(m_en, EN_ID)["bitsOpen"]
               and next(r for r in dom_rows(page) if r["path"] == "tb.en")["btn"] is None,

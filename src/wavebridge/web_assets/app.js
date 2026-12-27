@@ -1083,14 +1083,10 @@ function renderUvmSummary(uvm, payload) {
         : el('span', { class: 'uvm-no-test', text: '未检测到测试名' }),
       el('span', { class: 'uvm-verdict ' + ((uvm.errors || uvm.fatals) ? 'is-fail' : 'is-pass'), text: (uvm.errors || uvm.fatals) ? 'UVM FAIL' : 'UVM PASS' }),
     ));
-    if (!uvm.summary_seen && uvm.is_uvm) {
-      host.appendChild(el('div', { class: 'uvm-note', text: '日志中没有 UVM 报告汇总块，计数由单条 UVM_* 消息推导。' }));
-    }
   } else {
     host.appendChild(el('div', { class: 'log-plain-summary' },
       el('span', { class: 'plain-chip ' + (status === 'passed' ? 'is-pass' : 'is-fail'), text: status === 'passed' ? '运行通过' : '运行未通过' }),
-      el('span', { class: 'plain-text', text: `非 UVM 日志 · 错误/失败行 ${errors.length} 条` }),
-      el('span', { class: 'plain-text plain-dim', text: 'UVM 报告会在 testbench 使用 uvm_pkg 时自动识别' }),
+      el('span', { class: 'plain-text', text: `错误/失败行 ${errors.length} 条` }),
     ));
   }
 }
@@ -1128,7 +1124,7 @@ function renderLog(payload) {
   if (!lines.length) {
     d.lines.appendChild(el('div', { class: 'log-empty' },
       el('div', { class: 'log-empty-title', text: '没有匹配的日志行' }),
-      el('div', { class: 'log-empty-sub', text: d.grep && d.grep.value ? '试试更短的关键词，或取消“仅错误/警告”过滤。' : '本次运行的 sim.log 为空。' }),
+      el('div', { class: 'log-empty-sub', text: d.grep && d.grep.value ? '没有过滤结果。' : 'sim.log 为空。' }),
     ));
   } else {
     const frag = document.createDocumentFragment();
@@ -1257,6 +1253,9 @@ function paintRunMeta() {
     badge.className = `badge badge-${st}`;
     badge.textContent = STATUS_LABEL[st] || String(st).toUpperCase();
     badge.title = `${run.summary || ''}${run.exit_code != null ? ` · exit ${run.exit_code}` : ''}`;
+    // v0.35.0: a manual project (no simulator run) has no PASS/FAIL status —
+    // the 「手动」 badge was removed from the top bar (user request).
+    badge.hidden = (st === 'manual');
   }
   const proj = $('#run-project');
   if (proj) proj.title = run.project_dir || run.project || '';
@@ -1273,8 +1272,9 @@ function paintRunMeta() {
       chip.hidden = true;
     }
   }
-  const tsText = w && w.timescale ? w.timescale.text : '—';
-  setText('wave-timescale', tsText);
+  // v0.35.0: the top-right timescale chip was removed — the wave toolbar's
+  // 「时间单位」 selector shows the same information.  Keep the element lookup
+  // tolerant for old builds.
   setText('index-engine', `index: ${session && session.index_engine || '—'}`);
   // v0.25.0: make indexer problems visible — pyslang diagnostics / include
   // issues land in session.index_notes; append a ⚠ marker + tooltip.
@@ -1297,8 +1297,6 @@ function paintRunMeta() {
       }
     }
   } catch { /* ignore */ }
-  const ts = $('#timescale-chip');
-  if (ts) ts.title = w && w.timescale ? `1 tick = ${w.timescale.text}；范围 0..${w.end} ticks` : '无波形';
 }
 
 /**

@@ -322,10 +322,16 @@ def main() -> int:
                       page.evaluate("() => document.querySelector('#src-context') === null")
                       and page.evaluate("() => window.__wavebridge.app.source.instancePath") == "tb.dut",
                       page.evaluate("() => ({ctx: !!document.querySelector('#src-context'), instancePath: window.__wavebridge.app.source.instancePath})"))
-                check("meta row shows 39 tokens and 58 lines rendered as 59 .code-line rows",
+                v35_meta = page.evaluate("""() => ({ path: (document.getElementById('source-path') || {}).textContent || '',
+                    pathHidden: (document.getElementById('source-path') || {}).hidden,
+                    inTitle: !!document.querySelector('#source-panel .panel-title #source-path'),
+                    metaRow: !!document.getElementById('source-meta'),
+                    tokCount: document.querySelectorAll('#code-view .tok').length })""")
+                check("source path is shown in the panel title row (#source-path = rtl/counter.v); the old #source-meta row and its token counter are gone; 58 lines rendered as 59 .code-line rows, 39 .tok",
                       page.locator("#code-view .code-line").count() == len(orig_text.split("\n"))
-                      and "39 个可联动 token" in page.locator("#source-meta").inner_text(),
-                      f"lines={page.locator('#code-view .code-line').count()} meta={page.locator('#source-meta').inner_text()!r}")
+                      and v35_meta["path"] == "rtl/counter.v" and v35_meta["pathHidden"] is False
+                      and v35_meta["inTitle"] and v35_meta["metaRow"] is False and v35_meta["tokCount"] == 39,
+                      f"lines={page.locator('#code-view .code-line').count()} v35={v35_meta!r}")
 
                 # ================================================================
                 # v0.29.0: screenshots 49 / 50 documented the OLD v0.7 全部出处 modal,
@@ -489,15 +495,16 @@ def main() -> int:
                                         editing: s.editing, dirty: s.dirty,
                                         chipExists: !!document.querySelector('#src-context'),
                                         instancePath: s.instancePath,
-                                        meta: document.querySelector('#source-meta').innerText || '',
+                                        path: (document.getElementById('source-path') || {}).textContent || '',
+                                        metaRow: !!document.getElementById('source-meta'),
                                         domTok: document.querySelectorAll('#code-view .tok').length }; }"""
                 )
                 idx_after = http_json(f"{base}/api/source-index?file=rtl/counter.v")
-                check("save: cache refreshed from server — tokens rebuilt (39), 39 .tok spans, meta says 39 个可联动 token",
+                check("save: cache refreshed from server — tokens rebuilt (39), 39 .tok spans, path still rtl/counter.v in the title row (no #source-meta row / token counter)",
                       src_state["tokens"] == 39 and src_state["domTok"] == 39 and src_state["loaded"]
                       and norm(src_state["text"]) == norm(edited_text)
-                      and len(idx_after.get("tokens", [])) == 39 and "39 个可联动 token" in src_state["meta"],
-                      f"tokens={src_state['tokens']} dom={src_state['domTok']} api={len(idx_after.get('tokens', []))} meta={src_state['meta']!r}")
+                      and len(idx_after.get("tokens", [])) == 39 and src_state["path"] == "rtl/counter.v" and src_state["metaRow"] is False,
+                      f"tokens={src_state['tokens']} dom={src_state['domTok']} api={len(idx_after.get('tokens', []))} path={src_state['path']!r}")
                 check("save: 来源实例框已移除，instancePath 保留为 'tb.dut'（保存后不丢失）",
                       src_state["chipExists"] is False
                       and src_state["instancePath"] == "tb.dut"
@@ -668,7 +675,9 @@ def main() -> int:
                                return { tokens: (e.tokens || []).length, domTok: document.querySelectorAll('#code-view .tok').length,
                                         lines: document.querySelectorAll('#code-view .code-line').length,
                                         firstLine: (document.querySelector('#code-view .code-line') || {innerText:''}).innerText.trim(),
-                                        editing: s.editing, meta: (document.querySelector('#source-meta') || {}).innerText || '' }; }"""
+                                        editing: s.editing,
+                                        path: (document.getElementById('source-path') || {}).textContent || '',
+                                        metaRow: !!document.getElementById('source-meta') }; }"""
                 )
                 shift_idx = http_json(f"{base}/api/source-index?file=rtl/counter.v")
                 shift_trace = http_json(f"{base}/api/trace?text=q&file=rtl/counter.v&line=17&col=28")
@@ -676,10 +685,10 @@ def main() -> int:
                       norm(disk_shift) == norm(shifted_text) and EDIT_LINE in shift_state["firstLine"]
                       and shift_state["lines"] == len(shifted_text.split("\n")) and shift_state["editing"] is False,
                       f"disk_eq={norm(disk_shift) == norm(shifted_text)} first={shift_state['firstLine'][:40]!r} lines={shift_state['lines']}")
-                check("line-shift save: server rebuilt the index after the line shift — 39 tokens (cache/DOM/API), meta 39 个可联动 token",
+                check("line-shift save: server rebuilt the index after the line shift — 39 tokens (cache/DOM/API); path still in the title row, no #source-meta row",
                       shift_state["tokens"] == 39 and shift_state["domTok"] == 39
-                      and len(shift_idx.get("tokens", [])) == 39 and "39 个可联动 token" in shift_state["meta"],
-                      f"cache={shift_state['tokens']} dom={shift_state['domTok']} api={len(shift_idx.get('tokens', []))} meta={shift_state['meta']!r}")
+                      and len(shift_idx.get("tokens", [])) == 39 and shift_state["path"] == "rtl/counter.v" and shift_state["metaRow"] is False,
+                      f"cache={shift_state['tokens']} dom={shift_state['domTok']} api={len(shift_idx.get('tokens', []))} path={shift_state['path']!r}")
                 # v0.29.0: old v0.7 trace-occurrence count after line shift — gated (legacy trace UI).
                 if os.environ.get("WAVEBRIDGE_LEGACY_TRACE_E2E") == "1":
                     check("line-shift save: trace q still returns 26 occurrences; declaration moved to rtl/counter.v:17 (was 16)",

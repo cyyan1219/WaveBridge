@@ -391,3 +391,40 @@
 /* v0.34.0 — static always-block write navigation buttons in the summary row */
 .tsheet-wnav { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; }
 .tsheet-wpos { font-family: var(--mono, monospace); font-size: 10.5px; color: #e0a030; padding: 1px 5px; border: 1px solid rgba(224, 160, 48, 0.45); border-radius: 2px; background: rgba(224, 160, 48, 0.10); }
+
+/* ==========================================================================
+   v0.35.0 — simplified 信号追踪 sheet: one source row per line.
+   green = 最近变化 (executed, high confidence), yellow = 不确定, normal = other.
+   ========================================================================== */
+.tsheet-legend { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 10px; color: #9d9d9d; }
+.tsheet-leg { display: inline-flex; align-items: center; gap: 3px; }
+.tsheet-leg::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #6b7280; display: inline-block; }
+.tsheet-leg.is-recent::before { background: #5ee6a8; }
+.tsheet-leg.is-uncertain::before { background: #ffb454; }
+.tsheet-leg.is-normal::before { background: #6b7280; }
+.tsrc.tsrc-row {
+  flex-direction: row; align-items: baseline; flex-wrap: nowrap; gap: 10px;
+  padding: 2px 8px; width: 100%; text-align: left; border: 0; border-left: 3px solid transparent;
+  border-radius: 0; background: transparent; color: #cccccc; cursor: pointer; font: inherit;
+  line-height: 1.55; transition: background 0.08s;
+}
+.tsrc.tsrc-row:hover { background: #2a2d2e; }
+.tsrc.tsrc-row .tsrc-loc { flex: none; }
+.tsrc.tsrc-row .tsrc-loc code { font-family: var(--mono, monospace); font-size: 11px; color: #8fa3b8; }
+.tsrc.tsrc-row .tsrc-stmt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tsrc.tsrc-row .tsrc-stmt code { font-family: var(--mono, monospace); font-size: 12px; color: #d7d7d7; }
+.tsrc.tsrc-row .tsrc-flag { flex: none; margin-left: auto; font-size: 10px; padding: 0 5px; border-radius: 2px; }
+.tsrc.tsrc-row .tsrc-flag.is-recent { color: #04150e; background: #5ee6a8; font-weight: 600; }
+.tsrc.tsrc-row .tsrc-flag.is-uncertain { color: #1a1205; background: #ffb454; }
+.tsrc.tsrc-row .tsrc-flag.is-normal { padding: 0; }
+.tsrc.tsrc-row.is-recent { border-left-color: #5ee6a8; background: rgba(94, 230, 168, 0.07); }
+.tsrc.tsrc-row.is-recent .tsrc-stmt code { color: #dffcef; }
+.tsrc.tsrc-row.is-recent .tsrc-loc code { color: #9fe8c8; }
+.tsrc.tsrc-row.is-uncertain { border-left-color: #ffb454; background: rgba(255, 180, 84, 0.06); }
+.tsrc.tsrc-row.is-uncertain .tsrc-stmt code { color: #ffe2b8; }
+.tsrc.tsrc-row.is-uncertain .tsrc-loc code { color: #e0b070; }
+.tsrc.tsrc-row.is-normal { color: #a8a8a8; }
+.tsrc.tsrc-row.is-normal .tsrc-stmt code { color: #b5b5b5; }
+.tsrc.tsrc-row.is-best { box-shadow: none; }
+.tsheet-chain { font-size: 11px; color: #9d9d9d; padding: 0 4px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tsheet-chain code { font-family: var(--mono, monospace); color: #b5b5b5; font-size: 10.5px; }

@@ -628,8 +628,8 @@ def main() -> int:
         # help dialog still carries the full guide
         page.click("#btn-help")
         page.wait_for_timeout(500)
-        hm = page.evaluate("""() => { const m = document.getElementById('help-modal'); const t = m ? m.innerText : ''; return { open: !!(m && !m.hidden), len: t.length, items: m ? m.querySelectorAll('.help-list li').length : 0, has: { logic: t.includes('逻辑运算'), search: t.includes('搜索数值'), trace: t.includes('数据追踪') || t.includes('代码追踪'), term: t.includes('PowerShell'), offset: t.includes('时间偏移'), unit: t.includes('时间单位'), mono: t.includes('模拟') } }; }""")
-        R.check("C12 v0.17 #help-modal is the concise guide: opens, still mentions 逻辑运算 / 搜索数值 / 信号追踪 / 时间偏移 / 模拟 / 终端 (PowerShell 措辞已并入「终端」), 10–24 list items, total text < 2200 chars (was > 6000)",
+        hm = page.evaluate("""() => { const m = document.getElementById('help-modal'); const t = m ? m.innerText : ''; return { open: !!(m && !m.hidden), len: t.length, items: m ? m.querySelectorAll('.help-list li').length : 0, has: { logic: t.includes('逻辑运算'), search: t.includes('搜索数值'), trace: t.includes('信号追踪') || t.includes('数据追踪') || t.includes('代码追踪'), term: t.includes('终端') || t.includes('PowerShell'), offset: t.includes('时间偏移'), unit: t.includes('时间单位'), mono: t.includes('模拟') } }; }""")
+        R.check("C12 v0.17/v0.35 #help-modal is the concise guide: opens, still mentions 逻辑运算 / 搜索数值 / 信号追踪 / 时间偏移 / 模拟 / 终端, 10–24 list items, total text < 2200 chars (was > 6000)",
                 hm["open"] and hm["len"] < 2200 and 10 <= hm["items"] <= 24
                 and hm["has"]["logic"] and hm["has"]["search"] and hm["has"]["trace"] and hm["has"]["offset"] and hm["has"]["unit"], hm)
         page.keyboard.press("Escape")

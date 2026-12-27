@@ -391,10 +391,10 @@ function renderCompile() {
     if (empty) {
       empty.hidden = false;
       const cmd = c.command || '';
+      const note = c.note && c.note !== '本次 run 没有保存编译日志' ? c.note : '';
       empty.innerHTML = `<div class="sheet-empty-title">本次 run 没有保存编译日志</div>`
-        + `<div class="sheet-empty-sub">${escapeHtml(c.note || '')}</div>`
-        + (cmd ? `<div class="sheet-empty-sub">命令：<code>${escapeHtml(String(cmd))}</code></div>` : '')
-        + `<div class="sheet-empty-sub">Icarus 后端把编译输出写进 <code>sim.log</code>（切到「日志」sheet 可看）；Verilator / 脚本后端会写 <code>compile.log</code>。可试 <code>examples/picorv32_uvm</code> 或 <code>examples/array_demo</code> 的 run 查看此 sheet。</div>`;
+        + (note ? `<div class="sheet-empty-sub">${escapeHtml(note)}</div>` : '')
+        + (cmd ? `<div class="sheet-empty-sub">命令：<code>${escapeHtml(String(cmd))}</code></div>` : '');
     }
     return;
   }
@@ -503,8 +503,7 @@ function renderTraceSheet() {
     if (empty) {
       empty.hidden = false;
       empty.innerHTML = '<div class="sheet-empty-title">还没有数据来源追踪结果</div>'
-        + '<div class="sheet-empty-sub">把游标 A 放到想追的时刻（打开波形后默认在起点），然后在源码里<b>双击信号 token</b>：有波形时先找该信号<b>最近一次数值变化</b>，再定位产生这次变化的赋值语句（if / else if / case 分支按当时的波形值判断是否执行）；没有波形时直接跳到第一个赋值位置。也可以选中波形行后点上方「追踪选中行」。</div>'
-        + '<div class="sheet-empty-sub">输入端口会沿父模块的实例化连接向上追，内部线网若由子实例输出驱动会向下钻取；驱动链与全部候选都列在这里。Shift+双击 token 可查看旧的「全部出处」。</div>';
+        + '<div class="sheet-empty-sub">双击源码中的信号 token 查看赋值来源。</div>';
     }
     if (sub) sub.textContent = '';
     return;
@@ -606,6 +605,53 @@ function renderTraceSheet() {
  * last assigned this signal before cursor A (or the first assignment when no
  * waveform / no change yet), plus the port → instance driver chain.
  */
+/**
+ * v0.35.0 — colour class of one source row of the 信号追踪 sheet.
+ *
+ *   recent    (green)  : the assignment that produced the latest value change —
+ *                        executed + high confidence + RHS match + guard true, and
+ *                        no multi-driver / #delay ambiguity (GPT-6.3-Astra).
+ *   uncertain (yellow) : a candidate the waveform replay cannot decide —
+ *                        executed but medium confidence, unknown guard, a RHS
+ *                        match that is not the executed one, or a static block
+ *                        with several writes (which one ran is unknown).
+ *   normal             : clearly not taken / not matching, or a unique static
+ *                        candidate (no waveform: not coloured green nor yellow).
+ */
+function traceRowKind(o, { staticMode = false, multi = false } = {}) {
+  if (o && o.executed === true) {
+    const sure = o.confidence === 'high' && o.match === true && o.active !== false
+      && !o.multi_driver && !o.delay;
+    return sure ? 'recent' : 'uncertain';
+  }
+  if (staticMode) return multi ? 'uncertain' : 'normal';
+  if (o && (o.active === null || o.active === undefined)) return 'uncertain';
+  if (o && o.match === true) return 'uncertain';
+  return 'normal';
+}
+
+/** Full row tooltip: location, RHS, guards and the trace reasons (hover). */
+function traceRowTitle(o) {
+  const out = [];
+  out.push(`${o.file || ''}:${o.line || ''}${o.col != null ? ':' + o.col : ''}  ${(o.stmt_text || o.line_text || '').trim()}`);
+  if (o.rhs_known) out.push(`RHS 求值 = ${o.rhs_value}`);
+  else if (o.rhs) out.push(`RHS: ${(o.rhs || '').trim()}（无法求值）`);
+  for (const c of (o.conds || [])) {
+    const ok = c.ok === true ? '成立' : c.ok === false ? '不成立' : '未知';
+    out.push(`${c.negate ? 'else ' : ''}if ${c.text} → ${ok}`);
+  }
+  for (const r of (o.reasons || [])) if (r) out.push('· ' + r);
+  return out.join('\n');
+}
+
+/**
+ * v0.35.0 — simplified 「信号追踪」 sheet (user request; colour rules from the
+ * GPT-6.3-Astra review): ONLY the source assignments of the traced signal, one
+ * per line.  Green = the latest change's assignment; yellow = uncertain; normal
+ * otherwise.  Click a row to jump; hover for the full RHS / guards / reasons.
+ * The old verdict blocks, transition rows, per-driver grouping and candidate
+ * cards were removed.
+ */
 function renderSigtraceSheet(data) {
   const list = $('#trace-sheet-list');
   const empty = $('#trace-sheet-empty');
@@ -618,9 +664,7 @@ function renderSigtraceSheet(data) {
   const tick = data.tick;
   const best = data.best;
   const staticMode = !!data.static;
-  const origins = data.origins || [];
-  const sigs = data.signals || [];
-  const executed = origins.filter((o) => o && o.executed).length;
+  const origins = (Array.isArray(data.origins) ? data.origins : []).filter(Boolean);
   const blockJump = !!(staticMode && best && best.kind === 'block');
   if (sub) {
     sub.textContent = (data.text ? `“${data.text}” · ` : '')
@@ -628,230 +672,131 @@ function renderSigtraceSheet(data) {
         : staticMode ? '没有可用波形跳变 → 第一个赋值位置'
           : `游标 A = ${tick != null ? fmtTime(tick, ts) : '—'} · 最近一次数值变化对应的赋值语句`);
   }
-  const sum = document.createElement('div');
-  sum.className = 'tsheet-summary';
-  if (best) {
-    const label = blockJump ? '已跳到 always 块头（高亮全部写入）'
-      : staticMode ? '已定位到第一个赋值位置' : '已跳转到最近一次数值变化的赋值语句';
-    const bo = origins.find((o) => o && o.id === best.origin_id) || null;
-    const rhsTxt = bo && bo.rhs_known ? ` · RHS 求值 = ${escapeHtml(String(bo.rhs_value))}` : '';
-    sum.innerHTML = `<span class="tsheet-ok">✓ ${label}</span> <code>${escapeHtml(best.file)}:${best.line}</code>`
-      + (best.reason ? ` <span class="tsheet-reason">— ${escapeHtml(best.reason)}${rhsTxt}</span>` : '')
-      + ' <button class="mini-btn tsheet-goto" type="button">再次跳转</button>'
-      // v0.34.0 (GPT-6.3-Astra): long always blocks → step through the writes
-      // (buttons here; Alt+↓ / Alt+↑ also work).  History is not touched.
-      + (blockJump
-        ? ' <span class="tsheet-wnav"><span class="tsheet-wpos" id="tsheet-write-pos" title="当前高亮的写入行">写入 1/' + (best.writes || []).length + '</span>'
-          + ' <button class="mini-btn tsheet-write-prev" type="button" title="上一个写入（Alt+↑）" aria-label="上一个写入">↑ 写入</button>'
-          + ' <button class="mini-btn tsheet-write-next" type="button" title="下一个写入（Alt+↓）" aria-label="下一个写入">↓ 写入</button></span>'
-        : '');
-    sum.querySelector('.tsheet-goto').addEventListener('click', () => {
-      const s = source();
-      if (s) {
-        s.reveal({ file: best.file, line: best.line, col: best.col, endCol: best.end_col }).then(() => {
-          if (blockJump && typeof s._setStaticWrites === 'function') s._setStaticWrites(best.writes || []);
+
+  // ---- one compact status / legend line --------------------------------
+  const st = document.createElement('div');
+  st.className = 'tsheet-status tsheet-status-' + (data.status || 'unknown');
+  const label = data.status === 'inferred' ? '推断（波形回放）'
+    : data.status === 'candidate' ? '候选（未确认）'
+      : data.status === 'pending' ? '按需提取中（暂为静态候选）' : '无法判定';
+  const confLabel = data.confidence === 'high' ? '高' : data.confidence === 'medium' ? '中' : '低';
+  let html = `<span class="tsheet-k">判定</span> <span class="tsheet-status-badge">${label}</span>`
+    + ` <span class="tsheet-k">置信度</span> ${confLabel}`;
+  if (data.reason) html += ` <span class="tsheet-reason">— ${escapeHtml(data.reason)}</span>`;
+  const ev = data.evidence || {};
+  const flags = [];
+  if (ev.multi_driver) flags.push('多驱动并列（不同 always/assign）');
+  if (ev.delay) flags.push('带 #延迟的赋值');
+  if (flags.length) html += ` <span class="tsheet-warn">⚠ ${escapeHtml(flags.join(' · '))}</span>`;
+  // legend (colour meaning) — right aligned, compact
+  html += ' <span class="tsheet-legend"><span class="tsheet-leg is-recent">最近变化</span>'
+    + '<span class="tsheet-leg is-uncertain">不确定</span><span class="tsheet-leg is-normal">其他</span></span>';
+  if (best && best.file) {
+    html += ' <button class="mini-btn tsheet-goto" type="button">再次跳转</button>';
+  }
+  if (blockJump) {
+    html += ' <span class="tsheet-wnav"><span class="tsheet-wpos" id="tsheet-write-pos" title="当前高亮的写入行">写入 1/' + (best.writes || []).length + '</span>'
+      + ' <button class="mini-btn tsheet-write-prev" type="button" title="上一个写入（Alt+↑）" aria-label="上一个写入">↑ 写入</button>'
+      + ' <button class="mini-btn tsheet-write-next" type="button" title="下一个写入（Alt+↓）" aria-label="下一个写入">↓ 写入</button></span>';
+  }
+  st.innerHTML = html;
+  list.appendChild(st);
+  if (best && best.file) {
+    const go = st.querySelector('.tsheet-goto');
+    if (go) go.addEventListener('click', () => {
+      const src = source();
+      if (src) {
+        src.reveal({ file: best.file, line: best.line, col: best.col, endCol: best.end_col }).then(() => {
+          if (blockJump && typeof src._setStaticWrites === 'function') src._setStaticWrites(best.writes || []);
         });
       }
     });
-    if (blockJump) {
-      const prev = sum.querySelector('.tsheet-write-prev');
-      const next = sum.querySelector('.tsheet-write-next');
-      const go = (step) => { const s = source(); if (s && typeof s.gotoStaticWrite === 'function') s.gotoStaticWrite(step); };
-      if (prev) prev.addEventListener('click', () => go(-1));
-      if (next) next.addEventListener('click', () => go(1));
-      setStaticWriteNav(1, (best.writes || []).length);
-    }
-  } else {
-    sum.innerHTML = '<span class="tsheet-warn">未找到赋值来源</span> <span class="tsheet-reason">可能是 testbench 直接驱动、端口连接、数组或暂不支持的语法。可改用「全部出处」查看所有出现位置。</span>';
   }
-  list.appendChild(sum);
-
-  // ---- v0.30.0 verdict: status (inferred / candidate / unknown) + confidence
-  // A VCD records values, not which statement ran — so even a unique RHS match
-  // is a waveform-replay *inference*; multi-driver / delayed assigns degrade it.
-  if (data.status) {
-    const st = document.createElement('div');
-    // NOTE: no `tsheet-trans` class here — the transition row below keeps that
-    // class (existing code/tests query the first `.tsheet-trans` for the change).
-    st.className = 'tsheet-status tsheet-status-' + data.status;
-    const label = data.status === 'inferred' ? '推断（波形回放）'
-      : data.status === 'candidate' ? '候选（未确认）'
-      : data.status === 'pending' ? '按需提取中（暂为静态候选）' : '无法判定';
-    const confLabel = data.confidence === 'high' ? '高' : data.confidence === 'medium' ? '中' : '低';
-    let html = `<span class="tsheet-k">判定</span> <span class="tsheet-status-badge">${label}</span>`
-      + ` <span class="tsheet-k">置信度</span> ${confLabel}`;
-    if (data.reason) html += ` <span class="tsheet-reason">— ${escapeHtml(data.reason)}</span>`;
-    const ev = data.evidence || {};
-    const flags = [];
-    if (ev.multi_driver) flags.push('多驱动并列（不同 always/assign）');
-    if (ev.delay) flags.push('带 #延迟的赋值');
-    if (flags.length) html += ` <span class="tsheet-warn">⚠ ${escapeHtml(flags.join(' · '))}</span>`;
-    st.innerHTML = html;
-    list.appendChild(st);
+  if (blockJump) {
+    const prev = st.querySelector('.tsheet-write-prev');
+    const next = st.querySelector('.tsheet-write-next');
+    const goW = (step) => { const src = source(); if (src && typeof src.gotoStaticWrite === 'function') src.gotoStaticWrite(step); };
+    if (prev) prev.addEventListener('click', () => goW(-1));
+    if (next) next.addEventListener('click', () => goW(1));
+    setStaticWriteNav(1, (best.writes || []).length);
   }
 
-  // ---- v0.32.0: two-phase trace — static jump first, waveform refines.
-  // When the dynamic replay says a DIFFERENT statement actually ran but the
-  // refinement arrived too late (or the user already moved), we did not steal
-  // the viewport; offer an explicit jump here instead.
+  // ---- v0.32.0: slow dynamic refinement → explicit jump button ---------
   if (data.refine && data.refine.different && !data.refine.applied && data.best) {
     const rf = document.createElement('div');
     rf.className = 'tsheet-trans tsheet-refine';
-    const sb = data.refine.static_best || {};
-    rf.innerHTML = `<span class="tsheet-k">按波形细化</span> <span class="tsheet-warn">最近一次变化实际由 <code>${escapeHtml(String(data.best.file || ''))}:${data.best.line}</code> 产生（当前停留在静态候选 ${Number(sb.line) || '—'} 行）</span>`
+    rf.innerHTML = `<span class="tsheet-k">按波形细化</span> <span class="tsheet-warn">最近一次变化实际由 <code>${escapeHtml(String(data.best.file || ''))}:${data.best.line}</code> 产生（当前停留在静态候选 ${Number((data.refine.static_best || {}).line) || '—'} 行）</span>`
       + ' <button class="mini-btn tsheet-apply-refine" type="button">跳到实际执行的赋值</button>';
     rf.querySelector('.tsheet-apply-refine').addEventListener('click', () => {
-      const s = source();
-      if (s && typeof s._applyRefine === 'function') s._applyRefine(data);
+      const src = source();
+      if (src && typeof src._applyRefine === 'function') src._applyRefine(data);
     });
     list.appendChild(rf);
   }
 
-  // ---- notes (no change at cursor / signal not in waveform / static fallback)
+  // ---- driver chain: one compact line (ports → parent connection …) ---
+  if (Array.isArray(data.chain) && data.chain.length) {
+    const ch = document.createElement('div');
+    ch.className = 'tsheet-chain';
+    let txt = '';
+    for (const hop of data.chain) {
+      if (hop.kind === 'output-port') txt += (txt ? ' ← ' : '') + `${hop.from || ''} ← 子实例 ${hop.instance || ''}.${hop.port || ''} → ${hop.to || ''}`;
+      else txt += (txt ? ' ← ' : '') + `${hop.from || ''} ← .${hop.port || ''} (${hop.expr || ''}) → ${hop.to || ''}`;
+    }
+    ch.innerHTML = `<span class="tsheet-k">驱动链</span> <code>${escapeHtml(txt)}</code>`;
+    list.appendChild(ch);
+  }
+
+  // ---- failure / degraded notes only (normal hints are already in sub) --
   for (const note of (data.notes || [])) {
-    if (!note) continue;
+    if (!note || !/失败|超时|降级|无法求值/.test(note)) continue;
     const n = document.createElement('div');
     n.className = 'tsheet-trans tsheet-note';
     n.innerHTML = `<span class="tsheet-k">提示</span> ${escapeHtml(note)}`;
     list.appendChild(n);
   }
 
-  // ---- port / instance driver chain (input port → parent connection → child output …)
-  if (Array.isArray(data.chain) && data.chain.length) {
-    const ch = document.createElement('div');
-    ch.className = 'tsheet-trans tsheet-chain';
-    let html = '<span class="tsheet-k">驱动链</span> ';
-    for (const hop of data.chain) {
-      const kind = hop.kind === 'output-port' ? '输出端口' : '输入端口';
-      const via = hop.kind === 'output-port'
-        ? `由子实例 <code>${escapeHtml(hop.instance || '')}</code>（${escapeHtml(hop.module || '')}）的${kind} <code>${escapeHtml(hop.port || '')}</code> 驱动`
-        : `由父模块实例化连接 <code>.${escapeHtml(hop.port || '')} (${escapeHtml(hop.expr || '')})</code> 驱动`;
-      html += `<span class="tsheet-chain-step">↳ <code>${escapeHtml(hop.from || '')}</code> ${via} → <code>${escapeHtml(hop.to || '')}</code>`
-        + (hop.file ? ` <span class="tsheet-k">@ ${escapeHtml(hop.file)}:${hop.line}</span>` : '') + '</span>';
-    }
-    ch.innerHTML = html;
-    list.appendChild(ch);
+  // ---- the list: one row per source assignment ---------------------------
+  const rows = [];
+  const seen = new Set();
+  // stable de-dup on file:line:col (some chains can report the same origin twice)
+  for (const o of origins) {
+    const key = `${o.file || ''}:${o.line || 0}:${o.col == null ? '' : o.col}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rows.push({ o, kind: traceRowKind(o, { staticMode, multi: origins.length > 1 }) });
   }
-
-  // ---- focus signal transition
-  const focusSig = sigs.find((s) => s && best && s.path === best.signal_path) || sigs[0] || null;
-  if (focusSig && focusSig.transition) {
-    const tr = document.createElement('div');
-    tr.className = 'tsheet-trans';
-    const trn = focusSig.transition;
-    const tstr = tick != null ? fmtTime(tick, ts) : '';
-    if (trn.t != null && trn.prev != null && String(trn.prev) !== String(trn.next)) {
-      tr.innerHTML = `<span class="tsheet-k">${staticMode ? '信号' : '最近变化'}</span> <code>${escapeHtml(focusSig.path)}</code> `
-        + `<span class="tsheet-val">${escapeHtml(String(trn.prev))}</span> <span class="tsheet-arrow">→</span> <span class="tsheet-val tsheet-new">${escapeHtml(String(trn.next))}</span> @ <code>${fmtTime(trn.t, ts)}</code>`
-        + (trn.t !== tick ? ` <span class="tsheet-k">（游标 A = ${escapeHtml(tstr)} 在此之后 ${fmtTime(Math.max(0, trn.dt || 0), ts)}）</span>` : '');
-    } else {
-      tr.innerHTML = `<span class="tsheet-k">信号</span> <code>${escapeHtml(focusSig.path)}</code> = <span class="tsheet-val">${escapeHtml(String(focusSig.value != null ? focusSig.value : '—'))}</span>`
-        + ` <span class="tsheet-k">— ${staticMode ? '没有可用波形跳变 → 已定位到第一个赋值' : '游标 A 之前没有数值跳变 → 已定位到第一个赋值'}</span>`;
-    }
-    list.appendChild(tr);
+  const rank = { recent: 0, uncertain: 1, normal: 2 };
+  rows.sort((a, b) => (rank[a.kind] - rank[b.kind])
+    || String(a.o.file || '').localeCompare(String(b.o.file || ''))
+    || (Number(a.o.line) || 0) - (Number(b.o.line) || 0)
+    || (Number(a.o.col) || 0) - (Number(b.o.col) || 0));
+  if (!rows.length) {
+    const none = document.createElement('div');
+    none.className = 'tsheet-empty-group';
+    none.textContent = '没有找到该信号的赋值来源';
+    list.appendChild(none);
   }
-
-  // ---- candidate statements (grouped per signal, then by driver process)
-  // v0.33.0 (GPT-6.3-Astra): a driver list grouped per always/initial block
-  // (or per continuous assign), with the waveform verdict on each write:
-  //   ● 实际执行 / ✓ 匹配 / ✗ 未生效 / ○ 候选 · ? 未知
-  // Order never changes with the waveform verdict — only the marks do.
-  for (const sg of sigs) {
-    if (!sg.origins || !sg.origins.length) {
-      const grp = document.createElement('div');
-      grp.className = 'tsheet-group tsheet-empty-group';
-      grp.innerHTML = `<div class="tsheet-group-head"><code>${escapeHtml(sg.path)}</code> <span class="tsheet-k">${sg.width != null ? sg.width + ' bit · ' : ''}没有找到该信号的赋值语句</span></div>`;
-      list.appendChild(grp);
-      continue;
-    }
-    const grp = document.createElement('div');
-    grp.className = 'tsheet-group';
-    const head = document.createElement('div');
-    head.className = 'tsheet-group-head';
-    const trn = sg.transition || {};
-    head.innerHTML = `<code>${escapeHtml(sg.path)}</code> <span class="tsheet-k">${sg.width != null ? sg.width + ' bit' : ''}</span>`
-      + (trn.prev != null && trn.prev !== trn.next ? ` <span class="tsheet-k">过渡</span> <span class="tsheet-val">${escapeHtml(String(trn.prev))}</span> → <span class="tsheet-val tsheet-new">${escapeHtml(String(trn.next))}</span> @ <code>${trn.t != null ? fmtTime(trn.t, ts) : '—'}</code>` : '')
-      + (staticMode
-        ? ` <span class="tsheet-count">${sg.origin_count || 0} 个赋值语句 · 等待波形细化</span>`
-        : ` <span class="tsheet-count">${sg.origin_count || 0} 个赋值语句 · ${sg.match_count || 0} 个已执行</span>`);
-    grp.appendChild(head);
-
-    // group by driver: one always/initial block = one group (stable order of
-    // first appearance); continuous assigns / declarations are each their own.
-    const drivers = [];
-    const dmap = new Map();
-    for (const o of sg.origins) {
-      const bl = o.block_line != null ? Number(o.block_line) : null;
-      const key = bl != null ? `proc:${bl}` : `cont:${o.order != null ? o.order : (o.line + ':' + o.col)}`;
-      let d = dmap.get(key);
-      if (!d) {
-        d = { key, block: o.block || '', blockLine: bl, clocked: !!o.block_clocked, origins: [] };
-        dmap.set(key, d);
-        drivers.push(d);
-      }
-      d.origins.push(o);
-    }
-    for (const d of drivers) {
-      let cardsHost = grp;
-      if (drivers.length > 1 || d.block) {
-        const dw = document.createElement('div');
-        dw.className = 'tsheet-driver' + (d.block ? ' tsheet-driver-proc' : ' tsheet-driver-cont');
-        dw.dataset.blockLine = d.blockLine != null ? String(d.blockLine) : '';
-        const dh = document.createElement('div');
-        dh.className = 'tsheet-driver-head';
-        dh.innerHTML = (d.block
-          ? `<span class="tsheet-driver-mark" aria-hidden="true">▾</span> <code>${escapeHtml(d.block)}</code>${d.clocked ? ' <span class="tsheet-k">时序</span>' : ' <span class="tsheet-k">组合</span>'}`
-            + `<span class="tsheet-k tsheet-driver-loc">L${d.blockLine}</span> <span class="tsheet-k">· ${d.origins.length} 处写入</span>`
-          : `<span class="tsheet-driver-mark" aria-hidden="true">▾</span> <span class="tsheet-k">独立驱动（assign / 声明初始化）</span> <span class="tsheet-k">· ${d.origins.length} 处</span>`);
-        dw.appendChild(dh);
-        cardsHost = document.createElement('div');
-        cardsHost.className = 'tsheet-driver-cards';
-        dw.appendChild(cardsHost);
-        grp.appendChild(dw);
-      }
-      for (const o of d.origins) {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'tsrc' + (o.match ? ' is-match' : '') + (o.active === true ? ' is-active' : '') + (o.active === false ? ' is-inactive' : '') + (o.executed ? ' is-executed' : '');
-        if (best && best.origin_id === o.id) card.classList.add('is-best');
-        card.dataset.file = o.file; card.dataset.line = String(o.line); card.dataset.col = String(o.col ?? '');
-        card.dataset.endCol = String(o.end_col ?? ''); card.dataset.originId = o.id;
-        card.dataset.blockLine = d.blockLine != null ? String(d.blockLine) : '';
-        const badge = o.executed
-          ? (best && best.origin_id === o.id ? '★ 已执行 · 最近变化' : '✓ 已执行')
-          : (blockJump ? '● 写入'
-            : (staticMode && o.static_primary) ? '★ 第一个赋值'
-              : (o.active === false ? '✗ 未生效' : (o.match ? '✓ 匹配' : '候选')));
-        const conds = (o.conds || []).map((c) => {
-          const ok = c.ok === true ? '✓ 成立' : c.ok === false ? '✗ 不成立' : '? 未知';
-          return `<span class="tsrc-cond ${c.ok === true ? 'ok' : c.ok === false ? 'no' : 'unk'}">${c.negate ? 'else ' : 'if '}<code>${escapeHtml(c.text)}</code> ${ok}</span>`;
-        }).join(' ');
-        const kindLabel = o.kind === 'nonblocking' ? '非阻塞赋值' : o.kind === 'blocking' ? '阻塞赋值' : o.kind === 'continuous' ? '连续赋值 assign' : o.kind === 'decl' ? '声明初始化' : (o.kind === 'port-connection' ? '端口连接' : (o.kind || '赋值'));
-        const rhsTxt = o.rhs_known ? `RHS = ${escapeHtml(String(o.rhs_value))}` : (o.kind === 'port-connection' ? '端口连接表达式' : 'RHS 无法用已加载波形求值');
-        card.innerHTML = '<span class="tsrc-top">'
-          + `<span class="tsrc-badge ${o.executed || o.match ? 'is-match' : ''}${blockJump && !o.executed ? ' is-static-write' : ''}">${badge}</span>`
-          + `<span class="tsrc-loc"><code>${escapeHtml(o.file)}:${o.line}:${o.col}</code></span>`
-          + `<span class="tsrc-op">${escapeHtml(o.op || '=')}</span>`
-          + `<span class="tsrc-rhs">${rhsTxt}</span>`
-          + '</span>'
-          + `<span class="tsrc-stmt"><code>${escapeHtml(o.stmt_text || o.line_text || '')}</code></span>`
-          + `<span class="tsrc-meta">${o.block ? `<span class="tsrc-block">${escapeHtml(o.block)}</span>` : ''}<span class="tsrc-kind">${escapeHtml(kindLabel)}</span>${conds}</span>`
-          + `<span class="tsrc-reasons">${(o.reasons || []).map((r) => escapeHtml(r)).join(' · ')}</span>`;
-        card.title = '点击跳转到该赋值语句';
-        cardsHost.appendChild(card);
-      }
-    }
-    list.appendChild(grp);
-  }
-  if (origins.length > 1) {
-    const note = document.createElement('div');
-    note.className = 'tsheet-multi';
-    note.textContent = blockJump
-      ? `同一 always 块内有 ${origins.length} 处写入（${executed} 个已执行）——已跳到 always 块头并高亮全部写入；波形回放会再细化到实际执行的那条，点任意候选可跳转：`
-      : (staticMode
-        ? `共 ${origins.length} 个赋值候选（静态启发式，等待波形细化）——已跳到第一个赋值；其余候选如下，点击可跳转：`
-        : `共 ${origins.length} 个赋值候选（${executed} 个已执行）——已跳到最近一次数值变化对应的赋值语句；其余候选如下，点击可跳转：`);
-    list.appendChild(note);
+  for (const { o, kind } of rows) {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = `tsrc tsrc-row is-${kind}` + (best && best.origin_id && best.origin_id === o.id ? ' is-best' : '');
+    row.dataset.file = o.file || '';
+    row.dataset.line = String(o.line ?? '');
+    row.dataset.col = String(o.col ?? '');
+    row.dataset.endCol = String(o.end_col ?? '');
+    row.dataset.originId = o.id || '';
+    row.dataset.traceKind = kind;
+    row.title = traceRowTitle(o);
+    const loc = `${o.file || ''}:${o.line ?? ''}`;
+    const stmt = String(o.stmt_text || o.line_text || '').trim();
+    const flag = kind === 'recent' ? '<span class="tsrc-flag is-recent">最近变化</span>'
+      : kind === 'uncertain' ? '<span class="tsrc-flag is-uncertain">不确定</span>'
+        : '<span class="tsrc-flag is-normal"></span>';
+    row.innerHTML = '<span class="tsrc-loc"><code>' + escapeHtml(loc) + '</code></span>'
+      + '<span class="tsrc-stmt"><code>' + escapeHtml(stmt) + '</code></span>'
+      + flag;
+    list.appendChild(row);
   }
 }
 

@@ -627,7 +627,7 @@ class RunSession:
             "counts": {"errors": ne, "warnings": nw},
             "run_status": run.get("status") or "",
             "command": run.get("compile_command") or run.get("command") or "",
-            "note": "" if files else "本次 run 没有保存编译日志（Icarus 后端通常不写 compile.log；Verilator / 脚本后端会写 compile.log）",
+            "note": "" if files else "本次 run 没有保存编译日志",
         }
 
     def source_index(self, rel_file: str) -> dict:

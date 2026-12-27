@@ -1,0 +1,76 @@
+{
+  "generated_at": "2026-12-27 14:27:00",
+  "elapsed_s": 11.3,
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "V01 viewer starts with v0.35.0",
+      "ok": true,
+      "detail": "v0.35.0"
+    },
+    {
+      "name": "T01 top-right: timescale chip removed (wave toolbar 时间单位 select stays as the only display-unit control); UVM box is display:none when hidden; top actions are only #btn-side + #btn-help",
+      "ok": true,
+      "detail": "{'timescaleChip': False, 'waveTimescale': False, 'uvm': True, 'uvmHidden': True, 'uvmDisplay': 'none', 'actions': ['btn-side', 'btn-help'], 'badge': 'PASS', 'badgeVisible': True, 'timeUnitSelect': True, 'hintText': '', 'bootHintExists': False, 'mainTopText': '项目\\ncounter\\n/\\ndemo\\nPASS'}"
+    },
+    {
+      "name": "T02 PASS badge is still shown for a normal run and no 「手动」 text appears in the top bar",
+      "ok": true,
+      "detail": "{'timescaleChip': False, 'waveTimescale': False, 'uvm': True, 'uvmHidden': True, 'uvmDisplay': 'none', 'actions': ['btn-side', 'btn-help'], 'badge': 'PASS', 'badgeVisible': True, 'timeUnitSelect': True, 'hintText': '', 'bootHintExists': False, 'mainTopText': '项目\\ncounter\\n/\\ndemo\\nPASS'}"
+    },
+    {
+      "name": "T03 source path is in the source panel title row (#source-path = rtl/counter.v inside .panel-title); the old #source-meta row and the 「N 个可联动 token」 counter are gone from the DOM/body",
+      "ok": true,
+      "detail": "{'exists': True, 'text': 'rtl/counter.v', 'hidden': False, 'inTitle': True, 'inTools': False, 'metaRow': False, 'metaTokens': 0, 'bodyHasTokenText': False, 'titleText': '源码 rtl/counter.v'}"
+    },
+    {
+      "name": "T05a compile sheet empty state is short (本次 run 没有保存编译日志 [+命令]) — no Icarus/Verilator essay, no examples plug",
+      "ok": true,
+      "detail": "{'text': '本次 run 没有保存编译日志\\n命令：D:\\\\program\\\\iverilog\\\\bin\\\\iverilog.exe,-g2012,-o,D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter\\\\runs\\\\demo\\\\sim.vvp,-s,tb,D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter\\\\rtl/counter.v,D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter\\\\tb/tb.v', 'visible': True}"
+    },
+    {
+      "name": "T05b boot hint (首次打开超大波形…按需提取) is gone; the boot overlay text no longer mentions 首次/仅此一次; no 大 VCD 首次提取 wording anywhere in the page",
+      "ok": true,
+      "detail": "正在构建信号树与源码面板…"
+    },
+    {
+      "name": "T04 simplified 信号追踪: one row per source assignment (2 rows: 45, 42); 45 = 最近变化 (green left border, is-best, listed first); 42 = normal (plain); NO summary / driver-group / candidate-card / reasons chrome; hover title carries RHS 求值 = 4 / 已执行; each row is a compact single line",
+      "ok": true,
+      "detail": "{'rows': [{'file': 'rtl/counter.v', 'line': 45, 'kind': 'recent', 'flag': '最近变化', 'stmt': 'q <= q_next', 'best': True, 'title': 'rtl/counter.v:45:12  q <= q_next\\nRHS 求值 = 4\\nelse if !rst_n → 成立\\n· 已执行（该分支条件成立）\\n· RHS 求值 = 4，与变化后的新值一致\\n· 条件成立（该语句此刻会执行）', 'borderLeft': 'rgb(94, 230, 168)', 'bg': 'rgba(94, 230, 168, 0.07)', 'height': 25}, {'file': 'rtl/counter.v', 'line': 42, 'kind': 'normal', 'flag': '', 'stmt': 'q <= START', 'best': False, 'title': 'rtl/counter.v:42:12  q <= START\\nRHS 求值 = 0\\nif !rst_n → 不成立\\n· RHS 求值 = 0，与变化后的新值不一致\\n· 分支条件不成立（该语句此刻不会执行）', 'borderLeft': 'rgba(0, 0, 0, 0)', 'bg': 'rgba(0, 0, 0, 0)', 'height': 25}], 'cards': 2, 'oldChrome': 0, 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100） 最近变化 不确定 其他 再次跳转', 'listText': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100） \\n最近变化\\n不确定\\n其他\\n 再次跳转\\nrtl/counter.v:45\\nq <= q_next\\n最近变化\\nrtl/counter.v:42\\nq <= START'}"
+    },
+    {
+      "name": "T04b clicking the 42 row jumps the source to line 42",
+      "ok": true,
+      "detail": "42"
+    },
+    {
+      "name": "T04c top bar still shows PASS after the trace (no manual badge rendered)",
+      "ok": true,
+      "detail": "{'text': 'PASS', 'hidden': False, 'display': 'flex'}"
+    },
+    {
+      "name": "Z01 zero page-level JS errors (counter run)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "T06 no-wave static q → always-block header line 40, writes 42 & 45 highlighted; trace rows are amber 「不确定」 for both writes (static ambiguity), status 候选（未确认）; no green row without waveform evidence",
+      "ok": true,
+      "detail": "{'rows': [{'line': 42, 'kind': 'uncertain', 'flag': '不确定', 'borderLeft': 'rgb(255, 180, 84)'}, {'line': 45, 'kind': 'uncertain', 'flag': '不确定', 'borderLeft': 'rgb(255, 180, 84)'}], 'line': 40, 'writes': [42, 45], 'status': '判定 候选（未确认） 置信度 低 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 最近变化 不确定 其他 再次跳转 写入 1/2 ↑ 写入 ↓ 写入'}"
+    },
+    {
+      "name": "Z02 zero page-level JS errors (no-wave run)",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "v35-01-title-path.png",
+    "v35-02-simplified-trace-sheet.png",
+    "v35-03-static-amber-rows.png"
+  ],
+  "note": "v0.35.0: top-bar cleanup, source path in title row, simplified one-row-per-source trace sheet, verbose text cleanup"
+}

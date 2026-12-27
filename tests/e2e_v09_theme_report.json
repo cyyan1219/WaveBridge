@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 21:23:00",
-  "elapsed_s": 32.6,
+  "generated_at": "2026-12-27 14:44:06",
+  "elapsed_s": 34.4,
   "total": 59,
   "passed": 59,
   "failed": 0,
@@ -8,7 +8,7 @@
     {
       "name": "A01 v0.10: 顶栏不再有 #btn-theme / #btn-log（保留 #btn-side）；主题入口移入菜单",
       "ok": true,
-      "detail": "{'ids': ['timescale-chip', 'btn-side', 'btn-help'], 'btnTheme': False, 'btnLog': False, 'btnSide': True}"
+      "detail": "{'ids': ['btn-side', 'btn-help'], 'btnTheme': False, 'btnLog': False, 'btnSide': True}"
     },
     {
       "name": "A01b 视图 menu lists 主色调 (submenu) + 界面配置… (T)",
@@ -218,7 +218,7 @@
     {
       "name": "E07 对比度回归：6 个预设逐个切换，.panel-title / .row-scope / .row-val / .source-meta / .tree-scope-name 与 .wave-head .panel-ico 实测 WCAG 对比度全部 ≥ 4.5（含 accent 文字；.panel-hint 已隐藏不再测）",
       "ok": true,
-      "detail": "{'low': [], 'ratios': {'emerald': {'.panel-title': 8.23, '.row-scope': 6.71, '.row-val': 11.1, '.source-meta': 6.15, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 8.52}, 'azure': {'.panel-title': 8.47, '.row-scope': 7.03, '.row-val': 11.1, '.source-meta': 6.15, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 7.16}, 'violet': {'.panel-title': 8.81, '.row-scope': 6.95, '.row-val': 11.1, '.source-meta': 6.15, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 5.25}, 'amber': {'.panel-title': 8.29, '.row-scope': 6.71, '.row-val': 11.1, '.source-meta': 6.15, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 8.07}, 'rose': {'.panel-title': 8.89, '.row-scope': 6.71, '.row-val': 11.1, '.source-meta': 6.15, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 5.35}, 'ice': {'.panel-title': 8.26, '.row-scope': 6.96, '.row-val': 11.1, '.source-meta': 6.15, '.tree-scope-name': 9.54, '.wave-he"
+      "detail": "{'low': [], 'ratios': {'emerald': {'.panel-title': 8.23, '.row-scope': 6.71, '.row-val': 11.1, '#source-path': 5.42, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 8.52}, 'azure': {'.panel-title': 8.47, '.row-scope': 7.03, '.row-val': 11.1, '#source-path': 5.57, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 7.16}, 'violet': {'.panel-title': 8.81, '.row-scope': 6.95, '.row-val': 11.1, '#source-path': 5.78, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 5.25}, 'amber': {'.panel-title': 8.29, '.row-scope': 6.71, '.row-val': 11.1, '#source-path': 5.46, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 8.07}, 'rose': {'.panel-title': 8.89, '.row-scope': 6.71, '.row-val': 11.1, '#source-path': 5.83, '.tree-scope-name': 9.54, '.wave-head .panel-ico': 5.35}, 'ice': {'.panel-title': 8.26, '.row-scope': 6.96, '.row-val': 11.1, '#source-path': 5.44, '.tree-scope-name': 9.54, '.wave-he"
     },
     {
       "name": "E08 布局回归（1600×960，有行 + 源码打开）：scrollWidth==1600 无横向溢出；弹窗卡片完全在视口内；Esc 关闭后无残留遮罩、行/源码仍在",
@@ -243,22 +243,22 @@
     {
       "name": "F01 截图 54-theme-settings.png：弹窗打开、violet active、6 预设 + 自定义 + 预览可见（截图时 DOM 状态核对）",
       "ok": true,
-      "detail": "(['violet'], (1600, 960), 137639)"
+      "detail": "(['violet'], (1600, 960), 136945)"
     },
     {
       "name": "F02 截图 55-theme-violet.png：关闭弹窗、violet 主题整页、有 2 行波形 + 源码打开 + 光标 60000，1600×960、>20KB",
       "ok": true,
-      "detail": "((1600, 960), 106923)"
+      "detail": "((1600, 960), 105651)"
     },
     {
       "name": "F03 截图像素核对：54 与 55 中都实际出现紫罗兰强调色 rgb(167, 139, 250)（±26）的像素（54 含色块/预览，55 含按钮/标签/状态栏/高亮）",
       "ok": true,
-      "detail": "{'54': (1826, 384000), '55': (9011, 384000)}"
+      "detail": "{'54': (1826, 384000), '55': (8978, 384000)}"
     },
     {
       "name": "F04 style.css 变量化审计：不再有 rgba(94,230,168…)/rgba(76,201,240…) 字面量（0/0）；hex 字面量 #5ee6a8 仅 :root 的 --accent 定义（1 处）、#4cc9f0 仅 --accent-2 定义（1 处）；rgba(var(--accent-rgb), …) ≥ 90 处、rgba(var(--accent-2-rgb), …) ≥ 35 处",
       "ok": true,
-      "detail": "{'rgba_accent_left': 0, 'rgba_accent2_left': 0, 'hex_accent_left': 1, 'hex_accent2_left': 1, 'var_accent': 204, 'var_accent2': 49}"
+      "detail": "{'rgba_accent_left': 0, 'rgba_accent2_left': 0, 'hex_accent_left': 1, 'hex_accent2_left': 1, 'var_accent': 209, 'var_accent2': 49}"
     },
     {
       "name": "F05 wave.js 审计：PALETTE 12 色原样保留（含 #5ee6a8/#4cc9f0）、X_COLOR=#ff5d6c、Z_COLOR=#ff9f43、搜索黄 #ffd166 未动；强调色改读 --accent/--accent-rgb/--accent-2-rgb；监听 wavebridge:theme → scheduleDraw + renderLabels；draw 内无 rgba 字面量",

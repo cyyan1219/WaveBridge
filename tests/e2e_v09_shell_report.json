@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-27 12:52:27",
-  "elapsed_s": 54.9,
+  "generated_at": "2026-12-27 14:32:28",
+  "elapsed_s": 53.2,
   "total": 77,
   "passed": 77,
   "failed": 0,
@@ -151,9 +151,9 @@
       "detail": ""
     },
     {
-      "name": "D01 counter (Icarus) compile sheet: empty state explains no compile.log is saved + points to sim.log / examples",
+      "name": "D01 counter (Icarus) compile sheet: empty state says only 本次 run 没有保存编译日志 (no long Icarus essay / examples plug)",
       "ok": true,
-      "detail": "本次 run 没有保存编译日志\n本次 run 没有保存编译日志（Icarus 后端通常不写 compile.log；Verilator / 脚本后端会写 compile.log）\n命令：D:\\program\\iverilog\\bin\\ive"
+      "detail": "本次 run 没有保存编译日志\n命令：D:\\program\\iverilog\\bin\\iverilog.exe,-g2012,-o,D:\\dsh\\verilog仿真器\\examples\\counter\\runs\\demo\\sim.vvp,-"
     },
     {
       "name": "D02 counter: compile badge hidden (no compile.log); tab still clickable",
@@ -191,7 +191,7 @@
       "detail": "[]"
     },
     {
-      "name": "E01 信号追踪 sheet before any trace: empty-state guide explains how to trace + no cards",
+      "name": "E01 信号追踪 sheet before any trace: empty-state title + one short hint + no cards",
       "ok": true,
       "detail": ""
     },
@@ -206,19 +206,19 @@
       "detail": "{\"file\": \"rtl/counter.v\", \"line\": 45, \"flash\": null}"
     },
     {
-      "name": "E04 信号追踪 sheet lists the tracked signal tb.dut.q with its 2 assignment candidates (1 executed: line 45, 1 not taken: line 42)",
+      "name": "E04 simplified 信号追踪 sheet lists ONLY the tracked signal's 2 source assignments, one row each (line 45, line 42) — no candidate cards / driver groups / reasons blocks",
       "ok": true,
-      "detail": "[\"tb.dut.q 8 bit 过渡 00000000 → 00000001 @ 25000 ps 2 个赋值语句 · 1 个已执行\"]"
+      "detail": "[{\"file\": \"rtl/counter.v\", \"line\": 45, \"kind\": \"recent\", \"best\": true, \"flag\": \"最近变化\", \"stmt\": \"q <= q_next\", \"title\": \"rtl/counter.v:45:12  q <= q_next\\nRHS 求值 = 1\\nelse if !rst_n → 成立\\n· 已执行（该分支条件成立）\\n· RHS 求值 = 1，与变化后的新值一致\\n· 条件成立（该语句此刻会执行）\", \"borderLeft\": \"rgb(94, 230, 168)\"}, {\"file\": \"rtl/coun"
     },
     {
-      "name": "E05 best origin is rtl/counter.v:45 (executed + is-best + ★ 已执行 · 最近变化); the 42 q<=START candidate is listed as not executed (未生效, RHS 0 ≠ 1)",
+      "name": "E05 row 45 = 最近变化 (is-best, green border) with the statement q <= q_next; row 42 (q <= START) = normal (no flag); hover title carries RHS 1 / the reason",
       "ok": true,
-      "detail": "[{\"file\": \"rtl/counter.v\", \"line\": 45, \"match\": true, \"best\": true, \"badge\": \"★ 已执行 · 最近变化\", \"reasons\": \"已执行（该分支条件成立） · RHS 求值 = 1，与变化后的新值一致 · 条件成立（该语句此刻会执行）\"}]"
+      "detail": "{\"best\": [{\"file\": \"rtl/counter.v\", \"line\": 45, \"kind\": \"recent\", \"best\": true, \"flag\": \"最近变化\", \"stmt\": \"q <= q_next\", \"title\": \"rtl/counter.v:45:12  q <= q_next\\nRHS 求值 = 1\\nelse if !rst_n → 成立\\n· 已执行（该分支条件成立）\\n· RHS 求值 = 1，与变化后的新值一致\\n· 条件成立（该语句此刻会执行）\", \"borderLeft\": \"rgb(94, 230, 168)\"}], \"line42\": [{\"file\": \"rtl/counter.v\", \"line\": 42, \"kind\": \"normal\", \"best\": false, \"flag\": \"\", \"stmt\": \"q <= "
     },
     {
-      "name": "E06 summary says auto-jumped to the latest-change assignment + RHS; transition line shows 00000000 → 00000001 @ 25000 ps and 游标 A = 25000 ps",
+      "name": "E06 status row says 推断（波形回放） + 置信度 高 + RHS 1 / 00000000 → 00000001; sub says 游标 A = 25000 ps and 最近一次数值变化对应的赋值语句",
       "ok": true,
-      "detail": "✓ 已跳转到最近一次数值变化的赋值语句 rtl/counter.v:45 — 已执行（该分支条件成立） · RHS 求值 = 1 再次跳转 || 最近变化 tb.dut.q 00000000 → 00000001 @ 25000 ps"
+      "detail": "判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 1，等于变化后的新值（00000000 → 00000001） 最近变化 不确定 其他 再次跳转 || “q” · 游标 A = 25000 ps · 最近一次数值变化对应的赋值语句"
     },
     {
       "name": "E07 trace badge shows candidate count (2) and has a title",
@@ -226,12 +226,12 @@
       "detail": "2"
     },
     {
-      "name": "E08 candidate card for line 42 is clickable with a title",
+      "name": "E08 raw row for line 42 is clickable with a full hover title",
       "ok": true,
       "detail": ""
     },
     {
-      "name": "E09 clicking the 42 candidate jumps the source to line 42 (q <= START, reset branch)",
+      "name": "E09 clicking the 42 row jumps the source to line 42 (q <= START, reset branch)",
       "ok": true,
       "detail": "{\"line\": 42, \"text\": \"42            q    <= START;\"}"
     },
@@ -273,7 +273,7 @@
     {
       "name": "G03 opening the sidebar auto-starts a real PowerShell session (no click needed): id set, alive, powershell.exe, cwd = …\\examples\\counter",
       "ok": true,
-      "detail": "{\"id\": \"t6379bebaa5\", \"alive\": true, \"cwd\": \"D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter\", \"shell\": \"powershell.exe\"}"
+      "detail": "{\"id\": \"t87dc84a1ac\", \"alive\": true, \"cwd\": \"D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter\", \"shell\": \"powershell.exe\"}"
     },
     {
       "name": "G04 plain terminal look: no big start card / '启动 PowerShell' button visible; #term-start hidden (only a one-line retry bar when needed); prompt shows PS + short cwd; 停止 button visible while running",
@@ -313,7 +313,7 @@
     {
       "name": "G11 closing the sidebar hides it and restores the wave width, while the PowerShell process stays alive (id kept)",
       "ok": true,
-      "detail": "{\"hidden\": true, \"waveW\": 1600, \"alive\": true, \"id\": \"t6379bebaa5\", \"active\": false}"
+      "detail": "{\"hidden\": true, \"waveW\": 1600, \"alive\": true, \"id\": \"t87dc84a1ac\", \"active\": false}"
     },
     {
       "name": "G12 reopening the sidebar shows the same running session with its output intact",
@@ -368,7 +368,7 @@
     {
       "name": "H04 version chip is v0.14.x",
       "ok": true,
-      "detail": "v0.34.0"
+      "detail": "v0.35.0"
     },
     {
       "name": "H05 sidebar open state persists across reload (shell.v1.sideOpen) and the auto-started terminal comes back (new session auto-starts, alive)",

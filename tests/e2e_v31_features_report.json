@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-27 12:51:40",
-  "elapsed_s": 15.6,
+  "generated_at": "2026-12-27 14:28:27",
+  "elapsed_s": 15.1,
   "total": 22,
   "passed": 22,
   "failed": 0,
@@ -8,7 +8,7 @@
     {
       "name": "V01 viewer (counter) starts with v0.31.0",
       "ok": true,
-      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.34.0', 'run_id': 'demo'}"
+      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.35.0', 'run_id': 'demo'}"
     },
     {
       "name": "H01 source toolbar has ← / → history buttons (before 源文件) and both start disabled",
@@ -48,7 +48,7 @@
     {
       "name": "O02 clicking 应用波形 shows the overlay BEFORE the slow POST returns (visible within ~350 ms, while the POST is still pending)",
       "ok": true,
-      "detail": "{'samples': [{'t': 24, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 41, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 61, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 81, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 102, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 120, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 141, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 161, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 180, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 200, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 222, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 241, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 261, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 281, 'hidden': False, 'title': '正在应用项目设置…'}], 'wave': 'wave.vcd'}"
+      "detail": "{'samples': [{'t': 25, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 41, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 61, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 82, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 100, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 120, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 141, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 161, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 180, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 201, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 221, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 241, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 261, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 281, 'hidden': False, 'title': '正在应用项目设置…'}], 'wave': 'wave.vcd'}"
     },
     {
       "name": "O03 after the reload the app is ready again with the wave loaded and the overlay hidden",
@@ -96,9 +96,9 @@
       "detail": "{'line': 21, 'want': 21, 'header': 20, 'text': \"21\\n        .p(1'b0),\", 'best': {'signal_path': 'tb.dut.u_c.p', 'file': 'rtl/m.v', 'line': 21, 'col': 9, 'end_col': 10, 'origin_id': 'tb.dut.u_c.p@rtl/m.v:21:9', 'match': False, 'executed': True, 'score': 1000, 'kind': 'port-connection', 'reason': \"输入端口 p 由父实例在实例化处接常量 `1'b0` 驱动（本模块内无赋值语句）\"}}"
     },
     {
-      "name": "T02 sheet marks it as 父实例常量驱动 (not an assignment) with the constant expression",
+      "name": "T02 sheet row hover title says 父实例常量驱动 (not an assignment) with the constant expression 1'b0",
       "ok": true,
-      "detail": "{'reasons': \"输入端口 p 由父实例在实例化处接常量 `1'b0` 驱动（本模块内无赋值语句）\", 'status': '判定 候选（未确认） 置信度 高 — 没有可用波形跳变 → 按源码顺序给出第一个赋值（启发式，全部候选已列出）'}"
+      "detail": "{'titles': \"rtl/m.v:21:9  .p (1'b0)\\nRHS: 1'b0（无法求值）\\n· 输入端口 p 由父实例在实例化处接常量 `1'b0` 驱动（本模块内无赋值语句）\", 'status': '判定 候选（未确认） 置信度 高 — 没有可用波形跳变 → 按源码顺序给出第一个赋值（启发式，全部候选已列出） 最近变化 不确定 其他 再次跳转'}"
     },
     {
       "name": "T03 expression connection `.n(~a)` follows the changing identifier `a` to its driver `assign a = d;`",
@@ -108,7 +108,7 @@
     {
       "name": "T04 the sheet shows the expression hop (驱动链 mentions ~a → tb.dut.a)",
       "ok": true,
-      "detail": "{'chain': '驱动链 ↳ tb.dut.u_leaf.n 由父模块实例化连接 .n (~a) 驱动 → tb.dut.a @ rtl/m.v:19', 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 1，等于变化后的新值（1 → 0）'}"
+      "detail": "{'chain': '驱动链 tb.dut.u_leaf.n ← .n (~a) → tb.dut.a', 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 1，等于变化后的新值（1 → 0） 最近变化 不确定 其他 再次跳转'}"
     },
     {
       "name": "Z02 zero page-level JS errors in the conn run (const/expression trace)",

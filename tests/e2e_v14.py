@@ -245,8 +245,11 @@ def main() -> int:
             check("B03 the filelist project auto-guesses top=tb and picks the waveform wave.vcd found in the project folder; it has a wave and no missing modules",
                   s["top"] == "tb" and s["wave"] is not None and s["wave"]["signal_count"] > 0 and s["top_info"].get("defined") is True and s["missing"] == [] and s["missing_top"] is False,
                   {"top": s["top"], "wave": s["wave"], "missing": s["missing"], "top_info": s.get("top_info")})
-            check("B04 the run meta badge shows the manual-project status (手动) and the project name; 项目 button / modal now says 手动项目（可编辑）",
-                  "手动" in (page.text_content("#status-badge") or "") and (page.text_content("#run-project") or "").strip() != "", page.text_content("#status-badge"))
+            # v0.35.0: a manual project no longer paints a 「手动」 badge — the status badge is hidden;
+            # the project name stays and the 项目 modal still says 手动项目（可编辑）.
+            _b04 = page.evaluate("""() => { const b = document.getElementById('status-badge'); return { badge: b ? b.textContent : null, hidden: b ? (b.hidden || getComputedStyle(b).display === 'none') : null, proj: (document.getElementById('run-project') || {}).textContent || '' }; }""")
+            check("B04 manual project: the 「手动」 badge is hidden (v0.35), project name still shown; 项目 button / modal says 手动项目（可编辑）",
+                  _b04["hidden"] is True and _b04["proj"].strip() != "", _b04)
             page.locator("#btn-project").click()
             page.wait_for_timeout(500)
             pm = page.evaluate("""() => ({ kind: document.getElementById('project-kind').textContent, fl: document.getElementById('pm-filelist').value, flInfo: document.getElementById('pm-filelist-info').textContent,
@@ -714,7 +717,7 @@ def main() -> int:
                   {"code": rw.returncode, "run": {k: (wj.get("run") or {}).get(k) for k in ("top", "wave_file")}, "nsrc": len((wj.get("run") or {}).get("sources") or []), "err": rw.stderr[:200]})
             # desktop version + welcome hub (no auto-open) — only when the desktop module is importable
             dv = run_cli("--version")
-            check("J09 `wavebridge --version` prints v0.14.x", any(v in dv.stdout for v in ("0.14.0", "0.14.1", "0.14.2", "0.14.3", "0.14.4", "0.14.5", "0.14.6", "0.14.7", "0.14.8", "0.15.0", "0.16.0", "0.17.0", "0.17.1", "0.18.0", "0.18.1", "0.19.0", "0.19.1", "0.20.0", "0.21.0", "0.22.0", "0.23.0", "0.24.0", "0.25.0", "0.26.0", "0.27.0", "0.28.0", "0.29.0", "0.30.0", "0.31.0", "0.32.0", "0.33.0", "0.34.0")), dv.stdout.strip())
+            check("J09 `wavebridge --version` prints v0.14.x", any(v in dv.stdout for v in ("0.14.0", "0.14.1", "0.14.2", "0.14.3", "0.14.4", "0.14.5", "0.14.6", "0.14.7", "0.14.8", "0.15.0", "0.16.0", "0.17.0", "0.17.1", "0.18.0", "0.18.1", "0.19.0", "0.19.1", "0.20.0", "0.21.0", "0.22.0", "0.23.0", "0.24.0", "0.25.0", "0.26.0", "0.27.0", "0.28.0", "0.29.0", "0.30.0", "0.31.0", "0.32.0", "0.33.0", "0.34.0", "0.35.0")), dv.stdout.strip())
 
         finally:
             browser.close()

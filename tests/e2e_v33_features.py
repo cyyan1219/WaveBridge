@@ -6,21 +6,20 @@ Run:  python tests/e2e_v33_features.py [--shots DIR] [--report FILE] [--headed]
 Checks:
   V01 viewer starts with v0.33.0
   D01 no-wave q: double-click jumps to the always-block header (line 40), both
-      writes (42, 45) get .code-line.is-static-write, the sheet says 同一 always
-      块 / 块头, lists ONE driver group (always @(posedge clk or negedge rst_n) · L40
-      · 2 处写入) with 2 cards, each marked ● 写入.
+      writes (42, 45) get .code-line.is-static-write; the simplified 信号追踪
+      sheet shows 2 source rows (one per assignment), both 「不确定」 (amber):
+      static block with several writes → which one ran is unknown.
   D02 「再次跳转」 keeps the header target and re-applies the write highlights.
-  D03 clicking a write card jumps to that assignment (line 42).
+  D03 clicking the line-42 row jumps to that assignment.
   D04 no-wave q_next: header line 25 (always @(*)), writes 26/29/31 highlighted,
-      one driver group with 3 cards.
+      3 「不确定」 rows (26, 29, 31).
   D05 with waveform (cursor 55000): dynamic refinement → line 45, write highlights
-      cleared, ONE driver group, cards ordered by waveform verdict: 45 (★ 已执行 ·
-      最近变化) then 42 (✗ 未生效) — original source order is not lost (45 > 42 here
-      is the dynamic best-first order; the group head is unchanged).
-  D06 crafted payload with two always blocks + one continuous assign → THREE
-      driver groups in order, badges ●/✗/★ per group, card order preserved.
+      cleared; rows: 45 = 最近变化 (green, first) and 42 = normal (other).
+  D06 crafted payload: 3 rows → executed high-confidence = 最近变化 (green) first,
+      the clearly-not-taken ones are normal; colours: green border on recent,
+      amber on uncertain, plain on normal.
   D07 lazy on-demand store: static header 40 first, pending poll refines to 45;
-      after refinement no static-write highlight remains and one driver group.
+      after refinement no static-write highlight remains; rows [45 最近变化, 42 normal].
   D08 static always block: write navigation (「↓ 写入」/「↑ 写入」 buttons and
       Alt+↓ / Alt+↑) cycles 40 → 45 → 42 …; highlight stays, 写入 i/n updates,
       history untouched; 「再次跳转」 returns to the block header.
@@ -142,21 +141,26 @@ def wait_ready(page, timeout=90000):
 SHEET_JS = """() => {
   const q = (s) => document.querySelector(s);
   const qa = (s) => Array.from(document.querySelectorAll(s));
-  const drv = qa('#trace-sheet-list .tsheet-driver').map(d => ({
-      cls: d.className,
-      blockLine: d.dataset.blockLine || '',
-      head: ((d.querySelector('.tsheet-driver-head')||{}).innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 120),
-      cards: Array.from(d.querySelectorAll('.tsrc')).map(c => ({line: Number(c.dataset.line), badge: ((c.querySelector('.tsrc-badge')||{}).innerText || '').trim()})),
+  const rows = qa('#trace-sheet-list .tsrc.tsrc-row').map(r => ({
+      file: r.dataset.file || '', line: Number(r.dataset.line), kind: r.dataset.traceKind || '',
+      flag: ((r.querySelector('.tsrc-flag') || {}).innerText || '').trim(),
+      loc: ((r.querySelector('.tsrc-loc') || {}).innerText || '').trim(),
+      stmt: ((r.querySelector('.tsrc-stmt') || {}).innerText || '').trim(),
+      best: r.classList.contains('is-best'),
+      borderLeft: r ? getComputedStyle(r).borderLeftColor : '',
+      bg: r ? getComputedStyle(r).backgroundColor : '',
+      title: r.title || '',
   }));
   return {
     file: window.__wavebridge.app.source.activeFile,
     line: (() => { const l = q('#code-view .code-line.is-active'); return l ? Number(l.dataset.line) : null; })(),
     writes: qa('#code-view .code-line.is-static-write').map(e => Number(e.dataset.line)),
-    drivers: drv,
-    cards: qa('#trace-sheet-list .tsrc').map(c => ({line: Number(c.dataset.line), badge: ((c.querySelector('.tsrc-badge')||{}).innerText || '').trim()})),
+    rows: rows,
+    cards: qa('#trace-sheet-list .tsrc').map(c => ({line: Number(c.dataset.line), kind: c.dataset.traceKind || ''})),
     sub: (q('#trace-sheet-sub') || {}).textContent || '',
-    summary: ((q('.tsheet-summary') || {}).innerText || '').replace(/\\s+/g, ' ').slice(0, 200),
-    listText: ((q('#trace-sheet-list') || {}).innerText || '').replace(/\\s+/g, ' ').slice(0, 500),
+    status: ((q('#trace-sheet-list .tsheet-status') || {}).innerText || '').replace(/\\s+/g, ' ').trim(),
+    listText: ((q('#trace-sheet-list') || {}).innerText || '').replace(/\\s+/g, ' ').slice(0, 600),
+    oldChrome: qa('#trace-sheet-list .tsheet-driver, #trace-sheet-list .tsheet-summary, #trace-sheet-list .tsheet-group, #trace-sheet-list .tsheet-multi, #trace-sheet-list .tsrc-reasons').length,
   };
 }"""
 
@@ -228,20 +232,20 @@ def main() -> int:
         assert wait_health(PORT), "nowave viewer did not start"
         page = open_page(PORT)
         ver = page.evaluate("() => (document.getElementById('app-version')||{}).textContent")
-        check("V01 viewer starts with v0.33.0+", ver in ("v0.33.0", "v0.34.0"), ver)
+        check("V01 viewer starts with v0.33.0+", ver in ("v0.33.0", "v0.34.0", "v0.35.0"), ver)
         page.evaluate("() => window.__wavebridge.app.source.showFile('rtl/counter.v')")
         page.wait_for_selector('#code-view .tok[data-text="q"]', timeout=20000)
         page.wait_for_timeout(400)
         page.locator('#code-view .tok[data-text="q"]').first.dblclick()
         page.wait_for_timeout(1000)
         r = page.evaluate(SHEET_JS)
-        d0 = r["drivers"][0] if r["drivers"] else {}
-        check("D01 no-wave q → always-block header line 40; writes 42 & 45 highlighted (.is-static-write); ONE driver group 「always @(posedge clk or negedge rst_n) · L40 · 2 处写入」 with 2 cards marked ● 写入; sheet says 同一 always 块 / 块头",
+        rows0 = r["rows"]
+        check("D01 no-wave q → always-block header line 40; writes 42 & 45 highlighted (.is-static-write); the simplified sheet has ONLY 2 source rows (42, 45) — both 「不确定」 (amber) because several writes in one block; no old summary/driver-group/card chrome; sheet says 同一 always 块 / 块头",
               r["file"] == "rtl/counter.v" and r["line"] == 40 and r["writes"] == [42, 45]
-              and len(r["drivers"]) == 1 and "always @(posedge clk or negedge rst_n)" in d0.get("head", "")
-              and "L40" in d0.get("head", "") and "2 处写入" in d0.get("head", "")
-              and d0.get("cards") == [{"line": 42, "badge": "● 写入"}, {"line": 45, "badge": "● 写入"}]
-              and "同一 always 块" in r["sub"] and "块头" in r["summary"] and "块头" in r["listText"],
+              and [(x["line"], x["kind"], x["flag"]) for x in rows0] == [(42, "uncertain", "不确定"), (45, "uncertain", "不确定")]
+              and "q <= START" in rows0[0]["stmt"] and "q <= q_next" in rows0[1]["stmt"]
+              and "同一 always 块" in r["sub"] and "块头" in r["listText"]
+              and r["oldChrome"] == 0,
               r)
         shot(page, "v33-01-static-always-block.png")
 
@@ -264,12 +268,12 @@ def main() -> int:
         page.locator('#code-view .tok[data-text="q_next"]').first.dblclick()
         page.wait_for_timeout(1000)
         r4 = page.evaluate(SHEET_JS)
-        d4 = r4["drivers"][0] if r4["drivers"] else {}
-        check("D04 no-wave q_next → header line 25 (always @(*)), writes 26/29/31 highlighted, ONE driver group「always @(*) · L25 · 3 处写入」with 3 cards",
-              r4["line"] == 25 and r4["writes"] == [26, 29, 31] and len(r4["drivers"]) == 1
-              and "always @(*)" in d4.get("head", "") and "L25" in d4.get("head", "") and "3 处写入" in d4.get("head", "")
-              and [c["line"] for c in d4.get("cards", [])] == [26, 29, 31]
-              and all(c["badge"] == "● 写入" for c in d4.get("cards", [])),
+        rows4 = r4["rows"]
+        check("D04 no-wave q_next → header line 25 (always @(*)), writes 26/29/31 highlighted, 3 source rows [26, 29, 31] all 「不确定」 (amber)",
+              r4["line"] == 25 and r4["writes"] == [26, 29, 31]
+              and [x["line"] for x in rows4] == [26, 29, 31]
+              and all(x["kind"] == "uncertain" and x["flag"] == "不确定" for x in rows4)
+              and "q_next" in rows4[0]["stmt"],
               r4)
         shot(page, "v33-02-static-qnext-block.png")
 
@@ -364,14 +368,15 @@ def main() -> int:
         page.locator('#code-view .tok[data-text="q"]').first.dblclick()
         page.wait_for_timeout(1800)
         r5 = page.evaluate(SHEET_JS)
-        d5 = r5["drivers"][0] if r5["drivers"] else {}
-        cards5 = r5["cards"]
-        check("D05 with waveform (cursor 55000): refined to line 45; static-write highlights cleared; ONE driver group 「always @(posedge clk or negedge rst_n) · L40」; 2 cards: 45 = ★ 已执行 · 最近变化, 42 = ✗ 未生效 (verdict marks, group unchanged)",
-              r5["line"] == 45 and r5["writes"] == [] and len(r5["drivers"]) == 1
-              and "always @(posedge clk or negedge rst_n)" in d5.get("head", "") and "L40" in d5.get("head", "")
-              and cards5 == [{"line": 45, "badge": "★ 已执行 · 最近变化"}, {"line": 42, "badge": "✗ 未生效"}],
+        rows5 = r5["rows"]
+        check("D05 with waveform (cursor 55000): refined to line 45; static-write highlights cleared; 2 rows — 45 = 最近变化 (green, first, is-best) and 42 = normal (other); hover title carries RHS = 4 and the reason; row 45 is green (rgb(94, 230, 168)), row 42 is not",
+              r5["line"] == 45 and r5["writes"] == []
+              and [(x["line"], x["kind"], x["flag"]) for x in rows5] == [(45, "recent", "最近变化"), (42, "normal", "")]
+              and rows5[0]["best"] is True and "q <= q_next" in rows5[0]["stmt"]
+              and "RHS 求值 = 4" in rows5[0]["title"] and "已执行" in rows5[0]["title"]
+              and rows5[0]["borderLeft"] == "rgb(94, 230, 168)" and rows5[1]["borderLeft"] != "rgb(94, 230, 168)",
               r5)
-        shot(page, "v33-03-dynamic-grouped-drivers.png")
+        shot(page, "v33-03-simplified-trace-sheet.png")
 
         # D06: crafted payload — 2 always blocks + 1 continuous assign → 3 driver groups
         page.evaluate("""() => {
@@ -380,6 +385,7 @@ def main() -> int:
             rhs_known: true, rhs_value: 1, stmt_text: stmt, line_text: stmt,
             block: block, block_line: blockLine, block_clocked: !!blockLine,
             active, match, executed, kind: kind || 'nonblocking', order: line, conds: [], reasons: ['测试'],
+            confidence: executed ? 'high' : 'low', multi_driver: false, delay: false,
             score: 0, signal_path: 'tb.dut.y', signal_name: 'y', width: 1 });
           const o1 = mk(3, 'always @(posedge clk)', 2, false, false, false, "if (a) y <= 1'b1;");
           const o2 = mk(5, 'always @(posedge clk)', 4, true, true, true, "if (b) y <= 1'b0;");
@@ -396,18 +402,15 @@ def main() -> int:
         }""")
         page.wait_for_timeout(600)
         r6 = page.evaluate(SHEET_JS)
-        heads = [d["head"] for d in r6["drivers"]]
-        clss = [d["cls"] for d in r6["drivers"]]
-        check("D06 crafted 2-always + 1-assign payload → THREE driver groups in source order (proc L2, proc L4, continuous), each with its own card; verdict badges ✗ 未生效 / ★ 已执行 · 最近变化 / ✗ 未生效; card order kept [3, 5, 8]",
-              len(r6["drivers"]) == 3
-              and "tsheet-driver-proc" in clss[0] and "tsheet-driver-proc" in clss[1] and "tsheet-driver-cont" in clss[2]
-              and "always @(posedge clk)" in heads[0] and "L2" in heads[0]
-              and "always @(posedge clk)" in heads[1] and "L4" in heads[1]
-              and "独立驱动" in heads[2]
-              and [c["line"] for c in r6["cards"]] == [3, 5, 8]
-              and [c["badge"] for c in r6["cards"]] == ["✗ 未生效", "★ 已执行 · 最近变化", "✗ 未生效"],
-              {"heads": heads, "classes": clss, "cards": r6["cards"]})
-        shot(page, "v33-04-multi-driver-groups.png")
+        rows6 = r6["rows"]
+        check("D06 crafted 2-always + 1-assign payload → 3 source rows: the executed high-confidence one (line 5) is 最近变化 (green) and listed first; the clearly-not-taken ones (3, 8) are normal (plain); no driver-group/candidate-card chrome; hover title keeps the reasons",
+              [(x["line"], x["kind"], x["flag"]) for x in rows6] == [(5, "recent", "最近变化"), (3, "normal", ""), (8, "normal", "")]
+              and rows6[0]["best"] is True and "y <= 1\'b0" in rows6[0]["stmt"]
+              and rows6[0]["borderLeft"] == "rgb(94, 230, 168)"
+              and rows6[1]["borderLeft"] != "rgb(94, 230, 168)"
+              and "测试" in rows6[0]["title"] and r6["oldChrome"] == 0,
+              {"rows": rows6, "oldChrome": r6["oldChrome"]})
+        shot(page, "v33-04-simplified-trace-rows.png")
 
         # ---- D09: a slow static response of a superseded trace never commits --
         page.evaluate("() => window.__wavebridge.app.source.showFile('rtl/counter.v')")
@@ -473,12 +476,11 @@ def main() -> int:
         page.locator('#code-view .tok[data-text="q"]').first.dblclick()
         page.wait_for_timeout(2500)
         r7 = page.evaluate(SHEET_JS)
-        d7 = r7["drivers"][0] if r7["drivers"] else {}
-        check("D07b lazy store: after the pending batch extraction the trace refines to line 45 (inferred), static-write highlights are cleared, ONE driver group with cards [45 ★, 42 ✗]",
-              r7["line"] == 45 and r7["writes"] == [] and len(r7["drivers"]) == 1
-              and "always @(posedge clk or negedge rst_n)" in d7.get("head", "")
-              and [c["line"] for c in r7["cards"]] == [45, 42]
-              and r7["cards"][0]["badge"] == "★ 已执行 · 最近变化" and r7["cards"][1]["badge"] == "✗ 未生效",
+        rows7 = r7["rows"]
+        check("D07b lazy store: after the pending batch extraction the trace refines to line 45 (inferred), static-write highlights are cleared; rows [45 最近变化 (green), 42 normal]",
+              r7["line"] == 45 and r7["writes"] == []
+              and [(x["line"], x["kind"], x["flag"]) for x in rows7] == [(45, "recent", "最近变化"), (42, "normal", "")]
+              and rows7[0]["best"] is True,
               r7)
         check("Z01 zero page-level JS errors", [e for e in errors] == [], errors[:3])
     finally:
@@ -505,7 +507,7 @@ def main() -> int:
     report = {"generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "elapsed_s": round(time.time() - started, 1),
               "total": len(results), "passed": passed, "failed": len(results) - passed,
               "checks": results, "page_errors": errors, "screenshots": shot_files,
-              "note": "v0.33.0: always-block static jump + write highlights + per-process driver grouping"}
+              "note": "v0.33.0/v0.35.0: always-block static jump + write highlights + simplified one-row-per-source trace sheet (green/yellow/normal)"}
     with open(args.report, "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=2)
     print("\n==== %d/%d checks passed ==== (%.1fs) report: %s" % (passed, len(results), time.time() - started, os.path.abspath(args.report)), flush=True)

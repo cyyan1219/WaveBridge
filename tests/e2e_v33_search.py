@@ -322,7 +322,8 @@ def main() -> int:
                 btnInTools: !!btn && !!btn.closest('.panel-tools'),
                 panelTools: !!q('#source-panel .panel-tools'),
                 bar: !!bar, barHidden: !!bar && bar.hidden,
-                afterMeta: !!bar && !!q('#source-meta') && (q('#source-meta').compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+                afterMeta: !!bar && !!q('#source-tabs') && (q('#source-tabs').compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+                afterTabs: !!bar && !!q('#source-tabs') && (q('#source-tabs').compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
                 beforeCode: !!bar && !!q('#code-scroll') && (bar.compareDocumentPosition(q('#code-scroll')) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
                 input: !!inp, placeholder: inp ? inp.placeholder : '',
                 count: !!q('#source-find-count'), prev: !!q('#source-find-prev'), next: !!q('#source-find-next'),
@@ -343,7 +344,8 @@ def main() -> int:
               and "Ctrl+F" in boot["btnTitle"] and "Ctrl+F" in boot["btnAria"] and not boot["btnMini"]
               and boot["hasEdit"] and boot["hasSave"] and boot["hasCount"] and boot["hasEmpty"],
               json.dumps({k: boot[k] for k in ("btn", "btnText", "btnTitle", "btnIcon", "btnTool", "prevId", "nextId", "btnMini", "btnInTools")}, ensure_ascii=False))
-        check("A2 搜索条 #source-find 默认 hidden，位于 #source-meta 之后、#code-scroll 之前；输入框/计数/上一下一/大小写/关闭齐全，大小写默认关、空输入计数隐藏",
+        # v0.35.0: #source-meta row removed (path moved to the title row) → the bar now sits after #source-tabs
+        check("A2 搜索条 #source-find 默认 hidden，位于 #source-tabs 之后、#code-scroll 之前；输入框/计数/上一下一/大小写/关闭齐全，大小写默认关、空输入计数隐藏",
               boot["bar"] and boot["barHidden"] and boot["afterMeta"] and boot["beforeCode"]
               and boot["input"] and "当前文件" in boot["placeholder"] and "搜索" in boot["placeholder"]
               and boot["count"] and boot["prev"] and boot["next"] and boot["caseBtn"] and boot["closeBtn"]

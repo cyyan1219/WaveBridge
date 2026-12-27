@@ -308,7 +308,7 @@ def main() -> int:
     try:
         h = wait_health(PORT_COUNTER)
         base = "http://127.0.0.1:%d/" % PORT_COUNTER
-        check("V01 viewer (counter) starts with v0.31.0", h and h.get("version") in ("0.31.0", "0.32.0", "0.33.0", "0.34.0"), h)
+        check("V01 viewer (counter) starts with v0.31.0", h and h.get("version") in ("0.31.0", "0.32.0", "0.33.0", "0.34.0", "0.35.0"), h)
         ctx = browser.new_context(viewport={"width": 1500, "height": 950})
         page = ctx.new_page()
         page.on("pageerror", lambda e: errors.append("counter: " + str(e)))
@@ -499,15 +499,15 @@ def main() -> int:
             const l=document.querySelector('#code-view .code-line.is-active'); const st=document.querySelector('#trace-sheet-list .tsheet-status');
             return {best: res && res.best, line: l?Number(l.dataset.line):null, lineText:l?(l.innerText||'').trim():'',
                     cards:document.querySelectorAll('#trace-sheet-list .tsrc').length, status: st?st.innerText.replace(/\\s+/g,' ').trim():'',
-                    reasons: Array.from(document.querySelectorAll('#trace-sheet-list .tsrc-reasons')).map(n=>n.innerText).join(' | ')}; }""")
+                    titles: Array.from(document.querySelectorAll('#trace-sheet-list .tsrc')).map(n => n.title || '').join(' | ')}; }""")
         lines = _M_V.split("\n")
         ln_c = next(i for i, l in enumerate(lines, 1) if "u_c(" in l)
         ln_cp = next(i for i, l in enumerate(lines, 1) if ".p(1'b0)" in l)
         check("T01 constant binding `.p(1'b0)` jumps to the connection LINE (not the `leaf u_c(` instance header)",
               ln_cp != ln_c and r["line"] == ln_cp and ".p(1'b0)" in r["lineText"] and "leaf u_c(" not in r["lineText"],
               {"line": r["line"], "want": ln_cp, "header": ln_c, "text": r["lineText"][-80:], "best": r["best"]})
-        check("T02 sheet marks it as 父实例常量驱动 (not an assignment) with the constant expression",
-              "常量" in (r["reasons"] or "") and "1'b0" in (r["reasons"] or ""), {"reasons": (r["reasons"] or "")[:200], "status": r["status"]})
+        check("T02 sheet row hover title says 父实例常量驱动 (not an assignment) with the constant expression 1'b0",
+              "常量" in (r["titles"] or "") and "1'b0" in (r["titles"] or ""), {"titles": (r["titles"] or "")[:300], "status": r["status"]})
         shot(page, "v31-05-const-binding.png")
 
         # T3: expression connection `.n(~a)` → follows a → `assign a = d;`

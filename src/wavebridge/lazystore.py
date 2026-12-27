@@ -130,16 +130,16 @@ _SCALAR_BYTES = frozenset((48, 49, 120, 122, 88, 90))     # 0 1 x z X Z
 _SPACE_BYTES = frozenset((32, 9))                          # space, tab
 
 
-def _iter_line_blocks(fh, chunk: Optional[int] = None):
-    """Yield ``(base_offset, complete_lines_bytes)`` from a binary VCD file.
+def _iter_raw_blocks(fh, chunk: Optional[int] = None, eof: bytes = b"\n"):
+    """Yield ``(base_offset, data, end)`` from a binary VCD file (v0.35.0).
 
-    v0.34.0: the ONE streaming reader shared by ``_build_ts_index`` and the
-    value scanners (single-id and batch).  Every yielded block contains only
-    complete lines (ends with ``\n``); the last line of a file without a
-    trailing newline is yielded with a *virtual* ``\n`` appended — it only
-    participates in matching, its absolute offset is the real file offset.
-    Both LF and CRLF are accepted (the old ``_detect_crlf`` 64 KB sniff could
-    mis-detect a file whose value lines start later than the probe window).
+    ``data`` is the concatenation ``carry + read()`` and ``end`` the length of
+    its complete-line prefix (``data[end:]`` is the incomplete tail kept as
+    carry).  The scanners search the RAW ``data`` and validate with ``end`` —
+    no 32 MB copy of the block body per chunk (the v0.34 ``data[:end]`` slice
+    cost ~2-4 s over a 13.6 GB file).  EOF without a trailing newline:
+    ``data = carry + b"\n"`` with ``end = len(data)`` (virtual LF for matching
+    only — offsets stay those of the real file).
     """
     if chunk is None:
         chunk = _SCAN_CHUNK
@@ -152,7 +152,7 @@ def _iter_line_blocks(fh, chunk: Optional[int] = None):
         data = carry + buf
         end = data.rfind(b"\n") + 1
         if end:
-            yield base, data[:end]
+            yield base, data, end
             base += end
         carry = data[end:]
         if len(carry) > _MAX_LINE_BYTES:
@@ -160,29 +160,39 @@ def _iter_line_blocks(fh, chunk: Optional[int] = None):
                 "VCD line longer than %d bytes (not a VCD file, or a corrupt line)"
                 % _MAX_LINE_BYTES)
     if carry:
-        # EOF without a trailing newline: match the final line with a virtual LF
-        yield base, carry + b"\n"
+        # EOF without a trailing newline: match the final line with a virtual
+        # terminator (the caller's EOL hint, default LF)
+        vdata = carry + (eof or b"\n")
+        yield base, vdata, len(vdata)
 
 
-def _parse_value_line(body: bytes, i: int, j: int):
-    """Validate that ``body[i:j]`` is a whole VCD id ending a *value* line.
+def _iter_line_blocks(fh, chunk: Optional[int] = None):
+    """Yield ``(base_offset, complete_lines_bytes)`` (v0.34 API, kept for tests/callers)."""
+    for base, data, end in _iter_raw_blocks(fh, chunk):
+        yield base, data[:end]
+
+
+def _parse_value_line(data: bytes, i: int, j: int, end: Optional[int] = None):
+    """Validate that ``data[i:j]`` is a whole VCD id ending a *value* line.
 
     v0.34.0 (GPT-6.3-Astra): validate the WHOLE line, not only the byte before
-    the id.  Returns ``(line_start_offset, raw_value_bytes)`` or ``None``.
+    the id.  v0.35.0: ``end`` limits the search to the complete-line prefix of
+    the raw chunk (``data`` may still carry an incomplete tail).  Returns
+    ``(line_start_offset, raw_value_bytes)`` or ``None``.
 
       * scalar line ``<0|1|x|z><id>``                     (one value char at line start)
       * vector line ``<value-token><spaces|tabs><id>``    (e.g. ``b1010 v29``)
     """
-    n = len(body)
+    n = len(data) if end is None else min(int(end), len(data))
     k = j
-    while k < n and body[k] in _SPACE_BYTES:
+    while k < n and data[k] in _SPACE_BYTES:
         k += 1
-    if k < n and body[k] == 13:                       # CRLF
+    if k < n and data[k] == 13:                       # CRLF
         k += 1
-    if k >= n or body[k] != 10:                       # must be at end of line
+    if k >= n or data[k] != 10:                       # must be at end of line
         return None
-    ls = body.rfind(b"\n", 0, i) + 1
-    prefix = body[ls:i]
+    ls = data.rfind(b"\n", 0, i) + 1
+    prefix = data[ls:i]
     if not prefix:
         return None
     if len(prefix) == 1:
@@ -347,6 +357,7 @@ class LazyVcdStore:
         self._fh = open(self.path, "rb")
         self._mm = mmap.mmap(self._fh.fileno(), 0, access=mmap.ACCESS_READ)
         self._lock = threading.RLock()
+        self._eol = self._detect_eol()      # v0.35.0: robust 8 MB probe (LF / CRLF)
         t0 = time.time()
         vars_raw, timescale, date, version, header_done = _parse_header(self.path)
         if not header_done:
@@ -395,6 +406,27 @@ class LazyVcdStore:
         self.open_seconds = round(time.time() - t0, 3)
 
     # ---- setup helpers ----------------------------------------------------
+    def _detect_eol(self) -> bytes:
+        """Dominant line ending of the value section (v0.35.0).
+
+        The v0.32/0.34 sniff read only the first 64 KB (the header) and could
+        mis-detect a file whose value lines start later.  Here we probe the first
+        8 MB: any ``\r\n`` → CRLF, otherwise LF.  The scanners still validate
+        whole lines with ``_parse_value_line`` (LF or CRLF accepted there); this
+        hint only selects the fast ``bytes.find(id + eol)`` path, with a regex
+        fallback when that pass finds nothing.
+        """
+        try:
+            with open(self.path, "rb") as fh:
+                head = fh.read(8 << 20)
+            if b"\r\n" in head:
+                return b"\r\n"
+            if b"\n" in head:
+                return b"\n"
+        except OSError:
+            pass
+        return b"\n"
+
     def _lazy_dir(self, sidecar_path: Optional[str], cache_dir: Optional[str]) -> str:
         base = sidecar_path
         if not base:
@@ -538,23 +570,24 @@ class LazyVcdStore:
         offs = array("Q")
         vals = array("q")
         with open(self.path, "rb") as fh:
-            for base, body in _iter_line_blocks(fh):
-                n = len(body)
+            for base, data, end in _iter_raw_blocks(fh, eof=self._eol):
                 pos = 0
-                find = body.find
-                if body[:1] == b"#":              # very first line of the file
-                    e = find(b"\n")
-                    raw = body[1:e if e >= 0 else n].strip(b" \t\r")
+                find = data.find
+                if data[:1] == b"#":                 # first line of this block (= a line start)
+                    e = find(b"\n", 1, end)
+                    raw = data[1:e if e >= 0 else end].strip(b" \t\r")
                     if raw and raw.isdigit():
                         offs.append(base)
                         vals.append(int(raw))
                 while True:
-                    k = find(b"\n#", pos)
+                    k = find(b"\n#", pos, end)
                     if k < 0:
                         break
                     pos = k + 2
                     e = find(b"\n", pos)
-                    raw = body[pos:e if e >= 0 else n].strip(b" \t\r")
+                    if e < 0 or e >= end:              # timestamp line still incomplete
+                        break
+                    raw = data[pos:e].strip(b" \t\r")
                     if raw and raw.isdigit():
                         offs.append(base + k + 1)
                         vals.append(int(raw))
@@ -669,43 +702,77 @@ class LazyVcdStore:
         kk = -1
 
         if len(ids) == 1:
-            # single id: ONE regex (id followed by optional spaces + LF or CRLF),
-            # then the SAME whole-line validation as the batch path.
+            # v0.35.0: single id → bytes.find(id + eol) on the raw chunk (fast,
+            # ~old v0.32 speed), then the SAME whole-line validation as the batch
+            # path.  If that pass finds nothing (EOL hint wrong / unusual
+            # spacing) fall back to the EOL-agnostic regex lookahead.
             only = ids[0]
             key_b = id_b[only]
             kb = len(key_b)
             tks, vls = ticks[only], values[only]
+            width = self._width[only]
             wpat = re.compile(re.escape(key_b) + rb"(?=[ \t]*\r?\n)")
+            pat_fast = key_b + self._eol
+            hits = 0
             with open(self.path, "rb") as fh:
-                for base, body in _iter_line_blocks(fh):
-                    for m in wpat.finditer(body):
-                        i = m.start()
-                        parsed = _parse_value_line(body, i, i + kb)
+                for base, data, end in _iter_raw_blocks(fh, eof=self._eol):
+                    if end <= 0:
+                        continue
+                    pos = 0
+                    while True:
+                        i = data.find(pat_fast, pos, end)
+                        if i < 0:
+                            break
+                        pos = i + 1
+                        j = i + kb
+                        parsed = _parse_value_line(data, i, j, end)
                         if parsed is None:
                             continue
                         ls, raw = parsed
                         ls_abs = base + ls
                         while kk + 1 < nts and offs[kk + 1] <= ls_abs:
                             kk += 1
-                        v = norm(raw, self._width[only])
+                        v = norm(raw, width)
                         if v == last[only]:
                             continue          # only real value changes (WaveStore.emit)
                         last[only] = v
                         tks.append(vals[kk] if kk >= 0 else 0)
                         vls.append(v)
+                        hits += 1
+            if hits == 0:
+                with open(self.path, "rb") as fh:
+                    for base, data, end in _iter_raw_blocks(fh, eof=self._eol):
+                        for m in wpat.finditer(data):
+                            i = m.start()
+                            if m.end() > end:
+                                continue
+                            parsed = _parse_value_line(data, i, i + kb, end)
+                            if parsed is None:
+                                continue
+                            ls, raw = parsed
+                            ls_abs = base + ls
+                            while kk + 1 < nts and offs[kk + 1] <= ls_abs:
+                                kk += 1
+                            v = norm(raw, width)
+                            if v == last[only]:
+                                continue
+                            last[only] = v
+                            tks.append(vals[kk] if kk >= 0 else 0)
+                            vls.append(v)
             return {only: (tks, vls)}
 
-        # several ids: one C-level regex alternation per complete-line block
+        # several ids: one C-level regex alternation per raw chunk (matches in
+        # the incomplete tail skipped; whole-line validated with `end`)
         id_from_b = {b: i for i, b in id_b.items()}
         pat = re.compile(b"|".join(re.escape(id_b[i])
                                    for i in sorted(ids, key=lambda x: -len(id_b[x]))))
         with open(self.path, "rb") as fh:
-            for base, body in _iter_line_blocks(fh):
-                for m in pat.finditer(body):
+            for base, data, end in _iter_raw_blocks(fh, eof=self._eol):
+                for m in pat.finditer(data):
                     key = id_from_b.get(m.group(0))
-                    if key is None:
+                    if key is None or m.end() > end:
                         continue
-                    parsed = _parse_value_line(body, m.start(), m.end())
+                    parsed = _parse_value_line(data, m.start(), m.end(), end)
                     if parsed is None:
                         continue
                     ls, raw = parsed

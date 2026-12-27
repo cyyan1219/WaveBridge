@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 21:23:30",
-  "elapsed_s": 51.6,
+  "generated_at": "2026-12-27 14:38:20",
+  "elapsed_s": 53.5,
   "total": 99,
   "passed": 99,
   "failed": 0,
@@ -31,9 +31,9 @@
       "detail": "{'text': '文件', 'color': 'rgb(204, 204, 204)', 'h': 25, 'bg': 'rgba(0, 0, 0, 0)'}"
     },
     {
-      "name": "A06 v0.13: run meta (project › run · status) + timescale chip + side/help sit INSIDE the 26px menubar at the far right, after the menus, inside the viewport",
+      "name": "A06 v0.13/v0.35: run meta (project › run · status) + side/help sit INSIDE the 26px menubar at the far right, after the menus, inside the viewport; the timescale chip is gone (wave toolbar 时间单位 select is the single unit control)",
       "ok": true,
-      "detail": "{'menus': [46, 86, 126, 166, 206], 'right': {'l': 1219, 'r': 1594, 't': 0, 'b': 25, 'w': 375, 'h': 25}, 'runMeta': {'l': 1276, 'r': 1438, 't': 0, 'b': 25, 'w': 162, 'h': 25}, 'proj': 'counter', 'badge': 'PASS', 'chip': {'l': 1444, 'r': 1540, 't': 3, 'b': 23, 'w': 96, 'h': 20}, 'ts': '1ps', 'side': {'l': 1544, 'r': 1568, 't': 2, 'b': 24, 'w': 24, 'h': 22}, 'help': {'l': 1570, 'r': 1594, 't': 2, 'b': 24, 'w': 24, 'h': 22}, 'bar': {'l': 0, 'r': 1600, 't': 0, 'b': 26, 'w': 1600, 'h': 26}, 'vw': 1600"
+      "detail": "{'menus': [46, 86, 126, 166, 206], 'right': {'l': 1343, 'r': 1594, 't': 0, 'b': 25, 'w': 251, 'h': 25}, 'runMeta': {'l': 1400, 'r': 1538, 't': 0, 'b': 25, 'w': 138, 'h': 25}, 'proj': 'counter', 'badge': 'PASS', 'chip': None, 'ts': None, 'side': {'l': 1544, 'r': 1568, 't': 2, 'b': 24, 'w': 24, 'h': 22}, 'help': {'l': 1570, 'r': 1594, 't': 2, 'b': 24, 'w': 24, 'h': 22}, 'bar': {'l': 0, 'r': 1600, 't': 0, 'b': 26, 'w': 1600, 'h': 26}, 'vw': 1600, 'ver': 'v0.35.0'}"
     },
     {
       "name": "A07 .tree-panel = sidebar: rgb(37,37,38), flat, radius ≤ 6px, no glow",
@@ -88,7 +88,7 @@
     {
       "name": "A17 status bar keeps #index-engine + #app-version readable in ink on the accent bar",
       "ok": true,
-      "detail": "{'engine': 'index: pyslang', 'ec': 'rgb(4, 21, 14)', 'ver': 'v0.28.0', 'vc': 'rgb(4, 21, 14)'}"
+      "detail": "{'engine': 'index: pyslang', 'ec': 'rgb(4, 21, 14)', 'ver': 'v0.35.0', 'vc': 'rgb(4, 21, 14)'}"
     },
     {
       "name": "A18 status bar help button (#bb-help) is an ink-on-translucent-black chip inside the accent bar",
@@ -128,7 +128,7 @@
     {
       "name": "A25 editor surface: .code-scroll flat rgb(30,30,30); code text rgb(212,212,212); gutter numbers #858585 on transparent",
       "ok": true,
-      "detail": "({'_w': 1329, '_h': 297, '_top': 112, '_bottom': 409, '_left': 271, '_right': 1600, 'backgroundColor': 'rgb(30, 30, 30)', 'backgroundImage': 'none'}, {'_w': 584, '_h': 20, '_top': 118, '_bottom': 138, '_left': 319, '_right': 903, 'color': 'rgb(212, 212, 212)', 'fontSize': '12px'}, {'_w': 46, '_h': 20, '_top': 118, '_bottom': 138, '_left': 273, '_right': 319, 'color': 'rgb(133, 133, 133)', 'backgroundColor': 'rgba(0, 0, 0, 0)'})"
+      "detail": "({'_w': 1329, '_h': 321, '_top': 88, '_bottom': 409, '_left': 271, '_right': 1600, 'backgroundColor': 'rgb(30, 30, 30)', 'backgroundImage': 'none'}, {'_w': 584, '_h': 20, '_top': 94, '_bottom': 114, '_left': 319, '_right': 903, 'color': 'rgb(212, 212, 212)', 'fontSize': '12px'}, {'_w': 46, '_h': 20, '_top': 94, '_bottom': 114, '_left': 273, '_right': 319, 'color': 'rgb(133, 133, 133)', 'backgroundColor': 'rgba(0, 0, 0, 0)'})"
     },
     {
       "name": "A26 VS Code Dark+ syntax: kw #569cd6, type #4ec9b0, string #ce9178, comment #6a9955, number #b5cea8",
@@ -193,7 +193,7 @@
     {
       "name": "B02 secondary text contrast ≥ 4.5:1: row-scope/width/l2, source-meta, accent status bar (ink) + help chip, gutter numbers, comment, cursor/ts/brand chips",
       "ok": true,
-      "detail": "{'.row-scope': 6.71, '.row-width': 6.71, '.row-l2': 5.07, '.source-meta': 6.15, '.bottombar': 11.94, '.sb-k': 5.65, '.colh-sub': 6.15, '.colh-val': 10.38, '.code-line .ln': 4.52, '.syn-comment': 5, '.cur-k': 6.15, '.ts-k': 7.01, '.bb-engine': 11.94, '.bb-brand': 11.94, '.bb-help': 8.77}"
+      "detail": "{'.row-scope': 6.71, '.row-width': 6.71, '.row-l2': 5.07, '#source-path': 5.42, '.bottombar': 11.94, '.sb-k': 5.65, '.colh-sub': 6.15, '.colh-val': 10.38, '.code-line .ln': 4.52, '.syn-comment': 5, '.cur-k': 6.15, '.bb-engine': 11.94, '.bb-brand': 11.94, '.bb-help': 8.77}"
     },
     {
       "name": "B03 secondary contrast holds with the menu closed: .row-scope / .sb-k / status-bar chips / inactive source tab ≥ 4.5",
@@ -261,14 +261,14 @@
       "detail": ""
     },
     {
-      "name": "D02 信号追踪 sheet renders under the new skin: ≥ 2 candidate cards, 1 best, source jumped to counter.v:45",
+      "name": "D02 simplified 信号追踪 sheet renders under the new skin: ≥ 2 one-per-source rows, 1 best, source jumped to counter.v:45",
       "ok": true,
-      "detail": "{'cards': 4, 'best': 1, 'active': '45            q    <= q_next;', 'sheet': 'trace'}"
+      "detail": "{'cards': 2, 'best': 1, 'active': '45            q    <= q_next;', 'sheet': 'trace'}"
     },
     {
-      "name": "D03 trace cards are flat ≤2px-radius cards with no glow: best origin = accent-tinted card + accent left edge, other candidates #252526",
+      "name": "D03 simplified trace rows are flat ≤2px-radius rows with no glow: the 最近变化 row has a green left edge (rgb(94,230,168)), the normal row has no coloured edge; single-line compact row",
       "ok": true,
-      "detail": "{'bg': 'rgba(94, 230, 168, 0.055)', 'radius': '2px', 'shadow': 'none', 'border': 'rgba(94, 230, 168, 0.5)', 'otherBg': 'rgb(37, 37, 38)', 'sumBg': 'rgb(37, 37, 38)', 'sumRadius': '2px'}"
+      "detail": "{'radius': '0px', 'shadow': 'none', 'border': 'rgb(94, 230, 168)', 'bg': 'rgba(94, 230, 168, 0.07)', 'otherBg': 'rgba(0, 0, 0, 0)', 'otherBorder': 'rgba(0, 0, 0, 0)', 'h': 25}"
     },
     {
       "name": "D04 screenshot 67-vscode-source.png written (source + 信号追踪 trace sheet, VS Code skin)",
@@ -288,7 +288,7 @@
     {
       "name": "E02 opening the sidebar (#btn-side) AUTO-STARTS PowerShell: state.term.id set + alive in ≤ 4s, no extra click",
       "ok": true,
-      "detail": "{'dt': 0.05, 'st': {'id': 't9e121dd407', 'alive': True, 'shell': 'powershell.exe', 'cwd': 'D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter'}}"
+      "detail": "{'dt': 0.04, 'st': {'id': 'tdcd6fca6b5', 'alive': True, 'shell': 'powershell.exe', 'cwd': 'D:\\\\dsh\\\\verilog仿真器\\\\examples\\\\counter'}}"
     },
     {
       "name": "E03 sidebar appears right-aligned at ~440px, own grid column (wave shrinks > 350px), content fits the viewport",
@@ -368,12 +368,12 @@
     {
       "name": "E18 closing the terminal hides the panel and restores the wave width, while PowerShell stays alive (same id)",
       "ok": true,
-      "detail": "{'hidden': True, 'alive': True, 'id': 't9e121dd407', 'waveW': 1600, 'active': False}"
+      "detail": "{'hidden': True, 'alive': True, 'id': 'tdcd6fca6b5', 'waveW': 1600, 'active': False}"
     },
     {
       "name": "E19 reopening the sidebar shows the SAME session (same id, alive) with its output intact (1 + 1 → 2 still there)",
       "ok": true,
-      "detail": "{'hidden': False, 'id': 't9e121dd407', 'alive': True, 'out': 'PS …\\\\examples\\\\counter> 1 + 1\\n2\\r\\n', 'mainHidden': False, 'status': '运行中'}"
+      "detail": "{'hidden': False, 'id': 'tdcd6fca6b5', 'alive': True, 'out': 'PS …\\\\examples\\\\counter> 1 + 1\\n2\\r\\n', 'mainHidden': False, 'status': '运行中'}"
     },
     {
       "name": "E20 the reattached session still executes commands (reattached-ok arrives)",
@@ -398,7 +398,7 @@
     {
       "name": "E24 clicking 重试 restores the API and starts a NEW session (new id ≠ old id, alive, retry bar hidden, 停止 back, 运行中)",
       "ok": true,
-      "detail": "{'id': 't916d59802c', 'alive': True, 'same': False, 'startHidden': True, 'status': '运行中', 'stopHidden': False, 'outTail': 'attached-ok\\r\\n\\n[PowerShell 会话已结束]\\n启动 PowerShell 失败：stub-fail\\n'}"
+      "detail": "{'id': 't13ca1903a6', 'alive': True, 'same': False, 'startHidden': True, 'status': '运行中', 'stopHidden': False, 'outTail': 'attached-ok\\r\\n\\n[PowerShell 会话已结束]\\n启动 PowerShell 失败：stub-fail\\n'}"
     },
     {
       "name": "E25 the retried session executes commands (retry-ok arrives in #term-out)",
@@ -493,7 +493,7 @@
     {
       "name": "H03 all five screenshots (66–70) written, > 20KB each, at 1600×960",
       "ok": true,
-      "detail": "{'66-vscode-main.png': 113592, '67-vscode-source.png': 129523, '68-vscode-terminal.png': 127209, '69-vscode-compile.png': 213382, '70-vscode-collapsed.png': 102149}"
+      "detail": "{'66-vscode-main.png': 113850, '67-vscode-source.png': 85160, '68-vscode-terminal.png': 126009, '69-vscode-compile.png': 212741, '70-vscode-collapsed.png': 98892}"
     },
     {
       "name": "H04 screenshots are 1600×960 PNGs",

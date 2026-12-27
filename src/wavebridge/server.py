@@ -193,7 +193,7 @@ class BootTracker:
                         if bp.get("phase") == "scan":
                             total = float(bp.get("total") or 0) or 1.0
                             frac = max(0.0, min(1.0, float(bp.get("done") or 0) / total))
-                            self._set("wave", "正在解析波形并建立磁盘索引…（首次打开需要一些时间，仅此一次）",
+                            self._set("wave", "正在解析波形并建立磁盘索引…",
                                       10 + 58 * frac,
                                       detail="已扫描 %.0f MB / %.0f MB" % (float(bp.get("done") or 0) / 1048576.0, total / 1048576.0))
                         elif bp.get("phase") == "assemble":
