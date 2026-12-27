@@ -1,4 +1,4 @@
-﻿"""Lazy on-demand VCD store for very large files (v0.28.0).
+"""Lazy on-demand VCD store for very large files (v0.28.0).
 
 A 13.6 GB VCD used to take ~65 minutes to open: the first open had to stream
 the whole file through the pure-Python sidecar builder (``wavestore._build_store``)
@@ -120,6 +120,85 @@ def _norm_value(raw: bytes, width: int) -> str:
 # Windows count every touched mmap page in the process working set: scanning
 # the 13.64 GB coremark VCD pushed RSS from 88 MB to ~14 GB.
 _SCAN_CHUNK = 32 << 20
+
+# v0.34.0: a single VCD value / timestamp line is tiny; a "line" that never
+# ends means the file is not a VCD → fail loudly instead of growing `carry`
+# without bound (GPT-6.3-Astra review: overlong residual-line guard).
+_MAX_LINE_BYTES = 64 << 20
+
+_SCALAR_BYTES = frozenset((48, 49, 120, 122, 88, 90))     # 0 1 x z X Z
+_SPACE_BYTES = frozenset((32, 9))                          # space, tab
+
+
+def _iter_line_blocks(fh, chunk: Optional[int] = None):
+    """Yield ``(base_offset, complete_lines_bytes)`` from a binary VCD file.
+
+    v0.34.0: the ONE streaming reader shared by ``_build_ts_index`` and the
+    value scanners (single-id and batch).  Every yielded block contains only
+    complete lines (ends with ``\n``); the last line of a file without a
+    trailing newline is yielded with a *virtual* ``\n`` appended — it only
+    participates in matching, its absolute offset is the real file offset.
+    Both LF and CRLF are accepted (the old ``_detect_crlf`` 64 KB sniff could
+    mis-detect a file whose value lines start later than the probe window).
+    """
+    if chunk is None:
+        chunk = _SCAN_CHUNK
+    carry = b""
+    base = 0
+    while True:
+        buf = fh.read(chunk)
+        if not buf:
+            break
+        data = carry + buf
+        end = data.rfind(b"\n") + 1
+        if end:
+            yield base, data[:end]
+            base += end
+        carry = data[end:]
+        if len(carry) > _MAX_LINE_BYTES:
+            raise ValueError(
+                "VCD line longer than %d bytes (not a VCD file, or a corrupt line)"
+                % _MAX_LINE_BYTES)
+    if carry:
+        # EOF without a trailing newline: match the final line with a virtual LF
+        yield base, carry + b"\n"
+
+
+def _parse_value_line(body: bytes, i: int, j: int):
+    """Validate that ``body[i:j]`` is a whole VCD id ending a *value* line.
+
+    v0.34.0 (GPT-6.3-Astra): validate the WHOLE line, not only the byte before
+    the id.  Returns ``(line_start_offset, raw_value_bytes)`` or ``None``.
+
+      * scalar line ``<0|1|x|z><id>``                     (one value char at line start)
+      * vector line ``<value-token><spaces|tabs><id>``    (e.g. ``b1010 v29``)
+    """
+    n = len(body)
+    k = j
+    while k < n and body[k] in _SPACE_BYTES:
+        k += 1
+    if k < n and body[k] == 13:                       # CRLF
+        k += 1
+    if k >= n or body[k] != 10:                       # must be at end of line
+        return None
+    ls = body.rfind(b"\n", 0, i) + 1
+    prefix = body[ls:i]
+    if not prefix:
+        return None
+    if len(prefix) == 1:
+        if prefix[0] in _SCALAR_BYTES:
+            return ls, prefix
+        return None
+    if prefix[-1] not in _SPACE_BYTES:
+        return None
+    raw = prefix.rstrip(b" \t")
+    if not raw or any(ch in _SPACE_BYTES for ch in raw):
+        return None
+    if raw[0] == 36:                                  # '$' → a command line, not a value
+        return None
+    # VCD vector/real tokens carry a leading type char (b1010 / r1.5): drop it,
+    # exactly like the v0.32 scanner (``data[ls+1:j]``) → _normalize_vector's input
+    return ls, (raw[1:] if len(raw) > 1 else raw)
 
 
 class _SeriesValues:
@@ -277,7 +356,6 @@ class LazyVcdStore:
         self._width: Dict[str, int] = {}
         for v in vars_raw:
             self._width.setdefault(v["vcd_id"], v["width"])
-        self._eol = b"\r\n" if self._detect_crlf() else b"\n"
         end_time = _tail_end_time(self._mm, self._size)
         self.header = {
             "version": 0,
@@ -317,10 +395,6 @@ class LazyVcdStore:
         self.open_seconds = round(time.time() - t0, 3)
 
     # ---- setup helpers ----------------------------------------------------
-    def _detect_crlf(self) -> bool:
-        head = self._mm[: min(self._size, 65536)]
-        return b"\r\n" in head
-
     def _lazy_dir(self, sidecar_path: Optional[str], cache_dir: Optional[str]) -> str:
         base = sidecar_path
         if not base:
@@ -454,48 +528,36 @@ class LazyVcdStore:
             return offs, vals
 
     def _build_ts_index(self) -> Tuple[array, array]:
-        # v0.32.0: sequential chunk reads (32 MB buffer, re-read state kept in a
-        # tiny carry) instead of scanning the whole mmap → the process working
-        # set stays bounded even for a 13.64 GB VCD.
+        """v0.34.0: stream complete line blocks and match whole timestamp lines.
+
+        ``^#<digits>`` with optional surrounding spaces/tabs and CR — so LF and
+        CRLF both work, and a final ``#t`` without a trailing newline is kept
+        (the block generator appends a virtual LF at EOF).  Offsets are those
+        of the real file (the ``#`` character), identical to v0.32+ ``ts.bin``.
+        """
         offs = array("Q")
         vals = array("q")
-        chunk = _SCAN_CHUNK
-        carry = b""
-        file_pos = 0
         with open(self.path, "rb") as fh:
-            while True:
-                buf = fh.read(chunk)
-                if not buf:
-                    break
-                data = carry + buf
-                base = file_pos - len(carry)
-                i = 0
-                incomplete = -1
+            for base, body in _iter_line_blocks(fh):
+                n = len(body)
+                pos = 0
+                find = body.find
+                if body[:1] == b"#":              # very first line of the file
+                    e = find(b"\n")
+                    raw = body[1:e if e >= 0 else n].strip(b" \t\r")
+                    if raw and raw.isdigit():
+                        offs.append(base)
+                        vals.append(int(raw))
                 while True:
-                    k = data.find(b"\n#", i)
+                    k = find(b"\n#", pos)
                     if k < 0:
                         break
-                    e = data.find(b"\n", k + 2)
-                    if e < 0:
-                        incomplete = k
-                        break
-                    raw = data[k + 2:e]
-                    if raw.endswith(b"\r"):
-                        raw = raw[:-1]
-                    try:
-                        t = int(raw)
-                    except ValueError:
-                        i = k + 2
-                        continue
-                    offs.append(base + k + 1)
-                    vals.append(t)
-                    i = e
-                file_pos += len(buf)
-                if incomplete >= 0:
-                    carry = data[incomplete:]
-                else:
-                    nl = data.rfind(b"\n")
-                    carry = data[nl:] if nl >= 0 else data
+                    pos = k + 2
+                    e = find(b"\n", pos)
+                    raw = body[pos:e if e >= 0 else n].strip(b" \t\r")
+                    if raw and raw.isdigit():
+                        offs.append(base + k + 1)
+                        vals.append(int(raw))
         return offs, vals
 
     # ---- extraction --------------------------------------------------------
@@ -559,75 +621,6 @@ class LazyVcdStore:
             return len(ticks) * 8 + vals.memory_bytes()
         return len(ticks) * 8 + sum(8 + len(v) + 8 for v in vals)
 
-    def _scan_signal(self, vcd_id: str, width: int) -> Tuple[array, "_SeriesValues"]:
-        """Scan the VCD in 32 MB chunks for every line carrying ``vcd_id``.
-
-        v0.32.0: replaced the whole-file ``mmap.find`` with sequential
-        ``read()`` + ``bytes.find`` on a reusable chunk (with an overlap carry
-        from the last newline so patterns spanning a chunk boundary are found).
-        Result is identical; peak working set no longer grows with the file
-        size (13.64 GB: RSS 14 GB → < 400 MB).
-        """
-        size = self._size
-        pat = vcd_id.encode("utf-8", "replace") + self._eol
-        patlen = len(pat)
-        offs, vals = self._ts_index()
-        nts = len(offs)
-        ticks = array("q")
-        values = _SeriesValues(width)
-        append = values.append
-        norm = _norm_value
-        # timestamp cursor: matches arrive in increasing line order → O(1) amortized
-        kk = -1
-        last: Optional[str] = None
-        chunk = _SCAN_CHUNK
-        carry = b""
-        file_pos = 0
-        with open(self.path, "rb") as fh:
-            while True:
-                buf = fh.read(chunk)
-                if not buf:
-                    break
-                data = carry + buf
-                base = file_pos - len(carry)
-                pos = 0
-                while True:
-                    i = data.find(pat, pos)
-                    if i < 0:
-                        break
-                    pos = i + patlen
-                    j = i - 1
-                    if j < 0:
-                        continue
-                    c = data[j]
-                    if c == 32:                                   # "value id"
-                        ls = data.rfind(b"\n", 0, j) + 1
-                        raw = data[ls + 1:j]
-                        if not raw:
-                            continue
-                    elif c in (48, 49, 120, 122, 88, 90):         # scalar "0id" / "1id" / ...
-                        if j > 0 and data[j - 1] not in (10, 13):
-                            continue
-                        ls = j
-                        raw = data[j:j + 1]
-                    else:
-                        continue
-                    ls_abs = base + ls
-                    while kk + 1 < nts and offs[kk + 1] <= ls_abs:
-                        kk += 1
-                    v = norm(raw, width)
-                    if v == last:
-                        continue          # same as WaveStore.emit: only real value changes are stored
-                    last = v
-                    ticks.append(vals[kk] if kk >= 0 else 0)
-                    append(v)
-                file_pos += len(buf)
-                # keep the tail from the last newline so a pattern / value line
-                # spanning the boundary is seen intact in the next iteration
-                nl = data.rfind(b"\n")
-                carry = data[nl:] if nl >= 0 else data
-        return ticks, values
-
     # ---- v0.33.0: batch extraction (one VCD pass for several signals) -----
     def _store_series(self, vcd_id: str, rec) -> tuple:
         """Insert one extracted series into the memory LRU (budgeted)."""
@@ -642,92 +635,89 @@ class LazyVcdStore:
                 self._series_bytes -= self._rec_bytes(old)
             return rec
 
+    def _scan_signal(self, vcd_id: str, width: int) -> Tuple[array, "_SeriesValues"]:
+        """Extract ONE signal (compatibility wrapper around the unified scanner)."""
+        rec = self._scan_ids([vcd_id]).get(vcd_id)
+        if rec is None:
+            return array("q"), _SeriesValues(width)
+        return rec
+
     def _scan_many(self, vcd_ids) -> Dict[str, tuple]:
-        """Scan the VCD ONCE for a batch of VCD ids (v0.33.0).
+        """Extract a batch of VCD ids in ONE streaming pass (v0.34.0 unified).
 
-        A trace needs the target signal *and* the identifiers in its branch
-        conditions / RHS / clock / reset.  Scanning one signal per pass made
-        that N full passes over a 13.64 GB file (and the dependencies were
-        skipped altogether → "RHS unknown").  Here one C-level regex sweep per
-        32 MB chunk finds any of the ids; each hit is validated as a whole VCD
-        id at end-of-line and classified from the preceding byte:
+        Shared by the single-signal path, the batch prefetch worker and the
+        tests: the timestamp index, the value lines and the EOF handling all
+        come from ``_iter_line_blocks`` + ``_parse_value_line`` — so the three
+        scans cannot disagree about chunk boundaries, LF vs CRLF, or a final
+        line without a newline.
 
-          * ``" <id>\r\n"``       → vector line: value = the token before the space
-          * ``"\n<0|1|x|z><id>\r\n"`` → scalar line: value = that one character
-
-        One pass now extracts the target + all dependencies together.
         Returns ``{vcd_id: (ticks_array, _SeriesValues)}``.
         """
+        return self._scan_ids(vcd_ids)
+
+    def _scan_ids(self, vcd_ids) -> Dict[str, tuple]:
         ids = [i for i in dict.fromkeys(vcd_ids) if i and i in self._width]
         if not ids:
             return {}
-        if len(ids) == 1:
-            i = ids[0]
-            return {i: self._scan_signal(i, self._width[i])}
-        eol = self._eol
-        el = len(eol)
-        alt = b"|".join(re.escape(i.encode("utf-8", "replace"))
-                        for i in sorted(ids, key=len, reverse=True))
-        pat = re.compile(alt)
         offs, vals = self._ts_index()
         nts = len(offs)
         ticks = {i: array("q") for i in ids}
         values = {i: _SeriesValues(self._width[i]) for i in ids}
         last = {i: None for i in ids}
-        id_str = {i.encode("utf-8", "replace"): i for i in ids}
+        id_b = {i: i.encode("utf-8", "replace") for i in ids}
         norm = _norm_value
         kk = -1
-        chunk = _SCAN_CHUNK
-        carry = b""
-        file_pos = 0
-        rfind = bytes.rfind
-        with open(self.path, "rb") as fh:
-            while True:
-                buf = fh.read(chunk)
-                if not buf:
-                    break
-                data = carry + buf
-                base = file_pos - len(carry)
-                end = data.rfind(b"\n") + 1
-                if end <= 0:
-                    carry = data
-                    file_pos += len(buf)
-                    continue
-                body = data[:end]
-                for m in pat.finditer(body):
-                    e = m.end()
-                    if body[e:e + el] != eol:
-                        continue                    # not a whole id at end of line
-                    b0 = m.start() - 1
-                    if b0 < 0:
-                        continue
-                    c = body[b0]
-                    if c == 32:                       # "value id"
-                        ls = body.rfind(b"\n", 0, b0) + 1
-                        raw = body[ls + 1:b0]
-                        if not raw:
+
+        if len(ids) == 1:
+            # single id: ONE regex (id followed by optional spaces + LF or CRLF),
+            # then the SAME whole-line validation as the batch path.
+            only = ids[0]
+            key_b = id_b[only]
+            kb = len(key_b)
+            tks, vls = ticks[only], values[only]
+            wpat = re.compile(re.escape(key_b) + rb"(?=[ \t]*\r?\n)")
+            with open(self.path, "rb") as fh:
+                for base, body in _iter_line_blocks(fh):
+                    for m in wpat.finditer(body):
+                        i = m.start()
+                        parsed = _parse_value_line(body, i, i + kb)
+                        if parsed is None:
                             continue
+                        ls, raw = parsed
                         ls_abs = base + ls
-                    elif c in (48, 49, 120, 122, 88, 90):   # 0/1/x/z/X/Z
-                        if b0 > 0 and body[b0 - 1] not in (10, 13):
-                            continue
-                        raw = body[b0:b0 + 1]
-                        ls_abs = base + b0
-                    else:
-                        continue
-                    key = id_str.get(m.group(0))
+                        while kk + 1 < nts and offs[kk + 1] <= ls_abs:
+                            kk += 1
+                        v = norm(raw, self._width[only])
+                        if v == last[only]:
+                            continue          # only real value changes (WaveStore.emit)
+                        last[only] = v
+                        tks.append(vals[kk] if kk >= 0 else 0)
+                        vls.append(v)
+            return {only: (tks, vls)}
+
+        # several ids: one C-level regex alternation per complete-line block
+        id_from_b = {b: i for i, b in id_b.items()}
+        pat = re.compile(b"|".join(re.escape(id_b[i])
+                                   for i in sorted(ids, key=lambda x: -len(id_b[x]))))
+        with open(self.path, "rb") as fh:
+            for base, body in _iter_line_blocks(fh):
+                for m in pat.finditer(body):
+                    key = id_from_b.get(m.group(0))
                     if key is None:
                         continue
+                    parsed = _parse_value_line(body, m.start(), m.end())
+                    if parsed is None:
+                        continue
+                    ls, raw = parsed
+                    ls_abs = base + ls
                     while kk + 1 < nts and offs[kk + 1] <= ls_abs:
                         kk += 1
                     v = norm(raw, self._width[key])
                     if v == last[key]:
-                        continue          # only real value changes (like WaveStore.emit)
+                        continue          # only real value changes (WaveStore.emit)
                     last[key] = v
                     ticks[key].append(vals[kk] if kk >= 0 else 0)
                     values[key].append(v)
-                carry = data[end:]
-                file_pos += len(buf)
         return {i: (ticks[i], values[i]) for i in ids}
 
     def extract_many(self, vcd_ids) -> Dict[str, tuple]:
@@ -747,11 +737,7 @@ class LazyVcdStore:
         if need:
             t = time.time()
             try:
-                if len(need) == 1:
-                    i = need[0]
-                    scanned = {i: self._scan_signal(i, self._width[i])}
-                else:
-                    scanned = self._scan_many(need)
+                scanned = self._scan_many(need)
             except Exception:
                 scanned = {}
                 for r in need:

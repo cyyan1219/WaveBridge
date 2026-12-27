@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-26 11:27:46",
-  "elapsed_s": 17.9,
-  "total": 10,
-  "passed": 10,
+  "generated_at": "2026-12-27 12:50:51",
+  "elapsed_s": 26.4,
+  "total": 14,
+  "passed": 14,
   "failed": 0,
   "checks": [
     {
-      "name": "V01 viewer starts with v0.33.0",
+      "name": "V01 viewer starts with v0.33.0+",
       "ok": true,
-      "detail": "v0.33.0"
+      "detail": "v0.34.0"
     },
     {
       "name": "D01 no-wave q → always-block header line 40; writes 42 & 45 highlighted (.is-static-write); ONE driver group 「always @(posedge clk or negedge rst_n) · L40 · 2 处写入」 with 2 cards marked ● 写入; sheet says 同一 always 块 / 块头",
       "ok": true,
-      "detail": "{'file': 'rtl/counter.v', 'line': 40, 'writes': [42, 45], 'drivers': [{'cls': 'tsheet-driver tsheet-driver-proc', 'blockLine': '40', 'head': '▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入', 'cards': [{'line': 42, 'badge': '● 写入'}, {'line': 45, 'badge': '● 写入'}]}], 'cards': [{'line': 42, 'badge': '● 写入'}, {'line': 45, 'badge': '● 写入'}], 'sub': '“q” · 没有可用波形跳变 → 同一 always 块内多处写入：跳到块头并高亮全部写入', 'summary': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:40 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转', 'listText': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:40 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转 判定 候选（未确认） 置信度 低 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 提示 未载入波形 → 同一 always 块内有多处写入，已定位到 always 块头并高亮全部写入 信号 q = — — 没有可用波形跳变 → 已定位到第一个赋值 q 2 个赋值语句 · 等待波形细化 ▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入 ● 写入 rtl/counter.v:42:12 <= RHS 无法用已加载波形求值 q <= START always @(posedge clk or neg'}"
+      "detail": "{'file': 'rtl/counter.v', 'line': 40, 'writes': [42, 45], 'drivers': [{'cls': 'tsheet-driver tsheet-driver-proc', 'blockLine': '40', 'head': '▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入', 'cards': [{'line': 42, 'badge': '● 写入'}, {'line': 45, 'badge': '● 写入'}]}], 'cards': [{'line': 42, 'badge': '● 写入'}, {'line': 45, 'badge': '● 写入'}], 'sub': '“q” · 没有可用波形跳变 → 同一 always 块内多处写入：跳到块头并高亮全部写入', 'summary': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:40 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转 写入 1/2 ↑ 写入 ↓ 写入', 'listText': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:40 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转 写入 1/2 ↑ 写入 ↓ 写入 判定 候选（未确认） 置信度 低 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 提示 未载入波形 → 同一 always 块内有多处写入，已定位到 always 块头并高亮全部写入 信号 q = — — 没有可用波形跳变 → 已定位到第一个赋值 q 2 个赋值语句 · 等待波形细化 ▾ always @(posedge clk or negedge rst_n) 时序 L40 · 2 处写入 ● 写入 rtl/counter.v:42:12 <= RHS 无法用已加载波形求值 q <= START always @(p'}"
     },
     {
       "name": "D02 「再次跳转」 on the block target keeps line 40 and re-applies the 2 write highlights",
@@ -28,7 +28,22 @@
     {
       "name": "D04 no-wave q_next → header line 25 (always @(*)), writes 26/29/31 highlighted, ONE driver group「always @(*) · L25 · 3 处写入」with 3 cards",
       "ok": true,
-      "detail": "{'file': 'rtl/counter.v', 'line': 25, 'writes': [26, 29, 31], 'drivers': [{'cls': 'tsheet-driver tsheet-driver-proc', 'blockLine': '25', 'head': '▾ always @(*) 组合 L25 · 3 处写入', 'cards': [{'line': 26, 'badge': '● 写入'}, {'line': 29, 'badge': '● 写入'}, {'line': 31, 'badge': '● 写入'}]}], 'cards': [{'line': 26, 'badge': '● 写入'}, {'line': 29, 'badge': '● 写入'}, {'line': 31, 'badge': '● 写入'}], 'sub': '“q_next” · 没有可用波形跳变 → 同一 always 块内多处写入：跳到块头并高亮全部写入', 'summary': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:25 — 同一 always 块（always @(*)，第 25 行）内有 3 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转', 'listText': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:25 — 同一 always 块（always @(*)，第 25 行）内有 3 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转 判定 候选（未确认） 置信度 低 — 同一 always 块（always @(*)，第 25 行）内有 3 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 提示 未载入波形 → 同一 always 块内有多处写入，已定位到 always 块头并高亮全部写入 信号 q_next = — — 没有可用波形跳变 → 已定位到第一个赋值 q_next 3 个赋值语句 · 等待波形细化 ▾ always @(*) 组合 L25 · 3 处写入 ● 写入 rtl/counter.v:26:8 = RHS 无法用已加载波形求值 q_next = q always @(*) 阻塞赋值 没有可用波形跳变 → 同一 always 块（第 25 行）内有 3 处写入：已跳到块头并高亮全部写入；波形回放会再细化到实际执行的那条 ● 写入 rtl/count'}"
+      "detail": "{'file': 'rtl/counter.v', 'line': 25, 'writes': [26, 29, 31], 'drivers': [{'cls': 'tsheet-driver tsheet-driver-proc', 'blockLine': '25', 'head': '▾ always @(*) 组合 L25 · 3 处写入', 'cards': [{'line': 26, 'badge': '● 写入'}, {'line': 29, 'badge': '● 写入'}, {'line': 31, 'badge': '● 写入'}]}], 'cards': [{'line': 26, 'badge': '● 写入'}, {'line': 29, 'badge': '● 写入'}, {'line': 31, 'badge': '● 写入'}], 'sub': '“q_next” · 没有可用波形跳变 → 同一 always 块内多处写入：跳到块头并高亮全部写入', 'summary': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:25 — 同一 always 块（always @(*)，第 25 行）内有 3 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转 写入 1/3 ↑ 写入 ↓ 写入', 'listText': '✓ 已跳到 always 块头（高亮全部写入） rtl/counter.v:25 — 同一 always 块（always @(*)，第 25 行）内有 3 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 再次跳转 写入 1/3 ↑ 写入 ↓ 写入 判定 候选（未确认） 置信度 低 — 同一 always 块（always @(*)，第 25 行）内有 3 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条 提示 未载入波形 → 同一 always 块内有多处写入，已定位到 always 块头并高亮全部写入 信号 q_next = — — 没有可用波形跳变 → 已定位到第一个赋值 q_next 3 个赋值语句 · 等待波形细化 ▾ always @(*) 组合 L25 · 3 处写入 ● 写入 rtl/counter.v:26:8 = RHS 无法用已加载波形求值 q_next = q always @(*) 阻塞赋值 没有可用波形跳变 → 同一 always 块（第 25 行）内有 3 处写入：已跳到块头并高亮全部写入；波形回放会再细化到实际执行的'}"
+    },
+    {
+      "name": "D08 static always block write navigation: header 40 → 「↓ 写入」 42 (写入 1/2) → 45 (写入 2/2) → wraps 42 (写入 1/2) → Alt+↓ 45 (写入 2/2) → Alt+↑ 42 (写入 1/2); the 2 write highlights stay on every step and history is untouched",
+      "ok": true,
+      "detail": "{'w0': {'line': 40, 'activeIsWrite': False, 'writes': [42, 45], 'pos': '写入 1/2', 'hist': 7, 'cur': 6}, 'w1': {'line': 42, 'activeIsWrite': True, 'writes': [42, 45], 'pos': '写入 1/2', 'hist': 7, 'cur': 6}, 'w2': {'line': 45, 'activeIsWrite': True, 'writes': [42, 45], 'pos': '写入 2/2', 'hist': 7, 'cur': 6}, 'w3': {'line': 42, 'activeIsWrite': True, 'writes': [42, 45], 'pos': '写入 1/2', 'hist': 7, 'cur': 6}, 'w4': {'line': 45, 'activeIsWrite': True, 'writes': [42, 45], 'pos': '写入 2/2', 'hist': 7, 'cur': 6}, 'h0': {'hist': 7, 'cur': 6}}"
+    },
+    {
+      "name": "D08b 「再次跳转」 returns to the block header 40, resets 写入 1/2 and re-applies both write highlights",
+      "ok": true,
+      "detail": "{'line': 40, 'activeIsWrite': False, 'writes': [42, 45], 'pos': '写入 1/2', 'hist': 9, 'cur': 8}"
+    },
+    {
+      "name": "D10 in-file search opened/searched (q_next, Enter) / Esc-closed 3× → no mark.src-hit left, bar hidden, code text identical, tokens still bound (no text-node fragmentation damage)",
+      "ok": true,
+      "detail": "{'state': {'marks': 0, 'barHidden': True, 'toks': 39, 'bound': True}, 'same': True}"
     },
     {
       "name": "D05 with waveform (cursor 55000): refined to line 45; static-write highlights cleared; ONE driver group 「always @(posedge clk or negedge rst_n) · L40」; 2 cards: 45 = ★ 已执行 · 最近变化, 42 = ✗ 未生效 (verdict marks, group unchanged)",
@@ -39,6 +54,11 @@
       "name": "D06 crafted 2-always + 1-assign payload → THREE driver groups in source order (proc L2, proc L4, continuous), each with its own card; verdict badges ✗ 未生效 / ★ 已执行 · 最近变化 / ✗ 未生效; card order kept [3, 5, 8]",
       "ok": true,
       "detail": "{'heads': ['▾ always @(posedge clk) 时序 L2 · 1 处写入', '▾ always @(posedge clk) 时序 L4 · 1 处写入', '▾ 独立驱动（assign / 声明初始化） · 1 处'], 'classes': ['tsheet-driver tsheet-driver-proc', 'tsheet-driver tsheet-driver-proc', 'tsheet-driver tsheet-driver-cont'], 'cards': [{'line': 3, 'badge': '✗ 未生效'}, {'line': 5, 'badge': '★ 已执行 · 最近变化'}, {'line': 8, 'badge': '✗ 未生效'}]}"
+    },
+    {
+      "name": "D09 race: slow static response for q (900 ms) superseded by a fast q_next double-click → the stale q response is aborted and never commits; active line = q_next's dynamic result (31), _lastTraceData.text = q_next",
+      "ok": true,
+      "detail": "{'text': 'q_next', 'trace': 'q_next', 'line': 31, 'best': 31, 'race': {'marks': ['q:static', 'other:static', 'other:full'], 'aborted': 1}, 'hist': [16, 45, 21, 31]}"
     },
     {
       "name": "D07a counter run opened through the on-demand (lazy) store",
@@ -60,6 +80,7 @@
   "screenshots": [
     "v33-01-static-always-block.png",
     "v33-02-static-qnext-block.png",
+    "v33-05-write-nav.png",
     "v33-03-dynamic-grouped-drivers.png",
     "v33-04-multi-driver-groups.png"
   ],

@@ -387,3 +387,7 @@
   width: 2px;
 }
 #side-resizer:focus-visible { outline: none; }
+
+/* v0.34.0 — static always-block write navigation buttons in the summary row */
+.tsheet-wnav { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; }
+.tsheet-wpos { font-family: var(--mono, monospace); font-size: 10.5px; color: #e0a030; padding: 1px 5px; border: 1px solid rgba(224, 160, 48, 0.45); border-radius: 2px; background: rgba(224, 160, 48, 0.10); }

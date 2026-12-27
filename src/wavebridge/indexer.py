@@ -216,7 +216,7 @@ def _offset_to_line_col(text: str, offset: int) -> Tuple[int, int]:
 # Index data
 # ---------------------------------------------------------------------------
 
-_INDEX_CACHE_VERSION = "v33.1"
+_INDEX_CACHE_VERSION = "v34.0"
 _INDEX_CACHE_KEEP = 12          # prune old cache files (per project / per edit)
 
 
@@ -530,19 +530,56 @@ class SourceIndex:
     # ---- v0.33.0: lightweight index persistence ---------------------------
     _STATE_KEYS = ("tokens_by_file", "decl_by_file", "module_refs_by_file", "src_map",
                    "diag", "notes", "hierarchy")
+    # cache-only metadata (not attributes of the index itself)
+    _STATE_EXTRA = ("include_files", "incdir_listing", "deps")
+
+    def _incdir_listing(self) -> str:
+        """Fingerprint of the *file names* under the include dirs (v0.34.0).
+
+        A changed include file content is caught by the recorded deps (below);
+        this listing only catches a NEW file appearing in an include dir that
+        could shadow a `include (name resolution) — so it is names-only and does
+        not over-invalidate the cache on edits to unrelated files.
+        """
+        h = hashlib.sha1()
+        base = self.project_dir
+        exts = (".v", ".sv", ".vh", ".svh", ".vams", ".h", ".inc", ".f")
+        for d in self.incdirs:
+            dd = d if (os.path.isabs(d) or re.match(r"^[A-Za-z]:[\\/]", d)) else os.path.join(base, d)
+            dd = os.path.abspath(dd)
+            h.update(("|dir:" + d).encode("utf-8"))
+            if not os.path.isdir(dd):
+                h.update(b":missing")
+                continue
+            names = []
+            try:
+                for root, _dirs, files in os.walk(dd):
+                    for fn in files:
+                        if fn.lower().endswith(exts):
+                            names.append(os.path.relpath(os.path.join(root, fn), dd).replace("\\", "/"))
+            except OSError:
+                pass
+            names.sort()
+            h.update((":" + "|".join(names)).encode("utf-8", "replace"))
+        return h.hexdigest()[:16]
 
     def _cache_key(self) -> Optional[str]:
-        """Fingerprint of everything that affects the elaborated index.
+        """Fingerprint of everything that affects the elaborated index (v0.34.0).
 
-        Sources + every file under the include dirs (content hash), the defines,
-        include dirs, pyslang version and an indexer format version.  Any edit →
-        a different key → a fresh build (no incremental / stale reuse)."""
+        * format version + pyslang version + project_dir
+        * defines / incdirs / sources in their ORIGINAL order (compile order)
+        * each source file's size + sha1, in order
+        * the waveform signal table (token targets are resolved against it)
+        * include-dir file-name listing (shadowing guard; content is checked by
+          the recorded include deps on cache load)
+        """
         try:
             h = hashlib.sha1()
             h.update(_INDEX_CACHE_VERSION.encode("utf-8"))
-            h.update(("pyslang:" + _slang_version()).encode("utf-8"))
-            h.update(("|incdirs:" + "|".join(sorted(self.incdirs))).encode("utf-8"))
-            h.update(("|defines:" + "|".join(sorted(self.defines))).encode("utf-8"))
+            h.update(("|pyslang:" + _slang_version()).encode("utf-8"))
+            h.update(("|project:" + os.path.abspath(self.project_dir)).encode("utf-8"))
+            h.update(("|defines:" + "\x1f".join(self.defines)).encode("utf-8"))
+            h.update(("|incdirs:" + "\x1f".join(self.incdirs)).encode("utf-8"))
             # the index resolves token targets against the waveform's signal
             # table → the signal set (ids + paths) is part of the cache key.
             sigs = []
@@ -557,39 +594,56 @@ class SourceIndex:
             h.update(("|signals:%d:" % len(sigs)).encode("utf-8"))
             h.update(hashlib.sha1("\n".join(sigs).encode("utf-8", "replace")).digest())
             base = self.project_dir
-
-            def add_file(absp: str, rel: str) -> None:
+            for rel in self.source_files:                 # compile order preserved
+                absp = rel if (os.path.isabs(rel) or re.match(r"^[A-Za-z]:/", rel)) else os.path.join(base, rel)
+                absp = os.path.abspath(absp)
                 try:
                     st = os.stat(absp)
-                    h.update(("|f:" + rel + ":" + str(st.st_size) + ":").encode("utf-8"))
                     with open(absp, "rb") as fh:
                         data = fh.read()
+                    h.update(("|s:" + rel + ":" + str(st.st_size) + ":").encode("utf-8"))
                     h.update(hashlib.sha1(data).digest())
                 except OSError:
-                    h.update(("|f:" + rel + ":missing").encode("utf-8"))
-
-            for rel in sorted(self.source_files):
-                absp = rel if (os.path.isabs(rel) or re.match(r"^[A-Za-z]:/", rel)) else os.path.join(base, rel)
-                add_file(os.path.abspath(absp), rel)
-            exts = (".v", ".sv", ".vh", ".svh", ".vams", ".h", ".inc", ".f")
-            for d in sorted(self.incdirs):
-                dd = d if (os.path.isabs(d) or re.match(r"^[A-Za-z]:[\\/]", d)) else os.path.join(base, d)
-                dd = os.path.abspath(dd)
-                if not os.path.isdir(dd):
-                    continue
-                try:
-                    for root, _dirs, files in os.walk(dd):
-                        for fn in sorted(files):
-                            if not fn.lower().endswith(exts):
-                                continue
-                            fp = os.path.join(root, fn)
-                            rel = os.path.relpath(fp, dd).replace("\\", "/")
-                            add_file(fp, "inc:" + rel)
-                except OSError:
-                    pass
+                    h.update(("|s:" + rel + ":missing").encode("utf-8"))
+            h.update(("|inclist:" + self._incdir_listing()).encode("utf-8"))
             return h.hexdigest()[:24]
         except Exception:
             return None
+
+    # ---- recorded include dependencies -----------------------------------
+    def _deps_now(self) -> List[dict]:
+        """size + sha1 of every include file the last build actually read."""
+        out: List[dict] = []
+        for fp in (getattr(self, "include_files", None) or []):
+            try:
+                st = os.stat(fp)
+                with open(fp, "rb") as fh:
+                    data = fh.read()
+                out.append({"path": fp, "size": st.st_size, "sha1": hashlib.sha1(data).hexdigest()})
+            except OSError:
+                out.append({"path": fp, "missing": True})
+        return out
+
+    def _deps_valid(self, deps) -> bool:
+        """True when every recorded include dep still has the same content."""
+        if not deps:
+            return True
+        for d in deps:
+            try:
+                fp = d.get("path")
+                st = os.stat(fp)
+                if d.get("missing"):
+                    return False
+                if int(st.st_size) != int(d.get("size", -1)):
+                    return False
+                with open(fp, "rb") as fh:
+                    if hashlib.sha1(fh.read()).hexdigest() != d.get("sha1"):
+                        return False
+            except OSError:
+                return False
+            except Exception:
+                return False
+        return True
 
     def _cache_path(self, key: str) -> str:
         return os.path.join(_index_cache_dir(), "srcidx-%s.pkl" % key)
@@ -608,6 +662,11 @@ class SourceIndex:
             for k in self._STATE_KEYS:
                 if k not in state:
                     return None
+            if not self._deps_valid(state.get("deps")):
+                return None
+            if state.get("incdir_listing") != self._incdir_listing():
+                return None
+            self.include_files = list(state.get("include_files") or [])
             return state
         except Exception:
             return None
@@ -629,6 +688,9 @@ class SourceIndex:
                      "engine": "pyslang"}
             for k in self._STATE_KEYS:
                 state[k] = getattr(self, k, None)
+            state["include_files"] = list(getattr(self, "include_files", None) or [])
+            state["incdir_listing"] = self._incdir_listing()
+            state["deps"] = self._deps_now()
             path = self._cache_path(key)
             tmp = path + ".%d.tmp" % os.getpid()
             with open(tmp, "wb") as fh:
@@ -651,6 +713,7 @@ class SourceIndex:
     def _build_from_model(self, model: dict) -> None:
         """model = {files: {rel: text}, instances: [...], modules: {...}}."""
         texts: Dict[str, str] = model["files"]
+        self.include_files = list(model.get("include_files") or [])
         instances: List[dict] = model["instances"]  # [{path, module, decls: [{name, kind, file, line, col}]}]
         # module -> declared names
         module_names: Dict[str, Dict[str, str]] = {}  # module -> {name: kind}

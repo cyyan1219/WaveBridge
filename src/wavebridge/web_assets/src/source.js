@@ -234,6 +234,11 @@ export class SourcePanel {
     this._traceSeq = 0;
     this._traceKeyHandler = null;
     this._traceLastFocus = null;
+    // v0.34.0 (GPT review): abort controller of the in-flight trace fetch; the
+    // static always-block writes of the current static result (↑/↓ navigation).
+    this._traceAbort = null;
+    this._staticWrites = null;
+    this._staticWriteIndex = 0;
     // v0.9: data-aware tracing.  `getTraceContext(text)` is injected by app.js
     // and returns {tick, signalPath, signalName} for the current waveform
     // cursor / selected row; `onTraceData(data, meta)` lets the shell refresh
@@ -973,6 +978,7 @@ export class SourcePanel {
     if (!text) return false;
     const line = Number(tok.line) || Number(span && span.dataset && span.dataset.line) || 0;
     const col = Number(tok.col) || Number(span && span.dataset && span.dataset.col) || 0;
+    this._abortTraceFetch();
     const seq = ++this._traceSeq;
     const key = `${file}:${line}:${col}:${text}`;
     this._trace = {
@@ -1094,10 +1100,16 @@ export class SourcePanel {
       endCol: col == null ? null : Number(col) + String(text || '').length,
       path: this.instancePath || null,
     } : null;
+    // v0.34.0: a new trace aborts the previous fetch (AbortController) AND the
+    // request seq guards every await below (a late response never commits).
+    this._abortTraceFetch();
+    const ac = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    this._traceAbort = ac;
+    const sig = ac ? ac.signal : undefined;
     const callStatic = () => this.api.traceData(text, file, line, col, null, signalPath || '', undefined,
-      { instance: inst, legacy: false, mode: 'static' });
+      { instance: inst, legacy: false, mode: 'static', signal: sig });
     const callFull = () => this.api.traceData(text, file, line, col, tick, signalPath || '', undefined,
-      { instance: inst, legacy: false });
+      { instance: inst, legacy: false, signal: sig });
 
     // ---------------- phase 1: static (no waveform reads) ----------------
     let stat = null;
@@ -1199,9 +1211,10 @@ export class SourcePanel {
       this.onToast(pendingPrefix ? '正在按波形细化…' : '正在追踪信号来源…', 'info', { timeout: 0, key: 'trace-data' });
     }, 260);
     let tries = 0;
+    let aborted = false;
     try {
       data = await fetchFn();
-      while (data && data.pending && activeSeq === this._traceSeq && tries < 600) {
+      while (data && data.pending && activeSeq === this._traceSeq && tries < 480) {
         if (tries === 0) {
           pendingShown = true;
           this.onToast(`正在按需提取信号 ${data.pending_signal || text} …（大 VCD 首次提取，约数秒${prefix}）`, 'info', { timeout: 0, key: 'trace-data' });
@@ -1209,11 +1222,14 @@ export class SourcePanel {
         await new Promise((r) => setTimeout(r, 420));
         if (activeSeq !== this._traceSeq) break;
         tries += 1;
-        try { data = await fetchFn(); } catch { break; }
+        try { data = await fetchFn(); } catch (err) { if (err && err.name === 'AbortError') aborted = true; break; }
       }
-    } catch { data = null; }
+    } catch (err) {
+      if (err && err.name === 'AbortError') aborted = true;
+      data = null;
+    }
     finally { done = true; clearTimeout(slowTimer); }
-    return { data, timedOut: !!(data && data.pending) };
+    return { data, timedOut: !!(data && data.pending), aborted };
   }
 
   /**
@@ -1232,14 +1248,19 @@ export class SourcePanel {
     const blockJump = !!(best && best.kind === 'block');
     const writes = blockJump && Array.isArray(best.writes) ? best.writes : null;
     const key = `${file}:${line}:${col}:${text}@${tick}`;
-    const before = this._traceSeq;
+    // v0.34.0 (GPT review): `_jumpToLoc` → `closeTraceModal()` bumps `_traceSeq`
+    // exactly ONCE.  Capture the expected sequence before the await and verify
+    // it after — a response for a superseded trace must not touch the sheet /
+    // `_lastTraceData` / toasts at all.
+    const expectSeq = this._traceSeq + ((autoJump && best && best.file) ? 1 : 0);
     let jumped = false;
     if (autoJump && best && best.file) {
       jumped = await this._jumpToLoc(best.file, best.line, best.col, best.end_col, { histFrom, replaceHist });
-      if (writes) this._markStaticWrites(writes);
     }
-    if (!staticMode) this._clearStaticWrites();
-    const stale = autoJump && this._traceSeq !== before + 1;
+    const stale = this._traceSeq !== expectSeq;
+    if (stale) return { jumped: false, multi, best, stale: true };
+    if (writes) this._setStaticWrites(writes);
+    else if (!staticMode || !blockJump) this._setStaticWrites(null);
     this._lastTraceData = data;
     this._trace = {
       mode: 'data', key, tok: { text, kind: 'signal', line, col },
@@ -1354,6 +1375,7 @@ export class SourcePanel {
     const origins = Array.isArray(data.origins) ? data.origins : [];
     const best = data.best || null;
     const multi = this._traceDataIsMulti(data);
+    this._abortTraceFetch();
     this._lastTraceData = data;
     this._traceSeq++;
     this._trace = {
@@ -2591,6 +2613,19 @@ export class SourcePanel {
         }
       });
     }
+    // v0.34.0: Alt+↓ / Alt+↑ jump between the writes of the static always block.
+    document.addEventListener('keydown', (ev) => {
+      if (!ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+      if (!this._staticWrites || !this._staticWrites.length) return;
+      if (this.editing) return;
+      const t = ev.target;
+      const editable = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable === true);
+      if (editable) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.gotoStaticWrite(ev.key === 'ArrowDown' ? 1 : -1);
+    }, true);
     // Ctrl+F / ⌘F: open + focus the find box.  Never steal it from the edit
     // textarea (browser find stays available there) nor from another field.
     document.addEventListener('keydown', (ev) => {
@@ -3368,9 +3403,63 @@ export class SourcePanel {
     this._updateHistButtons();
   }
 
+  /** v0.34.0: abort the in-flight trace request (a newer trace superseded it). */
+  _abortTraceFetch() {
+    const ac = this._traceAbort;
+    this._traceAbort = null;
+    if (ac) { try { ac.abort(); } catch { /* ignore */ } }
+  }
+
+  /** v0.34.0: set (or clear, when `writes` is null) the static always-block writes. */
+  _setStaticWrites(writes) {
+    this._clearStaticWrites();
+    if (!Array.isArray(writes) || !writes.length) return;
+    this._staticWrites = writes.map((w) => ({ line: Number(w.line) || 0, col: Number(w.col) || 0, end_col: Number(w.end_col) || 0 }));
+    this._staticWriteIndex = 0;
+    this._markStaticWrites(writes);
+    this._notifyStaticWriteNav();
+  }
+
+  /** v0.34.0: tell the sheet which write is the current one (写入 i/n). */
+  _notifyStaticWriteNav() {
+    try {
+      const sh = (typeof window !== 'undefined') ? window.__wavebridgeShell : null;
+      const total = this._staticWrites ? this._staticWrites.length : 0;
+      if (sh && typeof sh.setStaticWriteNav === 'function') sh.setStaticWriteNav(total ? this._staticWriteIndex + 1 : 0, total);
+    } catch { /* shell is optional */ }
+  }
+
+  /**
+   * v0.34.0 (GPT-6.3-Astra): move between the writes of the static always block.
+   * `step` = +1 / -1 (wraps).  Only the active line / flash changes — history is
+   * NOT touched and all write highlights stay visible.
+   */
+  gotoStaticWrite(step) {
+    const ws = this._staticWrites;
+    if (!ws || !ws.length || !this.codeView) return false;
+    if (this.activeFile && this.active && this.active.file !== this.activeFile) {
+      // still on the block's file? if the user moved to another file, ignore
+    }
+    const cur = ws.findIndex((w) => this.active && Number(w.line) === Number(this.active.line));
+    const n = ws.length;
+    let i;
+    if (cur < 0) i = step < 0 ? n - 1 : 0;
+    else i = (cur + (step < 0 ? -1 : 1) + n) % n;
+    this._staticWriteIndex = i;
+    const w = ws[i];
+    this.active = { file: this.activeFile, line: w.line, col: w.col == null ? null : w.col, endCol: w.end_col == null ? null : w.end_col };
+    this._applyActiveLine(true);
+    this._notifyStaticWriteNav();
+    return true;
+  }
+
   /** v0.33.0: mark every write of the static always-block answer. */
   _markStaticWrites(writes) {
-    this._clearStaticWrites();
+    // NOTE: only clear the CSS classes here — `_clearStaticWrites` also drops
+    // `_staticWrites` (v0.34.0), which _setStaticWrites has just populated.
+    try {
+      for (const n of this.codeView.querySelectorAll('.code-line.is-static-write')) n.classList.remove('is-static-write');
+    } catch { /* ignore */ }
     if (!Array.isArray(writes) || !this.codeView) return;
     for (const w of writes) {
       const ln = Number(w && w.line);
@@ -3384,6 +3473,9 @@ export class SourcePanel {
     try {
       for (const n of this.codeView.querySelectorAll('.code-line.is-static-write')) n.classList.remove('is-static-write');
     } catch { /* ignore */ }
+    this._staticWrites = null;
+    this._staticWriteIndex = 0;
+    this._notifyStaticWriteNav();
   }
 
   _updateHistButtons() {

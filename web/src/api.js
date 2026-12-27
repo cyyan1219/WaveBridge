@@ -220,7 +220,8 @@ export class Api {
     // v0.32.0: mode=static → source-only driver trace (never reads waveform values);
     // the two-phase flow jumps on it immediately, then refines with the dynamic one.
     if (opts && opts.mode) params.mode = opts.mode;
-    return this._request('/api/trace-data', { params, signal });
+    // v0.34.0: opts.signal (AbortController) cancels a superseded trace fetch
+    return this._request('/api/trace-data', { params, signal: signal || (opts && opts.signal) });
   }
 
   /* -------- v0.9 sidebar terminal (PowerShell on the host machine) ------- */

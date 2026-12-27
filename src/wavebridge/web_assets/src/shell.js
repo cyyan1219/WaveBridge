@@ -458,6 +458,19 @@ function selectedRow() {
   return (typeof w.rowById === 'function' ? w.rowById(w.selectedId) : null) || w.rows.find((r) => r.id === w.selectedId) || null;
 }
 
+/** v0.34.0: reflect which static always-block write is active (写入 i/n). */
+function setStaticWriteNav(cur, total) {
+  try {
+    const el = $('#tsheet-write-pos');
+    if (!el) return;
+    if (!total) { el.textContent = '写入 0/0'; return; }
+    const c = Math.max(1, Math.min(total, Number(cur) || 1));
+    el.textContent = `写入 ${c}/${total}`;
+    el.dataset.cur = String(c);
+    el.dataset.total = String(total);
+  } catch { /* ignore */ }
+}
+
 function updateTrace(data) {
   state.lastTrace = data || null;
   const badge = $('#dock-trace-badge');
@@ -624,15 +637,30 @@ function renderSigtraceSheet(data) {
     const rhsTxt = bo && bo.rhs_known ? ` · RHS 求值 = ${escapeHtml(String(bo.rhs_value))}` : '';
     sum.innerHTML = `<span class="tsheet-ok">✓ ${label}</span> <code>${escapeHtml(best.file)}:${best.line}</code>`
       + (best.reason ? ` <span class="tsheet-reason">— ${escapeHtml(best.reason)}${rhsTxt}</span>` : '')
-      + ' <button class="mini-btn tsheet-goto" type="button">再次跳转</button>';
+      + ' <button class="mini-btn tsheet-goto" type="button">再次跳转</button>'
+      // v0.34.0 (GPT-6.3-Astra): long always blocks → step through the writes
+      // (buttons here; Alt+↓ / Alt+↑ also work).  History is not touched.
+      + (blockJump
+        ? ' <span class="tsheet-wnav"><span class="tsheet-wpos" id="tsheet-write-pos" title="当前高亮的写入行">写入 1/' + (best.writes || []).length + '</span>'
+          + ' <button class="mini-btn tsheet-write-prev" type="button" title="上一个写入（Alt+↑）" aria-label="上一个写入">↑ 写入</button>'
+          + ' <button class="mini-btn tsheet-write-next" type="button" title="下一个写入（Alt+↓）" aria-label="下一个写入">↓ 写入</button></span>'
+        : '');
     sum.querySelector('.tsheet-goto').addEventListener('click', () => {
       const s = source();
       if (s) {
         s.reveal({ file: best.file, line: best.line, col: best.col, endCol: best.end_col }).then(() => {
-          if (blockJump && typeof s._markStaticWrites === 'function') s._markStaticWrites(best.writes || []);
+          if (blockJump && typeof s._setStaticWrites === 'function') s._setStaticWrites(best.writes || []);
         });
       }
     });
+    if (blockJump) {
+      const prev = sum.querySelector('.tsheet-write-prev');
+      const next = sum.querySelector('.tsheet-write-next');
+      const go = (step) => { const s = source(); if (s && typeof s.gotoStaticWrite === 'function') s.gotoStaticWrite(step); };
+      if (prev) prev.addEventListener('click', () => go(-1));
+      if (next) next.addEventListener('click', () => go(1));
+      setStaticWriteNav(1, (best.writes || []).length);
+    }
   } else {
     sum.innerHTML = '<span class="tsheet-warn">未找到赋值来源</span> <span class="tsheet-reason">可能是 testbench 直接驱动、端口连接、数组或暂不支持的语法。可改用「全部出处」查看所有出现位置。</span>';
   }
@@ -1613,7 +1641,7 @@ async function boot() {
     state,
     showSheet, toggleWave, toggleSide, openSide, closeSide,
     refreshCompile: () => refreshCompile(true),
-    trackSelectedRow, updateTrace, onLogClosed,
+    trackSelectedRow, updateTrace, onLogClosed, setStaticWriteNav,
     updateWaveBadge,
     term: { start: startTerm, stop: stopTerm, send: sendTermInput, window: openTermWindow,
             enterPty: enterPtyMode, leavePty: leavePtyMode },

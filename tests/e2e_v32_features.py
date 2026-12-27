@@ -243,7 +243,7 @@ def main() -> int:
         assert wait_health(PORT), "counter viewer did not start"
         page = open_page(PORT)
         ver = page.evaluate("() => (document.getElementById('app-version')||{}).textContent")
-        check("V01 viewer starts with v0.32.0+", ver in ("v0.32.0", "v0.33.0"), ver)
+        check("V01 viewer starts with v0.32.0+", ver in ("v0.32.0", "v0.33.0", "v0.34.0"), ver)
         prep_counter(page)
 
         page.evaluate(INSTR)

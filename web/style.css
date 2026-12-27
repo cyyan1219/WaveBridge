@@ -4128,3 +4128,8 @@ mark.src-hit.is-current {
   box-shadow: 0 0 0 1px #ffc266, 0 0 7px rgba(255, 154, 31, 0.55);
 }
 .code-line.is-active mark.src-hit { color: #1d1600; }
+
+/* v0.34.0 — static always-block write navigation (写入 i/n, ↑/↓ buttons) */
+.tsheet-wnav { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; }
+.tsheet-wpos { font-family: var(--mono, monospace); font-size: 10.5px; color: #e0a030; padding: 1px 5px; border: 1px solid rgba(224, 160, 48, 0.45); border-radius: 2px; background: rgba(224, 160, 48, 0.10); }
+.tsheet-write-prev, .tsheet-write-next { font-size: 10.5px; padding: 0 6px; }

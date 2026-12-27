@@ -1704,13 +1704,28 @@ class _Tracer:
                     if len(self._dep_sids) >= 16:
                         return
 
+    def _extract_failed(self, store) -> set:
+        """Refs that will never complete (terminal-failed in the state machine)."""
+        failed = set(getattr(store, "_failed", ()) or ())
+        try:
+            fn = getattr(self.session, "extract_failed_refs", None)
+            if fn is not None:
+                failed |= set(fn() or ())
+        except Exception:
+            pass
+        return failed
+
     def _missing_dep_refs(self) -> List[str]:
-        """Lazy refs among the collected guard/RHS deps that are not cached yet."""
+        """Lazy guard/RHS dep refs that are not cached and can still be fetched.
+
+        v0.34.0 (GPT-6.3-Astra review): a terminal-failed ref no longer counts
+        as "missing" — otherwise the UI would poll pending forever."""
         if self.mode == "static" or self.tick is None or self.wave is None or not self._dep_sids:
             return []
         store = getattr(self.wave, "store", None)
         if store is None or not getattr(store, "lazy", False):
             return []
+        failed = self._extract_failed(store)
         out: List[str] = []
         try:
             width = getattr(store, "_width", {}) or {}
@@ -1719,8 +1734,7 @@ class _Tracer:
                     r = self.wave._store_ref(sid)
                 except Exception:
                     continue
-                if (r and r in width and r not in out and not store.has_cached(r)
-                        and r not in getattr(store, "_failed", ())):
+                if r and r in width and r not in out and not store.has_cached(r) and r not in failed:
                     out.append(r)
         except Exception:
             return []
@@ -1743,6 +1757,7 @@ class _Tracer:
         sids.extend(self._dep_sids)
         try:
             width = getattr(store, "_width", {}) or {}
+            failed = self._extract_failed(store)
             refs: List[str] = []
             for sid in dict.fromkeys(sids):
                 try:
@@ -1750,12 +1765,21 @@ class _Tracer:
                 except Exception:
                     continue
                 if (r and r in width and not store.has_cached(r) and r not in refs
-                        and r not in getattr(store, "_failed", ())):
+                        and r not in failed):
                     refs.append(r)
             if not refs:
                 return []
-            ok = self.session.request_signals_async(refs)
-            return refs if ok else []
+            try:
+                self.session.request_signals_async(refs)
+            except Exception:
+                return []
+            # only refs that are ACTUALLY queued/running belong in pending_refs
+            try:
+                active_fn = getattr(self.session, "extract_active_refs", None)
+                active = list(active_fn(refs) or []) if active_fn is not None else list(refs)
+            except Exception:
+                active = list(refs)
+            return active
         except Exception:
             return []
 
@@ -2601,6 +2625,18 @@ class _Tracer:
             pending_any = True
             if not pending_signal:
                 pending_signal = (best or {}).get("signal_path") or text
+        elif pending_any:
+            # v0.34.0 (GPT-6.3-Astra P0): nothing is queued/running and no dep is
+            # schedulable → the target or its deps are terminal-failed (bounded
+            # retries / deadline).  Stop polling and answer with what we have.
+            pending_any = False
+            pending_signal = None
+            self.notes.append(
+                "目标信号或条件/RHS 依赖提取失败或已超时 → 以当前可用信息给出结果（相关条件/RHS 按未知处理），不再等待；可再次双击重试")
+            try:
+                base["extract_failed"] = sorted(self._extract_failed(getattr(self.wave, "store", None)))
+            except Exception:
+                pass
         base["signals"] = sig_out
         base["origins"] = all_origins
         base["best"] = best
@@ -2669,6 +2705,28 @@ class _Tracer:
                               "信号及其条件/RHS 依赖尚未按需提取（大 VCD）→ 正在后台一次扫描提取，完成后自动重新追踪")
         if not all_origins:
             base["notes"].append("没有找到可用的赋值语句")
+        # v0.34.0: terminal-failed dependency → evaluated as "unknown"; tell the user
+        try:
+            if (not pending_any and not any_static and self._dep_sids and self.wave is not None):
+                store = getattr(self.wave, "store", None)
+                if store is not None and getattr(store, "lazy", False):
+                    failed = self._extract_failed(store)
+                    width = getattr(store, "_width", {}) or {}
+                    miss: List[str] = []
+                    for sid in self._dep_sids:
+                        try:
+                            r = self.wave._store_ref(sid)
+                        except Exception:
+                            continue
+                        if r and r in width and r in failed and not store.has_cached(r):
+                            miss.append(r)
+                    if miss:
+                        base["notes"].append(
+                            "有 %d 个条件/RHS 依赖信号提取失败（%s）→ 相关条件/RHS 按未知处理，置信度可能降低"
+                            % (len(miss), "、".join(miss[:6])))
+                        base["deps_failed"] = miss
+        except Exception:
+            pass
         return base
 
 

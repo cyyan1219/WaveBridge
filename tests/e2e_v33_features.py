@@ -21,6 +21,13 @@ Checks:
       driver groups in order, badges ●/✗/★ per group, card order preserved.
   D07 lazy on-demand store: static header 40 first, pending poll refines to 45;
       after refinement no static-write highlight remains and one driver group.
+  D08 static always block: write navigation (「↓ 写入」/「↑ 写入」 buttons and
+      Alt+↓ / Alt+↑) cycles 40 → 45 → 42 …; highlight stays, 写入 i/n updates,
+      history untouched; 「再次跳转」 returns to the block header.
+  D09 race: a slow static response for `q` is superseded by a fast `q_next`
+      double-click → the stale response is aborted and never commits (the
+      active line / _lastTraceData stay on q_next).
+  D10 in-file search repeated open/close leaves no marks and the code text intact.
   Z zero page-level JS errors.
 """
 from __future__ import annotations
@@ -221,7 +228,7 @@ def main() -> int:
         assert wait_health(PORT), "nowave viewer did not start"
         page = open_page(PORT)
         ver = page.evaluate("() => (document.getElementById('app-version')||{}).textContent")
-        check("V01 viewer starts with v0.33.0", ver == "v0.33.0", ver)
+        check("V01 viewer starts with v0.33.0+", ver in ("v0.33.0", "v0.34.0"), ver)
         page.evaluate("() => window.__wavebridge.app.source.showFile('rtl/counter.v')")
         page.wait_for_selector('#code-view .tok[data-text="q"]', timeout=20000)
         page.wait_for_timeout(400)
@@ -265,6 +272,73 @@ def main() -> int:
               and all(c["badge"] == "● 写入" for c in d4.get("cards", [])),
               r4)
         shot(page, "v33-02-static-qnext-block.png")
+
+        # ---- D08: static write navigation (buttons + Alt+↓/↑) ---------------
+        page.evaluate("() => window.__wavebridge.app.source.showFile('rtl/counter.v')")
+        page.wait_for_timeout(350)
+        page.locator('#code-view .tok[data-text="q"]').first.dblclick()
+        page.wait_for_timeout(900)
+        h0 = page.evaluate("() => ({ hist: window.__wavebridge.app.source.hist.entries.length, cur: window.__wavebridge.app.source.hist.cursor })")
+
+        def wnav():
+            return page.evaluate("""() => { const s = window.__wavebridge.app.source;
+                const a = document.querySelector('#code-view .code-line.is-active');
+                return { line: a ? Number(a.dataset.line) : null,
+                         activeIsWrite: !!(a && a.classList.contains('is-static-write')),
+                         writes: Array.from(document.querySelectorAll('#code-view .code-line.is-static-write')).map(e => Number(e.dataset.line)),
+                         pos: (document.getElementById('tsheet-write-pos') || {}).textContent || '',
+                         hist: s.hist.entries.length, cur: s.hist.cursor }; }""")
+
+        w0 = wnav()
+        page.locator('.tsheet-write-next').click()
+        page.wait_for_timeout(350)
+        w1 = wnav()
+        page.locator('.tsheet-write-next').click()
+        page.wait_for_timeout(350)
+        w2 = wnav()
+        page.keyboard.press('Alt+ArrowDown')
+        page.wait_for_timeout(350)
+        w3 = wnav()
+        page.keyboard.press('Alt+ArrowUp')
+        page.wait_for_timeout(350)
+        w4 = wnav()
+        # From the block header, 「↓ 写入」 enters the FIRST write (42 = 写入 1/2),
+        # then 45 (写入 2/2), then wraps.  Alt+↑ goes back to 42; Alt+↓ to 45.
+        check("D08 static always block write navigation: header 40 → 「↓ 写入」 42 (写入 1/2) → 45 (写入 2/2) → wraps 42 (写入 1/2) → Alt+↓ 45 (写入 2/2) → Alt+↑ 42 (写入 1/2); the 2 write highlights stay on every step and history is untouched",
+              w0["line"] == 40 and w0["pos"].strip() == "写入 1/2"
+              and w1["line"] == 42 and w1["pos"].strip() == "写入 1/2" and w1["activeIsWrite"]
+              and w2["line"] == 45 and w2["pos"].strip() == "写入 2/2" and w2["activeIsWrite"]
+              and w3["line"] == 42 and w3["pos"].strip() == "写入 1/2" and w3["activeIsWrite"]
+              and w4["line"] == 45 and w4["pos"].strip() == "写入 2/2" and w4["activeIsWrite"]
+              and w0["writes"] == [42, 45] and w1["writes"] == [42, 45] and w4["writes"] == [42, 45]
+              and w4["hist"] == h0["hist"] and w4["cur"] == h0["cur"],
+              {"w0": w0, "w1": w1, "w2": w2, "w3": w3, "w4": w4, "h0": h0})
+        shot(page, "v33-05-write-nav.png")
+        page.locator('.tsheet-goto').click()
+        page.wait_for_timeout(500)
+        g = wnav()
+        check("D08b 「再次跳转」 returns to the block header 40, resets 写入 1/2 and re-applies both write highlights",
+              g["line"] == 40 and g["pos"].strip() == "写入 1/2" and g["writes"] == [42, 45], g)
+
+        # ---- D10: search open/close repeated → no leftover marks / text intact
+        el_before = page.evaluate("() => Array.from(document.querySelectorAll('#code-view .code-line .lc')).map(e => e.textContent)")
+        for k in range(3):
+            page.locator('#btn-source-find').click()
+            page.wait_for_function("() => !document.querySelector('#source-find').hidden")
+            page.locator('#source-find-input').fill('q_next')
+            page.wait_for_timeout(220)
+            page.keyboard.press('Enter')
+            page.wait_for_timeout(120)
+            page.keyboard.press('Escape')
+            page.wait_for_timeout(150)
+        st10 = page.evaluate("""() => ({ marks: document.querySelectorAll('#code-view mark.src-hit').length,
+            barHidden: document.getElementById('source-find').hidden,
+            toks: document.querySelectorAll('#code-view .tok').length,
+            bound: Array.from(document.querySelectorAll('#code-view .tok')).every((t) => !!t._token) })""")
+        el_after = page.evaluate("() => Array.from(document.querySelectorAll('#code-view .code-line .lc')).map(e => e.textContent)")
+        check("D10 in-file search opened/searched (q_next, Enter) / Esc-closed 3× → no mark.src-hit left, bar hidden, code text identical, tokens still bound (no text-node fragmentation damage)",
+              st10["marks"] == 0 and st10["barHidden"] and st10["toks"] == 39 and st10["bound"] and el_after == el_before,
+              {"state": st10, "same": el_after == el_before})
     finally:
         try:
             page and page.close()
@@ -334,6 +408,41 @@ def main() -> int:
               and [c["badge"] for c in r6["cards"]] == ["✗ 未生效", "★ 已执行 · 最近变化", "✗ 未生效"],
               {"heads": heads, "classes": clss, "cards": r6["cards"]})
         shot(page, "v33-04-multi-driver-groups.png")
+
+        # ---- D09: a slow static response of a superseded trace never commits --
+        page.evaluate("() => window.__wavebridge.app.source.showFile('rtl/counter.v')")
+        page.wait_for_timeout(400)
+        page.evaluate("""() => {
+          window.__race = {marks: []};
+          const of = window.fetch;
+          window.fetch = async (input, init) => {
+            const u = String(input);
+            if (u.includes('/api/trace-data')) {
+              const isQ = /[?&]text=q(&|$)/.test(u);
+              const isStatic = /[?&]mode=static/.test(u);
+              window.__race.marks.push((isQ ? 'q' : 'other') + ':' + (isStatic ? 'static' : 'full'));
+              if (isQ && isStatic) await new Promise((r) => setTimeout(r, 900));
+              try { return await of(input, init); } catch (e) { if (e && e.name === 'AbortError') window.__race.aborted = (window.__race.aborted || 0) + 1; throw e; }
+            }
+            return of(input, init);
+          };
+        }""")
+        page.locator('#code-view .tok[data-text="q"]').first.dblclick()
+        page.wait_for_timeout(150)
+        page.locator('#code-view .tok[data-text="q_next"]').first.dblclick()
+        page.wait_for_timeout(2200)
+        r9 = page.evaluate("""() => { const s = window.__wavebridge.app.source;
+            const a = document.querySelector('#code-view .code-line.is-active');
+            return { text: (s._lastTraceData || {}).text || null, trace: (s._trace || {}).text || null,
+                     line: a ? Number(a.dataset.line) : null, best: (s._lastTraceData || {}).best && (s._lastTraceData || {}).best.line,
+                     race: window.__race, hist: s.hist.entries.map((e) => e.line) }; }""")
+        check("D09 race: slow static response for q (900 ms) superseded by a fast q_next double-click → the stale q response is aborted and never commits; active line = q_next's dynamic result (31), _lastTraceData.text = q_next",
+              r9["text"] == "q_next" and r9["trace"] == "q_next" and r9["line"] == 31 and r9["best"] == 31
+              and r9["race"].get("aborted", 0) >= 1 and not any(m == "q:full" for m in r9["race"].get("marks", [])),
+              r9)
+        page.reload(wait_until="domcontentloaded")
+        wait_ready(page)
+        page.wait_for_timeout(500)
     finally:
         try:
             page and page.close()

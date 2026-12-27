@@ -378,8 +378,33 @@ def build_model(project_dir: str, source_files: List[str],
                 notes.append("有 %d 个 `include 文件未找到：%s —— 请在 项目设置 → 编译上下文 添加 include 目录"
                              % (len(missing_incs), shown))
 
+        # v0.34.0: the ACTUAL include files pyslang read (buffer kind IncludeFile,
+        # excluding Macro buffers / the source files) → stored as cache deps so a
+        # changed `include invalidates the persisted index without hashing whole
+        # include directories.
+        include_files: List[str] = []
+        try:
+            src_norm = {os.path.normcase(os.path.abspath(f)) for f in
+                        [(r if (os.path.isabs(r) or re.match(r"^[A-Za-z]:/", r)) else os.path.join(project_dir, r)) for r in source_files]}
+            for bi in sm.getAllBuffers():
+                try:
+                    kind = sm.getBufferKind(bi)
+                    if not str(kind).endswith("IncludeFile"):
+                        continue
+                    fp = str(sm.getFullPath(bi))
+                    if not fp or fp == ".":
+                        continue
+                    afp = os.path.abspath(fp)
+                    if os.path.normcase(afp) in src_norm:
+                        continue
+                    if afp not in include_files:
+                        include_files.append(afp)
+                except Exception:
+                    continue
+        except Exception:
+            include_files = []
         return {"files": texts, "instances": instances, "modules": modules,
-                "diag": diag, "notes": notes}
+                "diag": diag, "notes": notes, "include_files": include_files}
     except Exception:
         return None
     finally:

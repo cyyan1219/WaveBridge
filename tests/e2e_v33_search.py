@@ -4,7 +4,8 @@
 Run:  python tests/e2e_v33_search.py [--shots DIR] [--report FILE] [--headed] [--port N]
 
 Checks:
-  A. boot: #btn-source-find (mini-btn, title mentions Ctrl+F) + #source-find bar
+  A. boot: #btn-source-find is a magnifier ICON button (tool-btn/hist-btn, svg,
+   no text) placed right after #btn-source-forward; title mentions Ctrl+F
      (input / count / prev / next / case / close) exist, bar hidden by default;
      #src-context is gone from the DOM.
   B. open rtl/counter.v → 查找 opens the bar, focuses the input; typing q_next
@@ -313,6 +314,11 @@ def main() -> int:
             return {
                 btn: !!btn, btnText: btn ? btn.textContent.trim() : '', btnTitle: btn ? btn.title : '',
                 btnMini: !!btn && btn.classList.contains('mini-btn'),
+                btnIcon: !!btn && !!btn.querySelector('svg'),
+                btnTool: !!btn && btn.classList.contains('tool-btn'),
+                btnAria: btn ? (btn.getAttribute('aria-label') || '') : '',
+                prevId: btn && btn.previousElementSibling ? btn.previousElementSibling.id : '',
+                nextId: btn && btn.nextElementSibling ? btn.nextElementSibling.id : '',
                 btnInTools: !!btn && !!btn.closest('.panel-tools'),
                 panelTools: !!q('#source-panel .panel-tools'),
                 bar: !!bar, barHidden: !!bar && bar.hidden,
@@ -329,10 +335,14 @@ def main() -> int:
                 hasEmpty: !!q('#code-empty'),
             };
         }""")
-        check("A1 入口：#btn-source-find 是面板工具条里的 mini-btn（文本「查找」、title 提到 Ctrl+F），保留 编辑/保存/源文件数 等既有控件",
-              boot["btn"] and boot["btnText"] == "查找" and boot["btnMini"] and boot["btnInTools"] and boot["panelTools"]
-              and "Ctrl+F" in boot["btnTitle"] and boot["hasEdit"] and boot["hasSave"] and boot["hasCount"] and boot["hasEmpty"],
-              json.dumps({k: boot[k] for k in ("btn", "btnText", "btnTitle", "btnMini", "btnInTools", "panelTools")}, ensure_ascii=False))
+        # v0.34.0 (user request): the text 「查找」 button became a magnifier ICON button
+        # (same tool-btn style as the ←/→ history arrows) placed right after →.
+        check("A1 入口：#btn-source-find 是放大镜图形按钮（tool-btn + svg、无文字），紧挨在 → (#btn-source-forward) 右边、位于面板工具条；title/aria-label 提到 Ctrl+F；保留 编辑/保存/源文件数 等既有控件",
+              boot["btn"] and boot["btnText"] == "" and boot["btnIcon"] and boot["btnTool"] and boot["btnInTools"] and boot["panelTools"]
+              and boot["prevId"] == "btn-source-forward" and boot["nextId"] == "btn-source-files"
+              and "Ctrl+F" in boot["btnTitle"] and "Ctrl+F" in boot["btnAria"] and not boot["btnMini"]
+              and boot["hasEdit"] and boot["hasSave"] and boot["hasCount"] and boot["hasEmpty"],
+              json.dumps({k: boot[k] for k in ("btn", "btnText", "btnTitle", "btnIcon", "btnTool", "prevId", "nextId", "btnMini", "btnInTools")}, ensure_ascii=False))
         check("A2 搜索条 #source-find 默认 hidden，位于 #source-meta 之后、#code-scroll 之前；输入框/计数/上一下一/大小写/关闭齐全，大小写默认关、空输入计数隐藏",
               boot["bar"] and boot["barHidden"] and boot["afterMeta"] and boot["beforeCode"]
               and boot["input"] and "当前文件" in boot["placeholder"] and "搜索" in boot["placeholder"]

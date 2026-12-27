@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26 11:30:17",
+  "generated_at": "2026-12-27 12:51:24",
   "elapsed_s": 18.6,
   "total": 14,
   "passed": 14,
@@ -8,12 +8,12 @@
     {
       "name": "V01 viewer starts with v0.32.0+",
       "ok": true,
-      "detail": "v0.33.0"
+      "detail": "v0.34.0"
     },
     {
       "name": "S01 double-click q @55000: the FIRST jump is the static always-block header (line 40) quickly (~<500 ms), then the waveform replay refines it to the executed else branch (line 45)",
       "ok": true,
-      "detail": "{'marks': [{'u': 'STATIC', 'ms': 75}, {'u': 'FULL', 'ms': 29}], 'seq': [{'t': 8, 'line': None}, {'t': 150, 'line': 40}, {'t': 162, 'line': 45}], 'line': 45, 'hist': [16, 45], 'cursor': 1, 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100）', 'cards': 2, 'refineBtn': False}"
+      "detail": "{'marks': [{'u': 'STATIC', 'ms': 13}, {'u': 'FULL', 'ms': 31}], 'seq': [{'t': 9, 'line': None}, {'t': 91, 'line': 40}, {'t': 103, 'line': 45}], 'line': 45, 'hist': [16, 45], 'cursor': 1, 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100）', 'cards': 2, 'refineBtn': False}"
     },
     {
       "name": "S01b the sheet ends in the dynamic verdict (inferred, RHS 4) with 2 candidate cards",
@@ -23,12 +23,12 @@
     {
       "name": "S02 network order is STATIC first, then FULL (the waveform trace is not on the jump path)",
       "ok": true,
-      "detail": "[{'u': 'STATIC', 'ms': 75}, {'u': 'FULL', 'ms': 29}]"
+      "detail": "[{'u': 'STATIC', 'ms': 13}, {'u': 'FULL', 'ms': 31}]"
     },
     {
       "name": "S03 delayed dynamic refinement (FULL +1.6 s): static jump stays on the always-block header (line 40) after 700 ms AND after the late FULL arrives (no viewport stealing)",
       "ok": true,
-      "detail": "{'mid': {'marks': [{'u': 'STATIC', 'ms': 3}, {'u': 'STATIC', 'ms': 3}], 'seq': [{'t': 10, 'line': 45}, {'t': 49, 'line': 40}], 'line': 40, 'hist': [16, 45, 16, 40], 'cursor': 3, 'status': '判定 候选（未确认） 置信度 低 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条', 'cards': 2, 'refineBtn': False}, 'late': {'marks': [{'u': 'STATIC', 'ms': 3}, {'u': 'STATIC', 'ms': 3}, {'u': 'FULL', 'ms': 3}, {'u': 'FULL', 'ms': 1619}], 'seq': [{'t': 10, 'line': 45}, {'t': 49, 'line': 40}], 'line': 40, 'hist': [16, 45, 16, 40], 'cursor': 3, 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100）', 'cards': 2, 'refineBtn': True}}"
+      "detail": "{'mid': {'marks': [{'u': 'STATIC', 'ms': 4}, {'u': 'STATIC', 'ms': 4}], 'seq': [{'t': 8, 'line': 45}, {'t': 44, 'line': 40}], 'line': 40, 'hist': [16, 45, 16, 40], 'cursor': 3, 'status': '判定 候选（未确认） 置信度 低 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条', 'cards': 2, 'refineBtn': False}, 'late': {'marks': [{'u': 'STATIC', 'ms': 4}, {'u': 'STATIC', 'ms': 4}, {'u': 'FULL', 'ms': 3}, {'u': 'FULL', 'ms': 1606}], 'seq': [{'t': 8, 'line': 45}, {'t': 44, 'line': 40}], 'line': 40, 'hist': [16, 45, 16, 40], 'cursor': 3, 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100）', 'cards': 2, 'refineBtn': True}}"
     },
     {
       "name": "S03b the sheet offers 「跳到实际执行的赋值」 and reports the dynamic target (line 45)",
@@ -38,7 +38,7 @@
     {
       "name": "S03c clicking 跳到实际执行的赋值 moves to line 45 and replaces the history entry → ← still returns to the clicked token (…, 16, 45)",
       "ok": true,
-      "detail": "{'marks': [{'u': 'STATIC', 'ms': 3}, {'u': 'STATIC', 'ms': 3}, {'u': 'FULL', 'ms': 3}, {'u': 'FULL', 'ms': 1619}], 'seq': [{'t': 10, 'line': 45}, {'t': 49, 'line': 40}], 'line': 45, 'hist': [16, 45, 16, 45], 'cursor': 3, 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100）', 'cards': 2, 'refineBtn': False}"
+      "detail": "{'marks': [{'u': 'STATIC', 'ms': 4}, {'u': 'STATIC', 'ms': 4}, {'u': 'FULL', 'ms': 3}, {'u': 'FULL', 'ms': 1606}], 'seq': [{'t': 8, 'line': 45}, {'t': 44, 'line': 40}], 'line': 45, 'hist': [16, 45, 16, 45], 'cursor': 3, 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100）', 'cards': 2, 'refineBtn': False}"
     },
     {
       "name": "S03d the refine button disappears after applying",
@@ -53,7 +53,7 @@
     {
       "name": "S04 no waveform: double-click q → always-block header line 40 (static) with ONLY a static request (no FULL), no pending/extraction wait; the 2 writes (42, 45) are highlighted",
       "ok": true,
-      "detail": "{'line': 40, 'marks': [{'u': 'STATIC', 'ms': 63}], 'seq': [{'t': 9, 'line': None}, {'t': 98, 'line': 40}], 'status': '判定 候选（未确认） 置信度 低 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条', 'writes': [42, 45]}"
+      "detail": "{'line': 40, 'marks': [{'u': 'STATIC', 'ms': 11}], 'seq': [{'t': 9, 'line': None}, {'t': 87, 'line': 40}], 'status': '判定 候选（未确认） 置信度 低 — 同一 always 块（always @(posedge clk or negedge rst_n)，第 40 行）内有 2 处写入 → 跳到块头并高亮全部写入；有波形时再细化到实际执行的那条', 'writes': [42, 45]}"
     },
     {
       "name": "Z02 zero page-level JS errors in the no-wave run",
@@ -68,7 +68,7 @@
     {
       "name": "S05b on-demand store: static jump first (always header 40, ≤600 ms), pending poll then refines to 45; history [16, 45]",
       "ok": true,
-      "detail": "{'marks': [{'u': 'STATIC', 'ms': 70}, {'u': 'FULL', 'ms': 28}, {'u': 'FULL', 'ms': 3}], 'seq': [{'t': 9, 'line': None}, {'t': 107, 'line': 40}, {'t': 572, 'line': 45}], 'line': 45, 'hist': [16, 45], 'cursor': 1, 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100）', 'cards': 2, 'refineBtn': False}"
+      "detail": "{'marks': [{'u': 'STATIC', 'ms': 78}, {'u': 'FULL', 'ms': 32}, {'u': 'FULL', 'ms': 4}], 'seq': [{'t': 9, 'line': None}, {'t': 155, 'line': 40}, {'t': 598, 'line': 45}], 'line': 45, 'hist': [16, 45], 'cursor': 1, 'status': '判定 推断（波形回放） 置信度 高 — 波形回放：分支条件成立且 RHS 求值 = 4，等于变化后的新值（00000011 → 00000100）', 'cards': 2, 'refineBtn': False}"
     },
     {
       "name": "Z03 zero page-level JS errors in the lazy run",

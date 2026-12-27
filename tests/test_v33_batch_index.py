@@ -355,7 +355,11 @@ def test_index_cache_key_includes_defines_and_incdirs(tmp_path, monkeypatch):
     monkeypatch.delenv("WAVEBRIDGE_NO_PYSLANG", raising=False)
     (proj / "inc").mkdir()
     (proj / "inc" / "defs.svh").write_text("`define WIDTH 8\n", encoding="utf-8")
+    # v0.34.0: actually `include the file so it is a recorded include dependency
+    top = proj / "rtl" / "top.sv"
+    top.write_text('`include "defs.svh"\n' + top.read_text(encoding="utf-8"), encoding="utf-8")
     a = _make_index(proj, files, incdirs=["inc"], defines=["FOO=1"])
+    assert any(str(fp).replace("\\", "/").endswith("inc/defs.svh") for fp in (a.include_files or [])), a.include_files
     b = _make_index(proj, files, incdirs=["inc"], defines=["FOO=1"])
     assert b.cache_status == "hit"
     # different define list → different key → not a hit

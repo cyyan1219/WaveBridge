@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-26 11:28:01",
-  "elapsed_s": 13.7,
+  "generated_at": "2026-12-27 12:51:05",
+  "elapsed_s": 13.5,
   "total": 47,
   "passed": 47,
   "failed": 0,
   "checks": [
     {
-      "name": "A1 入口：#btn-source-find 是面板工具条里的 mini-btn（文本「查找」、title 提到 Ctrl+F），保留 编辑/保存/源文件数 等既有控件",
+      "name": "A1 入口：#btn-source-find 是放大镜图形按钮（tool-btn + svg、无文字），紧挨在 → (#btn-source-forward) 右边、位于面板工具条；title/aria-label 提到 Ctrl+F；保留 编辑/保存/源文件数 等既有控件",
       "ok": true,
-      "detail": "{\"btn\": true, \"btnText\": \"查找\", \"btnTitle\": \"在当前文件中查找字符串（Ctrl+F）\", \"btnMini\": true, \"btnInTools\": true, \"panelTools\": true}"
+      "detail": "{\"btn\": true, \"btnText\": \"\", \"btnTitle\": \"在当前文件中查找字符串（Ctrl+F）\", \"btnIcon\": true, \"btnTool\": true, \"prevId\": \"btn-source-forward\", \"nextId\": \"btn-source-files\", \"btnMini\": false, \"btnInTools\": true}"
     },
     {
       "name": "A2 搜索条 #source-find 默认 hidden，位于 #source-meta 之后、#code-scroll 之前；输入框/计数/上一下一/大小写/关闭齐全，大小写默认关、空输入计数隐藏",
       "ok": true,
-      "detail": "{\"btn\": true, \"btnText\": \"查找\", \"btnTitle\": \"在当前文件中查找字符串（Ctrl+F）\", \"btnMini\": true, \"btnInTools\": true, \"panelTools\": true, \"bar\": true, \"barHidden\": true, \"afterMeta\": true, \"beforeCode\": true, \"input\": true, \"placeholder\": \"在当前文件中搜索…\", \"count\": true, \"prev\": true, \"next\": true, \"caseBtn\": true, \"closeBtn\": true, \"casePressed\": \"false\", \"ctx\": true, \"ctxHiddenLeftover\": 0, \"countHidden\": true, \"hasEdit\": true, \"hasSave\": true, \"hasCount\": true, \"hasEmpty\": true}"
+      "detail": "{\"btn\": true, \"btnText\": \"\", \"btnTitle\": \"在当前文件中查找字符串（Ctrl+F）\", \"btnMini\": false, \"btnIcon\": true, \"btnTool\": true, \"btnAria\": \"在当前文件中查找（Ctrl+F）\", \"prevId\": \"btn-source-forward\", \"nextId\": \"btn-source-files\", \"btnInTools\": true, \"panelTools\": true, \"bar\": true, \"barHidden\": true, \"afterMeta\": true, \"beforeCode\": true, \"input\": true, \"placeholder\": \"在当前文件中搜索…\", \"count\": true, \"prev\": true, \"next\": true, \"caseBtn\": true, \"closeBtn\": true, \"casePressed\": \"false\", \"ctx\": true, \"ctxHiddenLeftover\": 0"
     },
     {
       "name": "A3 来源实例框已移除：#src-context 不存在（DOM 中也没有任何 .src-ctx 残留），源码面板照常启动到空态",

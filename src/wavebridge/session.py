@@ -11,6 +11,10 @@ from typing import Dict, List, Optional
 
 from .adapters import read_waveform, to_vcd
 from .indexer import SourceIndex
+
+# v0.34.0: lazy background-extraction budget (GPT-6.3-Astra review P0)
+_EXTRACT_MAX_ATTEMPTS = 2
+_EXTRACT_DEADLINE_S = 180.0
 from .logparse import analyze_log
 from .paths import safe_join, to_posix
 from .vcd import VcdError
@@ -60,6 +64,9 @@ class RunSession:
         # v0.31.0: background extraction of lazy-store signals (huge VCDs).
         self._extract_lock = threading.Lock()
         self._extract_threads: Dict[str, threading.Thread] = {}
+        # v0.34.0: per-ref extraction state machine (see request_signals_async)
+        self._extract_state: Dict[str, dict] = {}
+        self._extract_gen = 0
         self._wave_closed = False
 
     # ---------------------------------------------------------------- wave
@@ -99,8 +106,16 @@ class RunSession:
         _ = self.wave
         return self._wave_error
 
+    def _reset_extract_state(self) -> None:
+        """v0.34.0: drop the extraction state machine (wave changed)."""
+        with self._extract_lock:
+            self._extract_gen += 1
+            self._extract_state = {}
+            self._extract_threads = {}
+
     def reload_wave(self) -> None:
         self._missing = None
+        self._reset_extract_state()
         with self._wave_lock:
             self._wave_closed = False
             self._wave_loaded = False
@@ -121,48 +136,8 @@ class RunSession:
             return True
 
     def request_signal_async(self, sid: str) -> bool:
-        """v0.31.0: extract one lazy-store signal in a background worker.
+        """v0.31.0 compat wrapper: extract one lazy-store signal in the background.
 
-        Never blocks the request.  Idempotent per signal (single-flight thread);
-        ``/api/trace-data`` returns ``pending: true`` meanwhile and the client
-        polls again — by then the series is cached and the real trace runs with
-        ``last_change`` (O(log N)).  Returns True when extraction is in flight.
-        """
-        try:
-            w = self.wave
-            store = getattr(w, "store", None)
-            if store is None or not getattr(store, "lazy", False):
-                return False
-            ref = w._store_ref(sid)
-            if store.has_cached(ref):
-                return False
-            end = int(w.end_time)
-        except Exception:
-            return False
-        with self._extract_lock:
-            th = self._extract_threads.get(sid)
-            if th is not None and th.is_alive():
-                return True
-
-            def _work() -> None:
-                try:
-                    store.value_at(ref, end)
-                except Exception:
-                    pass
-
-            th = threading.Thread(target=_work, daemon=True, name="wb-extract")
-            self._extract_threads[sid] = th
-            th.start()
-            return True
-
-    def request_signals_async(self, refs) -> bool:
-        """v0.33.0: extract a batch of lazy-store signals in ONE background pass.
-
-        ``refs`` are lazy-store VCD ids (``wave._store_ref(sid)``): the trace's
-        target signal plus the condition / RHS / case identifiers it needs.
-        They are scanned together by ``LazyVcdStore.extract_many`` (one regex
-        sweep over each 32 MB chunk) instead of one full VCD pass per signal.
-        Single-flight: if a worker for these refs is already running, reuse it.
         Returns True when extraction is (or was already) in flight.
         """
         try:
@@ -170,34 +145,184 @@ class RunSession:
             store = getattr(w, "store", None)
             if store is None or not getattr(store, "lazy", False):
                 return False
-            failed = getattr(store, "_failed", ())
-            todo = [r for r in dict.fromkeys(refs) if r and not store.has_cached(r) and r not in failed]
+            ref = w._store_ref(sid)
         except Exception:
             return False
-        if not todo:
+        if store.has_cached(ref):
             return False
+        return self.request_signals_async([ref])
+
+    # ---- v0.34.0: extraction state machine --------------------------------
+    def _extract_locked(self, refs) -> List[str]:
+        """Refs that can still be scheduled right now (under _extract_lock)."""
+        store = getattr(self.wave, "store", None)
+        out: List[str] = []
+        now = time.time()
+        for r in dict.fromkeys(refs):
+            if not r:
+                continue
+            if store is not None and store.has_cached(r):
+                continue
+            if r in getattr(store, "_failed", ()):
+                continue
+            st = self._extract_state.get(r)
+            if st is None:
+                out.append(r)
+                continue
+            if st.get("state") in ("queued", "running"):
+                continue
+            if int(st.get("attempts") or 0) >= _EXTRACT_MAX_ATTEMPTS:
+                continue
+            if now - float(st.get("first") or now) > _EXTRACT_DEADLINE_S:
+                continue
+            out.append(r)
+        return out
+
+    def extract_failed_refs(self) -> set:
+        """Refs whose extraction is terminal-failed (never retried automatically)."""
         with self._extract_lock:
-            live = [r for r in todo
-                    if self._extract_threads.get(r) is not None and self._extract_threads[r].is_alive()]
-            if len(live) == len(todo):
-                return True
-            # only start what is not already covered by a running worker
-            start = [r for r in todo if r not in live]
+            failed = {r for r, st in self._extract_state.items() if st.get("state") == "failed"}
+        try:
+            failed |= set(getattr(self.wave.store, "_failed", ()) or ())
+        except Exception:
+            pass
+        return failed
 
-            def _work() -> None:
-                try:
-                    store.extract_many(start)
-                except Exception:
-                    try:
-                        store._failed.update(start)
-                    except Exception:
-                        pass
+    def extract_active_refs(self, refs) -> List[str]:
+        """Subset of ``refs`` that are queued / running right now."""
+        with self._extract_lock:
+            return [r for r in dict.fromkeys(refs)
+                    if self._extract_state.get(r, {}).get("state") in ("queued", "running")]
 
-            th = threading.Thread(target=_work, daemon=True, name="wb-extract-batch")
+    def extract_state_snapshot(self) -> dict:
+        with self._extract_lock:
+            return {r: dict(st) for r, st in self._extract_state.items()}
+
+    def request_signals_async(self, refs) -> bool:
+        """v0.33.0: extract a batch of lazy-store signals in ONE background pass.
+
+        v0.34.0 (GPT-6.3-Astra review P0): bounded retries / total deadline /
+        terminal-failed refs.  Each ref has a state:
+
+          * ``running``  — a batch worker is scanning for it
+          * ``done``     — ``store.has_cached(ref)`` is true
+          * ``failed``   — terminal: exception, 2 attempts exhausted, or the
+            180 s deadline (measured from the FIRST enqueue) — the trace treats
+            the dependency as unknown instead of polling "pending" forever.
+
+        Returns True when something is (or just was) scheduled for these refs.
+        """
+        try:
+            w = self.wave
+            store = getattr(w, "store", None)
+            if store is None or not getattr(store, "lazy", False):
+                return False
+            width = getattr(store, "_width", {}) or {}
+            wanted = [r for r in dict.fromkeys(refs) if r and r in width]
+        except Exception:
+            return False
+        if not wanted:
+            return False
+        now = time.time()
+        with self._extract_lock:
+            # mark cached / already-failed refs so a later call does not retry them
+            for r in wanted:
+                if store.has_cached(r):
+                    st = self._extract_state.setdefault(r, {"state": "new", "attempts": 0,
+                                                             "first": now, "gen": 0, "reason": ""})
+                    st["state"] = "done"
+                    st["reason"] = ""
+                elif r in getattr(store, "_failed", ()):
+                    st = self._extract_state.setdefault(r, {"state": "new", "attempts": 0,
+                                                             "first": now, "gen": 0, "reason": ""})
+                    st["state"] = "failed"
+                    st["reason"] = st.get("reason") or "store failed"
+            start = self._extract_locked(wanted)
+            # expire overdue / exhausted refs first so they never look "active"
+            for r in wanted:
+                st = self._extract_state.get(r)
+                if st is None or st.get("state") == "failed":
+                    continue
+                if store.has_cached(r):
+                    continue
+                if int(st.get("attempts") or 0) >= _EXTRACT_MAX_ATTEMPTS and st.get("state") not in ("queued", "running"):
+                    st["state"] = "failed"
+                    st["reason"] = st.get("reason") or "attempts exhausted"
+                elif now - float(st.get("first") or now) > _EXTRACT_DEADLINE_S:
+                    st["state"] = "failed"
+                    st["reason"] = st.get("reason") or "timeout (%ds)" % int(_EXTRACT_DEADLINE_S)
+            start = [r for r in start
+                     if self._extract_state.get(r, {}).get("state") != "failed"
+                     or self._extract_state.get(r, {}).get("state") is None]
+            if not start:
+                active = [r for r in wanted
+                          if self._extract_state.get(r, {}).get("state") in ("queued", "running")]
+                return bool(active)
+            self._extract_gen += 1
+            gen = self._extract_gen
+            for r in start:
+                st = self._extract_state.get(r)
+                if st is None:
+                    st = {"state": "new", "attempts": 0, "first": now, "gen": 0, "reason": ""}
+                    self._extract_state[r] = st
+                st["state"] = "running"
+                st["attempts"] = int(st.get("attempts") or 0) + 1
+                st["gen"] = gen
+                st["last"] = now
+            th = threading.Thread(target=self._extract_worker, args=(list(start), gen),
+                                  daemon=True, name="wb-extract-batch")
             for r in start:
                 self._extract_threads[r] = th
             th.start()
             return True
+
+    def _extract_worker(self, start, gen: int) -> None:
+        store = None
+        exc: Optional[BaseException] = None
+        try:
+            w = self.wave
+            store = getattr(w, "store", None)
+            if store is not None:
+                store.extract_many(start)
+        except Exception as e:  # noqa: BLE001
+            exc = e
+            try:
+                if store is not None:
+                    store._failed.update(start)
+            except Exception:
+                pass
+        retry: List[str] = []
+        now = time.time()
+        with self._extract_lock:
+            if gen != self._extract_gen:
+                return                      # stale worker (wave reloaded) → ignore
+            for r in start:
+                st = self._extract_state.get(r)
+                if st is None:
+                    continue
+                try:
+                    cached = bool(store is not None and store.has_cached(r))
+                except Exception:
+                    cached = False
+                if cached:
+                    st["state"] = "done"
+                    st["reason"] = ""
+                    continue
+                st["state"] = "new"         # so request_signals_async may schedule it again
+                if (exc is not None
+                        or int(st.get("attempts") or 0) >= _EXTRACT_MAX_ATTEMPTS
+                        or now - float(st.get("first") or now) > _EXTRACT_DEADLINE_S):
+                    st["state"] = "failed"
+                    if exc is not None:
+                        st["reason"] = "%s: %s" % (type(exc).__name__, exc)
+                    elif int(st.get("attempts") or 0) >= _EXTRACT_MAX_ATTEMPTS:
+                        st["reason"] = "extraction returned no series after %d attempts" % int(st.get("attempts") or 0)
+                    else:
+                        st["reason"] = "timeout (%ds)" % int(_EXTRACT_DEADLINE_S)
+                else:
+                    retry.append(r)
+        if retry:
+            self.request_signals_async(retry)
 
     def close_wave(self) -> dict:
         """v0.31.0: detach the loaded waveform from this session (in-memory).
@@ -212,6 +337,7 @@ class RunSession:
             self._wave_error = None
             self._wave_loaded = True
             self._wave_closed = True
+        self._reset_extract_state()
         # the shared sigtrace Design snapshot references the old wave
         try:
             from . import sigtrace as _st

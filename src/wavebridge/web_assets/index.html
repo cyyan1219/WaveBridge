@@ -126,9 +126,10 @@
                token before a trace jump) / forward again. Alt+← / Alt+→ also work. -->
           <button class="tool-btn hist-btn" id="btn-source-back" type="button" title="返回上一位置（还没有跳转历史）" aria-label="返回上一位置" aria-disabled="true" disabled><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13 8H3.3M7.4 3.8L3.2 8l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button class="tool-btn hist-btn" id="btn-source-forward" type="button" title="前进到下一位置（还没有跳转历史）" aria-label="前进到下一位置" aria-disabled="true" disabled><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 8h9.7M8.6 3.8L12.8 8l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <!-- v0.34.0: in-file search — magnifier icon button, right next to the forward arrow (was the text 「查找」 button) -->
+          <button class="tool-btn hist-btn" id="btn-source-find" type="button" aria-controls="source-find" aria-expanded="false" aria-label="在当前文件中查找（Ctrl+F）" data-tip="当前文件内查找（Ctrl+F）&#10;Enter / Shift+Enter 在匹配间跳转；Esc 关闭搜索。&#10;也支持直接 Ctrl+F 打开。" title="在当前文件中查找字符串（Ctrl+F）"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.2 10.2l3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
           <button class="mini-btn" id="btn-source-files" type="button" title="打开任意源文件（不自动打开全部）" aria-haspopup="menu">源文件 ▾</button>
           <button class="mini-btn" id="btn-source-close-all" type="button" title="关闭全部源码标签页">关闭全部</button>
-          <button class="mini-btn" id="btn-source-find" type="button" aria-controls="source-find" aria-expanded="false" data-tip="当前文件内查找（Ctrl+F）&#10;Enter / Shift+Enter 在匹配间跳转；Esc 关闭搜索。" title="在当前文件中查找字符串（Ctrl+F）">查找</button>
           <button class="mini-btn" id="btn-source-edit" type="button" data-tip="编辑当前源文件&#10;编辑时实时语法高亮（任意行数）；Tab 缩进 2 空格；Ctrl+S 保存；Esc 取消。" title="编辑当前源文件（打开一个源文件后可用）">编辑</button>
           <button class="mini-btn btn-save" id="btn-source-save" type="button" data-tip="保存当前源文件（Ctrl+S）：原子写盘并重建代码索引。" title="保存当前源文件（Ctrl+S）" hidden>保存</button>
           <button class="mini-btn" id="btn-source-cancel" type="button" title="取消编辑并恢复原文（Esc）" hidden>取消</button>
@@ -252,7 +253,7 @@
     <span class="bb-right">
       <span class="bb-engine" id="index-engine" title="源码索引引擎">index: —</span>
       <span class="bb-sep">·</span>
-      <span class="bb-brand">WaveBridge <span id="app-version">v0.33.0</span></span>
+      <span class="bb-brand">WaveBridge <span id="app-version">v0.34.0</span></span>
     </span>
   </footer>
 </div>
