@@ -1,0 +1,65 @@
+{
+  "generated_at": "2026-12-27 16:53:22",
+  "elapsed_s": 9.9,
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "S01 baseline: 日志 sheet open — #log-drawer docked inside #wave-panel (visible, is-open+is-docked), 日志 tab active, compile/trace panes hidden",
+      "ok": true,
+      "detail": "{'sheet': 'log', 'dc': 'panel wave-panel is-sheet-log', 'tab': 'dock-tab-log', 'logHidden': False, 'logCls': 'drawer is-docked is-open', 'logParent': 'wave-panel', 'logVisible': True, 'logRect': [442, 928, 486], 'compHidden': True, 'compDisplay': 'none', 'compRect': [0, 0, 0], 'traceHidden': True, 'traceRect': [0, 0, 0], 'waveDisplay': 'none', 'waveRect': [0, 0, 0], 'panelRect': [412, 928, 516], 'scrimHidden': True}"
+    },
+    {
+      "name": "S02 日志 → 编译: synchronously after the click the docked log drawer is already hidden (hidden=true, is-docked/is-open removed, back in <body>); compile pane fills the whole bottom panel (486 px), log rect height 0 — no side-by-side",
+      "ok": true,
+      "detail": "{'sync': {'sheet': 'compile', 'dc': 'panel wave-panel', 'tab': 'dock-tab-compile', 'logHidden': True, 'logCls': 'drawer', 'logParent': 'BODY', 'logVisible': False, 'logRect': [0, 0, 0], 'compHidden': False, 'compDisplay': 'flex', 'compRect': [442, 928, 486], 'traceHidden': True, 'traceRect': [0, 0, 0], 'waveDisplay': 'none', 'waveRect': [0, 0, 0], 'panelRect': [412, 928, 516], 'scrimHidden': True}, 'last': {'sheet': 'compile', 'dc': 'panel wave-panel', 'tab': 'dock-tab-compile', 'logHidden': True, 'logCls': 'drawer', 'logParent': 'BODY', 'logVisible': False, 'logRect': [0, 0, 0], 'compHidden': False, 'compDisplay': 'flex', 'compRect': [442, 928, 486], 'traceHidden': True, 'traceRect': [0, 0, 0], 'waveDisplay': 'none', 'waveRect': [0, 0, 0], 'panelRect': [412, 928, 516], 'scrimHidden': True}}"
+    },
+    {
+      "name": "S03 日志 → 编译: over the next 420 ms (every animation frame) the log drawer is NEVER visible while sheet=compile; compile pane keeps the full height (no flash, no layout jump)",
+      "ok": true,
+      "detail": "{'frames': 69, 'bad': [], 'first': [{'t': 1, 'sheet': 'compile', 'logVisible': False, 'logHidden': True, 'logH': 0, 'compH': 486, 'compHidden': False, 'waveH': 0, 'waveDisplay': 'none'}, {'t': 3, 'sheet': 'compile', 'logVisible': False, 'logHidden': True, 'logH': 0, 'compH': 486, 'compHidden': False, 'waveH': 0, 'waveDisplay': 'none'}]}"
+    },
+    {
+      "name": "S04 日志 → 波形: the log drawer is hidden synchronously; wave body is visible full-height (log never painted again in the 360 ms after)",
+      "ok": true,
+      "detail": "{'sync': {'sheet': 'wave', 'dc': 'panel wave-panel', 'tab': 'dock-tab-wave', 'logHidden': True, 'logCls': 'drawer', 'logParent': 'BODY', 'logVisible': False, 'logRect': [0, 0, 0], 'compHidden': True, 'compDisplay': 'none', 'compRect': [0, 0, 0], 'traceHidden': True, 'traceRect': [0, 0, 0], 'waveDisplay': 'flex', 'waveRect': [478, 904, 426], 'panelRect': [412, 928, 516], 'scrimHidden': True}, 'bad': []}"
+    },
+    {
+      "name": "S05 日志 → 信号追踪: the log drawer is hidden synchronously; trace pane visible full-height (no flash)",
+      "ok": true,
+      "detail": "{'sync': {'sheet': 'trace', 'dc': 'panel wave-panel', 'tab': 'dock-tab-trace', 'logHidden': True, 'logCls': 'drawer', 'logParent': 'BODY', 'logVisible': False, 'logRect': [0, 0, 0], 'compHidden': True, 'compDisplay': 'none', 'compRect': [0, 0, 0], 'traceHidden': False, 'traceRect': [442, 928, 486], 'waveDisplay': 'none', 'waveRect': [0, 0, 0], 'panelRect': [412, 928, 516], 'scrimHidden': True}, 'bad': []}"
+    },
+    {
+      "name": "S06 编译 → 日志 reopens the docked log sheet: visible, is-open+is-docked, parent #wave-panel, compile pane hidden; 日志 tab active",
+      "ok": true,
+      "detail": "{'sheet': 'log', 'dc': 'panel wave-panel is-sheet-log', 'tab': 'dock-tab-log', 'logHidden': False, 'logCls': 'drawer is-docked is-open', 'logParent': 'wave-panel', 'logVisible': True, 'logRect': [442, 928, 486], 'compHidden': True, 'compDisplay': 'none', 'compRect': [0, 0, 0], 'traceHidden': True, 'traceRect': [0, 0, 0], 'waveDisplay': 'none', 'waveRect': [0, 0, 0], 'panelRect': [412, 928, 516], 'scrimHidden': True}"
+    },
+    {
+      "name": "S07 Esc on the docked log sheet closes it immediately (sync: hidden, is-docked removed, sheet=wave, wave body visible) — no 220 ms linger, no page error",
+      "ok": true,
+      "detail": "{'sync': {'sheet': 'wave', 'dc': 'panel wave-panel', 'tab': 'dock-tab-wave', 'logHidden': True, 'logCls': 'drawer', 'logParent': 'BODY', 'logVisible': False, 'logRect': [0, 0, 0], 'compHidden': True, 'compDisplay': 'none', 'compRect': [0, 0, 0], 'traceHidden': True, 'traceRect': [0, 0, 0], 'waveDisplay': 'flex', 'waveRect': [478, 904, 426], 'panelRect': [412, 928, 516], 'scrimHidden': True}, 'later': {'sheet': 'wave', 'dc': 'panel wave-panel', 'tab': 'dock-tab-wave', 'logHidden': True, 'logCls': 'drawer', 'logParent': 'BODY', 'logVisible': False, 'logRect': [0, 0, 0], 'compHidden': True, 'compDisplay': 'none', 'compRect': [0, 0, 0], 'traceHidden': True, 'traceRect': [0, 0, 0], 'waveDisplay': 'flex', 'waveRect': [478, 904, 426], 'panelRect': [412, 928, 516], 'scrimHidden': True}}"
+    },
+    {
+      "name": "S08 L key still opens (docked, visible) and closes (hidden, back to 波形) the log sheet",
+      "ok": true,
+      "detail": "{'open': {'sheet': 'log', 'dc': 'panel wave-panel is-sheet-log', 'tab': 'dock-tab-log', 'logHidden': False, 'logCls': 'drawer is-docked is-open', 'logParent': 'wave-panel', 'logVisible': True, 'logRect': [442, 928, 486], 'compHidden': True, 'compDisplay': 'none', 'compRect': [0, 0, 0], 'traceHidden': True, 'traceRect': [0, 0, 0], 'waveDisplay': 'none', 'waveRect': [0, 0, 0], 'panelRect': [412, 928, 516], 'scrimHidden': True}, 'closed': {'sheet': 'wave', 'dc': 'panel wave-panel', 'tab': 'dock-tab-wave', 'logHidden': True, 'logCls': 'drawer', 'logParent': 'BODY', 'logVisible': False, 'logRect': [0, 0, 0], 'compHidden': True, 'compDisplay': 'none', 'compRect': [0, 0, 0], 'traceHidden': True, 'traceRect': [0, 0, 0], 'waveDisplay': 'flex', 'waveRect': [478, 904, 426], 'panelRect': [412, 928, 516], 'scrimHidden': True}}"
+    },
+    {
+      "name": "S09 second 日志 → 编译 switch (tab click path) is clean as well: compile full height, log hidden in <body>",
+      "ok": true,
+      "detail": "{'sheet': 'compile', 'dc': 'panel wave-panel', 'tab': 'dock-tab-compile', 'logHidden': True, 'logCls': 'drawer', 'logParent': 'BODY', 'logVisible': False, 'logRect': [0, 0, 0], 'compHidden': False, 'compDisplay': 'flex', 'compRect': [442, 928, 486], 'traceHidden': True, 'traceRect': [0, 0, 0], 'waveDisplay': 'none', 'waveRect': [0, 0, 0], 'panelRect': [412, 928, 516], 'scrimHidden': True}"
+    },
+    {
+      "name": "Z01 zero page-level JS errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "v361-01-log-sheet.png",
+    "v361-02-compile-after-log.png"
+  ],
+  "note": "v0.36.1: docked log sheet 日志→编译/波形/信号追踪 must not flash; sync hide + CSS backstop"
+}

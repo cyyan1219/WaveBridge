@@ -92,6 +92,8 @@
 #wave-panel.is-sheet-log > .wave-status,
 #wave-panel.is-sheet-log > .sheet-pane { display: none; }
 #wave-panel.is-sheet-log > #log-drawer.is-docked { display: flex; }
+/* v0.36.1: a docked log drawer must NEVER paint next to another sheet (log→compile/wave/trace\n   flashed the log page for the 220 ms close timer) — hide it the moment the panel leaves log. */
+#wave-panel:not(.is-sheet-log) > #log-drawer.is-docked { display: none !important; }
 
 .sheet-head {
   flex: none; display: flex; align-items: center; gap: 8px;

@@ -1022,23 +1022,32 @@ function openLog(opts = {}) {
 function closeLog(opts = {}) {
   const d = drawerEls();
   if (!d.drawer) return;
+  // v0.36.1: a DOCKED log sheet is a normal flex child of the bottom panel, not
+  // the sliding overlay drawer.  It used to share the 220 ms close timer of the
+  // overlay, so after clicking another dock tab (e.g. 日志 → 编译) the log page
+  // stayed laid out next to the new sheet for ~220 ms and then vanished — the
+  // "log sheet flashes inside the compile sheet" bug.  Hide a docked drawer
+  // synchronously (no transition applies to it) and only keep the timer for
+  // the overlay drawer, which really does slide out.
+  const wasDocked = !!logState.docked;
   logState.open = false;
   d.drawer.classList.remove('is-open');
   if (d.scrim) d.scrim.classList.remove('is-open');
   d.drawer.setAttribute('aria-hidden', 'true');
-  setTimeout(() => {
-    if (!logState.open) {
-      d.drawer.hidden = true;
-      if (d.scrim) d.scrim.hidden = true;
-      if (logState.docked) {
-        logState.docked = false;
-        d.drawer.classList.remove('is-docked');
-        if (d.drawer.parentElement !== document.body) document.body.appendChild(d.drawer);
-        const sh = window.__wavebridgeShell;
-        if (sh && typeof sh.onLogClosed === 'function') { try { sh.onLogClosed(); } catch (e) { /* ignore */ } }
-      }
+  const finish = () => {
+    if (logState.open) return;
+    d.drawer.hidden = true;
+    if (d.scrim) d.scrim.hidden = true;
+    if (logState.docked) {
+      logState.docked = false;
+      d.drawer.classList.remove('is-docked');
+      if (d.drawer.parentElement !== document.body) document.body.appendChild(d.drawer);
+      const sh = window.__wavebridgeShell;
+      if (sh && typeof sh.onLogClosed === 'function') { try { sh.onLogClosed(); } catch (e) { /* ignore */ } }
     }
-  }, 220);
+  };
+  if (wasDocked) { finish(); return; }
+  setTimeout(finish, 220);
 }
 
 function toggleLog() {

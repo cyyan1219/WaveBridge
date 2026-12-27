@@ -219,7 +219,7 @@ def main() -> int:
         if not h:
             print("server did not start", flush=True)
             return 2
-        check("V01 viewer runs v0.36.0", h.get("version") == "0.36.0", h)
+        check("V01 viewer runs v0.36.0+", h.get("version") in ("0.36.0", "0.36.1"), h)
 
         def store_stats():
             _st, raw, _dt = http_get(BASE + "api/wave/store")

@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-27 15:41:50",
-  "elapsed_s": 26.4,
+  "generated_at": "2026-12-27 16:58:55",
+  "elapsed_s": 26.5,
   "total": 14,
   "passed": 14,
   "failed": 0,
@@ -8,7 +8,7 @@
     {
       "name": "V01 viewer starts with v0.33.0+",
       "ok": true,
-      "detail": "v0.36.0"
+      "detail": "v0.36.1"
     },
     {
       "name": "D01 no-wave q → always-block header line 40; writes 42 & 45 highlighted (.is-static-write); the simplified sheet has ONLY 2 source rows (42, 45) — both 「不确定」 (amber) because several writes in one block; no old summary/driver-group/card chrome; sheet says 同一 always 块 / 块头",

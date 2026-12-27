@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-27 15:52:33",
-  "elapsed_s": 9.5,
+  "generated_at": "2026-12-27 16:57:11",
+  "elapsed_s": 9.8,
   "total": 23,
   "passed": 23,
   "failed": 0,
   "checks": [
     {
-      "name": "V01 viewer runs v0.36.0",
+      "name": "V01 viewer runs v0.36.0+",
       "ok": true,
-      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.36.0', 'run_id': 'v36_e2e_82fbed-869532'}"
+      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.36.1', 'run_id': 'v36_e2e_82f52d-b72fbe'}"
     },
     {
       "name": "C01 cold /api/wave/changes for 4 uncached ids → ONE VCD pass (batch_scans==1, extracts==4), all 4 series returned",
       "ok": true,
-      "detail": "{'http': 200, 'dt': 0.21, 'cache': {'batch_scans': 1, 'batch_ids': 4, 'extracts': 4}, 'series_len': {'!': 7501, '\"': 121, '#': 121, '$': 181}}"
+      "detail": "{'http': 200, 'dt': 0.23, 'cache': {'batch_scans': 1, 'batch_ids': 4, 'extracts': 4}, 'series_len': {'!': 7501, '\"': 121, '#': 121, '$': 181}}"
     },
     {
       "name": "C01b the 4 merged series are byte-identical to an independent per-signal slice() from a fresh store",
@@ -23,12 +23,12 @@
     {
       "name": "C02 manifest.json holds the source fingerprint (size + mtime_ns + head/tail sha256) + parser/format version; /api/wave/store cache: cache_format=3, parser, ts/sig files on disk",
       "ok": true,
-      "detail": "{'manifest': {'format': 3, 'parser': 'v36.0', 'source': {'size': 730507, 'mtime_ns': 1798357944238979900, 'head_sha256': '4c8398e17e74c1bc8148459076473618f4eb4ac3e4965049564d75ea4eebb64a', 'tail_sha256': 'e67cab9d137915d49da4725319417d74176ce242dc2683dedef54af912c37834'}, 'vcd_path': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v36_e2e_esyvq4rm\\\\design\\\\big.vcd', 'created': 1798357944.816043}, 'cache': {'cache_format': 3, 'parser': 'v36.0', 'cache_valid': False}}"
+      "detail": "{'manifest': {'format': 3, 'parser': 'v36.0', 'source': {'size': 730507, 'mtime_ns': 1798361821658760100, 'head_sha256': '4c8398e17e74c1bc8148459076473618f4eb4ac3e4965049564d75ea4eebb64a', 'tail_sha256': 'e67cab9d137915d49da4725319417d74176ce242dc2683dedef54af912c37834'}, 'vcd_path': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v36_e2e_gpdbb1f0\\\\design\\\\big.vcd', 'created': 1798361822.247535}, 'cache': {'cache_format': 3, 'parser': 'v36.0', 'cache_valid': False}}"
     },
     {
-      "name": "C03 second request is memory-only: no new scan (batch_scans still 1, extracts still 4), same series; 0.007s",
+      "name": "C03 second request is memory-only: no new scan (batch_scans still 1, extracts still 4), same series; 0.024s",
       "ok": true,
-      "detail": "{'dt': 0.007, 'cache': {'batch_scans': 1, 'extracts': 4, 'memory_hits': None}}"
+      "detail": "{'dt': 0.024, 'cache': {'batch_scans': 1, 'extracts': 4, 'memory_hits': None}}"
     },
     {
       "name": "C04 corrupted cached record (after restart): detected (disk_corrupt >= 1), re-extracted from the VCD (extracts==1, disk_hits==3), same series returned (self-heal)",
@@ -56,19 +56,19 @@
       "detail": "{'cache@open': {'cache_valid': False, 'batch_scans': 0, 'extracts': 0}, 'cache@after': {'batch_scans': 1, 'extracts': 4, 'disk_corrupt': 0}}"
     },
     {
-      "name": "D01 4 uncached signals added quickly (40 ms apart) → ONE /api/wave/changes request carrying all 4 ids, ONE VCD scan (batch_scans==1, batch_ids==4), all 4 rows loaded in 0.74s",
+      "name": "D01 4 uncached signals added quickly (40 ms apart) → ONE /api/wave/changes request carrying all 4 ids, ONE VCD scan (batch_scans==1, batch_ids==4), all 4 rows loaded in 0.88s",
       "ok": true,
       "detail": "{'requests': ['http://127.0.0.1:8794/api/wave/changes?ids=%21%2C%22%2C%23%2C%24&start=0&end=120000&decimate=1&budget=4000&max=10000000'], 'req_ids': ['!', '\"', '#', '$'], 'cache': {'batch_scans': 1, 'batch_ids': 4, 'extracts': 4}, 'rows': [{'id': '!', 'loading': False, 'winLoading': False, 'hasWin': True, 'series': 7501, 'err': None}, {'id': '\"', 'loading': False, 'winLoading': False, 'hasWin': True, 'series': 121, 'err': None}, {'id': '#', 'loading': False, 'winLoading': False, 'hasWin': True, 'series': 121, 'err': None}, {'id': '$', 'loading': False, 'winLoading': False, 'hasWin': True, 'series': 181, 'err': None}]}"
     },
     {
       "name": "E01 synthetic 300-instance hierarchy: virtual list active (data-virtual=1), DOM rows bounded (<= 60) while the flat model holds all 321 rows; DOM nodes < 1500; expandAll < 400 ms",
       "ok": true,
-      "detail": "{'instances': 321, 'flat': 321, 'virtual': '1', 'domRows': 46, 'domNodes': 653, 'expandMs': 7.9, 'scrollH': 7718}"
+      "detail": "{'instances': 321, 'flat': 321, 'virtual': '1', 'domRows': 46, 'domNodes': 653, 'expandMs': 10.1, 'scrollH': 7718}"
     },
     {
       "name": "E02 setQuery('u12') searches the FULL model: flat model contains top.b08.u120 etc. (14 rows), DOM only renders the window (14 rows), < 400 ms",
       "ok": true,
-      "detail": "{'ms': 2.5, 'flatCount': 14, 'domRows': 14, 'domNodes': 213}"
+      "detail": "{'ms': 4, 'flatCount': 14, 'domRows': 14, 'domNodes': 213}"
     },
     {
       "name": "E03 scrolling to the bottom renders the LAST rows (last visible path is a top-level source-only/module row) while the DOM stays bounded (rows <= 60)",
