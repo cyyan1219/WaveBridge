@@ -718,6 +718,9 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
                 ids = kept
             elif cached_only and not lazy:
                 pass
+            # v0.36.0: one merged extraction pass for all missing lazy signals
+            if lazy and ids and not cached_only:
+                w.ensure_store_refs(ids)
             vals = {}
             for sid in ids:
                 try:
@@ -737,6 +740,11 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
                 end = self._int_arg(q, "end", w.end_time)
             # v0.28.0: lazy stores scan the VCD on first access per signal — compute
             # outside the session lock so other requests stay responsive.
+            # v0.36.0: merged extraction — all missing ids in ONE VCD pass.
+            try:
+                w.ensure_store_refs(ids)
+            except Exception:
+                pass
             stats = {sid: w.stats(sid, start, end) for sid in ids}
             self._json({"ok": True, "start": start, "end": end, "stats": stats})
             return
@@ -753,6 +761,11 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
                 if kind not in ("any", "rise", "fall"):
                     raise ApiError("参数 kind 必须是 any | rise | fall", 400, "bad_param")
             out = {}
+            # v0.36.0: merged extraction — all missing ids in ONE VCD pass
+            try:
+                w.ensure_store_refs(ids)
+            except Exception:
+                pass
             for sid in ids:
                 out[sid] = w.edges(sid, start, end, kind=kind)
             self._json({"ok": True, "start": start, "end": end, "kind": kind, "edges": out})
@@ -844,9 +857,24 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
             counts: Dict[str, int] = {}
             total = 0
             any_dec = False
+            merged = None
+            # v0.36.0 "visible signals merged request" (GPT-6.3-Astra review):
+            # for a lazy store, ensure ALL missing ids are extracted in ONE VCD
+            # pass up-front.  Before, the per-id slice() loop made N uncached
+            # signals cost N full-file scans (N × ~20 s on a 14 GB VCD).
+            if lazy:
+                try:
+                    refs = [w._store_ref(sid) for sid in ids]
+                    merged = w.store.slice_many(refs, start, end,
+                                                max_points=budget if decimate else 0)
+                except Exception:
+                    merged = None
             for sid in ids:
                 if getattr(w, "store", None) is not None:
-                    ev, raw, dec = w.store.slice(w._store_ref(sid), start, end, max_points=budget if decimate else 0)
+                    if merged is not None and w._store_ref(sid) in merged:
+                        ev, raw, dec = merged[w._store_ref(sid)]
+                    else:
+                        ev, raw, dec = w.store.slice(w._store_ref(sid), start, end, max_points=budget if decimate else 0)
                     counts[sid] = raw
                     total += raw
                     any_dec = any_dec or bool(dec)
@@ -956,6 +984,11 @@ class WaveBridgeHandler(BaseHTTPRequestHandler):
             ids = w.resolve_many(raw_ids)
             if len(ids) * max(1, len(times)) > 5_000_000:
                 raise ApiError("采样点过多（ids × times 超过 5,000,000）", 413, "too_many_samples")
+            # v0.36.0: merged extraction — all missing ids in ONE VCD pass
+            try:
+                w.ensure_store_refs(ids)
+            except Exception:
+                pass
             values = w.sample(ids, times)
         self._json({"ok": True, "times": times, "values": values})
 

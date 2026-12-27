@@ -576,6 +576,7 @@ def cmd_wave(args) -> int:
         ids = w.resolve_many(args.signal)
         if not ids:
             raise SystemExit(f"[WaveBridge] 未找到信号: {args.signal}")
+        w.ensure_store_refs(ids)          # v0.36.0: one merged lazy extraction pass
         out = {}
         for sid in ids:
             sig = w.get(sid)
@@ -612,6 +613,7 @@ def cmd_wave(args) -> int:
         ids = w.resolve_many(args.signal)
         start = args.start if args.start is not None else w.start_time
         end = args.end if args.end is not None else w.end_time
+        w.ensure_store_refs(ids)          # v0.36.0: one merged lazy extraction pass
         stats = {sid: w.stats(sid, start, end) for sid in ids}
         if args.json:
             _print_json({"start": start, "end": end, "stats": stats})
@@ -630,6 +632,7 @@ def cmd_wave(args) -> int:
             raise SystemExit(f"[WaveBridge] --times 必须是逗号分隔的整数 tick 列表: {args.times!r}")
         if not times:
             raise SystemExit("[WaveBridge] --times 不能为空")
+        w.ensure_store_refs(ids)          # v0.36.0: one merged lazy extraction pass
         vals = w.sample(ids, times)
         if args.json:
             _print_json({"times": times, "values": {w.get(k).path: v for k, v in vals.items()}})
@@ -646,6 +649,7 @@ def cmd_wave(args) -> int:
             raise SystemExit(f"[WaveBridge] 未找到信号: {args.signal}")
         start = args.start if args.start is not None else w.start_time
         end = args.end if args.end is not None else w.end_time
+        w.ensure_store_refs(ids)          # v0.36.0: one merged lazy extraction pass
         series = {w.get(sid).path: w.changes_in(sid, start, end) for sid in ids}
         if args.json:
             _print_json({"start": start, "end": end, "series": series})
@@ -664,6 +668,7 @@ def cmd_wave(args) -> int:
         end = args.end if args.end is not None else w.end_time
         step = args.step or max(1, (end - start) // 20 or 1)
         times = list(range(start, end + 1, step))
+        w.ensure_store_refs(ids)          # v0.36.0: one merged lazy extraction pass
         vals = w.sample(ids, times)
         if args.json:
             _print_json({"times": times, "columns": [w.get(k).path for k in vals], "rows": [[vals[k][i] for k in vals] for i in range(len(times))]})

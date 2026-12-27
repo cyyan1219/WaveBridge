@@ -608,6 +608,7 @@ def create_server(default_run_dir: Optional[str] = None):
         total = 0
         series: Dict[str, list] = {}
         truncated = False
+        w.ensure_store_refs(ids)      # v0.36.0: one merged lazy extraction pass
         for sid in ids:
             ev = w.changes_in(sid, a, b)
             total += len(ev)
@@ -634,6 +635,7 @@ def create_server(default_run_dir: Optional[str] = None):
             return {"ok": False, "error": "no valid signals", "missing": missing,
                     "suggestions": {m: _suggest(w, m, 5) for m in missing[:5]}}
         ts = [int(t) for t in times][:100000]
+        w.ensure_store_refs(ids)      # v0.36.0: one merged lazy extraction pass
         vals = w.sample(ids, ts)
         out: Dict[str, dict] = {}
         for sid, arr in vals.items():
@@ -653,6 +655,7 @@ def create_server(default_run_dir: Optional[str] = None):
         """Get signal values at one simulation time (tick)."""
         s, w = _get_wave(run)
         ids, missing = _parse_ids(w, signals)
+        w.ensure_store_refs(ids)      # v0.36.0: one merged lazy extraction pass
         out = {}
         for sid in ids:
             sig = w.get(sid)
@@ -674,6 +677,7 @@ def create_server(default_run_dir: Optional[str] = None):
             ids, missing = _parse_ids(w, signals)
         else:
             ids, missing = [x.id for x in w.signals], []
+        w.ensure_store_refs(ids)      # v0.36.0: one merged lazy extraction pass
         stats = {}
         for sid in ids:
             sig = w.get(sid)
@@ -701,6 +705,7 @@ def create_server(default_run_dir: Optional[str] = None):
         b = w.end_time if end is None else int(end)
         sig = w.get(sid)
         assert sig is not None
+        w.ensure_store_refs([sid])   # v0.36.0: one merged lazy extraction pass
         ev = w.edges(sid, a, b, kind=kind, max_events=max(1, min(int(max_events), 5000)))
         return {"ok": True, "signal": sig.path, "width": sig.width, "start": a, "end": b, "kind": kind,
                 "count": len(ev), "edges": ev, "timescale": w.timescale.to_dict()}
@@ -819,6 +824,7 @@ def create_server(default_run_dir: Optional[str] = None):
             else:
                 times[-1] = b
         times = sorted(set(times))
+        w.ensure_store_refs(ids)      # v0.36.0: one merged lazy extraction pass
         vals = w.sample(ids, times)
         cols = [w.get(k).path for k in ids]
         rows = []

@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-27 14:27:00",
-  "elapsed_s": 11.3,
+  "generated_at": "2026-12-27 15:41:23",
+  "elapsed_s": 11.5,
   "total": 12,
   "passed": 12,
   "failed": 0,
   "checks": [
     {
-      "name": "V01 viewer starts with v0.35.0",
+      "name": "V01 viewer starts with v0.35.0+",
       "ok": true,
-      "detail": "v0.35.0"
+      "detail": "v0.36.0"
     },
     {
       "name": "T01 top-right: timescale chip removed (wave toolbar 时间单位 select stays as the only display-unit control); UVM box is display:none when hidden; top actions are only #btn-side + #btn-help",

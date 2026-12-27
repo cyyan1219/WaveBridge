@@ -190,7 +190,7 @@ def main() -> int:
         assert wait_health(PORT), "viewer did not start"
         page = open_page(PORT)
         ver = page.evaluate("() => (document.getElementById('app-version')||{}).textContent")
-        check("V01 viewer starts with v0.35.0", ver == "v0.35.0", ver)
+        check("V01 viewer starts with v0.35.0+", ver in ("v0.35.0", "v0.36.0"), ver)
 
         top = page.evaluate("""() => {
           const q = (s) => document.querySelector(s);

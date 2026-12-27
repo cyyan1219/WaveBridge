@@ -172,7 +172,7 @@ def main() -> int:
         if not h:
             print("server did not start", flush=True)
             return 2
-        check("L01 viewer runs v0.28.0+", h.get("version") in ("0.28.0", "0.29.0", "0.30.0", "0.31.0", "0.32.0", "0.33.0", "0.34.0", "0.35.0"), h)
+        check("L01 viewer runs v0.28.0+", h.get("version") in ("0.28.0", "0.29.0", "0.30.0", "0.31.0", "0.32.0", "0.33.0", "0.34.0", "0.35.0", "0.36.0"), h)
 
         # ---- cold open: session answers quickly, lazy, no sidecar built ----
         st, raw, dt = http_get(BASE + "api/session")
@@ -216,10 +216,25 @@ def main() -> int:
               stt.get("store", {}).get("lazy") is True and stt.get("store", {}).get("extracted_signals") == 1
               and stt.get("cache", {}).get("lazy") is True,
               {"store": stt.get("store"), "cache": {k: stt.get("cache", {}).get(k) for k in ("entries", "extracts", "lazy", "disk_hits")}})
-        check("L09 the lazy cache dir holds the timestamp index (ts.bin) and one per-signal file (sig-*.bin), written next to the .wbw path",
-              os.path.isdir(lazy_dir) and os.path.isfile(os.path.join(lazy_dir, "ts.bin"))
-              and len([f for f in os.listdir(lazy_dir) if f.startswith("sig-")]) == 1,
-              os.listdir(lazy_dir) if os.path.isdir(lazy_dir) else "missing")
+        # v0.36.0: the cache lives in a generation dir keyed by the source fingerprint
+        # (<sidecar>.lazy/gen-<fp>/{manifest.json, ts.bin, sig-*.bin}); v0.32–v0.35 wrote
+        # ts.bin/sig-*.bin flat inside <sidecar>.lazy.
+        def _lazy_cache_dir(root):
+            if os.path.isfile(os.path.join(root, "ts.bin")):
+                return root
+            try:
+                for n in os.listdir(root):
+                    d = os.path.join(root, n)
+                    if os.path.isdir(d) and n.startswith("gen-") and os.path.isfile(os.path.join(d, "ts.bin")):
+                        return d
+            except OSError:
+                pass
+            return root
+        gen_dir = _lazy_cache_dir(lazy_dir)
+        check("L09 the lazy cache dir holds the timestamp index (ts.bin) and one per-signal file (sig-*.bin), written next to the .wbw path (v0.36: inside a gen-<fingerprint> subdir)",
+              os.path.isdir(lazy_dir) and os.path.isfile(os.path.join(gen_dir, "ts.bin"))
+              and len([f for f in os.listdir(gen_dir) if f.startswith("sig-")]) == 1,
+              {"root": os.listdir(lazy_dir) if os.path.isdir(lazy_dir) else "missing", "gen": os.listdir(gen_dir) if os.path.isdir(gen_dir) else "missing"})
         # exact value at a tick (must equal the VCD: clk=1 for odd k → tick 2k: k odd → '1')
         st, raw, _ = http_get(BASE + "api/wave/value?ids=tb.clk&t=2")
         v2 = next(iter((json.loads(raw).get("values") or {}).values()), None)
@@ -247,7 +262,7 @@ def main() -> int:
                 lazy: window.__wavebridge.app.wave.lazy, windowed: window.__wavebridge.app.wave.windowed,
                 end: window.__wavebridge.app.wave.wave.end })""")
             check("L11 UI boots in %.2fs for the lazy waveform: app knows lazy=true, windowed=true, 3 signals, end=240000" % boot_s,
-                  info["ver"] in ("v0.28.0", "v0.29.0", "v0.30.0", "v0.31.0", "v0.32.0", "v0.33.0", "v0.34.0", "v0.35.0") and info["signals"] == 3 and info["lazy"] is True and info["windowed"] is True and info["end"] == 240000, info)
+                  info["ver"] in ("v0.28.0", "v0.29.0", "v0.30.0", "v0.31.0", "v0.32.0", "v0.33.0", "v0.34.0", "v0.35.0", "v0.36.0") and info["signals"] == 3 and info["lazy"] is True and info["windowed"] is True and info["end"] == 240000, info)
             page.evaluate("() => window.__wavebridge.addSignalByPath('tb.clk')")
             page.wait_for_function("() => { const w = window.__wavebridge.app.wave; return w.rows.length === 1 && w.rows[0].series && !w.rows[0].winLoading && !w.rows[0].loading; }", timeout=30000)
             page.wait_for_timeout(600)

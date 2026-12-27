@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-27 14:28:27",
-  "elapsed_s": 15.1,
+  "generated_at": "2026-12-27 15:42:39",
+  "elapsed_s": 15.4,
   "total": 22,
   "passed": 22,
   "failed": 0,
@@ -8,7 +8,7 @@
     {
       "name": "V01 viewer (counter) starts with v0.31.0",
       "ok": true,
-      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.35.0', 'run_id': 'demo'}"
+      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.36.0', 'run_id': 'demo'}"
     },
     {
       "name": "H01 source toolbar has ← / → history buttons (before 源文件) and both start disabled",
@@ -48,7 +48,7 @@
     {
       "name": "O02 clicking 应用波形 shows the overlay BEFORE the slow POST returns (visible within ~350 ms, while the POST is still pending)",
       "ok": true,
-      "detail": "{'samples': [{'t': 25, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 41, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 61, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 82, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 100, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 120, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 141, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 161, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 180, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 201, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 221, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 241, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 261, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 281, 'hidden': False, 'title': '正在应用项目设置…'}], 'wave': 'wave.vcd'}"
+      "detail": "{'samples': [{'t': 23, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 41, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 60, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 81, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 100, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 121, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 141, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 161, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 182, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 201, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 221, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 242, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 261, 'hidden': False, 'title': '正在应用项目设置…'}, {'t': 281, 'hidden': False, 'title': '正在应用项目设置…'}], 'wave': 'wave.vcd'}"
     },
     {
       "name": "O03 after the reload the app is ready again with the wave loaded and the overlay hidden",
@@ -58,7 +58,7 @@
     {
       "name": "O04 POST /api/project/update with payload:false returns fast without building 'session'",
       "ok": true,
-      "detail": "{'dt': 0.03, 'keys': ['ok', 'run_dir', 'reload', 'project']}"
+      "detail": "{'dt': 0.04, 'keys': ['ok', 'run_dir', 'reload', 'project']}"
     },
     {
       "name": "C01 关闭波形 button is visible in the wave toolbar when a wave is loaded",

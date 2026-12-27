@@ -15,9 +15,11 @@ before ``/api/session`` could answer.  This module flips that around:
   (a few seconds for a 13.6 GB file; working set stays bounded — v0.32.0).  The timestamps are
   looked up through a lazily built, persisted timestamp index (``*.ts``).
 * **extracted series are cached** — in memory (LRU, ``WAVEBRIDGE_LAZY_CACHE_MB``)
-  and on disk next to the wavestore cache (``<wbw>.lazy/sig-*.bin``), so the
-  second access is instant and survives restarts.  A signal that is never
-  looked at costs nothing.
+  and on disk next to the wavestore cache (``<wbw>.lazy/gen-<fp>/sig-*.bin``),
+  so the second access is instant and survives restarts.  A signal that is never
+  looked at costs nothing.  v0.36.0: the generation dir is keyed by the source
+  fingerprint (size + mtime_ns + sha256 of head/tail 64 KiB) + parser version;
+  each record is a CRC32-protected WBSIG3; a bad record is rebuilt on read.
 
 The interface mirrors :class:`wavebridge.wavestore.WaveStore` so
 :meth:`wavebridge.wave.WaveData.from_store` and the HTTP/MCP layers work
@@ -42,6 +44,7 @@ import shutil
 import struct
 import threading
 import time
+import zlib
 from array import array
 from collections import OrderedDict
 from typing import Dict, Iterator, List, Optional, Tuple
@@ -54,8 +57,64 @@ LAZY_CACHE_MB_ENV = "WAVEBRIDGE_LAZY_CACHE_MB"
 LAZY_MIN_DEFAULT = 512 * 1024 * 1024
 DEFAULT_LAZY_CACHE_MB = 192.0
 
-_TS_MAGIC = b"WBTS1\n"
-_SIG_MAGIC = b"WBSIG2\n"   # v2: consecutive duplicates dropped like WaveStore.emit
+# v0.36.0 cache hardening (GPT-6.3-Astra review: harden, do not rebuild):
+#   * every lazy cache dir gets a manifest holding the SOURCE FINGERPRINT
+#     (size + mtime_ns + SHA-256 of the first/last 64 KiB) and the parser
+#     semantic version; a mismatch invalidates the whole dir (sig + ts);
+#   * WBSIG3 records carry a CRC32 over the complete record (CRC field itself
+#     excluded) → a truncated/bit-flipped file is detected and re-extracted;
+#   * WBTS2 (timestamp index) carries a CRC32 as well;
+#   * temp files are PID+random named so two processes cannot clobber each
+#     other's half-written file; they are fsync'd then atomically replaced.
+_TS_MAGIC = b"WBTS2\n"            # v0.36: CRC32'd timestamp index (WBTS1 is obsolete)
+_TS_MAGIC_LEGACY = b"WBTS1\n"
+_SIG_MAGIC = b"WBSIG2\n"          # legacy v0.32–v0.35 per-signal cache (no CRC)
+_SIG_MAGIC_V3 = b"WBSIG3\n"       # v0.36: CRC32 over the complete record
+_SIG_HDR = struct.Struct("<HHIQ")  # version, flags, width, count
+_SIG_VERSION = 3
+_TS_VERSION = 2
+CACHE_FORMAT = 3
+PARSER_VERSION = "v36.0"          # bump when extraction/normalisation semantics change
+_MANIFEST_NAME = "manifest.json"
+_FINGERPRINT_TAIL = 64 * 1024
+_FINGERPRINT_HEAD = 64 * 1024
+# generation dirs of other fingerprints are garbage-collected only after this
+# grace period, so a process still reading the previous generation is safe.
+_GEN_GRACE_S = 900
+
+
+def _tmp_name(path: str) -> str:
+    """PID+random sibling temp name (v0.36: concurrent writers never collide)."""
+    return "%s.tmp-%d-%s" % (path, os.getpid(), os.urandom(5).hex())
+
+
+def source_fingerprint(path: str) -> dict:
+    """Cheap source identity: size + mtime_ns + SHA-256(first/last 64 KiB).
+
+    Read ONCE per store open (128 KiB total, ~1 ms warm) — never per signal.
+    Sampling cannot detect a middle-of-file edit that also restores mtime; the
+    full size + mtime_ns pair makes that practically impossible for a real
+    re-simulation (which always changes size or mtime).
+    """
+    st = os.stat(path)
+    size = int(st.st_size)
+    try:
+        mtime_ns = int(st.st_mtime_ns)
+    except (AttributeError, ValueError):        # pragma: no cover - old Python/FS
+        mtime_ns = int(st.st_mtime) * 1_000_000_000
+    with open(path, "rb") as fh:
+        head = fh.read(_FINGERPRINT_HEAD)
+        if size > _FINGERPRINT_HEAD:
+            fh.seek(max(0, size - _FINGERPRINT_TAIL))
+            tail = fh.read(_FINGERPRINT_TAIL)
+        else:
+            tail = head
+    return {
+        "size": size,
+        "mtime_ns": mtime_ns,
+        "head_sha256": hashlib.sha256(head).hexdigest(),
+        "tail_sha256": hashlib.sha256(tail).hexdigest(),
+    }
 
 
 class LazyStoreError(VcdError):
@@ -392,10 +451,11 @@ class LazyVcdStore:
         self._series_bytes = 0
         self._id_locks: Dict[str, threading.Lock] = {}
         self._budget = _cache_budget_bytes()
-        self._lazydir = self._lazy_dir(sidecar_path, cache_dir)
+        self._lazy_root = self._lazy_dir(sidecar_path, cache_dir)
         self._disk_known: Dict[str, str] = {}
         self._loaded = 0
-        self.stats = {"extracts": 0, "extract_seconds": 0.0, "disk_hits": 0, "memory_hits": 0, "slices": 0}
+        self.stats = {"extracts": 0, "extract_seconds": 0.0, "disk_hits": 0, "memory_hits": 0, "slices": 0,
+                      "disk_corrupt": 0, "batch_scans": 0, "batch_ids": 0}
         # v0.33.0: refs whose extraction failed → never schedule them again (the
         # trace treats them as unknown instead of polling "pending" forever).
         self._failed: set = set()
@@ -403,7 +463,148 @@ class LazyVcdStore:
         self.hits = 0
         self.misses = 0
         self.decoded_events = 0
+        # v0.36.0: source fingerprint + manifest gate for the disk cache.
+        # GPT-6.3-Astra review round 3: the cache lives in a GENERATION dir keyed
+        # by the fingerprint + parser/format version:
+        #     <sidecar>.lazy/gen-<12 hex>/{manifest.json, ts.bin, sig-*.bin}
+        # Two processes that opened the same VCD before/after a source change
+        # therefore write into DIFFERENT directories — an old-format file can
+        # never be paired with a new manifest.  Old generation dirs are removed
+        # lazily (after a grace period) so a reader still using one is not
+        # pulled from under its feet.
+        try:
+            self._fingerprint = source_fingerprint(self.path)
+        except OSError:
+            self._fingerprint = {"size": self._size, "mtime_ns": self._mtime * 1_000_000_000,
+                                 "head_sha256": "", "tail_sha256": ""}
+        self._lazydir = os.path.join(self._lazy_root, self._gen_name())
+        self.cache_status = self._prepare_cache()
         self.open_seconds = round(time.time() - t0, 3)
+
+    # ---- v0.36.0: cache manifest (source fingerprint + parser version) ----
+    def _gen_name(self) -> str:
+        """Generation directory name: fingerprint + parser/format version → 12 hex."""
+        blob = json.dumps({"fp": self._fingerprint, "parser": PARSER_VERSION,
+                           "format": CACHE_FORMAT}, sort_keys=True, ensure_ascii=False)
+        return "gen-" + hashlib.sha1(blob.encode("utf-8", "replace")).hexdigest()[:12]
+
+    def _manifest_path(self) -> str:
+        return os.path.join(self._lazydir, _MANIFEST_NAME)
+
+    def _read_manifest(self) -> Optional[dict]:
+        try:
+            with open(self._manifest_path(), "r", encoding="utf-8") as fh:
+                return json.load(fh)
+        except Exception:
+            return None
+
+    def _manifest_valid(self, m: Optional[dict]) -> bool:
+        if not isinstance(m, dict):
+            return False
+        if m.get("format") != CACHE_FORMAT or m.get("parser") != PARSER_VERSION:
+            return False
+        return m.get("source") == self._fingerprint
+
+    def _write_manifest(self) -> None:
+        try:
+            os.makedirs(self._lazydir, exist_ok=True)
+            tmp = _tmp_name(self._manifest_path())
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump({"format": CACHE_FORMAT, "parser": PARSER_VERSION,
+                           "source": self._fingerprint, "vcd_path": self.path,
+                           "created": time.time()}, fh, ensure_ascii=False)
+                fh.flush()
+                try:
+                    os.fsync(fh.fileno())
+                except OSError:
+                    pass
+            os.replace(tmp, self._manifest_path())
+        except OSError:
+            pass
+
+    @staticmethod
+    def _is_cache_file(name: str) -> bool:
+        low = name.lower()
+        return ((name.startswith("sig-") and (low.endswith(".bin") or ".tmp" in low))
+                or low.startswith("ts.bin") or name == _MANIFEST_NAME
+                or name.startswith(_MANIFEST_NAME + ".tmp"))
+
+    def _gc_other_gens(self) -> int:
+        """Delayed GC of generation dirs that belong to other fingerprints.
+
+        Only dirs whose mtime is older than ``_GEN_GRACE_S`` are removed, so a
+        process still reading an old generation is not disturbed.  Legacy
+        top-level v0.35 files (no fingerprint → cannot be verified) are removed
+        immediately.  Returns the number of removed stale entries.
+        """
+        removed = 0
+        other = 0
+        try:
+            if not os.path.isdir(self._lazy_root):
+                return {"removed": 0, "other": 0}
+            now = time.time()
+            for name in os.listdir(self._lazy_root):
+                full = os.path.join(self._lazy_root, name)
+                if os.path.isdir(full) and name.startswith("gen-"):
+                    if full == self._lazydir:
+                        continue
+                    other += 1
+                    try:
+                        age = now - os.path.getmtime(full)
+                    except OSError:
+                        age = 0
+                    if age > _GEN_GRACE_S:
+                        shutil.rmtree(full, ignore_errors=True)
+                        removed += 1
+                elif os.path.isfile(full) and self._is_cache_file(name):
+                    # v0.32–v0.35 flat cache: no source fingerprint → drop it
+                    other += 1
+                    try:
+                        os.remove(full)
+                        removed += 1
+                    except OSError:
+                        pass
+        except OSError:
+            pass
+        return {"removed": removed, "other": other}
+
+    def _prepare_cache(self) -> dict:
+        """Open the generation dir for this fingerprint; create a fresh manifest.
+
+        Returns a small status dict for diagnostics / tests:
+        ``{"valid": bool, "reason": str, "invalidated": bool}``.
+
+        ``invalidated`` is True when the new generation had to start from
+        scratch although some cache existed before (other generation dirs or
+        legacy flat files) — i.e. the source changed / the parser version
+        changed / the cache was written by v0.35.
+        """
+        status = {"valid": False, "reason": "", "invalidated": False}
+        m = self._read_manifest()
+        if self._manifest_valid(m):
+            status["valid"] = True
+            status["reason"] = "manifest ok"
+            self._gc_other_gens()
+            return status
+        had_files = False
+        try:
+            if os.path.isdir(self._lazydir):
+                for name in os.listdir(self._lazydir):
+                    if self._is_cache_file(name):
+                        had_files = True
+                        try:
+                            os.remove(os.path.join(self._lazydir, name))
+                        except OSError:
+                            pass
+        except OSError:
+            pass
+        gc = self._gc_other_gens()
+        had_other = bool(gc["other"])
+        status["reason"] = ("manifest missing/incompatible → cache invalidated"
+                            if (had_files or had_other) else "no cache yet")
+        status["invalidated"] = bool(had_files or had_other)
+        self._write_manifest()
+        return status
 
     # ---- setup helpers ----------------------------------------------------
     def _detect_eol(self) -> bytes:
@@ -481,12 +682,46 @@ class LazyVcdStore:
                 "lazy": True, "extracts": self.stats["extracts"],
                 "extract_seconds": round(self.stats["extract_seconds"], 2),
                 "disk_hits": self.stats["disk_hits"],
+                "disk_corrupt": self.stats.get("disk_corrupt", 0),
+                "batch_scans": self.stats.get("batch_scans", 0),
+                "batch_ids": self.stats.get("batch_ids", 0),
+                "cache_format": CACHE_FORMAT, "parser": PARSER_VERSION,
+                "cache_valid": bool(self.cache_status.get("valid")),
+                "cache_gen": os.path.basename(self._lazydir),
             }
 
     def clear_cache(self) -> None:
         with self._lock:
             self._series.clear()
             self._series_bytes = 0
+
+    def clear_disk_cache(self) -> bool:
+        """v0.36.0: drop the on-disk lazy cache for this VCD (ALL generations).
+
+        Removes every ``gen-*`` dir + legacy flat files under the lazy root,
+        clears the in-memory series/timestamp index and writes a fresh manifest;
+        the next access re-extracts from the VCD.  Returns True on success.
+        """
+        with self._lock:
+            self._series.clear()
+            self._series_bytes = 0
+            self._ts_offs = self._ts_vals = None
+        try:
+            if os.path.isdir(self._lazy_root):
+                for name in os.listdir(self._lazy_root):
+                    full = os.path.join(self._lazy_root, name)
+                    if os.path.isdir(full) and name.startswith("gen-"):
+                        shutil.rmtree(full, ignore_errors=True)
+                    elif os.path.isfile(full) and self._is_cache_file(name):
+                        try:
+                            os.remove(full)
+                        except OSError:
+                            pass
+            self.cache_status = {"valid": False, "reason": "cleared by user", "invalidated": True}
+            self._write_manifest()
+            return True
+        except OSError:
+            return False
 
     def has_cached(self, vcd_id: str) -> bool:
         """True when this signal's series is already in memory or on disk.
@@ -535,27 +770,54 @@ class LazyVcdStore:
             try:
                 if os.path.isfile(p):
                     with open(p, "rb") as fh:
-                        if fh.read(len(_TS_MAGIC)) == _TS_MAGIC:
-                            cnt = struct.unpack("<Q", fh.read(8))[0]
-                            o = array("Q"); o.frombytes(fh.read(cnt * 8))
-                            v = array("q"); v.frombytes(fh.read(cnt * 8))
-                            if len(o) == cnt and len(v) == cnt:
-                                offs, vals = o, v
+                        buf = fh.read()
+                    # v0.36.0: WBTS2 = magic + count + offs + vals + CRC32(everything before it)
+                    if buf[:len(_TS_MAGIC)] == _TS_MAGIC and len(buf) >= len(_TS_MAGIC) + 8 + 4:
+                        body = buf[:-4]
+                        want = struct.unpack("<I", buf[-4:])[0]
+                        if (zlib.crc32(body) & 0xFFFFFFFF) == want:
+                            cnt = struct.unpack("<Q", body[len(_TS_MAGIC):len(_TS_MAGIC) + 8])[0]
+                            need = len(_TS_MAGIC) + 8 + cnt * 16
+                            if len(body) == need:
+                                o = array("Q"); o.frombytes(body[len(_TS_MAGIC) + 8:len(_TS_MAGIC) + 8 + cnt * 8])
+                                v = array("q"); v.frombytes(body[len(_TS_MAGIC) + 8 + cnt * 8:need])
+                                if len(o) == cnt and len(v) == cnt:
+                                    offs, vals = o, v
+                                else:
+                                    with self._lock:
+                                        self.stats["disk_corrupt"] += 1
+                            else:
+                                with self._lock:
+                                    self.stats["disk_corrupt"] += 1
+                        else:
+                            with self._lock:
+                                self.stats["disk_corrupt"] += 1
             except Exception:
                 offs = vals = None
             if offs is None:
                 offs, vals = self._build_ts_index()
+                tmp = _tmp_name(p)
                 try:
                     os.makedirs(self._lazydir, exist_ok=True)
-                    tmp = p + ".tmp"
+                    crc = 0
                     with open(tmp, "wb") as fh:
-                        fh.write(_TS_MAGIC)
-                        fh.write(struct.pack("<Q", len(offs)))
-                        fh.write(offs.tobytes())
-                        fh.write(vals.tobytes())
+                        for chunk in (_TS_MAGIC, struct.pack("<Q", len(offs)),
+                                      offs.tobytes(), vals.tobytes()):
+                            fh.write(chunk)
+                            crc = zlib.crc32(chunk, crc)
+                        fh.write(struct.pack("<I", crc & 0xFFFFFFFF))
+                        fh.flush()
+                        try:
+                            os.fsync(fh.fileno())
+                        except OSError:
+                            pass
                     os.replace(tmp, p)
                 except OSError:
-                    pass
+                    try:
+                        if os.path.exists(tmp):
+                            os.remove(tmp)
+                    except OSError:
+                        pass
             self._ts_offs, self._ts_vals = offs, vals
             return offs, vals
 
@@ -626,8 +888,14 @@ class LazyVcdStore:
                     if rec is not None:
                         with self._lock:
                             self.stats["disk_hits"] += 1
+                    else:
+                        # v0.36.0: corrupted/truncated/foreign → auto rebuild below
+                        with self._lock:
+                            self.stats["disk_corrupt"] += 1
             except Exception:
                 rec = None
+                with self._lock:
+                    self.stats["disk_corrupt"] += 1
             if rec is None:
                 t = time.time()
                 rec = self._scan_signal(vcd_id, width)
@@ -788,19 +1056,59 @@ class LazyVcdStore:
         return {i: (ticks[i], values[i]) for i in ids}
 
     def extract_many(self, vcd_ids) -> Dict[str, tuple]:
-        """Extract + cache a batch of VCD ids in one pass (v0.33.0).
+        """Extract + cache a batch of VCD ids in one pass (v0.33.0; v0.36.0 fix).
 
-        Used by the background prefetch worker: the trace's target signal and
-        its condition/RHS/clock dependencies are scanned together, written to
-        the per-signal disk cache and inserted into the memory LRU.  Ids that
-        are already cached are returned from memory (or left on disk)."""
+        v0.36.0 (GPT-6.3-Astra review): the returned dict now covers ALL
+        requested ids — memory hits, disk hits AND freshly scanned ones.  Before
+        it returned only memory + new scans, so a signal found on disk after a
+        restart was silently missing from the result.
+
+        Used by the background prefetch worker and by the wave HTTP layer
+        (``ensure_many``): one VCD pass for every missing id.
+        """
+        return self.ensure_many(vcd_ids)
+
+    def ensure_many(self, vcd_ids) -> Dict[str, tuple]:
+        """Make sure every requested id is in memory; scan all misses in ONE pass.
+
+        v0.36.0 "visible signals merged request" (GPT-6.3-Astra review):
+        ``/api/wave/changes`` used to call ``slice()`` per id → for a lazy store
+        each uncached id triggered its own full-file scan (N ids = N × ~20 s).
+        The handler now calls this once for the whole visible set:
+
+          1. memory LRU hits are returned immediately;
+          2. ids already on disk (but not in memory) are loaded from disk
+             (a few hundred ms for six large series, no VCD scan);
+          3. ALL still-missing ids are scanned together in ONE VCD pass
+             (``_scan_many``), written to the per-signal cache and stored;
+          4. the returned dict holds every requested id.  The caller must use
+             these records directly (``slice_many`` does) instead of relying on
+             the LRU: a big batch can exceed the memory budget and evict the
+             earliest records — re-loading them via ``_load_series`` would hit
+             the disk cache (not rescan), but using the returned objects avoids
+             even that I/O.
+        """
         refs = [r for r in dict.fromkeys(vcd_ids) if r and r in self._width]
-        need = [r for r in refs if not self.has_cached(r)]
+        if not refs:
+            return {}
         recs: Dict[str, tuple] = {}
-        for r in refs:
-            rec = self._series.get(r)
-            if rec is not None:
-                recs[r] = rec
+        with self._lock:
+            for r in refs:
+                rec = self._series.get(r)
+                if rec is not None:
+                    self._series.move_to_end(r)
+                    recs[r] = rec
+        # disk hits that are not in memory (restart case)
+        disk = [r for r in refs if r not in recs and r not in self._failed]
+        for r in disk:
+            try:
+                if os.path.isfile(self._disk_path(r)):
+                    rec = self._load_series(r)
+                    if rec is not None:
+                        recs[r] = rec
+            except Exception:
+                pass
+        need = [r for r in refs if r not in recs and r not in self._failed]
         if need:
             t = time.time()
             try:
@@ -809,60 +1117,137 @@ class LazyVcdStore:
                 scanned = {}
                 for r in need:
                     self._failed.add(r)
+            fresh: Dict[str, tuple] = {}
             for r, rec in scanned.items():
                 try:
                     self._write_sig_cache(self._disk_path(r), rec[0], rec[1], self._width[r])
                 except Exception:
                     pass
-                recs[r] = self._store_series(r, rec)
+                self._store_series(r, rec)
+                fresh[r] = rec          # strong ref: survives LRU eviction
+                recs[r] = rec
             with self._lock:
-                self.stats["extracts"] += len(scanned)
+                self.stats["extracts"] += len(fresh)
                 self.stats["extract_seconds"] += time.time() - t
+                self.stats["batch_scans"] += 1
+                self.stats["batch_ids"] += len(fresh)
         return recs
+
+    def slice_many(self, vcd_ids, start: int, end: int, max_points: int = 0) -> Dict[str, tuple]:
+        """v0.36.0: merged extraction + slice for a whole visible set (ONE scan).
+
+        Returns ``{vcd_id: (events, raw, decimated)}``.  Uses the records from
+        ``ensure_many`` directly so an LRU eviction mid-batch never costs a
+        second load; unknown ids get the same empty answer as ``slice``.
+        """
+        refs = [r for r in dict.fromkeys(vcd_ids) if r]
+        recs = self.ensure_many(refs)
+        out: Dict[str, tuple] = {}
+        for r in refs:
+            w = self._width.get(r)
+            if w is None:
+                out[r] = ([[max(0, start), "x"]], 0, False)
+                continue
+            rec = recs.get(r)
+            if rec is None:
+                rec = self._load_series(r)      # failed/unknown → normal path
+            out[r] = self._slice_rec(rec, w, start, end, max_points, sid=r)
+        return out
 
     # ---- per-signal disk cache --------------------------------------------
     def _write_sig_cache(self, path: str, ticks: array, values, width: int) -> None:
+        """Write a WBSIG3 record atomically (v0.36: CRC32 + PID/random temp name).
+
+        Layout (little-endian):
+            magic b"WBSIG3\\n" | version u16 | flags u16 | width u32 | count u64
+            | ticks (count × int64) | ascii values (count × width bytes) | crc32 u32
+        The CRC covers every byte before it.  A reader that finds a bad CRC
+        discards the record and re-extracts the signal (self-healing).
+        """
+        cnt = len(ticks)
+        tmp = _tmp_name(path)
         try:
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            tmp = path + ".tmp"
+            if hasattr(values, "to_ascii"):
+                vblob = values.to_ascii()
+            else:
+                buf = bytearray(cnt * width)
+                for i, v in enumerate(values):
+                    b = v.encode("ascii", "replace")
+                    if len(b) < width:
+                        b = b + b"0" * (width - len(b))
+                    elif len(b) > width:
+                        b = b[-width:]
+                    buf[i * width:(i + 1) * width] = b
+                vblob = bytes(buf)
+            tb = ticks.tobytes()
+            crc = 0
             with open(tmp, "wb") as fh:
-                fh.write(_SIG_MAGIC)
-                fh.write(struct.pack("<IQ", width, len(ticks)))
-                fh.write(ticks.tobytes())
-                if hasattr(values, "to_ascii"):
-                    fh.write(values.to_ascii())
-                else:
-                    for v in values:
-                        b = v.encode("ascii", "replace")
-                        if len(b) < width:
-                            b = b + b"0" * (width - len(b))
-                        elif len(b) > width:
-                            b = b[-width:]
-                        fh.write(b)
+                for chunk in (_SIG_MAGIC_V3, _SIG_HDR.pack(_SIG_VERSION, 0, width, cnt), tb, vblob):
+                    fh.write(chunk)
+                    crc = zlib.crc32(chunk, crc)
+                fh.write(struct.pack("<I", crc & 0xFFFFFFFF))
+                fh.flush()
+                try:
+                    os.fsync(fh.fileno())
+                except OSError:
+                    pass
             os.replace(tmp, path)
         except OSError:
             try:
-                if os.path.exists(path + ".tmp"):
-                    os.remove(path + ".tmp")
+                if os.path.exists(tmp):
+                    os.remove(tmp)
             except OSError:
                 pass
 
     def _read_sig_cache(self, path: str, width: int):
+        """Read one per-signal record; None when absent/corrupt/foreign.
+
+        WBSIG3 is verified with its CRC32.  The legacy WBSIG2 layout is still
+        accepted (only reachable when the dir manifest proved the source
+        fingerprint matches) so an older file is not needlessly re-scanned.
+        """
         with open(path, "rb") as fh:
-            if fh.read(len(_SIG_MAGIC)) != _SIG_MAGIC:
+            buf = fh.read()
+        if buf[:len(_SIG_MAGIC_V3)] == _SIG_MAGIC_V3:
+            head_len = len(_SIG_MAGIC_V3) + _SIG_HDR.size
+            if len(buf) < head_len + 4:
                 return None
-            w, cnt = struct.unpack("<IQ", fh.read(12))
-            if w != width:
+            body = buf[:-4]
+            want = struct.unpack("<I", buf[-4:])[0]
+            if (zlib.crc32(body) & 0xFFFFFFFF) != want:
+                return None
+            ver, _flags, w, cnt = _SIG_HDR.unpack_from(body, len(_SIG_MAGIC_V3))
+            if ver != _SIG_VERSION or w != width:
+                return None
+            need = head_len + cnt * 8 + cnt * w
+            if len(body) != need:
                 return None
             ticks = array("q")
-            ticks.frombytes(fh.read(cnt * 8))
+            ticks.frombytes(body[head_len:head_len + cnt * 8])
             if len(ticks) != cnt:
                 return None
-            blob = fh.read()
-        if len(blob) < cnt * width:
-            return None
-        values = _SeriesValues.from_ascii(blob[:cnt * width], width, cnt)
-        return ticks, values
+            blob = body[head_len + cnt * 8:need]
+            values = _SeriesValues.from_ascii(blob, width, cnt)
+            return ticks, values
+        if buf[:len(_SIG_MAGIC)] == _SIG_MAGIC:
+            # legacy v0.32–v0.35 layout: magic + width u32 + count u64 + ticks + ascii
+            if len(buf) < len(_SIG_MAGIC) + 12:
+                return None
+            w, cnt = struct.unpack_from("<IQ", buf, len(_SIG_MAGIC))
+            if w != width:
+                return None
+            off = len(_SIG_MAGIC) + 12
+            if len(buf) < off + cnt * 8 + cnt * w:
+                return None
+            ticks = array("q")
+            ticks.frombytes(buf[off:off + cnt * 8])
+            if len(ticks) != cnt:
+                return None
+            blob = buf[off + cnt * 8:off + cnt * 8 + cnt * w]
+            values = _SeriesValues.from_ascii(blob, width, cnt)
+            return ticks, values
+        return None
 
     # ---- record access (WaveStore-compatible) -----------------------------
     def count(self, sid: str) -> int:
@@ -926,7 +1311,14 @@ class LazyVcdStore:
             return [[max(0, start), "x"]], 0, False
         if start < 0:
             start = 0
-        ticks, vals = self._load_series(sid)
+        return self._slice_rec(self._load_series(sid), width, start, end, max_points, sid=sid)
+
+    def _slice_rec(self, rec, width: int, start: int, end: int, max_points: int = 0,
+                   sid: str = "") -> Tuple[List[list], int, bool]:
+        """Slice one already-loaded ``(ticks, values)`` record (v0.36 shared helper)."""
+        if start < 0:
+            start = 0
+        ticks, vals = rec
         n = len(ticks)
         if n == 0:
             return [[start, "x" * width]], 0, False

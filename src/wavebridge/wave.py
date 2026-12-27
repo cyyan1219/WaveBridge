@@ -183,6 +183,23 @@ class WaveData:
             return None
         return self._store_ids.get(sid, sid)
 
+    def ensure_store_refs(self, sids) -> None:
+        """v0.36.0: extract ALL missing lazy-store signals for ``sids`` in ONE VCD pass.
+
+        Used by the batch HTTP endpoints (wave/value, wave/stats, wave/edges,
+        wave/sample).  Before, those handlers looped over ids and each uncached
+        lazy signal triggered its own full-file scan; now one ``ensure_many``
+        call extracts the whole visible set together (GPT-6.3-Astra review:
+        "visible signals merged request").  No-op for in-memory / disk stores.
+        """
+        if self.store is None or not getattr(self.store, "lazy", False):
+            return
+        try:
+            refs = [self._store_ref(sid) for sid in sids]
+            self.store.ensure_many(refs)
+        except Exception:
+            pass
+
     @classmethod
     def from_parsed(
         cls, parsed: ParsedVcd, src_map: Optional[Dict[str, dict]] = None

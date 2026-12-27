@@ -193,6 +193,7 @@ export class WaveView {
     this._offsetRowId = null;       // v0.5: row being edited in #offset-modal
     this._loadQueue = [];
     this._loadTimer = 0;
+    this._loadFirstAt = 0;   // v0.36.0: first-queued timestamp for the lazy merge window
     this._plotW = 0;
     this._viewH = 0;
     this._hatch = new Map();
@@ -1247,6 +1248,29 @@ export class WaveView {
     const list = (rows || []).filter((r) => r && !r.isBit);
     if (!list.length) return;
     this._loadQueue.push(...list);
+    // v0.36.0 "visible signals merged request" (GPT-6.3-Astra review):
+    // on a lazy store every uncached signal costs a full VCD scan (tens of
+    // seconds), so a burst of adds (several ＋ clicks / suggestion chips /
+    // scripted adds) must go out as ONE /api/wave/changes request → ONE scan.
+    // Before, every add fired its own setTimeout(0) request: the first row
+    // started scanning immediately and the others waited for it → 2+ batches.
+    // Now a queued row waits a short settle window (180 ms debounce, capped at
+    // 600 ms from the first queued row); a single add only waits that window
+    // before its (typically multi-second) extraction starts.  Non-lazy stores
+    // keep the old setTimeout(0) behaviour.
+    if (this.windowed && this.lazy) {
+      const now = Date.now();
+      if (!this._loadFirstAt) this._loadFirstAt = now;
+      clearTimeout(this._loadTimer);
+      const wait = Math.max(0, Math.min(180, 600 - (now - this._loadFirstAt)));
+      this._loadTimer = setTimeout(() => {
+        this._loadTimer = 0;
+        this._loadFirstAt = 0;
+        const batch = this._loadQueue.splice(0);
+        this.loadSeriesForRows(batch);
+      }, wait);
+      return;
+    }
     if (this._loadTimer) return;
     this._loadTimer = setTimeout(() => {
       this._loadTimer = 0;
@@ -2555,7 +2579,7 @@ export class WaveView {
         const dots = '.'.repeat(1 + (Math.floor(Date.now() / 300) % 3));
         const loadingText = row.expr
           ? '正在计算派生波形'
-          : (this.lazy && row.winLoading ? '正在按需提取波形（首次约数秒）' : '正在加载波形');
+          : (this.lazy && row.winLoading ? '正在按需提取波形…' : '正在加载波形');
         ctx.fillText(`${loadingText} ${dots}`, PAD_L + 4, yTop + h / 2);
       }
       ctx.restore();

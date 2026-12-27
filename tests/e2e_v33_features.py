@@ -232,7 +232,7 @@ def main() -> int:
         assert wait_health(PORT), "nowave viewer did not start"
         page = open_page(PORT)
         ver = page.evaluate("() => (document.getElementById('app-version')||{}).textContent")
-        check("V01 viewer starts with v0.33.0+", ver in ("v0.33.0", "v0.34.0", "v0.35.0"), ver)
+        check("V01 viewer starts with v0.33.0+", ver in ("v0.33.0", "v0.34.0", "v0.35.0", "v0.36.0"), ver)
         page.evaluate("() => window.__wavebridge.app.source.showFile('rtl/counter.v')")
         page.wait_for_selector('#code-view .tok[data-text="q"]', timeout=20000)
         page.wait_for_timeout(400)

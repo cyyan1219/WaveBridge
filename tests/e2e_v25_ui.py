@@ -262,8 +262,8 @@ def main() -> int:
             # ---------------------------------------------------------- C. pan buttons
             tools = page.evaluate("""() => Array.from(document.querySelectorAll('.wave-tools .tool-btn')).map(b => ({ id: b.id, title: b.title, aria: b.getAttribute('aria-label'), disabled: b.disabled }))""")
             ids = [t["id"] for t in tools]
-            check("P01 wave toolbar = zoom-out, zoom-in, pan-left, pan-right, fit(100), clear — the ← / → buttons sit next to 放大/缩小",
-                  ids == ["btn-zoom-out", "btn-zoom-in", "btn-pan-left", "btn-pan-right", "btn-fit", "btn-clear-waves"], ids)
+            check("P01 wave toolbar = zoom-out, zoom-in, pan-left, pan-right, fit(100), clear, close-wave — the ← / → buttons sit next to 放大/缩小",
+                  ids == ["btn-zoom-out", "btn-zoom-in", "btn-pan-left", "btn-pan-right", "btn-fit", "btn-clear-waves", "btn-close-wave"], ids)
             tmap = {t["id"]: t for t in tools}
             check("P02 pan buttons are icon buttons with titles 左移 30%… / 右移 30%…; both disabled while the whole range is visible",
                   tmap["btn-pan-left"]["title"].startswith("左移 30%") and tmap["btn-pan-right"]["title"].startswith("右移 30%")

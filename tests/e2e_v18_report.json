@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 21:29:55",
-  "elapsed_s": 15.6,
+  "generated_at": "2026-12-27 15:49:20",
+  "elapsed_s": 15.4,
   "url": "http://127.0.0.1:8765/",
   "total": 20,
   "passed": 20,
@@ -39,12 +39,12 @@
     {
       "name": "B03 v0.18.1: the empty source footer bar is removed and the code area now reaches the panel bottom (no 26px gap)",
       "ok": true,
-      "detail": "{'srcFoot': False, 'treeFoot': False, 'codeBottom': 409, 'panelBottom': 409, 'codeH': 297, 'treeBottom': 409}"
+      "detail": "{'srcFoot': False, 'treeFoot': False, 'codeBottom': 409, 'panelBottom': 409, 'codeH': 321, 'treeBottom': 409}"
     },
     {
       "name": "B04 v0.18.1: the empty hierarchy footer bar is removed too (tree rows reach the panel bottom)",
       "ok": true,
-      "detail": "{'srcFoot': False, 'treeFoot': False, 'codeBottom': 409, 'panelBottom': 409, 'codeH': 297, 'treeBottom': 409}"
+      "detail": "{'srcFoot': False, 'treeFoot': False, 'codeBottom': 409, 'panelBottom': 409, 'codeH': 321, 'treeBottom': 409}"
     },
     {
       "name": "C01 right-click a hierarchy instance → menu contains 复制路径 (and 复制源码路径)",

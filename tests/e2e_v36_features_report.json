@@ -1,0 +1,131 @@
+{
+  "generated_at": "2026-12-27 15:52:33",
+  "elapsed_s": 9.5,
+  "total": 23,
+  "passed": 23,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "V01 viewer runs v0.36.0",
+      "ok": true,
+      "detail": "{'ok': True, 'app': 'wavebridge', 'version': '0.36.0', 'run_id': 'v36_e2e_82fbed-869532'}"
+    },
+    {
+      "name": "C01 cold /api/wave/changes for 4 uncached ids → ONE VCD pass (batch_scans==1, extracts==4), all 4 series returned",
+      "ok": true,
+      "detail": "{'http': 200, 'dt': 0.21, 'cache': {'batch_scans': 1, 'batch_ids': 4, 'extracts': 4}, 'series_len': {'!': 7501, '\"': 121, '#': 121, '$': 181}}"
+    },
+    {
+      "name": "C01b the 4 merged series are byte-identical to an independent per-signal slice() from a fresh store",
+      "ok": true,
+      "detail": "{'ids': ['!', '\"', '#', '$']}"
+    },
+    {
+      "name": "C02 manifest.json holds the source fingerprint (size + mtime_ns + head/tail sha256) + parser/format version; /api/wave/store cache: cache_format=3, parser, ts/sig files on disk",
+      "ok": true,
+      "detail": "{'manifest': {'format': 3, 'parser': 'v36.0', 'source': {'size': 730507, 'mtime_ns': 1798357944238979900, 'head_sha256': '4c8398e17e74c1bc8148459076473618f4eb4ac3e4965049564d75ea4eebb64a', 'tail_sha256': 'e67cab9d137915d49da4725319417d74176ce242dc2683dedef54af912c37834'}, 'vcd_path': 'C:\\\\Users\\\\yanch\\\\AppData\\\\Local\\\\Temp\\\\wb_v36_e2e_esyvq4rm\\\\design\\\\big.vcd', 'created': 1798357944.816043}, 'cache': {'cache_format': 3, 'parser': 'v36.0', 'cache_valid': False}}"
+    },
+    {
+      "name": "C03 second request is memory-only: no new scan (batch_scans still 1, extracts still 4), same series; 0.007s",
+      "ok": true,
+      "detail": "{'dt': 0.007, 'cache': {'batch_scans': 1, 'extracts': 4, 'memory_hits': None}}"
+    },
+    {
+      "name": "C04 corrupted cached record (after restart): detected (disk_corrupt >= 1), re-extracted from the VCD (extracts==1, disk_hits==3), same series returned (self-heal)",
+      "ok": true,
+      "detail": "{'dt': 0.05, 'cache': {'disk_corrupt': 1, 'extracts': 1, 'disk_hits': 3, 'batch_scans': 0}}"
+    },
+    {
+      "name": "C04b healed record is a WBSIG3 with a valid CRC32 (magic + version 3, crc over the full record)",
+      "ok": true,
+      "detail": "b'WBSIG3\\n\\x03\\x00\\x00\\x00\\x01'"
+    },
+    {
+      "name": "C05 restart (same cache dir): /api/wave/changes served from disk — no VCD scan (batch_scans==0, disk_hits==4, extracts==0), series identical, cache_valid=true",
+      "ok": true,
+      "detail": "{'dt': 0.03, 'cache': {'batch_scans': 0, 'disk_hits': 4, 'extracts': 0, 'cache_valid': True}}"
+    },
+    {
+      "name": "C06 source mtime +2 s → manifest fingerprint mismatch at open: old cache files dropped (cache_valid was false), next request re-extracts (batch_scans==1, extracts==4) and returns valid data again",
+      "ok": true,
+      "detail": "{'before': 6, 'cache@open': {'cache_valid': False, 'batch_scans': 0, 'extracts': 0}, 'cache@after': {'cache_valid': False, 'batch_scans': 1, 'extracts': 4, 'disk_corrupt': 0}}"
+    },
+    {
+      "name": "C07 legacy WBSIG2 files without a valid manifest are NOT trusted: invalidated, re-extracted (batch_scans==1, extracts==4), real series returned",
+      "ok": true,
+      "detail": "{'cache@open': {'cache_valid': False, 'batch_scans': 0, 'extracts': 0}, 'cache@after': {'batch_scans': 1, 'extracts': 4, 'disk_corrupt': 0}}"
+    },
+    {
+      "name": "D01 4 uncached signals added quickly (40 ms apart) → ONE /api/wave/changes request carrying all 4 ids, ONE VCD scan (batch_scans==1, batch_ids==4), all 4 rows loaded in 0.74s",
+      "ok": true,
+      "detail": "{'requests': ['http://127.0.0.1:8794/api/wave/changes?ids=%21%2C%22%2C%23%2C%24&start=0&end=120000&decimate=1&budget=4000&max=10000000'], 'req_ids': ['!', '\"', '#', '$'], 'cache': {'batch_scans': 1, 'batch_ids': 4, 'extracts': 4}, 'rows': [{'id': '!', 'loading': False, 'winLoading': False, 'hasWin': True, 'series': 7501, 'err': None}, {'id': '\"', 'loading': False, 'winLoading': False, 'hasWin': True, 'series': 121, 'err': None}, {'id': '#', 'loading': False, 'winLoading': False, 'hasWin': True, 'series': 121, 'err': None}, {'id': '$', 'loading': False, 'winLoading': False, 'hasWin': True, 'series': 181, 'err': None}]}"
+    },
+    {
+      "name": "E01 synthetic 300-instance hierarchy: virtual list active (data-virtual=1), DOM rows bounded (<= 60) while the flat model holds all 321 rows; DOM nodes < 1500; expandAll < 400 ms",
+      "ok": true,
+      "detail": "{'instances': 321, 'flat': 321, 'virtual': '1', 'domRows': 46, 'domNodes': 653, 'expandMs': 7.9, 'scrollH': 7718}"
+    },
+    {
+      "name": "E02 setQuery('u12') searches the FULL model: flat model contains top.b08.u120 etc. (14 rows), DOM only renders the window (14 rows), < 400 ms",
+      "ok": true,
+      "detail": "{'ms': 2.5, 'flatCount': 14, 'domRows': 14, 'domNodes': 213}"
+    },
+    {
+      "name": "E03 scrolling to the bottom renders the LAST rows (last visible path is a top-level source-only/module row) while the DOM stays bounded (rows <= 60)",
+      "ok": true,
+      "detail": "{'rows': 28, 'nodes': 395, 'last': 'top.b19.u299', 'first': 'top.b18.u273', 'scrollTop': 7405, 'scrollH': 7718}"
+    },
+    {
+      "name": "E04 selectInstance('top.b10.u160', scroll=true) scrolls the virtual list to that row and marks it selected in the DOM (selectedPath + .is-selected)",
+      "ok": true,
+      "detail": "{'found': True, 'selectedPath': 'top.b10.u160', 'domSelected': 'top.b10.u160', 'rows': 46, 'scrollTop': 3986}"
+    },
+    {
+      "name": "E05 clicking the chevron of top.b00 collapses its 15 children (321 → 306 rows) and expands back to 321; DOM stays bounded",
+      "ok": true,
+      "detail": "{'before': 321, 'mid': 306, 'after': 321, 'rows': 46}"
+    },
+    {
+      "name": "E06 setAddedIds re-draws only the visible window (rows <= 60, nodes < 1500) without errors",
+      "ok": true,
+      "detail": "{'rows': 46, 'nodes': 653}"
+    },
+    {
+      "name": "E08 keyboard Enter on virtual row top.b01 toggles it (321 → 306 → 321) and focus is restored to the re-rendered row; DOM stays bounded",
+      "ok": true,
+      "detail": "{'before': 321, 'mid': 306, 'after': 321, 'focusedAfterRender': True, 'rows': 46}"
+    },
+    {
+      "name": "E09 right-click on a virtual row opens the instance context menu (打开源码 / 添加该层级全部信号 / 复制路径 …)",
+      "ok": true,
+      "detail": "{'open': True, 'labels': ['将 blk 设为 top 模块', '打开模块源码', '添加该层级全部信号', '复制路径', '复制源码路径']}"
+    },
+    {
+      "name": "E10 selected row highlight is restored when scrolled back into the virtual window (top.b10.u160 .is-selected again)",
+      "ok": true,
+      "detail": "{'atSelect': True, 'whileOut': False, 'back': 'top.b10.u160', 'idx': 172, 'rows': 46}"
+    },
+    {
+      "name": "E11 threshold crossing: 321 rows (virtual) → collapseAll leaves only the 1 root row (non-virtual, DOM==flat) → expandAll virtual again; deep scroll + filter to 14 rows → scrollTop clamped to 0; clear → virtual at top",
+      "ok": true,
+      "detail": "{'r1': {'v': '1', 'flat': 321, 'rows': 46}, 'collapsed': {'v': '', 'flat': 1, 'rows': 1}, 'again': {'v': '1', 'flat': 321, 'rows': 46}, 'deep': 7405, 'filtered': {'v': '', 'flat': 14, 'rows': 14, 'scrollTop': 0}, 'cleared': {'v': '1', 'flat': 321, 'rows': 46, 'scrollTop': 0}}"
+    },
+    {
+      "name": "Z01 zero page-level JS errors in the v0.36 UI run",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "E07 real counter hierarchy (small, <= 60 rows): NOT virtualized — no data-virtual attr, DOM rows == flat rows",
+      "ok": true,
+      "detail": "{'virtual': '', 'flat': 3, 'rows': 3}"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "v36-01-merged-load.png",
+    "v36-02-virtual-tree.png",
+    "v36-03-virtual-tree-scrolled.png"
+  ],
+  "note": "v0.36.0: WBSIG3/WBTS2 CRC + manifest fingerprint; merged lazy extraction (slice_many); virtualized hierarchy tree"
+}

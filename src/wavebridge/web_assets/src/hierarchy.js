@@ -240,6 +240,20 @@ export class HierarchyTree {
     this.query = '';
     this._searchTimer = 0;
     this._flashTimer = 0;
+    // v0.36.0 virtual list (GPT-6.3-Astra review): the 22,891-signal coremark
+    // hierarchy has 739 instance rows = 10,692 DOM nodes / 1.87 MB of HTML and
+    // each expandAll()/search render took 1.3–1.7 s.  Larger trees now render
+    // only the visible window (+15 rows overscan above and below) inside a
+    // spacer-sized list; small trees (<= 60 rows) keep the exact old DOM.
+    this._vrows = [];          // flattened visible rows: {node, depth, open, q}
+    this._vlist = null;        // .tree-vlist container (virtual mode only)
+    this._vMode = false;
+    this._vFirst = 0;
+    this._vLast = 0;
+    this._vRowH = 24;          // measured .tree-scope-head height
+    this._vOverscan = 15;
+    this._vRaf = 0;
+    this._vThreshold = 60;
     this._bind();
   }
 
@@ -371,6 +385,29 @@ export class HierarchyTree {
       }
     });
 
+    // v0.36.0: if the panel is resized taller, the rendered window may not
+    // cover the new viewport → grow it (only when the window is too short, so
+    // this cannot loop: rows do not change the root's clientHeight).
+    if (typeof ResizeObserver !== 'undefined') {
+      this._vRO = new ResizeObserver(() => {
+        if (!this._vMode || !this._vlist) return;
+        const win = this._vWindowFor(this.root.scrollTop);
+        if (win.last > this._vLast || win.first < this._vFirst) this._renderVWindow(win, true);
+      });
+      this._vRO.observe(this.root);
+    }
+
+    // v0.36.0: virtual list scroll → re-render only the visible window (rAF).
+    this.root.addEventListener('scroll', () => {
+      if (!this._vMode || this._vRaf) return;
+      this._vRaf = requestAnimationFrame(() => {
+        this._vRaf = 0;
+        if (!this._vMode) return;
+        const win = this._vWindowFor(this.root.scrollTop);
+        if (win.first !== this._vFirst || win.last !== this._vLast) this._renderVWindow(win);
+      });
+    }, { passive: true });
+
     if (this.search) {
       this.search.addEventListener('input', () => {
         clearTimeout(this._searchTimer);
@@ -389,14 +426,13 @@ export class HierarchyTree {
           ev.preventDefault();
           // first instance that itself matches the query (not just an ancestor
           // shown for context), falling back to the first visible row.
+          // v0.36.0: read the flat visible-row model (not the DOM — a virtual
+          // list only renders a window of rows).
           const q = this.query.toLowerCase();
-          const heads = Array.from(this.root.querySelectorAll('.tree-scope-head'));
-          const first = heads.find((h) => {
-            const n = this.nodes.get(h.dataset.path);
-            return n && (!q || this._matchesHead(n, q));
-          }) || heads[0];
+          const rows = this._vrows || [];
+          const first = rows.find((r) => r.node && (!q || this._matchesHead(r.node, q))) || rows[0];
           if (first) {
-            const node = this.nodes.get(first.dataset.path);
+            const node = first.node;
             if (node) {
               this.selectInstance(node.path, true);
               this.openNode(node);
@@ -500,7 +536,7 @@ export class HierarchyTree {
     this.render({ preserveScroll: true });
     // re-render replaces the rows: keep keyboard focus on the toggled instance
     if (hadFocus) {
-      const head = Array.from(this.root.querySelectorAll('.tree-scope-head')).find((h) => h.dataset.path === path);
+      const head = this.root.querySelector('.tree-scope-head[data-path="' + String(path).replace(/"/g, '\\"') + '"]');
       if (head) head.focus({ preventScroll: true });
     }
   }
@@ -549,6 +585,11 @@ export class HierarchyTree {
   setAddedIds(ids) {
     this.addedIds = ids instanceof Set ? ids : new Set(ids || []);
     // head markers: any added signal anywhere under the instance
+    if (this._vMode && this._vlist) {
+      // v0.36.0: only a window of rows exists in the DOM → re-draw the window
+      this._renderVWindow(this._vWindowFor(this.root.scrollTop), true);
+      return;
+    }
     for (const head of this.root.querySelectorAll('.tree-scope-head')) {
       const node = this.nodes.get(head.dataset.path);
       const on = !!(node && this._subtreeHasAdded(node));
@@ -571,6 +612,24 @@ export class HierarchyTree {
   selectInstance(path, scroll = false) {
     this.selectedPath = path || null;
     let hit = null;
+    if (this._vMode) {
+      const idx = path ? this._vrows.findIndex((r) => r.node && r.node.path === path) : -1;
+      const key = '.tree-scope-head[data-path="' + String(path || '').replace(/"/g, '\\"') + '"]';
+      if (idx >= 0 && scroll) {
+        this._vScrollToIndex(idx);        // also re-renders the window
+        hit = this.root.querySelector(key);
+        if (hit) hit.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        return hit;
+      }
+      // if the row is not inside the rendered window, re-draw around the current scroll
+      const win = this._vWindowFor(this.root.scrollTop);
+      if (idx >= 0 && !(idx >= win.first && idx < win.last)) {
+        this._renderVWindow(this._vWindowFor(this.root.scrollTop), true);
+      }
+      this._applySelectedClasses();
+      hit = this.root.querySelector(key);
+      return hit;
+    }
     for (const head of this.root.querySelectorAll('.tree-scope-head')) {
       const on = head.dataset.path === path;
       head.classList.toggle('is-selected', on);
@@ -607,6 +666,13 @@ export class HierarchyTree {
     // instance is the origin context used to disambiguate same-named signals.
     if (select) this.selectedPath = Array.from(owners)[0];
     this.render({ preserveScroll: true });
+    if (this._vMode) {
+      // v0.36.0: owner rows may be outside the rendered window → scroll to the
+      // first owner, then (re)draw the window around it before flashing.
+      const firstOwner = Array.from(owners)[0];
+      const idx = this._vrows.findIndex((r) => r.node && r.node.path === firstOwner);
+      if (idx >= 0) this._vScrollToIndex(idx);
+    }
     let ownerHit = null;
     for (const head of this.root.querySelectorAll('.tree-scope-head')) {
       const on = owners.has(head.dataset.path);
@@ -918,6 +984,10 @@ export class HierarchyTree {
 
     if (q && !vis.visible) {
       this.root.dataset.visible = '0';
+      this._vrows = [];
+      this._vMode = false;
+      this._vlist = null;
+      delete this.root.dataset.virtual;
       this.root.appendChild(el('div', { class: 'tree-empty' },
         el('div', { class: 'tree-empty-ico', html: icon('search', 22) }),
         el('div', { class: 'tree-empty-title', text: '没有匹配的实例' }),
@@ -945,12 +1015,16 @@ export class HierarchyTree {
         el('span', { text: '仅实例（来自 scope 去重）' }),
       ));
     }
+    // v0.36.0: flatten the visible tree into an array first (also used by the
+    // keyboard handler / selection / virtual window).
+    const flat = [];
     const walk = (sub, depth) => {
-      frag.appendChild(this._headRow(sub.node, depth, sub.open, q));
+      flat.push({ node: sub.node, depth, open: sub.open, q });
       if (!sub.open) return;
       for (const ch of sub.children) walk(ch, depth + 1);
     };
     for (const sub of vis.roots) walk(sub, 0);
+    this._vrows = flat;
 
     if (!this.top.length) {
       frag.appendChild(el('div', { class: 'tree-empty' },
@@ -960,10 +1034,100 @@ export class HierarchyTree {
       ));
     }
 
-    this.root.appendChild(frag);
-    this.root.scrollTop = scrollTop;
+    const virtual = flat.length > this._vThreshold;
+    this._vMode = virtual;
+    this._vlist = null;
+    this._vFirst = 0;
+    this._vLast = 0;
+    if (!virtual) {
+      for (const r of flat) frag.appendChild(this._headRow(r.node, r.depth, r.open, q));
+      this.root.appendChild(frag);
+      this.root.scrollTop = scrollTop;
+    } else {
+      // notes stay in normal flow; rows live in an absolutely-positioned list
+      // sized by spacers (top/bottom padding of the vlist = height of the rest)
+      this.root.appendChild(frag);
+      const rowH = this._vRowH;
+      const cs = window.getComputedStyle(this.root);
+      const padT = parseFloat(cs.paddingTop) || 0;
+      let noteH = 0;
+      for (const ch of Array.from(this.root.children)) noteH += ch.offsetHeight || 0;
+      this._vBase = padT + noteH;
+      const list = el('div', { class: 'tree-vlist' });
+      list.style.position = 'relative';
+      list.style.height = (flat.length * rowH) + 'px';
+      this._vlist = list;
+      this.root.appendChild(list);
+      // clamp the preserved scroll to the new content height, then draw the window
+      const maxScroll = Math.max(0, this._vBase + flat.length * rowH + (parseFloat(cs.paddingBottom) || 0) - this.root.clientHeight);
+      this.root.scrollTop = Math.min(scrollTop, maxScroll);
+      this._renderVWindow(this._vWindowFor(this.root.scrollTop), true);
+    }
     this.root.dataset.visible = String(vis.count);
+    if (virtual) this.root.dataset.virtual = '1';
+    else delete this.root.dataset.virtual;
     if (this.addedIds.size) this.setAddedIds(this.addedIds);
+  }
+
+  /** Visible row window for a scroll offset: [first, last) with ±overscan. */
+  _vWindowFor(scrollTop) {
+    const n = this._vrows.length;
+    const rowH = this._vRowH;
+    const viewH = this.root.clientHeight || 320;
+    const firstVisible = Math.floor((Math.max(0, scrollTop) - (this._vBase || 0)) / rowH);
+    const first = Math.max(0, Math.min(Math.max(0, n - 1), firstVisible - this._vOverscan));
+    const count = Math.ceil(viewH / rowH) + 2 * this._vOverscan + 2;
+    const last = Math.min(n, first + count);
+    return { first, last };
+  }
+
+  /** Rebuild only the rows of the virtual window inside .tree-vlist. */
+  _renderVWindow(win, force = false) {
+    if (!this._vMode || !this._vlist) return;
+    const { first, last } = win || this._vWindowFor(this.root.scrollTop);
+    if (!force && first === this._vFirst && last === this._vLast) return;
+    this._vFirst = first;
+    this._vLast = last;
+    const list = this._vlist;
+    clear(list);
+    const rowH = this._vRowH;
+    const q = this.query;
+    const frag = document.createDocumentFragment();
+    for (let i = first; i < last; i++) {
+      const r = this._vrows[i];
+      if (!r) continue;
+      const head = this._headRow(r.node, r.depth, r.open, q);
+      head.style.position = 'absolute';
+      head.style.left = '0';
+      head.style.right = '0';
+      head.style.top = (i * rowH) + 'px';
+      head.style.height = rowH + 'px';
+      frag.appendChild(head);
+    }
+    list.appendChild(frag);
+  }
+
+  /** Scroll a row (flat index) into view in virtual mode. */
+  _vScrollToIndex(idx) {
+    if (!this._vMode || idx < 0) return;
+    const rowH = this._vRowH;
+    const top = (this._vBase || 0) + idx * rowH;
+    const viewH = this.root.clientHeight || 320;
+    const st = this.root.scrollTop;
+    if (top < st || top + rowH > st + viewH) {
+      this.root.scrollTop = Math.max(0, top - Math.floor(viewH / 2) + Math.floor(rowH / 2));
+    }
+    this._renderVWindow(this._vWindowFor(this.root.scrollTop), true);
+  }
+
+  /** Toggle is-selected on the currently rendered rows (virtual window update). */
+  _applySelectedClasses() {
+    const sel = this.selectedPath;
+    for (const head of this.root.querySelectorAll('.tree-scope-head')) {
+      const on = head.dataset.path === sel;
+      head.classList.toggle('is-selected', on);
+      head.setAttribute('aria-selected', on ? 'true' : 'false');
+    }
   }
 }
 

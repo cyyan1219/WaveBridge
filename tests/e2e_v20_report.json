@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25 21:30:07",
-  "elapsed_s": 11.5,
+  "generated_at": "2026-12-27 15:48:46",
+  "elapsed_s": 11.4,
   "url": "http://127.0.0.1:8765/",
   "total": 16,
   "passed": 16,
@@ -39,12 +39,12 @@
     {
       "name": "3a the wave toolbar 数组 button (#btn-array-panel / .arr-tool) is removed",
       "ok": true,
-      "detail": "{'btn': False, 'arrTool': 0, 'tools': ['btn-zoom-out', 'btn-zoom-in', 'btn-pan-left', 'btn-pan-right', 'btn-fit', 'btn-clear-waves']}"
+      "detail": "{'btn': False, 'arrTool': 0, 'tools': ['btn-zoom-out', 'btn-zoom-in', 'btn-pan-left', 'btn-pan-right', 'btn-fit', 'btn-clear-waves', 'btn-close-wave']}"
     },
     {
-      "name": "3b wave toolbar now = zoom-out, zoom-in, pan-left, pan-right, fit(100 icon), clear (v0.25.0 added the two pan buttons)",
+      "name": "3b wave toolbar now = zoom-out, zoom-in, pan-left, pan-right, fit(100 icon), clear, close-wave (v0.25.0 added the two pan buttons; v0.29 added close-wave)",
       "ok": true,
-      "detail": "['btn-zoom-out', 'btn-zoom-in', 'btn-pan-left', 'btn-pan-right', 'btn-fit', 'btn-clear-waves']"
+      "detail": "['btn-zoom-out', 'btn-zoom-in', 'btn-pan-left', 'btn-pan-right', 'btn-fit', 'btn-clear-waves', 'btn-close-wave']"
     },
     {
       "name": "4a #wave-row-count is gone and the wave head no longer prints '波形' (the dock tab already says 波形)",
